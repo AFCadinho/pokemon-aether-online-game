@@ -1,6 +1,64 @@
 # Android model depth prepass
 
-## Problem and fix (2026-10-21)
+## Shipping Vulkan/Mobile correction (2026-10-25)
+
+The October 21 fix below was present in the released source, but its physical
+verification used GLES3. Regular Android exports use Vulkan/Mobile (see
+`tools/android_release.py`); the connected SM-S938B was running client 0.3.120.
+The GLES3 vendor/prepass settings do not enable an alpha depth prepass in Mobile.
+Reproducing the original v16 Golem and Alakazam packs in an independent
+Godot 4.6.2 Vulkan/Mobile APK still showed mouths and body surfaces through faces.
+
+In Godot 4.6.2, Mobile puts alpha-prepass surfaces into the alpha color queue,
+without an opaque camera-depth pass for those surfaces. Its alpha color pipeline
+also disables depth writes for ordinary alpha without clipping. The previous
+GLES setting therefore cannot resolve this rendering path:
+
+- [Mobile surface queues and color-list construction](https://github.com/godotengine/godot/blob/4.6.2-stable/servers/rendering/renderer_rd/forward_mobile/render_forward_mobile.cpp)
+- [Mobile alpha pipeline depth writes](https://github.com/godotengine/godot/blob/4.6.2-stable/servers/rendering/renderer_rd/forward_mobile/scene_shader_forward_mobile.cpp)
+
+`android_model_depth.gd` now converts an actor's alpha-prepass
+`StandardMaterial3D` surfaces to alpha scissor **only for Android + Mobile**.
+Texture and vertex alpha still mask the authored cutouts, while the remaining
+fragments write depth in the opaque pass. The material's existing cutoff is
+retained. Each actor owns shallow material copies; source PackedScene resources,
+shared textures, animation data and the v16 PCKs stay unchanged. The helper runs
+for battle actors and Pokédex/Summary previews. Explicit alpha blending, custom
+effect shaders and materials with disabled depth writing/testing are preserved.
+The GLES settings remain for clients using Compatibility. Changing the shipping
+renderer to GLES is inappropriate because of the previously observed native
+Adreno shader-link crash during moves.
+
+Focused verification:
+
+- SM-S938B / Adreno 830, Vulkan 1.3.284, Godot 4.6.2: the **actual helper**
+  embedded in `com.pokeaether.facemobile.slot_a`, independently of the game
+  client. Same original PCK hashes as below; no account or service access.
+- 24 source/fixed captures: both species, normal/shiny, `idle`,
+  `special_attack`, and `sleep`, sampled at 50%; native viewport, 4x MSAA.
+  All 12 fixed poses visually checked against the corresponding broken source.
+- `android_model_depth_check.gd`: renderer/platform guard, actor-private
+  materials, retained shared textures, cutoff/vertex-alpha settings, idempotence,
+  material overrides and untouched authored effects.
+- GPU `android_model_depth_render_check.gd`, Vulkan/Mobile on NVIDIA: reproduces
+  far triangles overpainting a near surface, then verifies corrected occlusion
+  and both texture-alpha and vertex-alpha holes, with MSAA disabled and at 4x.
+- Existing material surface-order, Android quality/performance, and Android 3D
+  entry-visibility checks.
+
+Retained evidence: `.tmp/android-model-rendering/verified-helper/` contains
+the phone log, 24 captures, normal/shiny contact sheets, frame samples and hashes.
+The probe source/APK are in `.tmp/android-model-rendering/`; it was stopped after
+capture. Camera bounds were measured on desktop to avoid Android native pose
+baking. The ordinary installed game client was not replaced or started.
+
+Remaining scope: a new ordinary Android APK is required to deliver this runtime
+fix. Re-downloading model packs does not apply it. This is a focused model smoke,
+not full-arena or lower-end GPU qualification. Alpha-prepass model surfaces now
+use their hard alpha cutoff on Mobile; authored blended effect materials retain
+their own rendering path. Other GPU families were not physically tested.
+
+## Earlier GLES3 fix (2026-10-21)
 
 Golem and Alakazam had overlapping facial and body surfaces on Android while
 rendering correctly on desktop. Reproduced with the same v16 PCKs in an isolated

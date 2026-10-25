@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix overlapping eyes, mouths and body surfaces on Android's shipping Vulkan/Mobile renderer, including Golem and Alakazam, while retaining their transparent cutouts.
+
 - Allow paid museum visitors to walk back through admission and leave; synchronize the current admission arrival marker.
 
 - Update Pewter Museum exhibit and foreground visuals from the revised artist map.
