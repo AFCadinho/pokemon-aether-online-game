@@ -5373,6 +5373,228 @@
 			},
 			"weatherProfile": "outdoor"
 		},
+		"kanto_safari_1": {
+			"areaType": "wilderness",
+			"defaultMode": "open",
+			"label": "Safari Zone 1",
+			"locationGroupId": "kanto_safari_zone",
+			"locationGroupLabel": "Safari Zone",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
+			"spawnPoints": {
+				"default_spawn": {
+					"facingDirection": "down",
+					"label": "Default Spawn",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "DefaultSpawn",
+					"tile": {
+						"x": 40,
+						"y": 53
+					}
+				},
+				"from_east": {
+					"facingDirection": "down",
+					"label": "East",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromEast",
+					"tile": {
+						"x": 77,
+						"y": 25
+					}
+				},
+				"from_gate": {
+					"facingDirection": "down",
+					"label": "Gate",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromGate",
+					"tile": {
+						"x": 40,
+						"y": 54
+					}
+				},
+				"from_north": {
+					"facingDirection": "down",
+					"label": "North",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromNorth",
+					"tile": {
+						"x": 33,
+						"y": 2
+					}
+				},
+				"from_west": {
+					"facingDirection": "down",
+					"label": "West",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromWest",
+					"tile": {
+						"x": 2,
+						"y": 25
+					}
+				}
+			},
+			"weatherProfile": "outdoor"
+		},
+		"kanto_safari_2": {
+			"areaType": "wilderness",
+			"defaultMode": "open",
+			"label": "Safari Zone 2",
+			"locationGroupId": "kanto_safari_zone",
+			"locationGroupLabel": "Safari Zone",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
+			"spawnPoints": {
+				"default_spawn": {
+					"facingDirection": "down",
+					"label": "Default Spawn",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "DefaultSpawn",
+					"tile": {
+						"x": 40,
+						"y": 53
+					}
+				},
+				"from_north": {
+					"facingDirection": "down",
+					"label": "North",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromNorth",
+					"tile": {
+						"x": 64,
+						"y": 2
+					}
+				},
+				"from_west_lower": {
+					"facingDirection": "down",
+					"label": "West Lower",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromWestLower",
+					"tile": {
+						"x": 2,
+						"y": 45
+					}
+				},
+				"from_west_upper": {
+					"facingDirection": "down",
+					"label": "West Upper",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromWestUpper",
+					"tile": {
+						"x": 2,
+						"y": 13
+					}
+				}
+			},
+			"weatherProfile": "outdoor"
+		},
+		"kanto_safari_3": {
+			"areaType": "wilderness",
+			"defaultMode": "open",
+			"label": "Safari Zone 3",
+			"locationGroupId": "kanto_safari_zone",
+			"locationGroupLabel": "Safari Zone",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_3.tscn",
+			"spawnPoints": {
+				"default_spawn": {
+					"facingDirection": "down",
+					"label": "Default Spawn",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "DefaultSpawn",
+					"tile": {
+						"x": 40,
+						"y": 53
+					}
+				},
+				"from_east": {
+					"facingDirection": "down",
+					"label": "East",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromEast",
+					"tile": {
+						"x": 77,
+						"y": 18
+					}
+				},
+				"from_south_east": {
+					"facingDirection": "down",
+					"label": "South East",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromSouthEast",
+					"tile": {
+						"x": 45,
+						"y": 57
+					}
+				},
+				"from_south_west": {
+					"facingDirection": "down",
+					"label": "South West",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromSouthWest",
+					"tile": {
+						"x": 15,
+						"y": 57
+					}
+				}
+			},
+			"weatherProfile": "outdoor"
+		},
+		"kanto_safari_4": {
+			"areaType": "wilderness",
+			"defaultMode": "open",
+			"label": "Safari Zone 4",
+			"locationGroupId": "kanto_safari_zone",
+			"locationGroupLabel": "Safari Zone",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_4.tscn",
+			"spawnPoints": {
+				"default_spawn": {
+					"facingDirection": "down",
+					"label": "Default Spawn",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "DefaultSpawn",
+					"tile": {
+						"x": 40,
+						"y": 53
+					}
+				},
+				"from_east": {
+					"facingDirection": "down",
+					"label": "East",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromEast",
+					"tile": {
+						"x": 77,
+						"y": 41
+					}
+				},
+				"from_north": {
+					"facingDirection": "down",
+					"label": "North",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromNorth",
+					"tile": {
+						"x": 59,
+						"y": 2
+					}
+				},
+				"from_south": {
+					"facingDirection": "down",
+					"label": "South",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromSouth",
+					"tile": {
+						"x": 32,
+						"y": 57
+					}
+				}
+			},
+			"weatherProfile": "outdoor"
+		},
 		"kanto_saffron_city": {
 			"areaType": "exterior",
 			"defaultMode": "open",
@@ -8589,6 +8811,20 @@
 			"destinationAreaId": "kanto_fuchsia_city",
 			"sourceMapId": "kanto_fuchsia_safari_zone_gate"
 		},
+		"kanto_fuchsia_safari_zone_gate__to_safari_1": {
+			"destination": {
+				"mapId": "kanto_safari_1",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
+				"position": {
+					"x": 1296.0,
+					"y": 1744.0
+				},
+				"spawnMarker": "FromGate"
+			},
+			"destinationAreaId": "kanto_safari_1",
+			"sourceMapId": "kanto_fuchsia_safari_zone_gate"
+		},
 		"kanto_lavender_town__to_house_1": {
 			"destination": {
 				"mapId": "kanto_lavender_town_house_1",
@@ -11665,6 +11901,188 @@
 			},
 			"destinationAreaId": "kanto_route_10",
 			"sourceMapId": "kanto_route_9"
+		},
+		"kanto_safari_1__to_fuchsia_gate": {
+			"destination": {
+				"mapId": "kanto_fuchsia_safari_zone_gate",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/transition_buildings/safari_zone_gate.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 272.0
+				},
+				"spawnMarker": "FromNorth"
+			},
+			"destinationAreaId": "kanto_fuchsia_safari_zone_gate",
+			"sourceMapId": "kanto_safari_1"
+		},
+		"kanto_safari_1__to_safari_2_east": {
+			"destination": {
+				"mapId": "kanto_safari_2",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
+				"position": {
+					"x": 80.0,
+					"y": 1456.0
+				},
+				"spawnMarker": "FromWestLower"
+			},
+			"destinationAreaId": "kanto_safari_2",
+			"sourceMapId": "kanto_safari_1"
+		},
+		"kanto_safari_1__to_safari_3_north": {
+			"destination": {
+				"mapId": "kanto_safari_3",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_3.tscn",
+				"position": {
+					"x": 1456.0,
+					"y": 1840.0
+				},
+				"spawnMarker": "FromSouthEast"
+			},
+			"destinationAreaId": "kanto_safari_3",
+			"sourceMapId": "kanto_safari_1"
+		},
+		"kanto_safari_1__to_safari_4_west": {
+			"destination": {
+				"mapId": "kanto_safari_4",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_4.tscn",
+				"position": {
+					"x": 2480.0,
+					"y": 1328.0
+				},
+				"spawnMarker": "FromEast"
+			},
+			"destinationAreaId": "kanto_safari_4",
+			"sourceMapId": "kanto_safari_1"
+		},
+		"kanto_safari_2__to_safari_1_westlower": {
+			"destination": {
+				"mapId": "kanto_safari_1",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
+				"position": {
+					"x": 2480.0,
+					"y": 816.0
+				},
+				"spawnMarker": "FromEast"
+			},
+			"destinationAreaId": "kanto_safari_1",
+			"sourceMapId": "kanto_safari_2"
+		},
+		"kanto_safari_2__to_safari_3_north": {
+			"destination": {
+				"mapId": "kanto_safari_3",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_3.tscn",
+				"position": {
+					"x": 2480.0,
+					"y": 592.0
+				},
+				"spawnMarker": "FromEast"
+			},
+			"destinationAreaId": "kanto_safari_3",
+			"sourceMapId": "kanto_safari_2"
+		},
+		"kanto_safari_2__to_safari_4_westupper": {
+			"destination": {
+				"mapId": "kanto_safari_4",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_4.tscn",
+				"position": {
+					"x": 1904.0,
+					"y": 80.0
+				},
+				"spawnMarker": "FromNorth"
+			},
+			"destinationAreaId": "kanto_safari_4",
+			"sourceMapId": "kanto_safari_2"
+		},
+		"kanto_safari_3__to_safari_1_southeast": {
+			"destination": {
+				"mapId": "kanto_safari_1",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
+				"position": {
+					"x": 1072.0,
+					"y": 80.0
+				},
+				"spawnMarker": "FromNorth"
+			},
+			"destinationAreaId": "kanto_safari_1",
+			"sourceMapId": "kanto_safari_3"
+		},
+		"kanto_safari_3__to_safari_2_east": {
+			"destination": {
+				"mapId": "kanto_safari_2",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
+				"position": {
+					"x": 2064.0,
+					"y": 80.0
+				},
+				"spawnMarker": "FromNorth"
+			},
+			"destinationAreaId": "kanto_safari_2",
+			"sourceMapId": "kanto_safari_3"
+		},
+		"kanto_safari_3__to_safari_4_southwest": {
+			"destination": {
+				"mapId": "kanto_safari_4",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_4.tscn",
+				"position": {
+					"x": 1040.0,
+					"y": 1840.0
+				},
+				"spawnMarker": "FromSouth"
+			},
+			"destinationAreaId": "kanto_safari_4",
+			"sourceMapId": "kanto_safari_3"
+		},
+		"kanto_safari_4__to_safari_1_east": {
+			"destination": {
+				"mapId": "kanto_safari_1",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
+				"position": {
+					"x": 80.0,
+					"y": 816.0
+				},
+				"spawnMarker": "FromWest"
+			},
+			"destinationAreaId": "kanto_safari_1",
+			"sourceMapId": "kanto_safari_4"
+		},
+		"kanto_safari_4__to_safari_2_north": {
+			"destination": {
+				"mapId": "kanto_safari_2",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
+				"position": {
+					"x": 80.0,
+					"y": 432.0
+				},
+				"spawnMarker": "FromWestUpper"
+			},
+			"destinationAreaId": "kanto_safari_2",
+			"sourceMapId": "kanto_safari_4"
+		},
+		"kanto_safari_4__to_safari_3_south": {
+			"destination": {
+				"mapId": "kanto_safari_3",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_3.tscn",
+				"position": {
+					"x": 496.0,
+					"y": 1840.0
+				},
+				"spawnMarker": "FromSouthWest"
+			},
+			"destinationAreaId": "kanto_safari_3",
+			"sourceMapId": "kanto_safari_4"
 		},
 		"kanto_saffron_city__to_route5_gate": {
 			"destination": {

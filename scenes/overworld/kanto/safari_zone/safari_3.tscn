@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="metadata"]
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/kanto_safari_3/kanto_safari_3.visual.tscn" id="visual"]
+
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="exit"]
+
+[sub_resource type="RectangleShape2D" id="horizontal"]
+size = Vector2(128, 32)
+
+[sub_resource type="RectangleShape2D" id="vertical"]
+size = Vector2(32, 128)
+
+[node name="Safari3" type="Node2D"]
+script = ExtResource("metadata")
+map_id = "kanto_safari_3"
+map_display_name = "Safari Zone 3"
+world_access_group_id = "kanto_safari_zone"
+world_access_group_label = "Safari Zone"
+world_access_area_type = "wilderness"
+region_id = "kanto"
+location_id = "kanto.safari_zone.3"
+location_name = "Safari Zone 3"
+
+[node name="Visuals" parent="." instance=ExtResource("visual")]
+
+[node name="trees up" parent="Visuals"]
+z_index = 2048
+
+[node name="Tiles" type="Node2D" parent="."]
+
+[node name="Collision" type="TileMapLayer" parent="Tiles"]
+visible = false
+
+[node name="TallGrass" type="TileMapLayer" parent="Tiles"]
+visible = false
+
+[node name="Water" type="TileMapLayer" parent="Tiles"]
+visible = false
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 10
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="DefaultSpawn" type="Marker2D" parent="Spawns"]
+position = Vector2(1296, 1712)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="FromSouthEast" type="Marker2D" parent="Spawns"]
+position = Vector2(1456, 1840)
+
+[node name="ToSouthEast" type="Area2D" parent="Exits"]
+position = Vector2(1456, 1904)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_1.tscn"
+target_spawn_name = "FromNorth"
+transition_id = "kanto_safari_3__to_safari_1_southeast"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToSouthEast"]
+shape = SubResource("horizontal")
+
+[node name="FromEast" type="Marker2D" parent="Spawns"]
+position = Vector2(2480, 592)
+
+[node name="ToEast" type="Area2D" parent="Exits"]
+position = Vector2(2544, 592)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_2.tscn"
+target_spawn_name = "FromNorth"
+transition_id = "kanto_safari_3__to_safari_2_east"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToEast"]
+shape = SubResource("vertical")
+
+[node name="FromSouthWest" type="Marker2D" parent="Spawns"]
+position = Vector2(496, 1840)
+
+[node name="ToSouthWest" type="Area2D" parent="Exits"]
+position = Vector2(496, 1904)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_4.tscn"
+target_spawn_name = "FromSouth"
+transition_id = "kanto_safari_3__to_safari_4_southwest"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToSouthWest"]
+shape = SubResource("horizontal")
+
+[connection signal="body_entered" from="Exits/ToSouthEast" to="Exits/ToSouthEast" method="_on_body_entered"]
+
+[connection signal="body_entered" from="Exits/ToEast" to="Exits/ToEast" method="_on_body_entered"]
+
+[connection signal="body_entered" from="Exits/ToSouthWest" to="Exits/ToSouthWest" method="_on_body_entered"]

@@ -28,6 +28,11 @@ const MISTY_MAP_SCENES := {
 	"kanto_route_25_bills_house": "res://scenes/overworld/kanto/routes/route25/bills_house.tscn",
 }
 const EXTENDED_MAP_SCENES := {
+	"kanto_safari_1": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
+	"kanto_safari_2": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
+	"kanto_safari_3": "res://scenes/overworld/kanto/safari_zone/safari_3.tscn",
+	"kanto_safari_4": "res://scenes/overworld/kanto/safari_zone/safari_4.tscn",
+
 	"kanto_route_18_mine": "res://scenes/overworld/kanto/caves/route_18_mine/route_18_mine.tscn",
 	"kanto_route_18": "res://scenes/overworld/kanto/routes/kanto_route_18.tscn",
 	"kanto_route_17_18_gate": "res://scenes/overworld/kanto/transition_buildings/route_17_18_gate.tscn",
