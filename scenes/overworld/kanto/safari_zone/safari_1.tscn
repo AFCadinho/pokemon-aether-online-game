@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="metadata"]
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/kanto_safari_1/kanto_safari_1.visual.tscn" id="visual"]
+
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="exit"]
+
+[sub_resource type="RectangleShape2D" id="horizontal"]
+size = Vector2(128, 32)
+
+[sub_resource type="RectangleShape2D" id="vertical"]
+size = Vector2(32, 128)
+
+[node name="Safari1" type="Node2D"]
+script = ExtResource("metadata")
+map_id = "kanto_safari_1"
+map_display_name = "Safari Zone 1"
+world_access_group_id = "kanto_safari_zone"
+world_access_group_label = "Safari Zone"
+world_access_area_type = "wilderness"
+region_id = "kanto"
+location_id = "kanto.safari_zone.1"
+location_name = "Safari Zone 1"
+
+[node name="Visuals" parent="." instance=ExtResource("visual")]
+
+[node name="trees up" parent="Visuals"]
+z_index = 2048
+
+[node name="Tiles" type="Node2D" parent="."]
+
+[node name="Collision" type="TileMapLayer" parent="Tiles"]
+visible = false
+
+[node name="TallGrass" type="TileMapLayer" parent="Tiles"]
+visible = false
+
+[node name="Water" type="TileMapLayer" parent="Tiles"]
+visible = false
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 10
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="DefaultSpawn" type="Marker2D" parent="Spawns"]
+position = Vector2(1296, 1712)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="FromEast" type="Marker2D" parent="Spawns"]
+position = Vector2(2480, 816)
+
+[node name="ToEast" type="Area2D" parent="Exits"]
+position = Vector2(2544, 816)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_2.tscn"
+target_spawn_name = "FromWestLower"
+transition_id = "kanto_safari_1__to_safari_2_east"
+transition_facing_direction = "right"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToEast"]
+shape = SubResource("vertical")
+
+[node name="FromNorth" type="Marker2D" parent="Spawns"]
+position = Vector2(1072, 80)
+
+[node name="ToNorth" type="Area2D" parent="Exits"]
+position = Vector2(1072, 16)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_3.tscn"
+target_spawn_name = "FromSouthEast"
+transition_id = "kanto_safari_1__to_safari_3_north"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToNorth"]
+shape = SubResource("horizontal")
+
+[node name="FromWest" type="Marker2D" parent="Spawns"]
+position = Vector2(80, 816)
+
+[node name="ToWest" type="Area2D" parent="Exits"]
+position = Vector2(16, 816)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_4.tscn"
+target_spawn_name = "FromEast"
+transition_id = "kanto_safari_1__to_safari_4_west"
+transition_facing_direction = "left"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToWest"]
+shape = SubResource("vertical")
+
+[node name="FromGate" type="Marker2D" parent="Spawns"]
+position = Vector2(1296, 1744)
+
+[node name="ToGate" type="Area2D" parent="Exits"]
+position = Vector2(1296, 1808)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/transition_buildings/safari_zone_gate.tscn"
+target_spawn_name = "FromNorth"
+transition_id = "kanto_safari_1__to_fuchsia_gate"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToGate"]
+shape = SubResource("horizontal")
+
+[connection signal="body_entered" from="Exits/ToEast" to="Exits/ToEast" method="_on_body_entered"]
+
+[connection signal="body_entered" from="Exits/ToNorth" to="Exits/ToNorth" method="_on_body_entered"]
+
+[connection signal="body_entered" from="Exits/ToWest" to="Exits/ToWest" method="_on_body_entered"]
+
+[connection signal="body_entered" from="Exits/ToGate" to="Exits/ToGate" method="_on_body_entered"]

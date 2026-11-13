@@ -18,17 +18,18 @@ display_name = "Safari Zone Attendant"
 guard_role = "transition_guard"
 guard_blocking_size = Vector2(160, 32)
 guard_blocking_anchor_path = NodePath("../../../SafariPassageAnchor")
-passage_closed = true
+passage_closed = false
 requires_party_pokemon = false
 blocked_dialogue_id = "area_closed_blocked"
 
 [node name="ToNorth" parent="Exits" index="0"]
-visible = false
-monitoring = false
-monitorable = false
+target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_1.tscn"
+target_spawn_name = "FromGate"
+transition_id = "kanto_fuchsia_safari_zone_gate__to_safari_1"
+transition_facing_direction = "up"
 
 [node name="CollisionShape2D" parent="Exits/ToNorth" index="0"]
-disabled = true
+disabled = false
 
 [node name="ToSouth" parent="Exits" index="1"]
 target_scene_path = "res://scenes/overworld/kanto/towns/fuchsia_city/fuchsia_city.tscn"
