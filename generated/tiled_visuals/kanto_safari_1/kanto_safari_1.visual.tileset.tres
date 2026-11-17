@@ -218,7 +218,6 @@ texture_region_size = Vector2i(32, 32)
 2:6/0 = 0
 3:6/0 = 0
 4:6/0 = 0
-5:6/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wxu7v"]
 texture = ExtResource("5_nhydj")
