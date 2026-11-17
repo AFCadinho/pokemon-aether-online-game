@@ -426,7 +426,7 @@ sources/0 = SubResource("TileSetAtlasSource_4e7s7")
 size = Vector2(32, 160)
 
 [sub_resource type="RectangleShape2D" id="horizontal"]
-size = Vector2(128, 32)
+size = Vector2(160, 32)
 
 [node name="Safari1" type="Node2D" unique_id=1582745081]
 script = ExtResource("metadata")
