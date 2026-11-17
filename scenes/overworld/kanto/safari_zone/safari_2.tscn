@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="metadata"]
+[ext_resource type="Script" path="res://scripts/world/kanto/safari_zone_map.gd" id="metadata"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/kanto_safari_2/kanto_safari_2.visual.tscn" id="visual"]
 
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="exit"]
@@ -51,7 +51,7 @@ y_sort_enabled = true
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="DefaultSpawn" type="Marker2D" parent="Spawns"]
-position = Vector2(1296, 1712)
+position = Vector2(80, 1456)
 
 [node name="Exits" type="Node2D" parent="."]
 

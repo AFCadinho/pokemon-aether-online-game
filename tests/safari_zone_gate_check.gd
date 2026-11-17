@@ -17,6 +17,11 @@ func _run() -> void:
         _check(loader.scene_for_map(map.map_id) == path, "browser map lookup")
         _check(map.get_node_or_null("Visuals") != null, "visual scene attached")
         if path.contains("/safari_zone/"):
+            var default_spawn: Marker2D = map.get_node("Spawns/DefaultSpawn")
+            var collision: TileMapLayer = map.get_node("Tiles/Collision")
+            _check(map.get_safe_restored_player_position(collision.global_position) == default_spawn.global_position, "legacy origin restores at the default spawn")
+            var saved_position := default_spawn.global_position + Vector2(32, 0)
+            _check(map.get_safe_restored_player_position(saved_position) == saved_position, "ordinary saved positions are preserved")
             var validator := preload("res://addons/tiled_tmx_importer/importer/tmx_atlas_layout_validator.gd").new()
             var tileset_path := "res://generated/tiled_visuals/%s/%s.visual.tileset.tres" % [map.map_id, map.map_id]
             _check(validator.validate(map.get_node("Visuals"), tileset_path).is_empty(), "compact atlas is valid")
