@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give tall grass in all four Safari Zone maps a dedicated visual layer for character depth sorting.
+
 - Recover Safari Zone players whose saved position was moved to the map origin.
 
 - Fix water checks and player position updates on maps with placeholder tile layers.
