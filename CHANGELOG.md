@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refresh Safari Zone 1 scenery from the latest Tiled map.
+
 - Give tall grass in all four Safari Zone maps a dedicated visual layer for character depth sorting.
 
 - Recover Safari Zone players whose saved position was moved to the map origin.
