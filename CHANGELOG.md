@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recover Safari Zone players whose saved position was moved to the map origin.
+
 - Fix water checks and player position updates on maps with placeholder tile layers.
 
 - Import the four Kanto Safari Zone visuals and connect their paths through the Fuchsia Safari gate.

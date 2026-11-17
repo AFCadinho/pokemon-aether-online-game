@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="metadata"]
+[ext_resource type="Script" path="res://scripts/world/kanto/safari_zone_map.gd" id="metadata"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/kanto_safari_1/kanto_safari_1.visual.tscn" id="visual"]
 
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="exit"]
