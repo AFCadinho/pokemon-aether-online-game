@@ -25,7 +25,7 @@ func _run() -> void:
             var validator := preload("res://addons/tiled_tmx_importer/importer/tmx_atlas_layout_validator.gd").new()
             var tileset_path := "res://generated/tiled_visuals/%s/%s.visual.tileset.tres" % [map.map_id, map.map_id]
             _check(validator.validate(map.get_node("Visuals"), tileset_path).is_empty(), "compact atlas is valid")
-            _check(map.get_node("Visuals/trees up").z_index > map.get_node("Entities").z_index, "tree crowns draw over players")
+            _check(map.get_node("Visuals/ObjectsTop").z_index > map.get_node("Entities").z_index, "tree crowns draw over players")
         if path.contains("safari_zone_gate"):
             _check(not map.get_node("Entities/NPCs/GateNPC").passage_closed, "Safari passage opens")
         for exit_node in map.get_node("Exits").get_children():

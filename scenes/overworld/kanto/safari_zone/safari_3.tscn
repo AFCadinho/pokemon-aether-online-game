@@ -24,9 +24,6 @@ location_name = "Safari Zone 3"
 
 [node name="Visuals" parent="." instance=ExtResource("visual")]
 
-[node name="trees up" parent="Visuals"]
-z_index = 2048
-
 [node name="Tiles" type="Node2D" parent="."]
 
 [node name="Collision" type="TileMapLayer" parent="Tiles"]
