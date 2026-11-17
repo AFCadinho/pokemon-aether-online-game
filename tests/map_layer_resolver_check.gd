@@ -70,6 +70,20 @@ func _check_direct_layer_priority() -> void:
 		MapLayerResolverScript.find_tilemap_layer(map_root, ["TallGrass"]) == nested_grass,
 		"Recursive resolver finds a nested TallGrass scene mask"
 	)
+	_check(
+		MapLayerResolverScript.find_tilemap_layer(map_root, ["Collision"], true) == null,
+		"Tile coordinate lookups skip layers without a TileSet"
+	)
+	nested_collision.tile_set = COLLISION_MARKER_TILESET
+	_check(
+		MapLayerResolverScript.find_tilemap_layer(map_root, ["Collision"], true) == nested_collision,
+		"A placeholder direct layer does not hide a usable nested layer"
+	)
+	direct_collision.tile_set = COLLISION_MARKER_TILESET
+	_check(
+		MapLayerResolverScript.find_tilemap_layer(map_root, ["Collision"], true) == direct_collision,
+		"A usable direct layer still takes priority"
+	)
 	map_root.free()
 
 

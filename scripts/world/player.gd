@@ -2692,25 +2692,7 @@ func can_move_to(check_position: Vector2) -> bool:
 		if is_blocked_by_character:
 			return false
 	
-	# check_position is een global/world pixelpositie.
-	# TileMapLayer.local_to_map() verwacht juist een lokale positie binnen die TileMapLayer.
-	# Daarom zetten we eerst world -> local om.
-	var local_position := collision_tilemap.to_local(check_position)
-
-	# Zet de lokale pixelpositie om naar een tile/grid coördinaat.
-	# Voorbeeld bij 32x32 tiles: lokale pixelpositie (64, 96) wordt ongeveer tile (2, 3).
-	var tile_position := collision_tilemap.local_to_map(local_position)
-
-	# Vraag tiledata op voor die tile.
-	# In deze setup betekent: geen tile_data = geen collision tile = vrij lopen.
-	# Wel tile_data = er ligt een collision tile = blokkeren.
-	var source_id: int = collision_tilemap.get_cell_source_id(tile_position)
-	if source_id != -1:
-		return false
-
-	var tile_data := collision_tilemap.get_cell_tile_data(tile_position)
-
-	return tile_data == null
+	return not _tilemap_has_tile_at(collision_tilemap, check_position)
 
 
 func _is_world_barrier_step_blocked(from_position: Vector2, to_position: Vector2) -> bool:
@@ -2768,7 +2750,7 @@ func _get_ledge_directions_for_tile(check_position: Vector2) -> Array[Vector2]:
 	)
 
 func _tilemap_has_tile_at(tilemap: TileMapLayer, check_position: Vector2) -> bool:
-	if tilemap == null:
+	if not is_instance_valid(tilemap) or tilemap.tile_set == null:
 		return false
 
 	var local_position: Vector2 = tilemap.to_local(check_position)
@@ -2911,7 +2893,7 @@ func _collect_tilemap_layers_by_name(node: Node, layer_names: Array[String], lay
 	
 func is_standing_on_tall_grass() -> bool:
 	_ensure_map_layers()
-	if grass_tilemap == null:
+	if not is_instance_valid(grass_tilemap) or grass_tilemap.tile_set == null:
 		return false
 		
 	var local_position := grass_tilemap.to_local(global_position)

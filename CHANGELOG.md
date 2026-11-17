@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix water checks and player position updates on maps with placeholder tile layers.
+
 - Import the four Kanto Safari Zone visuals and connect their paths through the Fuchsia Safari gate.
 
 - Fix overlapping eyes, mouths and body surfaces on Android's shipping Vulkan/Mobile renderer, including Golem and Alakazam, while retaining their transparent cutouts.
