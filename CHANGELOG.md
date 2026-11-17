@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Refresh Safari Zone 1 scenery from the latest Tiled map.
+- Refresh Safari Zone 1 ground details and scenery from the latest Tiled map.
 
 - Give tall grass in all four Safari Zone maps a dedicated visual layer for character depth sorting.
 
