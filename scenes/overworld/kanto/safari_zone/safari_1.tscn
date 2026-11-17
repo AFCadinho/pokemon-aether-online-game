@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://cju7pgi3qsoe5" path="res://assets/tilesets/fiver/tiles_env2_props32.png" id="4_wkc3e"]
 [ext_resource type="Texture2D" uid="uid://bn6mppkl5aj3u" path="res://assets/tilesets/fiver/tiles_env2_water32.png" id="5_31c36"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="7_wkc3e"]
+[ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="8_31c36"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="Script" uid="uid://b4mxhub6xfe7t" path="res://scripts/world/kanto/safari_zone_map.gd" id="metadata"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/kanto_safari_1/kanto_safari_1.visual.tscn" id="visual"]
@@ -575,6 +576,26 @@ transition_facing_direction = "down"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToGate" unique_id=1956029197]
 position = Vector2(-16, 16)
 shape = SubResource("horizontal")
+
+[node name="Nightlights" type="Node2D" parent="." unique_id=419614179]
+
+[node name="NightLight" parent="Nightlights" unique_id=2061863470 instance=ExtResource("8_31c36")]
+position = Vector2(848, 1104)
+
+[node name="NightLight2" parent="Nightlights" unique_id=1676446126 instance=ExtResource("8_31c36")]
+position = Vector2(1104, 1104)
+
+[node name="NightLight3" parent="Nightlights" unique_id=2145704725 instance=ExtResource("8_31c36")]
+position = Vector2(1808, 1360)
+
+[node name="NightLight4" parent="Nightlights" unique_id=254951127 instance=ExtResource("8_31c36")]
+position = Vector2(1168, 1744)
+
+[node name="NightLight5" parent="Nightlights" unique_id=860635943 instance=ExtResource("8_31c36")]
+position = Vector2(1392, 1744)
+
+[node name="NightLight6" parent="Nightlights" unique_id=1987904816 instance=ExtResource("8_31c36")]
+position = Vector2(1712, 1424)
 
 [connection signal="body_entered" from="Exits/ToEast" to="Exits/ToEast" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToNorth" to="Exits/ToNorth" method="_on_body_entered"]
