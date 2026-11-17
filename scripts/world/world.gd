@@ -3843,7 +3843,8 @@ func _get_position_reference_tilemap(map: Node) -> TileMapLayer:
 			"LedgeRight",
 			"StairUpLeft",
 			"StairUpRight",
-		]
+		],
+		true
 	)
 
 
