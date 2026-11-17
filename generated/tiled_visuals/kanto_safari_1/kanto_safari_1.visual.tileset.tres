@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://chpr7tulqnb4m"]
 
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_1/assets/kanto_safari_1.visual.tileset.compact_source_1_0.texture.res" id="1_ku3d0"]
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_1/assets/kanto_safari_1.visual.tileset.compact_source_1025_0.texture.res" id="2_x6epr"]
