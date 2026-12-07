@@ -19,7 +19,13 @@ func _init() -> void:
 		invalid.file = file
 		if LOADER.validate_module_manifest(JSON.stringify({"modules": {LOADER.MISTY_MODULE_NAME: invalid}}), LOADER.MISTY_MODULE_NAME).success:
 			failures += 1
-	if not LOADER.validate_module_manifest(JSON.stringify({"modules": {LOADER.MISTY_MODULE_NAME: valid}}), LOADER.MISTY_MODULE_NAME).success:
+	var manifest := {"modules": {LOADER.MISTY_MODULE_NAME: valid}}
+	var local_result := LOADER.validate_module_manifest(JSON.stringify(manifest), LOADER.MISTY_MODULE_NAME)
+	if not local_result.success or local_result.download_path != "/modules/maps.pck":
+		failures += 1
+	manifest["buildId"] = "a".repeat(40) + "-123-1"
+	var release_result := LOADER.validate_module_manifest(JSON.stringify(manifest), LOADER.MISTY_MODULE_NAME)
+	if not release_result.success or release_result.download_path != "/web/releases/%s/modules/maps.pck" % manifest.buildId:
 		failures += 1
 	if LOADER.module_for_scene("res://scenes/overworld/kanto/routes/kanto_route_5.tscn") != LOADER.EXTENDED_MODULE_NAME:
 		failures += 1

@@ -208,7 +208,7 @@ func _download_and_mount(module_name: String, required_scene: String) -> Diction
 	request.body_size_limit = 64 * 1024 * 1024
 	request.download_file = pack_path
 	add_child(request)
-	var start_error := request.request(origin + "/modules/" + file_name.uri_encode())
+	var start_error := request.request(origin + str(validated.download_path))
 	if start_error != OK:
 		request.queue_free()
 		return _failure("Could not start the map download. Please try again.")
@@ -269,4 +269,8 @@ static func validate_module_manifest(raw: String, module_name: String) -> Dictio
 	var hash := str(module.get("sha256", "")).to_lower()
 	if file_name.get_file() != file_name or not file_name.ends_with(".pck") or hash.length() != 64 or not hash.is_valid_hex_number(false) or str(module.get("version", "")).is_empty():
 		return {"success": false, "error": "The map module manifest is incomplete."}
-	return {"success": true, "module": module}
+	var download_path := "/modules/" + file_name.uri_encode()
+	var build_id := str(parsed.get("buildId", ""))
+	if not build_id.is_empty():
+		download_path = "/web/releases/" + build_id.uri_encode() + download_path
+	return {"success": true, "module": module, "download_path": download_path}

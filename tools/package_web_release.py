@@ -126,8 +126,10 @@ def main() -> None:
         relative_name = relative.as_posix()
         if relative_name in {"index.html", "build-receipt.json"} or source.suffix == ".log" or any(part.startswith(".") for part in relative.parts):
             continue
-        on_r2 = relative_name.startswith(("browser-audio/", "home-icons/", "login-media/", "mobile-assets/")) or (
-            source.name.startswith("index.") and source.name != "index.js"
+        on_r2 = (
+            relative_name.startswith(("browser-audio/", "home-icons/", "login-media/", "mobile-assets/"))
+            or (source.name.startswith("index.") and source.name != "index.js")
+            or (relative.parent == Path("modules") and relative.suffix == ".pck")
         )
         if on_r2:
             destination = r2_dir / relative
@@ -140,6 +142,11 @@ def main() -> None:
             destination = pages_dir / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, destination)
+
+    module_manifest_path = pages_dir / "modules/manifest.json"
+    module_manifest = json.loads(module_manifest_path.read_text(encoding="utf-8"))
+    module_manifest["buildId"] = args.build_id
+    module_manifest_path.write_text(json.dumps(module_manifest, indent=2) + "\n", encoding="utf-8")
 
     asset_origin = urlsplit(asset_base_url)
     allowed_asset_origin = f"{asset_origin.scheme}://{asset_origin.netloc}"
