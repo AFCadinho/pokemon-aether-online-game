@@ -17,7 +17,7 @@ func _run() -> void:
 	center(store)
 	await shot(0, "01-store-aether-band", store, "Example Gift Store: Aether Band, 1,000 Gems, once per account and untradeable.", "## Aether Band")
 	store.call("_select_product", "aether-power-band")
-	assert((store.get("payment_select") as OptionButton).is_item_disabled(1))
+	assert(not (store.get("payment_select") as OptionButton).is_visible_in_tree())
 	assert(str(store.call("_payment_currency")) == "gems")
 	await shot(0, "02-store-aether-power-band", store, "Example Gift Store: Aether Power Band, 1,000 Aether Gems, once per account and untradeable.", "## Aether Power Band")
 	clear()

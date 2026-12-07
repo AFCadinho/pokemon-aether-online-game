@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Hide the payment selector on Gem-only Gift Store items, including both Training Items.
+
 - Refresh the Pewter City visual with animated fountain water.
 
 - Aether Band and Aether Power Band can only be purchased with Aether Gems.

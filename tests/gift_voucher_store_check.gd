@@ -13,6 +13,7 @@ func _run() -> void:
 	localization_manager.set_locale("en")
 	var store := STORE_SCENE.instantiate() as DonatorStorePopup
 	root.add_child(store)
+	store.show()
 	await process_frame
 	store.purchase_requested.connect(func(item: String, colors: Dictionary, currency: String) -> void:
 		purchases.append({"itemId": item, "colors": colors, "currency": currency})
@@ -33,7 +34,8 @@ func _run() -> void:
 	store.payment_select.select(1)
 	store.call("_refresh_purchase_state")
 	_check(not store.purchase_button.disabled, "Voucher purchase works with zero Gems")
-	_check(store.voucher_notice_label.text.contains("all box contents"), "Binding includes box contents")
+	_check(store.voucher_notice_label.text == localization_manager.text("ui.store.payment.untradable"), "Credit checkout shows its binding notice")
+	_check(store.purchase_button.tooltip_text.contains("all box contents"), "Binding includes box contents")
 	_check(store.status_label.text.contains("150"), "Voucher checkout previews its remaining balance")
 	store.call("_on_purchase_pressed")
 	_check(purchases.is_empty(), "Voucher purchase requires its explicit confirmation")
@@ -55,9 +57,10 @@ func _run() -> void:
 	store.call("_select_product", "aether-blessing-voucher-3-days")
 	_check(not store.payment_select.is_item_disabled(1), "Blessing vouchers accept card credit")
 	store.call("_select_product", "aether-credit-voucher-100")
-	_check(store.payment_select.is_item_disabled(1), "Ineligible products disable voucher payment")
+	_check(not store.payment_select.is_visible_in_tree(), "Ineligible products hide payment selection")
 	_check(store.payment_select.selected == 0, "Ineligible products select Gems")
-	_check(store.voucher_notice_label.text.contains("Requires Aether Gems"), "Ineligible products explain voucher restriction")
+	_check(store.gem_payment_label.is_visible_in_tree() and store.gem_payment_label.text == localization_manager.text("ui.store.voucher.pay_gems"),
+		"Ineligible products show the Gem payment label")
 	var localized: Dictionary = item_localization.localize_item({
 		"id": "adinho-chroma-hair-bound", "canonicalItemId": "adinho-chroma-hair",
 		"category": "cosmetics", "shortDesc": "Tradeable cosmetic", "tradable": false,
