@@ -12,6 +12,8 @@
 [ext_resource type="SpriteFrames" uid="uid://fr00ocn78r1c" path="res://assets/npcs/classes/juggler_frames.tres" id="11_juggler"]
 [ext_resource type="SpriteFrames" uid="uid://dx3w37knpss5t" path="res://assets/npcs/classes/tamer_frames.tres" id="12_tamer"]
 [ext_resource type="SpriteFrames" uid="uid://dskqhxbgx8owl" path="res://assets/npcs/gym_leaders/koga_frames.tres" id="13_koga_frames"]
+[ext_resource type="PackedScene" uid="uid://cqj4cmsw38oxt" path="res://scenes/npcs/dialogue_npc.tscn" id="14_gym_guide"]
+[ext_resource type="SpriteFrames" uid="uid://bxh5nxs12bywr" path="res://assets/npcs/gym_guide_frames.tres" id="15_guide_frames"]
 [ext_resource type="Script" uid="uid://c8v4i4i7b8g1" path="res://scripts/world/invisible_wall_layer.gd" id="maze_walls"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ajjhy"]
@@ -171,6 +173,14 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities" unique_id=2076179873]
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=1881720729]
+
+[node name="GymGuide" parent="Entities/NPCs" instance=ExtResource("14_gym_guide")]
+position = Vector2(528, 944)
+npc_id = "kanto_fuchsia_city_gym_guide"
+display_name = "Fuchsia Gym Guide"
+facing_direction = Vector2(-1, 0)
+npc_sprite_frames = ExtResource("15_guide_frames")
+portrait_id = "showdown_trialguide"
 
 [node name="GymLeaderKoga" parent="Entities/NPCs" unique_id=2034582053 instance=ExtResource("9_leader")]
 position = Vector2(464, 528)
