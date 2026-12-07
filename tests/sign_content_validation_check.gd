@@ -127,10 +127,13 @@ func _check_placed_signs() -> void:
 			var sign_id := str(properties.get("sign_id", "")).strip_edges()
 			_check_true(sign_id != "", "%s has sign_id" % context)
 			_check_true(_is_snake_case_id(sign_id), "%s sign_id is valid snake_case: %s" % [context, sign_id])
-			_check_true(
-				SIGN_PORTRAIT_CATALOG_SCRIPT.has_portrait(sign_id),
-				"%s has a location preview portrait: %s" % [context, sign_id]
-			)
+			var portrait := SIGN_PORTRAIT_CATALOG_SCRIPT.get_portrait(sign_id)
+			_check_true(portrait != null, "%s has a location preview portrait: %s" % [context, sign_id])
+			if portrait != null:
+				_check_true(
+					maxi(portrait.get_width(), portrait.get_height()) <= 512,
+					"%s uses a compact location preview portrait: %s" % [context, sign_id]
+				)
 
 			var default_catalog: Dictionary = sign_catalogs.get("en", {})
 			var catalog_entry: Dictionary = default_catalog.get(sign_id, {})
