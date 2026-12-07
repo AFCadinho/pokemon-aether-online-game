@@ -5380,7 +5380,9 @@
 			"locationGroupId": "kanto_safari_zone",
 			"locationGroupLabel": "Safari Zone",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://3k222wbtvaph"
+			],
 			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
 			"spawnPoints": {
 				"default_spawn": {
@@ -5399,7 +5401,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromEast",
 					"tile": {
-						"x": 77,
+						"x": 78,
 						"y": 25
 					}
 				},
@@ -5410,7 +5412,7 @@
 					"spawnMarker": "FromGate",
 					"tile": {
 						"x": 40,
-						"y": 54
+						"y": 56
 					}
 				},
 				"from_north": {
@@ -5420,7 +5422,7 @@
 					"spawnMarker": "FromNorth",
 					"tile": {
 						"x": 33,
-						"y": 2
+						"y": 1
 					}
 				},
 				"from_west": {
@@ -5429,7 +5431,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromWest",
 					"tile": {
-						"x": 2,
+						"x": 1,
 						"y": 25
 					}
 				}
@@ -5443,7 +5445,9 @@
 			"locationGroupId": "kanto_safari_zone",
 			"locationGroupLabel": "Safari Zone",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://f0860ufscony"
+			],
 			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
 			"spawnPoints": {
 				"default_spawn": {
@@ -5452,18 +5456,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "DefaultSpawn",
 					"tile": {
-						"x": 40,
-						"y": 53
-					}
-				},
-				"from_north": {
-					"facingDirection": "down",
-					"label": "North",
-					"safeForStaffTeleport": true,
-					"spawnMarker": "FromNorth",
-					"tile": {
-						"x": 64,
-						"y": 2
+						"x": 1,
+						"y": 45
 					}
 				},
 				"from_west_lower": {
@@ -5472,7 +5466,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromWestLower",
 					"tile": {
-						"x": 2,
+						"x": 1,
 						"y": 45
 					}
 				},
@@ -5482,7 +5476,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromWestUpper",
 					"tile": {
-						"x": 2,
+						"x": 1,
 						"y": 13
 					}
 				}
@@ -5505,8 +5499,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "DefaultSpawn",
 					"tile": {
-						"x": 40,
-						"y": 53
+						"x": 45,
+						"y": 57
 					}
 				},
 				"from_east": {
@@ -5558,8 +5552,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "DefaultSpawn",
 					"tile": {
-						"x": 40,
-						"y": 53
+						"x": 77,
+						"y": 41
 					}
 				},
 				"from_east": {
@@ -8814,11 +8808,13 @@
 		"kanto_fuchsia_safari_zone_gate__to_safari_1": {
 			"destination": {
 				"mapId": "kanto_safari_1",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://3k222wbtvaph"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
 				"position": {
 					"x": 1296.0,
-					"y": 1744.0
+					"y": 1808.0
 				},
 				"spawnMarker": "FromGate"
 			},
@@ -11919,10 +11915,12 @@
 		"kanto_safari_1__to_safari_2_east": {
 			"destination": {
 				"mapId": "kanto_safari_2",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://f0860ufscony"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
 				"position": {
-					"x": 80.0,
+					"x": 48.0,
 					"y": 1456.0
 				},
 				"spawnMarker": "FromWestLower"
@@ -11961,10 +11959,12 @@
 		"kanto_safari_2__to_safari_1_westlower": {
 			"destination": {
 				"mapId": "kanto_safari_1",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://3k222wbtvaph"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
 				"position": {
-					"x": 2480.0,
+					"x": 2512.0,
 					"y": 816.0
 				},
 				"spawnMarker": "FromEast"
@@ -11972,7 +11972,7 @@
 			"destinationAreaId": "kanto_safari_1",
 			"sourceMapId": "kanto_safari_2"
 		},
-		"kanto_safari_2__to_safari_3_north": {
+		"kanto_safari_2__to_safari_3_westupper": {
 			"destination": {
 				"mapId": "kanto_safari_3",
 				"mapSceneAliases": [],
@@ -11986,28 +11986,16 @@
 			"destinationAreaId": "kanto_safari_3",
 			"sourceMapId": "kanto_safari_2"
 		},
-		"kanto_safari_2__to_safari_4_westupper": {
-			"destination": {
-				"mapId": "kanto_safari_4",
-				"mapSceneAliases": [],
-				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_4.tscn",
-				"position": {
-					"x": 1904.0,
-					"y": 80.0
-				},
-				"spawnMarker": "FromNorth"
-			},
-			"destinationAreaId": "kanto_safari_4",
-			"sourceMapId": "kanto_safari_2"
-		},
 		"kanto_safari_3__to_safari_1_southeast": {
 			"destination": {
 				"mapId": "kanto_safari_1",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://3k222wbtvaph"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
 				"position": {
 					"x": 1072.0,
-					"y": 80.0
+					"y": 48.0
 				},
 				"spawnMarker": "FromNorth"
 			},
@@ -12017,13 +12005,15 @@
 		"kanto_safari_3__to_safari_2_east": {
 			"destination": {
 				"mapId": "kanto_safari_2",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://f0860ufscony"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
 				"position": {
-					"x": 2064.0,
-					"y": 80.0
+					"x": 48.0,
+					"y": 432.0
 				},
-				"spawnMarker": "FromNorth"
+				"spawnMarker": "FromWestUpper"
 			},
 			"destinationAreaId": "kanto_safari_2",
 			"sourceMapId": "kanto_safari_3"
@@ -12045,10 +12035,12 @@
 		"kanto_safari_4__to_safari_1_east": {
 			"destination": {
 				"mapId": "kanto_safari_1",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://3k222wbtvaph"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
 				"position": {
-					"x": 80.0,
+					"x": 48.0,
 					"y": 816.0
 				},
 				"spawnMarker": "FromWest"
@@ -12059,10 +12051,12 @@
 		"kanto_safari_4__to_safari_2_north": {
 			"destination": {
 				"mapId": "kanto_safari_2",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://f0860ufscony"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
 				"position": {
-					"x": 80.0,
+					"x": 48.0,
 					"y": 432.0
 				},
 				"spawnMarker": "FromWestUpper"

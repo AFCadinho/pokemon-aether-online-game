@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Connect Safari Zone 2's upper west exit to Safari Zone 3 and fix the return route.
+
 - Refresh Safari Zone 2 scenery and ground details from the latest Tiled map.
 
 - Refresh Safari Zone 1 ground details and scenery from the latest Tiled map.

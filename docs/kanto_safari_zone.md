@@ -15,8 +15,8 @@ These scenes are not yet ready for a gameplay release until the owner completes 
 - Safari 1 east ↔ Safari 2 lower west.
 - Safari 1 north ↔ Safari 3 southeast.
 - Safari 1 west ↔ Safari 4 east.
-- Safari 2 north ↔ Safari 3 east.
-- Safari 2 upper west ↔ Safari 4 north.
+- Safari 2 upper west ↔ Safari 3 east.
+- Safari 4 north → Safari 2 upper west.
 - Safari 3 southwest ↔ Safari 4 south.
 
 The source files contain no connection markers or world placement. These are

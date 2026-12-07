@@ -73,9 +73,9 @@ position = Vector2(2480, 592)
 position = Vector2(2544, 592)
 script = ExtResource("exit")
 target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_2.tscn"
-target_spawn_name = "FromNorth"
+target_spawn_name = "FromWestUpper"
 transition_id = "kanto_safari_3__to_safari_2_east"
-transition_facing_direction = "down"
+transition_facing_direction = "right"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToEast"]
 shape = SubResource("vertical")
