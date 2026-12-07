@@ -11,6 +11,7 @@ const AETHER_CONFIRMATION_DIALOG_SCENE: PackedScene = preload("res://scenes/inte
 
 const Mounts := preload("res://scripts/services/mount_service.gd")
 
+const TRAINING_ITEM_IDS := ["aether-band", "aether-power-band"]
 const GEM_ICON: Texture2D = preload("res://assets/ui/donator_gem.svg")
 const STYLE_ICON: Texture2D = preload("res://assets/ui/store_style.svg")
 const PROFILE_ICON: Texture2D = preload("res://assets/ui/store_profile.svg")
@@ -1167,6 +1168,7 @@ var currency_info_button: Button
 var currency_info_dialog: AetherConfirmationDialog
 var voucher_eligible_items: Dictionary = {}
 var payment_select: OptionButton
+var gem_payment_label: Label
 var voucher_notice_label: Label
 var voucher_confirm_dialog: AetherConfirmationDialog
 var pending_voucher_purchase: Dictionary = {}
@@ -1391,7 +1393,7 @@ func apply_store_state(wallet: Dictionary, store: Dictionary) -> void:
 				continue
 			var offer := item_value as Dictionary
 			var item_id := str(offer.get("itemId", "")).strip_edges()
-			voucher_eligible_items[item_id] = bool(offer.get("voucherEligible", false))
+			voucher_eligible_items[item_id] = item_id not in TRAINING_ITEM_IDS and bool(offer.get("voucherEligible", false))
 			authoritative_owned_items[item_id] = bool(offer.get("accountUnique", false)) and bool(offer.get("owned", false))
 			authoritative_bound_items[item_id] = bool(offer.get("accountBound", false))
 			var costs_value: Variant = offer.get("costs", [])
@@ -1461,7 +1463,7 @@ func set_purchase_in_progress(active: bool) -> void:
 
 func show_purchase_success(item_name: String, currency: String = "gems") -> void:
 	purchase_in_progress = false
-	if selected_item_id in ["aether-band", "aether-power-band"]:
+	if selected_item_id in TRAINING_ITEM_IDS:
 		authoritative_owned_items[selected_item_id] = true
 	if status_label != null:
 		status_label.text = _t("ui.store.voucher.success" if currency == "gift_voucher" else "ui.store.status.added", {
@@ -2443,6 +2445,11 @@ func _create_character_preview_panel() -> Control:
 	payment_popup.add_theme_color_override("font_color", UI_TEXT)
 	payment_select.item_selected.connect(func(_index: int) -> void: _refresh_purchase_state())
 	payment_layout.add_child(payment_select)
+	gem_payment_label = Label.new()
+	gem_payment_label.name = "GemPaymentLabel"
+	gem_payment_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_set_localized_property(gem_payment_label, "text", "ui.store.voucher.pay_gems")
+	payment_layout.add_child(gem_payment_label)
 	voucher_notice_label = Label.new()
 	voucher_notice_label.name = "VoucherBindingNotice"
 	voucher_notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -3612,14 +3619,18 @@ func _refresh_purchase_state(update_status: bool = true) -> void:
 	if purchase_button == null:
 		return
 	var eligible := bool(voucher_eligible_items.get(selected_item_id, false))
+	var shows_checkout := not selected_item_id.is_empty() and selected_item_id != "patreon-supporter-preview"
 	if payment_select != null:
+		payment_select.visible = shows_checkout and eligible
 		payment_select.disabled = purchase_in_progress or store_catalog_loading or not store_catalog_loaded
 		payment_select.set_item_disabled(1, not eligible)
 		if not eligible:
 			payment_select.select(0)
-		payment_select.visible = not selected_item_id.is_empty() and selected_item_id != "patreon-supporter-preview"
+			payment_select.get_popup().hide()
+	if gem_payment_label != null:
+		gem_payment_label.visible = shows_checkout and not eligible
 	if voucher_notice_label != null:
-		voucher_notice_label.visible = payment_select.visible
+		voucher_notice_label.visible = shows_checkout
 		var using_card := _payment_currency() == "gift_voucher" or bool(authoritative_bound_items.get(selected_item_id, false))
 		voucher_notice_label.text = _t(
 			"ui.store.payment.untradable" if using_card else "ui.store.payment.tradable"
