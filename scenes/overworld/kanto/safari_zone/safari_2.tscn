@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="3_voc11"]
 [ext_resource type="Texture2D" uid="uid://bn6mppkl5aj3u" path="res://assets/tilesets/fiver/tiles_env2_water32.png" id="4_7o83r"]
 [ext_resource type="Texture2D" uid="uid://cju7pgi3qsoe5" path="res://assets/tilesets/fiver/tiles_env2_props32.png" id="5_7m73u"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="7_7o83r"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="Script" uid="uid://b4mxhub6xfe7t" path="res://scripts/world/kanto/safari_zone_map.gd" id="metadata"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/kanto_safari_2/kanto_safari_2.visual.tscn" id="visual"]
@@ -422,10 +423,7 @@ tile_size = Vector2i(32, 32)
 sources/0 = SubResource("TileSetAtlasSource_md2gg")
 
 [sub_resource type="RectangleShape2D" id="vertical"]
-size = Vector2(32, 128)
-
-[sub_resource type="RectangleShape2D" id="horizontal"]
-size = Vector2(128, 32)
+size = Vector2(32, 192)
 
 [node name="Safari2" type="Node2D" unique_id=464005326]
 script = ExtResource("metadata")
@@ -495,16 +493,13 @@ y_sort_enabled = true
 [node name="Spawns" type="Node2D" parent="." unique_id=1472134854]
 
 [node name="DefaultSpawn" type="Marker2D" parent="Spawns" unique_id=1385323306]
-position = Vector2(80, 1456)
+position = Vector2(48, 1456)
 
 [node name="FromWestLower" type="Marker2D" parent="Spawns" unique_id=1789573076]
-position = Vector2(80, 1456)
-
-[node name="FromNorth" type="Marker2D" parent="Spawns" unique_id=945539588]
-position = Vector2(2064, 80)
+position = Vector2(48, 1456)
 
 [node name="FromWestUpper" type="Marker2D" parent="Spawns" unique_id=105363662]
-position = Vector2(80, 432)
+position = Vector2(48, 432)
 
 [node name="Exits" type="Node2D" parent="." unique_id=1469877363]
 
@@ -517,18 +512,13 @@ transition_id = "kanto_safari_2__to_safari_1_westlower"
 transition_facing_direction = "left"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToWestLower" unique_id=422180950]
+position = Vector2(-16, 0)
 shape = SubResource("vertical")
 
-[node name="ToNorth" type="Area2D" parent="Exits" unique_id=2008978851]
-position = Vector2(2064, 16)
-script = ExtResource("exit")
-target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_3.tscn"
-target_spawn_name = "FromEast"
-transition_id = "kanto_safari_2__to_safari_3_north"
-transition_facing_direction = "left"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToNorth" unique_id=2031052329]
-shape = SubResource("horizontal")
+[node name="RouteTransitionHint" parent="Exits/ToWestLower" unique_id=1822121073 instance=ExtResource("7_7o83r")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 5)
+flow_direction = "left"
 
 [node name="ToWestUpper" type="Area2D" parent="Exits" unique_id=1832158319]
 position = Vector2(16, 432)
@@ -539,8 +529,13 @@ transition_id = "kanto_safari_2__to_safari_4_westupper"
 transition_facing_direction = "down"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToWestUpper" unique_id=1357250883]
+position = Vector2(-16, 0)
 shape = SubResource("vertical")
 
+[node name="RouteTransitionHint" parent="Exits/ToWestUpper" unique_id=2074269214 instance=ExtResource("7_7o83r")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 5)
+flow_direction = "left"
+
 [connection signal="body_entered" from="Exits/ToWestLower" to="Exits/ToWestLower" method="_on_body_entered"]
-[connection signal="body_entered" from="Exits/ToNorth" to="Exits/ToNorth" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToWestUpper" to="Exits/ToWestUpper" method="_on_body_entered"]
