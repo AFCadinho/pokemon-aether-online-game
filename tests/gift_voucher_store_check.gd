@@ -22,6 +22,8 @@ func _run() -> void:
 		{"itemId": "adinho-chroma-hair", "voucherEligible": true, "costs": [{"currency": "gems", "amount": 100}]},
 		{"itemId": "surf-charm", "voucherEligible": true, "costs": [{"currency": "gems", "amount": 350}]},
 		{"itemId": "aether-blessing-voucher-3-days", "voucherEligible": true, "costs": [{"currency": "gems", "amount": 75}]},
+		{"itemId": "name-change-ticket", "voucherEligible": true, "costs": [{"currency": "gems", "amount": 250}]},
+		{"itemId": "gender-chance-ticket", "voucherEligible": true, "costs": [{"currency": "gems", "amount": 100}]},
 		{"itemId": "aether-credit-voucher-100", "voucherEligible": false, "costs": [{"currency": "gems", "amount": 100}]},
 		{"itemId": "aether-credit-voucher-250", "voucherEligible": false, "costs": [{"currency": "gems", "amount": 250}]},
 		{"itemId": "aether-credit-voucher-500", "voucherEligible": false, "costs": [{"currency": "gems", "amount": 500}]},
@@ -52,8 +54,6 @@ func _run() -> void:
 	_check(store.purchase_button.disabled, "Insufficient voucher credit blocks purchase")
 	store.set_voucher_balance(150)
 	store.set_gem_balance(1000)
-	store.call("_select_product", "surf-charm")
-	_check(not store.payment_select.is_item_disabled(1), "Personal charms accept card credit")
 	store.call("_select_product", "aether-blessing-voucher-3-days")
 	_check(not store.payment_select.is_item_disabled(1), "Blessing vouchers accept card credit")
 	store.call("_select_product", "aether-credit-voucher-100")
@@ -61,6 +61,24 @@ func _run() -> void:
 	_check(store.payment_select.selected == 0, "Ineligible products select Gems")
 	_check(store.gem_payment_label.is_visible_in_tree() and store.gem_payment_label.text == localization_manager.text("ui.store.voucher.pay_gems"),
 		"Ineligible products show the Gem payment label")
+	var gem_prices := {"name-change-ticket": 250, "gender-chance-ticket": 100, "surf-charm": 350}
+	for item_id: String in gem_prices:
+		store.call("_select_product", "aether-blessing-voucher-3-days")
+		store.payment_select.select(1)
+		store.call("_refresh_purchase_state")
+		store.call("_select_product", item_id)
+		_check(not store.payment_select.is_visible_in_tree() and store.gem_payment_label.is_visible_in_tree(),
+			item_id + " shows only Gems even with stale catalog data")
+		var price: int = store.call("_gem_price", item_id)
+		_check(price == gem_prices[item_id], item_id + " uses its existing Gem price")
+		store.set_voucher_balance(price)
+		store.set_gem_balance(price - 1)
+		_check(store.purchase_button.disabled, item_id + " cannot use credit to cover a Gem shortfall")
+		store.set_gem_balance(price)
+		store.call("_on_purchase_pressed")
+		_check(purchases.back().itemId == item_id and purchases.back().currency == "gems",
+			item_id + " checkout submits a Gem purchase")
+		store.set_purchase_in_progress(false)
 	var localized: Dictionary = item_localization.localize_item({
 		"id": "adinho-chroma-hair-bound", "canonicalItemId": "adinho-chroma-hair",
 		"category": "cosmetics", "shortDesc": "Tradeable cosmetic", "tradable": false,

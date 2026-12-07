@@ -12,6 +12,7 @@ const AETHER_CONFIRMATION_DIALOG_SCENE: PackedScene = preload("res://scenes/inte
 const Mounts := preload("res://scripts/services/mount_service.gd")
 
 const TRAINING_ITEM_IDS := ["aether-band", "aether-power-band"]
+const GEMS_ONLY_CATEGORIES := ["held-items", "services", "charms"]
 const GEM_ICON: Texture2D = preload("res://assets/ui/donator_gem.svg")
 const STYLE_ICON: Texture2D = preload("res://assets/ui/store_style.svg")
 const PROFILE_ICON: Texture2D = preload("res://assets/ui/store_profile.svg")
@@ -1393,7 +1394,10 @@ func apply_store_state(wallet: Dictionary, store: Dictionary) -> void:
 				continue
 			var offer := item_value as Dictionary
 			var item_id := str(offer.get("itemId", "")).strip_edges()
-			voucher_eligible_items[item_id] = item_id not in TRAINING_ITEM_IDS and bool(offer.get("voucherEligible", false))
+			var categories: Array = _catalog_item(item_id).get("categories", [])
+			voucher_eligible_items[item_id] = bool(offer.get("voucherEligible", false)) and not categories.any(
+				func(category: String) -> bool: return category in GEMS_ONLY_CATEGORIES
+			)
 			authoritative_owned_items[item_id] = bool(offer.get("accountUnique", false)) and bool(offer.get("owned", false))
 			authoritative_bound_items[item_id] = bool(offer.get("accountBound", false))
 			var costs_value: Variant = offer.get("costs", [])
