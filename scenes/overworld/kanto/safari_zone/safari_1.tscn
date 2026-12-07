@@ -5,14 +5,14 @@
 [ext_resource type="Texture2D" uid="uid://bn6mppkl5aj3u" path="res://assets/tilesets/fiver/tiles_env2_water32.png" id="5_31c36"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="7_wkc3e"]
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="8_31c36"]
+[ext_resource type="PackedScene" uid="uid://b6sun8ubp3uia" path="res://scenes/world/interactables/large_sign_interactable.tscn" id="13_oq3sj"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="Script" uid="uid://b4mxhub6xfe7t" path="res://scripts/world/kanto/safari_zone_map.gd" id="metadata"]
+[ext_resource type="SpriteFrames" uid="uid://cg046cju3kis8" path="res://assets/npcs/classes/ace_trainer_f_frames.tres" id="safari_ace_trainer_f"]
+[ext_resource type="PackedScene" uid="uid://cqj4cmsw38oxt" path="res://scenes/npcs/dialogue_npc.tscn" id="safari_dialogue"]
+[ext_resource type="SpriteFrames" uid="uid://dew17ac2tan52" path="res://assets/npcs/classes/gentleman_frames.tres" id="safari_gentleman"]
+[ext_resource type="PackedScene" uid="uid://bdi2qbau6f5eo" path="res://scenes/npcs/overworld_pokemon.tscn" id="safari_pokemon"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/kanto_safari_1/kanto_safari_1.visual.tscn" id="visual"]
-
-[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="safari_dialogue"]
-[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="safari_pokemon"]
-[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_f_frames.tres" id="safari_ace_trainer_f"]
-[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/gentleman_frames.tres" id="safari_gentleman"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mb3x8"]
 texture = ExtResource("3_upv55")
@@ -437,9 +437,6 @@ size = Vector2(160, 32)
 [node name="Safari1" type="Node2D" unique_id=1582745081]
 script = ExtResource("metadata")
 map_id = "kanto_safari_1"
-encounter_area_id = "kanto_safari_1"
-grass_encounter_chance = 0.21
-surf_encounter_chance = 0.1
 map_display_name = "Safari Zone 1"
 world_access_group_id = "kanto_safari_zone"
 world_access_group_label = "Safari Zone"
@@ -447,6 +444,9 @@ world_access_area_type = "wilderness"
 location_id = "kanto.safari_zone.1"
 location_name = "Safari Zone 1"
 region_id = "kanto"
+encounter_area_id = "kanto_safari_1"
+grass_encounter_chance = 0.21
+surf_encounter_chance = 0.1
 
 [node name="Visuals" parent="." unique_id=489474293 instance=ExtResource("visual")]
 
@@ -503,8 +503,8 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=1173437317]
 
-[node name="RangerInez" parent="Entities/NPCs" instance=ExtResource("safari_dialogue")]
-position = Vector2(1392, 1584)
+[node name="RangerInez" parent="Entities/NPCs" unique_id=2061801832 instance=ExtResource("safari_dialogue")]
+position = Vector2(1360, 1456)
 npc_id = "kanto_safari_1_ranger_inez"
 npc_definition_id = "trainer_class_ace_trainer_f"
 dialogue_id = "kanto_safari_1_ranger_inez_default"
@@ -512,7 +512,7 @@ display_name = "Ranger Inez"
 facing_direction = Vector2(-1, 0)
 npc_sprite_frames = ExtResource("safari_ace_trainer_f")
 
-[node name="PondWatcherBram" parent="Entities/NPCs" instance=ExtResource("safari_dialogue")]
+[node name="PondWatcherBram" parent="Entities/NPCs" unique_id=186219896 instance=ExtResource("safari_dialogue")]
 position = Vector2(2000, 752)
 npc_id = "kanto_safari_1_pond_watcher_bram"
 npc_definition_id = "trainer_class_gentleman"
@@ -523,9 +523,9 @@ npc_sprite_frames = ExtResource("safari_gentleman")
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=1399867200]
 
-[node name="Pokemon" type="Node2D" parent="Entities"]
+[node name="Pokemon" type="Node2D" parent="Entities" unique_id=194128861]
 
-[node name="Venonat" parent="Entities/Pokemon" instance=ExtResource("safari_pokemon")]
+[node name="Venonat" parent="Entities/Pokemon" unique_id=105515887 instance=ExtResource("safari_pokemon")]
 position = Vector2(1104, 496)
 overworld_pokemon_id = "kanto_safari_1_venonat_1"
 species_id = "venonat"
@@ -539,7 +539,7 @@ movement_wait_seconds = 3.2
 movement_speed_pixels = 30.0
 movement_wait_jitter_seconds = 1.0
 
-[node name="Exeggcute" parent="Entities/Pokemon" instance=ExtResource("safari_pokemon")]
+[node name="Exeggcute" parent="Entities/Pokemon" unique_id=114320783 instance=ExtResource("safari_pokemon")]
 position = Vector2(1552, 1168)
 overworld_pokemon_id = "kanto_safari_1_exeggcute_1"
 species_id = "exeggcute"
@@ -553,14 +553,13 @@ movement_wait_seconds = 3.2
 movement_speed_pixels = 30.0
 movement_wait_jitter_seconds = 1.0
 
-[node name="Rhyhorn" parent="Entities/Pokemon" instance=ExtResource("safari_pokemon")]
+[node name="Rhyhorn" parent="Entities/Pokemon" unique_id=1040706019 instance=ExtResource("safari_pokemon")]
 position = Vector2(1904, 1200)
 overworld_pokemon_id = "kanto_safari_1_rhyhorn_1"
 species_id = "rhyhorn"
 level = 25
 dialogue_id = "kanto_safari_1_rhyhorn_cry"
 display_name = "Rhyhorn"
-facing_direction = Vector2(0, 1)
 movement_behavior = "pace_horizontal"
 movement_tiles = 1
 movement_wait_seconds = 3.2
@@ -667,6 +666,11 @@ position = Vector2(1392, 1744)
 
 [node name="NightLight6" parent="Nightlights" unique_id=1987904816 instance=ExtResource("8_31c36")]
 position = Vector2(1712, 1424)
+
+[node name="Signs" type="Node2D" parent="." unique_id=395260556]
+
+[node name="Safari1Sign" parent="Signs" unique_id=1017708954 instance=ExtResource("13_oq3sj")]
+position = Vector2(1408, 1584)
 
 [connection signal="body_entered" from="Exits/ToEast" to="Exits/ToEast" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToNorth" to="Exits/ToNorth" method="_on_body_entered"]
