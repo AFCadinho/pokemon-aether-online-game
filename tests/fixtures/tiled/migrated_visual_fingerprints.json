@@ -112,11 +112,11 @@
     "usedTiles": 325.0
   },
   "pewter_city": {
-    "baseRGBABytes": 6193152.0,
-    "cells": 6862.0,
-    "fingerprint": "3442fb9ae5dc6252bcdce6d817bc0d22972925c52fe80640be5620fe798a09a2",
+    "baseRGBABytes": 8589312.0,
+    "cells": 6878.0,
+    "fingerprint": "124c451ae25ecd42090de4dc698e652082dff7f765ac0d3817c62f1a96993de4",
     "layers": 6.0,
-    "usedTiles": 726.0
+    "usedTiles": 742.0
   },
   "pewter_gym": {
     "baseRGBABytes": 663552.0,

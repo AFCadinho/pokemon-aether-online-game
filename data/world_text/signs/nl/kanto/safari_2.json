@@ -1,0 +1,15 @@
+{
+  "regionId": "kanto",
+  "signs": [
+    {
+      "id": "kanto_safari_2_sign",
+      "type": "road",
+      "title": "Safari Zone 2",
+      "lines": [
+        "Rond de vijver lopen Paras en Doduo door het hoge gras. Kijk tijdens het surfen uit naar Totodile.",
+        "Via het zuidwestelijke pad ga je terug naar Zone 1. Het noordwestelijke pad leidt naar Zone 3."
+      ]
+    }
+  ],
+  "mapId": "kanto_safari_2"
+}

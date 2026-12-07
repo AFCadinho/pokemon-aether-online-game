@@ -184,7 +184,8 @@
       "needsReview": false,
       "hitSize": 60,
       "locationGroupIds": [
-        "kanto_fuchsia_city"
+        "kanto_fuchsia_city",
+        "kanto_safari_zone"
       ]
     },
     "kanto_cerulean_city": {

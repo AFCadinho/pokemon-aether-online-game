@@ -1,6 +1,8 @@
 extends SceneTree
 
 const OVERWORLD_SCENE_MAP_IDS: Dictionary = {
+	"res://scenes/overworld/kanto/safari_zone/safari_1.tscn": "kanto_safari_1",
+	"res://scenes/overworld/kanto/safari_zone/safari_2.tscn": "kanto_safari_2",
 	"res://scenes/overworld/kanto/routes/kanto_route_19.tscn": "kanto_route_19",
 	"res://scenes/overworld/kanto/towns/fuchsia_city/fuchsia_city.tscn": "kanto_fuchsia_city",
 	"res://scenes/overworld/kanto/towns/celadon_city/celadon_city.tscn": "kanto_celadon_city",
