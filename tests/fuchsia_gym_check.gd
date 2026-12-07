@@ -35,7 +35,9 @@ func _run() -> void:
 		"JugglerShawn": [Vector2(304, 528), "kanto_fuchsia_city_gym_juggler_shawn", 1],
 		"TamerEdgar": [Vector2(656, 368), "kanto_fuchsia_city_gym_tamer_edgar", 1],
 	}
-	_check(gym_npcs.get_child_count() == actor_expectations.size(), "Fuchsia Gym has the four source trainers and Koga")
+	_check(gym_npcs.get_child_count() == actor_expectations.size() + 1, "Fuchsia Gym has four trainers, Koga and a guide")
+	var guide := gym_npcs.get_node_or_null("GymGuide") as DialogueNPC
+	_check(guide != null and guide.npc_id == "kanto_fuchsia_city_gym_guide", "Fuchsia Gym Guide resolves to its dialogue NPC")
 	for actor_name in actor_expectations:
 		var actor: Node = gym_npcs.get_node_or_null(actor_name)
 		var expected: Array = actor_expectations[actor_name]

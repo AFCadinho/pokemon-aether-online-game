@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Gym Guide near the Fuchsia Gym entrance with advice on Koga and the invisible maze.
+
 - Add illustrated, localized trail signs to Safari Zones 1 and 2.
 
 - Light the lanterns and rest-house windows in all four Safari Zones at night.
