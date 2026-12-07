@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refresh Safari Zone 4 scenery and import its animated water and flowers.
+
 - Refresh Safari Zone 3 scenery and import its animated water and flowers.
 
 - Connect Safari Zone 2's upper west exit to Safari Zone 3 and fix the return route.
