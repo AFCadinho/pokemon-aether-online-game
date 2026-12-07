@@ -610,9 +610,7 @@ z_as_relative = false
 tile_footprint = Vector2i(1, 5)
 flow_direction = "left"
 
-[node name="Signs" type="Node2D" parent="." unique_id=563681749]
-
-[node name="Safari2Sign" parent="Signs" unique_id=1485923432 instance=ExtResource("12_d6xjy")]
+[node name="Safari2Sign" parent="Entities/Interactables" unique_id=1485923432 instance=ExtResource("12_d6xjy")]
 position = Vector2(352, 1424)
 sign_id = "kanto_safari_2_sign"
 sign_type = "road"

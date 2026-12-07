@@ -668,9 +668,7 @@ position = Vector2(1392, 1744)
 [node name="NightLight6" parent="NightLights" unique_id=1987904816 instance=ExtResource("8_31c36")]
 position = Vector2(1712, 1424)
 
-[node name="Signs" type="Node2D" parent="." unique_id=395260556]
-
-[node name="Safari1Sign" parent="Signs" unique_id=1017708954 instance=ExtResource("13_oq3sj")]
+[node name="Safari1Sign" parent="Entities/Interactables" unique_id=1017708954 instance=ExtResource("13_oq3sj")]
 position = Vector2(1408, 1584)
 sign_id = "kanto_safari_1_sign"
 sign_type = "road"
