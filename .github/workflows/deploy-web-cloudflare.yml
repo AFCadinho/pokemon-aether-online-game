@@ -380,6 +380,8 @@ jobs:
           done
           curl --retry 6 --retry-all-errors --retry-delay 2 -fsSI \
             "${WEB_URL}/web/releases/${WEB_BUILD_ID}/index.wasm" | grep -Eiq '^content-type: application/wasm'
+          curl --retry 6 --retry-all-errors --retry-delay 2 -fsSI \
+            "${WEB_URL}/web/releases/${WEB_BUILD_ID}/modules/kanto-extended-maps.pck" --output /dev/null
           curl --retry 6 --retry-all-errors --retry-delay 2 -fsS \
             "${WEB_URL}/pokemon-assets/battle/${POKEMON_FRONT_ASSET_VERSION}/pikachu/animation.json" \
             | python3 -c 'import json,sys; value=json.load(sys.stdin); assert value.get("frames")'

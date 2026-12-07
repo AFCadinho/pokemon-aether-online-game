@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Download optional browser map packs from versioned R2 storage when entering areas that need them.
+
 - Use compact imports for location illustrations in sign dialogues and the Town Map to reduce the browser download.
 
 - Trainer Services tickets and Charms can only be purchased with Aether Gems.

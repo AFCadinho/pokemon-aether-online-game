@@ -168,6 +168,8 @@ class PackageWebReleaseTests(unittest.TestCase):
                 path = export / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(body)
+            with (export / 'modules/kanto-extended-maps.pck').open('r+b') as pack:
+                pack.truncate(26 * 1024 * 1024)
             command = [
                 'python3', str(ROOT / 'tools/package_web_release.py'),
                 '--build-id', 'build-123', '--release-version', '0.4.0',
@@ -207,11 +209,17 @@ class PackageWebReleaseTests(unittest.TestCase):
             self.assertFalse((r2 / 'login-media/.source-sha256').exists())
             self.assertTrue((pages / 'pokeaether-logo.webp').is_file())
             self.assertTrue((pages / 'pokeaether-world-preview.webp').is_file())
-            self.assertTrue((pages / 'modules/aether-clash-maps.pck').is_file())
-            self.assertTrue((pages / 'modules/kanto-through-misty-maps.pck').is_file())
+            module_manifest = json.loads((pages / 'modules/manifest.json').read_text(encoding='utf-8'))
+            self.assertEqual(module_manifest['buildId'], 'build-123')
+            self.assertEqual(list((pages / 'modules').iterdir()), [pages / 'modules/manifest.json'])
             self.assertFalse((pages / 'modules/export.log').exists())
             release = json.loads((r2 / 'web-release.json').read_text(encoding='utf-8'))
             self.assertEqual(release['objects'][0]['key'].split('/')[0:3], ['web', 'releases', 'build-123'])
+            objects = {item['source']: item for item in release['objects']}
+            for name in ('aether-clash-maps', 'kanto-through-misty-maps', 'kanto-extended-maps'):
+                path = f'modules/{name}.pck'
+                self.assertEqual(objects[path]['key'], f'web/releases/build-123/{path}')
+                self.assertEqual((r2 / path).stat().st_size, (export / path).stat().st_size)
             headers = (pages / '_headers').read_text(encoding='utf-8')
             self.assertIn("connect-src 'self' https://assets.example.test", headers)
             self.assertIn('Cross-Origin-Embedder-Policy: require-corp', headers)
