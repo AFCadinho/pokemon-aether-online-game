@@ -523,10 +523,10 @@ flow_direction = "left"
 [node name="ToWestUpper" type="Area2D" parent="Exits" unique_id=1832158319]
 position = Vector2(16, 432)
 script = ExtResource("exit")
-target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_4.tscn"
-target_spawn_name = "FromNorth"
-transition_id = "kanto_safari_2__to_safari_4_westupper"
-transition_facing_direction = "down"
+target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_3.tscn"
+target_spawn_name = "FromEast"
+transition_id = "kanto_safari_2__to_safari_3_westupper"
+transition_facing_direction = "left"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToWestUpper" unique_id=1357250883]
 position = Vector2(-16, 0)
