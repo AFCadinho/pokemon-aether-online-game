@@ -6,8 +6,8 @@
 
 | Item | Effect for its holder | Price |
 | --- | --- | --- |
-| Aether Band | Restores 1 PP to every move after a wild victory | 1,000 Gems **or** 1,000 card credits |
-| Aether Power Band | Receives normal wild-defeat EVs, plus 10 per stat the defeated Pokémon yields, even without participating | 1,000 Gems **or** 1,000 card credits |
+| Aether Band | Restores 1 PP to every move after a wild victory | 1,000 Aether Gems |
+| Aether Power Band | Receives normal wild-defeat EVs, plus 10 per stat the defeated Pokémon yields, even without participating | 1,000 Aether Gems |
 
 Each item is **untradeable**, is **not consumed**, and can be purchased **once per account**. You can buy one of each. Paying with a different currency does not let you buy a second copy of the same item.
 
@@ -16,8 +16,8 @@ Each item is **untradeable**, is **not consumed**, and can be purchased **once p
 Once the update is available:
 
 1. Open the **Gift Store** and choose **Training Items**.
-2. Select the Band you want, then choose **Aether Gems** or **Aether Credit Card** payment.
-3. Check the 1,000 cost and the untradeable notice before buying. A purchase uses one payment method; it does not combine Gems and credits.
+2. Select the Band you want.
+3. Check the 1,000 Aether Gem price and the untradeable notice before buying.
 4. In your **Party**, right-click the Pokémon you want to equip and choose **Give held item**. Select the Band from your Bag. You can also manage its item through the Pokémon Summary.
 
 A Pokémon has one item slot, so it cannot carry both Bands at the same time. You can move a Band between your own Pokémon by using **Take held item**, then giving it to another Pokémon. If you release its holder, the Band returns to your Bag.
@@ -57,10 +57,6 @@ The bonus applies only to the yielded stats:
 | 2 Attack and 1 Special Defense | **12 Attack and 11 Special Defense** |
 
 These examples assume enough EV capacity and no global EV boost. Other stats receive nothing from that defeat. Participating in the battle does not pay the same EV reward twice.
-
-![02-store-aether-power-band|1144x704](upload://nzmnDNCCMf90f4yWK9CRYEwHk4s.png)
-
-*Example Gift Store preview: select Aether Power Band and review Aether Credit Card payment and binding.*
 
 Unlike Exp. Share, this item **does not share EXP**. It adds no item bonus in trainer battles or PvP. Captured Pokémon do not give defeat EVs; escaping or losing does not award this wild-victory reward.
 
