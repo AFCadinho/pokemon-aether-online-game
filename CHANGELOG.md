@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use compact imports for location illustrations in sign dialogues and the Town Map to reduce the browser download.
+
 - Trainer Services tickets and Charms can only be purchased with Aether Gems.
 
 - Hide the payment selector on Gem-only Gift Store items, including both Training Items.
