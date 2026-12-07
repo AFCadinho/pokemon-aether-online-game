@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Light the lanterns and rest-house windows in all four Safari Zones at night.
+
 - Populate all four Safari Zones with wild encounters, dialogue NPCs and visible Pokémon. Find a different generation of starters in each zone.
 
 - Refresh Safari Zone 4 scenery, including shoreline rocks, and import its animated water and flowers.

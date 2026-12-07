@@ -13,6 +13,8 @@
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="safari_scientist_f"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/hiker_frames.tres" id="safari_hiker"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="night_light"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6te70"]
 texture = ExtResource("3_rmy7w")
 texture_region_size = Vector2i(32, 32)
@@ -348,6 +350,16 @@ shape = SubResource("horizontal")
 z_as_relative = false
 tile_footprint = Vector2i(6, 1)
 flow_direction = "down"
+
+[node name="NightLights" type="Node2D" parent="."]
+
+[node name="RestHouseLantern" parent="NightLights" instance=ExtResource("night_light")]
+position = Vector2(976, 304)
+
+[node name="RestHouseWindow" parent="NightLights" instance=ExtResource("night_light")]
+position = Vector2(816, 368)
+max_energy = 0.55
+light_texture_scale = 0.55
 
 [connection signal="body_entered" from="Exits/ToSouthEast" to="Exits/ToSouthEast" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToEast" to="Exits/ToEast" method="_on_body_entered"]
