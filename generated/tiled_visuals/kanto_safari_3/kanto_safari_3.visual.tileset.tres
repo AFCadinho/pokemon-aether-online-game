@@ -1,14 +1,35 @@
 [gd_resource type="TileSet" format=3 uid="uid://b86e5g6n3nboy"]
 
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_1_0.texture.res" id="1_x0ig0"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_1025_0.texture.res" id="2_kbpwr"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_3073_0.texture.res" id="3_sdhie"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_4097_0.texture.res" id="4_d7xyp"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_8193_0.texture.res" id="5_n0jia"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_9217_0.texture.res" id="6_yl138"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_1_0.texture.res" id="1_kcjt6"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_1025_0.texture.res" id="2_ncmwg"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_10_0.texture.res" id="3_ko6xs"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_11_0.texture.res" id="4_877wa"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_12_0.texture.res" id="5_kd1wk"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_13_0.texture.res" id="6_be5o6"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_14_0.texture.res" id="7_1qcmm"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_15_0.texture.res" id="8_7q0lv"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_16_0.texture.res" id="9_hibs3"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_17_0.texture.res" id="10_yylvc"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_18_0.texture.res" id="11_l7yat"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_19_0.texture.res" id="12_uowj0"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_3073_0.texture.res" id="13_r0las"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_20_0.texture.res" id="14_xgth0"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_21_0.texture.res" id="15_lb7bd"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_22_0.texture.res" id="16_02eel"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_23_0.texture.res" id="17_8yjqf"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_24_0.texture.res" id="18_ep3yo"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_25_0.texture.res" id="19_l515r"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_26_0.texture.res" id="20_1ewjy"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_4097_0.texture.res" id="21_pepr0"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_8193_0.texture.res" id="22_lb6xr"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_9217_0.texture.res" id="23_33h2i"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_6_0.texture.res" id="24_82d6n"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_7_0.texture.res" id="25_c4uo8"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_8_0.texture.res" id="26_yev5w"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3/assets/kanto_safari_3.visual.tileset.compact_source_9_0.texture.res" id="27_lpgkf"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0cuxw"]
-texture = ExtResource("1_x0ig0")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wj6ml"]
+texture = ExtResource("1_kcjt6")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -69,30 +90,9 @@ texture_region_size = Vector2i(32, 32)
 5:7/0 = 0
 6:7/0 = 0
 0:8/0 = 0
-1:8/0 = 0
-2:8/0 = 0
-3:8/0 = 0
-4:8/0 = 0
-5:8/0 = 0
-6:8/0 = 0
-0:9/0 = 0
-1:9/0 = 0
-2:9/0 = 0
-3:9/0 = 0
-4:9/0 = 0
-5:9/0 = 0
-6:9/0 = 0
-0:10/0 = 0
-1:10/0 = 0
-2:10/0 = 0
-3:10/0 = 0
-4:10/0 = 0
-5:10/0 = 0
-6:10/0 = 0
-0:11/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7v2et"]
-texture = ExtResource("2_kbpwr")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_665rq"]
+texture = ExtResource("2_ncmwg")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -101,8 +101,354 @@ texture_region_size = Vector2i(32, 32)
 2:0/0 = 0
 3:0/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eccvo"]
-texture = ExtResource("3_sdhie")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d22uj"]
+texture = ExtResource("3_ko6xs")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jjk87"]
+texture = ExtResource("4_877wa")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0x1fa"]
+texture = ExtResource("5_kd1wk")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_q5cm7"]
+texture = ExtResource("6_be5o6")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fqcu0"]
+texture = ExtResource("7_1qcmm")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vvxok"]
+texture = ExtResource("8_7q0lv")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1losi"]
+texture = ExtResource("9_hibs3")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_feli7"]
+texture = ExtResource("10_yylvc")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.07
+0:0/animation_frame_1/duration = 0.07
+0:0/animation_frame_2/duration = 0.07
+0:0/animation_frame_3/duration = 0.07
+0:0/animation_frame_4/duration = 0.07
+0:0/animation_frame_5/duration = 0.07
+0:0/animation_frame_6/duration = 0.07
+0:0/animation_frame_7/duration = 0.07
+0:0/animation_frame_8/duration = 0.07
+0:0/animation_frame_9/duration = 0.07
+0:0/animation_frame_10/duration = 0.07
+0:0/animation_frame_11/duration = 0.07
+0:0/animation_frame_12/duration = 0.07
+0:0/animation_frame_13/duration = 0.07
+0:0/animation_frame_14/duration = 0.07
+0:0/animation_frame_15/duration = 0.07
+0:0/animation_frame_16/duration = 0.07
+0:0/animation_frame_17/duration = 0.07
+0:0/animation_frame_18/duration = 0.07
+0:0/animation_frame_19/duration = 0.07
+0:0/animation_frame_20/duration = 0.07
+0:0/animation_frame_21/duration = 0.07
+0:0/animation_frame_22/duration = 0.07
+0:0/animation_frame_23/duration = 0.07
+0:0/animation_frame_24/duration = 0.07
+0:0/animation_frame_25/duration = 0.07
+0:0/animation_frame_26/duration = 0.07
+0:0/animation_frame_27/duration = 0.07
+0:0/animation_frame_28/duration = 0.07
+0:0/animation_frame_29/duration = 0.07
+0:0/animation_frame_30/duration = 0.07
+0:0/animation_frame_31/duration = 0.07
+0:0/animation_frame_32/duration = 0.07
+0:0/animation_frame_33/duration = 0.07
+0:0/animation_frame_34/duration = 0.07
+0:0/animation_frame_35/duration = 0.07
+0:0/animation_frame_36/duration = 0.07
+0:0/animation_frame_37/duration = 0.07
+0:0/animation_frame_38/duration = 0.07
+0:0/animation_frame_39/duration = 0.07
+0:0/animation_frame_40/duration = 0.07
+0:0/animation_frame_41/duration = 0.07
+0:0/animation_frame_42/duration = 0.07
+0:0/animation_frame_43/duration = 0.07
+0:0/animation_frame_44/duration = 0.07
+0:0/animation_frame_45/duration = 0.07
+0:0/animation_frame_46/duration = 0.07
+0:0/animation_frame_47/duration = 0.07
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_scqn3"]
+texture = ExtResource("11_l7yat")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.07
+0:0/animation_frame_1/duration = 0.07
+0:0/animation_frame_2/duration = 0.07
+0:0/animation_frame_3/duration = 0.07
+0:0/animation_frame_4/duration = 0.07
+0:0/animation_frame_5/duration = 0.07
+0:0/animation_frame_6/duration = 0.07
+0:0/animation_frame_7/duration = 0.07
+0:0/animation_frame_8/duration = 0.07
+0:0/animation_frame_9/duration = 0.07
+0:0/animation_frame_10/duration = 0.07
+0:0/animation_frame_11/duration = 0.07
+0:0/animation_frame_12/duration = 0.07
+0:0/animation_frame_13/duration = 0.07
+0:0/animation_frame_14/duration = 0.07
+0:0/animation_frame_15/duration = 0.07
+0:0/animation_frame_16/duration = 0.07
+0:0/animation_frame_17/duration = 0.07
+0:0/animation_frame_18/duration = 0.07
+0:0/animation_frame_19/duration = 0.07
+0:0/animation_frame_20/duration = 0.07
+0:0/animation_frame_21/duration = 0.07
+0:0/animation_frame_22/duration = 0.07
+0:0/animation_frame_23/duration = 0.07
+0:0/animation_frame_24/duration = 0.07
+0:0/animation_frame_25/duration = 0.07
+0:0/animation_frame_26/duration = 0.07
+0:0/animation_frame_27/duration = 0.07
+0:0/animation_frame_28/duration = 0.07
+0:0/animation_frame_29/duration = 0.07
+0:0/animation_frame_30/duration = 0.07
+0:0/animation_frame_31/duration = 0.07
+0:0/animation_frame_32/duration = 0.07
+0:0/animation_frame_33/duration = 0.07
+0:0/animation_frame_34/duration = 0.07
+0:0/animation_frame_35/duration = 0.07
+0:0/animation_frame_36/duration = 0.07
+0:0/animation_frame_37/duration = 0.07
+0:0/animation_frame_38/duration = 0.07
+0:0/animation_frame_39/duration = 0.07
+0:0/animation_frame_40/duration = 0.07
+0:0/animation_frame_41/duration = 0.07
+0:0/animation_frame_42/duration = 0.07
+0:0/animation_frame_43/duration = 0.07
+0:0/animation_frame_44/duration = 0.07
+0:0/animation_frame_45/duration = 0.07
+0:0/animation_frame_46/duration = 0.07
+0:0/animation_frame_47/duration = 0.07
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2a2e8"]
+texture = ExtResource("12_uowj0")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.07
+0:0/animation_frame_1/duration = 0.07
+0:0/animation_frame_2/duration = 0.07
+0:0/animation_frame_3/duration = 0.07
+0:0/animation_frame_4/duration = 0.07
+0:0/animation_frame_5/duration = 0.07
+0:0/animation_frame_6/duration = 0.07
+0:0/animation_frame_7/duration = 0.07
+0:0/animation_frame_8/duration = 0.07
+0:0/animation_frame_9/duration = 0.07
+0:0/animation_frame_10/duration = 0.07
+0:0/animation_frame_11/duration = 0.07
+0:0/animation_frame_12/duration = 0.07
+0:0/animation_frame_13/duration = 0.07
+0:0/animation_frame_14/duration = 0.07
+0:0/animation_frame_15/duration = 0.07
+0:0/animation_frame_16/duration = 0.07
+0:0/animation_frame_17/duration = 0.07
+0:0/animation_frame_18/duration = 0.07
+0:0/animation_frame_19/duration = 0.07
+0:0/animation_frame_20/duration = 0.07
+0:0/animation_frame_21/duration = 0.07
+0:0/animation_frame_22/duration = 0.07
+0:0/animation_frame_23/duration = 0.07
+0:0/animation_frame_24/duration = 0.07
+0:0/animation_frame_25/duration = 0.07
+0:0/animation_frame_26/duration = 0.07
+0:0/animation_frame_27/duration = 0.07
+0:0/animation_frame_28/duration = 0.07
+0:0/animation_frame_29/duration = 0.07
+0:0/animation_frame_30/duration = 0.07
+0:0/animation_frame_31/duration = 0.07
+0:0/animation_frame_32/duration = 0.07
+0:0/animation_frame_33/duration = 0.07
+0:0/animation_frame_34/duration = 0.07
+0:0/animation_frame_35/duration = 0.07
+0:0/animation_frame_36/duration = 0.07
+0:0/animation_frame_37/duration = 0.07
+0:0/animation_frame_38/duration = 0.07
+0:0/animation_frame_39/duration = 0.07
+0:0/animation_frame_40/duration = 0.07
+0:0/animation_frame_41/duration = 0.07
+0:0/animation_frame_42/duration = 0.07
+0:0/animation_frame_43/duration = 0.07
+0:0/animation_frame_44/duration = 0.07
+0:0/animation_frame_45/duration = 0.07
+0:0/animation_frame_46/duration = 0.07
+0:0/animation_frame_47/duration = 0.07
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3ti2q"]
+texture = ExtResource("13_r0las")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -139,8 +485,247 @@ texture_region_size = Vector2i(32, 32)
 2:4/0 = 0
 3:4/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yxaqu"]
-texture = ExtResource("4_d7xyp")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3q2oi"]
+texture = ExtResource("14_xgth0")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.07
+0:0/animation_frame_1/duration = 0.07
+0:0/animation_frame_2/duration = 0.07
+0:0/animation_frame_3/duration = 0.07
+0:0/animation_frame_4/duration = 0.07
+0:0/animation_frame_5/duration = 0.07
+0:0/animation_frame_6/duration = 0.07
+0:0/animation_frame_7/duration = 0.07
+0:0/animation_frame_8/duration = 0.07
+0:0/animation_frame_9/duration = 0.07
+0:0/animation_frame_10/duration = 0.07
+0:0/animation_frame_11/duration = 0.07
+0:0/animation_frame_12/duration = 0.07
+0:0/animation_frame_13/duration = 0.07
+0:0/animation_frame_14/duration = 0.07
+0:0/animation_frame_15/duration = 0.07
+0:0/animation_frame_16/duration = 0.07
+0:0/animation_frame_17/duration = 0.07
+0:0/animation_frame_18/duration = 0.07
+0:0/animation_frame_19/duration = 0.07
+0:0/animation_frame_20/duration = 0.07
+0:0/animation_frame_21/duration = 0.07
+0:0/animation_frame_22/duration = 0.07
+0:0/animation_frame_23/duration = 0.07
+0:0/animation_frame_24/duration = 0.07
+0:0/animation_frame_25/duration = 0.07
+0:0/animation_frame_26/duration = 0.07
+0:0/animation_frame_27/duration = 0.07
+0:0/animation_frame_28/duration = 0.07
+0:0/animation_frame_29/duration = 0.07
+0:0/animation_frame_30/duration = 0.07
+0:0/animation_frame_31/duration = 0.07
+0:0/animation_frame_32/duration = 0.07
+0:0/animation_frame_33/duration = 0.07
+0:0/animation_frame_34/duration = 0.07
+0:0/animation_frame_35/duration = 0.07
+0:0/animation_frame_36/duration = 0.07
+0:0/animation_frame_37/duration = 0.07
+0:0/animation_frame_38/duration = 0.07
+0:0/animation_frame_39/duration = 0.07
+0:0/animation_frame_40/duration = 0.07
+0:0/animation_frame_41/duration = 0.07
+0:0/animation_frame_42/duration = 0.07
+0:0/animation_frame_43/duration = 0.07
+0:0/animation_frame_44/duration = 0.07
+0:0/animation_frame_45/duration = 0.07
+0:0/animation_frame_46/duration = 0.07
+0:0/animation_frame_47/duration = 0.07
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pegu8"]
+texture = ExtResource("15_lb7bd")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0u4u0"]
+texture = ExtResource("16_02eel")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ip4cw"]
+texture = ExtResource("17_8yjqf")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r8ec6"]
+texture = ExtResource("18_ep3yo")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dwfbb"]
+texture = ExtResource("19_l515r")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lxkdq"]
+texture = ExtResource("20_1ewjy")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.81
+0:0/animation_frame_1/duration = 0.09
+0:0/animation_frame_2/duration = 0.09
+0:0/animation_frame_3/duration = 0.09
+0:0/animation_frame_4/duration = 0.09
+0:0/animation_frame_5/duration = 0.09
+0:0/animation_frame_6/duration = 0.09
+0:0/animation_frame_7/duration = 0.09
+0:0/animation_frame_8/duration = 0.09
+0:0/animation_frame_9/duration = 0.09
+0:0/animation_frame_10/duration = 0.09
+0:0/animation_frame_11/duration = 0.09
+0:0/animation_frame_12/duration = 0.09
+0:0/animation_frame_13/duration = 0.09
+0:0/animation_frame_14/duration = 0.09
+0:0/animation_frame_15/duration = 0.09
+0:0/animation_frame_16/duration = 0.09
+0:0/animation_frame_17/duration = 0.09
+0:0/animation_frame_18/duration = 0.09
+0:0/animation_frame_19/duration = 0.09
+0:0/animation_frame_20/duration = 0.09
+0:0/animation_frame_21/duration = 0.09
+0:0/animation_frame_22/duration = 0.09
+0:0/animation_frame_23/duration = 0.09
+0:0/animation_frame_24/duration = 0.09
+0:0/animation_frame_25/duration = 0.09
+0:0/animation_frame_26/duration = 0.09
+0:0/animation_frame_27/duration = 0.09
+0:0/animation_frame_28/duration = 0.09
+0:0/animation_frame_29/duration = 0.09
+0:0/animation_frame_30/duration = 0.09
+0:0/animation_frame_31/duration = 0.09
+0:0/animation_frame_32/duration = 0.09
+0:0/animation_frame_33/duration = 0.09
+0:0/animation_frame_34/duration = 0.09
+0:0/animation_frame_35/duration = 0.09
+0:0/animation_frame_36/duration = 0.09
+0:0/animation_frame_37/duration = 0.09
+0:0/animation_frame_38/duration = 0.09
+0:0/animation_frame_39/duration = 0.09
+0:0/animation_frame_40/duration = 0.09
+0:0/animation_frame_41/duration = 0.09
+0:0/animation_frame_42/duration = 0.09
+0:0/animation_frame_43/duration = 0.09
+0:0/animation_frame_44/duration = 0.09
+0:0/animation_frame_45/duration = 0.09
+0:0/animation_frame_46/duration = 0.09
+0:0/animation_frame_47/duration = 0.09
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5gp5w"]
+texture = ExtResource("21_pepr0")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -191,8 +776,8 @@ texture_region_size = Vector2i(32, 32)
 2:6/0 = 0
 3:6/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_kq2rl"]
-texture = ExtResource("5_n0jia")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_80bxh"]
+texture = ExtResource("22_lb6xr")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -221,8 +806,8 @@ texture_region_size = Vector2i(32, 32)
 1:3/0 = 0
 2:3/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5ts63"]
-texture = ExtResource("6_yl138")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7d0i8"]
+texture = ExtResource("23_33h2i")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -240,13 +825,198 @@ texture_region_size = Vector2i(32, 32)
 4:1/0 = 0
 5:1/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0gqhj"]
+texture = ExtResource("24_82d6n")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.81
+0:0/animation_frame_1/duration = 0.09
+0:0/animation_frame_2/duration = 0.09
+0:0/animation_frame_3/duration = 0.09
+0:0/animation_frame_4/duration = 0.09
+0:0/animation_frame_5/duration = 0.09
+0:0/animation_frame_6/duration = 0.09
+0:0/animation_frame_7/duration = 0.09
+0:0/animation_frame_8/duration = 0.09
+0:0/animation_frame_9/duration = 0.09
+0:0/animation_frame_10/duration = 0.09
+0:0/animation_frame_11/duration = 0.09
+0:0/animation_frame_12/duration = 0.09
+0:0/animation_frame_13/duration = 0.09
+0:0/animation_frame_14/duration = 0.09
+0:0/animation_frame_15/duration = 0.09
+0:0/animation_frame_16/duration = 0.09
+0:0/animation_frame_17/duration = 0.09
+0:0/animation_frame_18/duration = 0.09
+0:0/animation_frame_19/duration = 0.09
+0:0/animation_frame_20/duration = 0.09
+0:0/animation_frame_21/duration = 0.09
+0:0/animation_frame_22/duration = 0.09
+0:0/animation_frame_23/duration = 0.09
+0:0/animation_frame_24/duration = 0.09
+0:0/animation_frame_25/duration = 0.09
+0:0/animation_frame_26/duration = 0.09
+0:0/animation_frame_27/duration = 0.09
+0:0/animation_frame_28/duration = 0.09
+0:0/animation_frame_29/duration = 0.09
+0:0/animation_frame_30/duration = 0.09
+0:0/animation_frame_31/duration = 0.09
+0:0/animation_frame_32/duration = 0.09
+0:0/animation_frame_33/duration = 0.09
+0:0/animation_frame_34/duration = 0.09
+0:0/animation_frame_35/duration = 0.09
+0:0/animation_frame_36/duration = 0.09
+0:0/animation_frame_37/duration = 0.09
+0:0/animation_frame_38/duration = 0.09
+0:0/animation_frame_39/duration = 0.09
+0:0/animation_frame_40/duration = 0.09
+0:0/animation_frame_41/duration = 0.09
+0:0/animation_frame_42/duration = 0.09
+0:0/animation_frame_43/duration = 0.09
+0:0/animation_frame_44/duration = 0.09
+0:0/animation_frame_45/duration = 0.09
+0:0/animation_frame_46/duration = 0.09
+0:0/animation_frame_47/duration = 0.09
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4upnt"]
+texture = ExtResource("25_c4uo8")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.81
+0:0/animation_frame_1/duration = 0.09
+0:0/animation_frame_2/duration = 0.09
+0:0/animation_frame_3/duration = 0.09
+0:0/animation_frame_4/duration = 0.09
+0:0/animation_frame_5/duration = 0.09
+0:0/animation_frame_6/duration = 0.09
+0:0/animation_frame_7/duration = 0.09
+0:0/animation_frame_8/duration = 0.09
+0:0/animation_frame_9/duration = 0.09
+0:0/animation_frame_10/duration = 0.09
+0:0/animation_frame_11/duration = 0.09
+0:0/animation_frame_12/duration = 0.09
+0:0/animation_frame_13/duration = 0.09
+0:0/animation_frame_14/duration = 0.09
+0:0/animation_frame_15/duration = 0.09
+0:0/animation_frame_16/duration = 0.09
+0:0/animation_frame_17/duration = 0.09
+0:0/animation_frame_18/duration = 0.09
+0:0/animation_frame_19/duration = 0.09
+0:0/animation_frame_20/duration = 0.09
+0:0/animation_frame_21/duration = 0.09
+0:0/animation_frame_22/duration = 0.09
+0:0/animation_frame_23/duration = 0.09
+0:0/animation_frame_24/duration = 0.09
+0:0/animation_frame_25/duration = 0.09
+0:0/animation_frame_26/duration = 0.09
+0:0/animation_frame_27/duration = 0.09
+0:0/animation_frame_28/duration = 0.09
+0:0/animation_frame_29/duration = 0.09
+0:0/animation_frame_30/duration = 0.09
+0:0/animation_frame_31/duration = 0.09
+0:0/animation_frame_32/duration = 0.09
+0:0/animation_frame_33/duration = 0.09
+0:0/animation_frame_34/duration = 0.09
+0:0/animation_frame_35/duration = 0.09
+0:0/animation_frame_36/duration = 0.09
+0:0/animation_frame_37/duration = 0.09
+0:0/animation_frame_38/duration = 0.09
+0:0/animation_frame_39/duration = 0.09
+0:0/animation_frame_40/duration = 0.09
+0:0/animation_frame_41/duration = 0.09
+0:0/animation_frame_42/duration = 0.09
+0:0/animation_frame_43/duration = 0.09
+0:0/animation_frame_44/duration = 0.09
+0:0/animation_frame_45/duration = 0.09
+0:0/animation_frame_46/duration = 0.09
+0:0/animation_frame_47/duration = 0.09
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pvn6g"]
+texture = ExtResource("26_yev5w")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4envv"]
+texture = ExtResource("27_lpgkf")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/animation_columns = 7
+0:0/animation_frame_0/duration = 0.16
+0:0/animation_frame_1/duration = 0.16
+0:0/animation_frame_2/duration = 0.16
+0:0/animation_frame_3/duration = 0.16
+0:0/animation_frame_4/duration = 0.16
+0:0/animation_frame_5/duration = 0.16
+0:0/animation_frame_6/duration = 0.16
+0:0/animation_frame_7/duration = 0.16
+0:0/animation_frame_8/duration = 0.16
+0:0/animation_frame_9/duration = 0.16
+0:0/animation_frame_10/duration = 0.16
+0:0/animation_frame_11/duration = 0.16
+0:0/animation_frame_12/duration = 0.16
+0:0/animation_frame_13/duration = 0.16
+0:0/animation_frame_14/duration = 0.16
+0:0/animation_frame_15/duration = 0.16
+0:0/0 = 0
+metadata/tiled_animation_strip = true
+
 [resource]
 tile_size = Vector2i(32, 32)
-sources/0 = SubResource("TileSetAtlasSource_0cuxw")
-sources/1 = SubResource("TileSetAtlasSource_7v2et")
-sources/2 = SubResource("TileSetAtlasSource_eccvo")
-sources/3 = SubResource("TileSetAtlasSource_yxaqu")
-sources/4 = SubResource("TileSetAtlasSource_kq2rl")
-sources/5 = SubResource("TileSetAtlasSource_5ts63")
+sources/0 = SubResource("TileSetAtlasSource_wj6ml")
+sources/1 = SubResource("TileSetAtlasSource_665rq")
+sources/2 = SubResource("TileSetAtlasSource_3ti2q")
+sources/3 = SubResource("TileSetAtlasSource_5gp5w")
+sources/4 = SubResource("TileSetAtlasSource_80bxh")
+sources/5 = SubResource("TileSetAtlasSource_7d0i8")
+sources/6 = SubResource("TileSetAtlasSource_0gqhj")
+sources/7 = SubResource("TileSetAtlasSource_4upnt")
+sources/8 = SubResource("TileSetAtlasSource_pvn6g")
+sources/9 = SubResource("TileSetAtlasSource_4envv")
+sources/10 = SubResource("TileSetAtlasSource_d22uj")
+sources/11 = SubResource("TileSetAtlasSource_jjk87")
+sources/12 = SubResource("TileSetAtlasSource_0x1fa")
+sources/13 = SubResource("TileSetAtlasSource_q5cm7")
+sources/14 = SubResource("TileSetAtlasSource_fqcu0")
+sources/15 = SubResource("TileSetAtlasSource_vvxok")
+sources/16 = SubResource("TileSetAtlasSource_1losi")
+sources/17 = SubResource("TileSetAtlasSource_feli7")
+sources/18 = SubResource("TileSetAtlasSource_scqn3")
+sources/19 = SubResource("TileSetAtlasSource_2a2e8")
+sources/20 = SubResource("TileSetAtlasSource_3q2oi")
+sources/21 = SubResource("TileSetAtlasSource_pegu8")
+sources/22 = SubResource("TileSetAtlasSource_0u4u0")
+sources/23 = SubResource("TileSetAtlasSource_ip4cw")
+sources/24 = SubResource("TileSetAtlasSource_r8ec6")
+sources/25 = SubResource("TileSetAtlasSource_dwfbb")
+sources/26 = SubResource("TileSetAtlasSource_lxkdq")
 metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/exterior/safari_zone/Safari_3.tmx"
 metadata/tiled_compact_atlas_version = 1
