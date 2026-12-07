@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refresh the Pewter City visual with animated fountain water.
+
 - Aether Band and Aether Power Band can only be purchased with Aether Gems.
 
 - Add a Gym Guide near the Fuchsia Gym entrance with advice on Koga and the invisible maze.
