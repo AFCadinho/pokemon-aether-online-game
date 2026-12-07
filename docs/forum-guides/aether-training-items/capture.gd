@@ -7,7 +7,7 @@ func _run() -> void:
 	var offers: Array = []
 	for item_id in ["aether-band", "aether-power-band"]:
 		offers.append({"itemId": item_id, "accountUnique": true, "accountBound": true,
-			"owned": false, "voucherEligible": true, "costs": [{"currency": "gems", "amount": 1000}]})
+			"owned": false, "voucherEligible": false, "costs": [{"currency": "gems", "amount": 1000}]})
 	store.call("apply_store_state", {"gems": 1000, "gift_voucher_balance": 1000}, {"items": offers})
 	store.call("_select_category", "held-items")
 	store.call("_select_product", "aether-band")
@@ -17,10 +17,9 @@ func _run() -> void:
 	center(store)
 	await shot(0, "01-store-aether-band", store, "Example Gift Store: Aether Band, 1,000 Gems, once per account and untradeable.", "## Aether Band")
 	store.call("_select_product", "aether-power-band")
-	(store.get("payment_select") as OptionButton).select(1)
-	store.call("_refresh_purchase_state")
-	assert(str(store.call("_payment_currency")) == "gift_voucher")
-	await shot(0, "02-store-aether-power-band", store, "Example Gift Store: Aether Power Band with 1,000 Aether Credit Card credits selected.", "## Aether Power Band")
+	assert((store.get("payment_select") as OptionButton).is_item_disabled(1))
+	assert(str(store.call("_payment_currency")) == "gems")
+	await shot(0, "02-store-aether-power-band", store, "Example Gift Store: Aether Power Band, 1,000 Aether Gems, once per account and untradeable.", "## Aether Power Band")
 	clear()
 	var pokemon := sample_pokemon()
 	pokemon.item = "aether-power-band"

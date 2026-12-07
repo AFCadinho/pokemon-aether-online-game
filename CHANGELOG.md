@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Aether Band and Aether Power Band can only be purchased with Aether Gems.
+
 - Add a Gym Guide near the Fuchsia Gym entrance with advice on Koga and the invisible maze.
 
 - Add illustrated, localized trail signs to Safari Zones 1 and 2.
