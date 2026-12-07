@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Trainer Services tickets and Charms can only be purchased with Aether Gems.
+
 - Hide the payment selector on Gem-only Gift Store items, including both Training Items.
 
 - Refresh the Pewter City visual with animated fountain water.

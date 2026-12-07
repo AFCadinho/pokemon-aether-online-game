@@ -19,8 +19,8 @@ func _run() -> void:
 	store.purchase_requested.connect(func(item_id: String, _colors: Dictionary, currency: String) -> void:
 		purchases.append({"item_id": item_id, "currency": currency})
 	)
-	var trainer_service := {"itemId": "gender-chance-ticket", "voucherEligible": true,
-		"costs": [{"currency": "gems", "amount": 100}]}
+	var blessing := {"itemId": "aether-blessing-voucher-3-days", "voucherEligible": true,
+		"costs": [{"currency": "gems", "amount": 75}]}
 	var battle_script: Script = load("res://scripts/battle/battle.gd")
 	_check(battle_script != null and battle_script.can_instantiate(), "Battle controller compiles with project autoloads")
 	if battle_script != null and battle_script.can_instantiate():
@@ -44,18 +44,18 @@ func _run() -> void:
 		var offer := {"itemId": item_id, "accountUnique": true, "accountBound": true, "owned": false,
 			"voucherEligible": true, "costs": [{"currency": "gems", "amount": 1000}]}
 		# Older catalogs advertised credit for the Bands.
-		store.apply_store_state({"gems": 2000, "gift_voucher_balance": 2000}, {"items": [offer, trainer_service]})
+		store.apply_store_state({"gems": 2000, "gift_voucher_balance": 2000}, {"items": [offer, blessing]})
 		store.call("_select_category", "held-items")
-		store.call("_select_product", trainer_service.itemId)
+		store.call("_select_product", blessing.itemId)
 		_check(store.payment_select.is_visible_in_tree() and not store.payment_select.is_item_disabled(1),
-			"Credit remains visible for the Gender Change Ticket")
+			"Credit remains visible for Blessing")
 		store.payment_select.select(1)
 		store.call("_refresh_purchase_state")
-		_check(store.call("_payment_currency") == "gift_voucher", "Trainer services can select credit")
+		_check(store.call("_payment_currency") == "gift_voucher", "Blessing can select credit")
 		store.call("_select_product", item_id)
 		_check(not store.purchase_button.disabled, "First purchase is available")
 		_check(not store.payment_select.is_visible_in_tree(), "Band hides payment selection even with stale catalog data")
-		_check(store.call("_payment_currency") == "gems", "Switching from trainer services resets payment to Gems")
+		_check(store.call("_payment_currency") == "gems", "Switching from Blessing resets payment to Gems")
 		_check(store.gem_payment_label.is_visible_in_tree(), "Band shows the Gem payment label")
 		_check(store.voucher_notice_label.is_visible_in_tree(), "Band keeps its binding notice visible")
 		for locale in ["en", "nl", "pt_BR", "zh_CN"]:
