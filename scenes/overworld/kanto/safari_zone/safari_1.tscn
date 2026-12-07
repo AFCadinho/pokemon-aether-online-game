@@ -647,24 +647,24 @@ transition_facing_direction = "down"
 position = Vector2(-16, 16)
 shape = SubResource("horizontal")
 
-[node name="Nightlights" type="Node2D" parent="." unique_id=419614179]
+[node name="NightLights" type="Node2D" parent="." unique_id=419614179]
 
-[node name="NightLight" parent="Nightlights" unique_id=2061863470 instance=ExtResource("8_31c36")]
+[node name="NightLight" parent="NightLights" unique_id=2061863470 instance=ExtResource("8_31c36")]
 position = Vector2(848, 1104)
 
-[node name="NightLight2" parent="Nightlights" unique_id=1676446126 instance=ExtResource("8_31c36")]
+[node name="NightLight2" parent="NightLights" unique_id=1676446126 instance=ExtResource("8_31c36")]
 position = Vector2(1104, 1104)
 
-[node name="NightLight3" parent="Nightlights" unique_id=2145704725 instance=ExtResource("8_31c36")]
+[node name="NightLight3" parent="NightLights" unique_id=2145704725 instance=ExtResource("8_31c36")]
 position = Vector2(1808, 1360)
 
-[node name="NightLight4" parent="Nightlights" unique_id=254951127 instance=ExtResource("8_31c36")]
+[node name="NightLight4" parent="NightLights" unique_id=254951127 instance=ExtResource("8_31c36")]
 position = Vector2(1168, 1744)
 
-[node name="NightLight5" parent="Nightlights" unique_id=860635943 instance=ExtResource("8_31c36")]
+[node name="NightLight5" parent="NightLights" unique_id=860635943 instance=ExtResource("8_31c36")]
 position = Vector2(1392, 1744)
 
-[node name="NightLight6" parent="Nightlights" unique_id=1987904816 instance=ExtResource("8_31c36")]
+[node name="NightLight6" parent="NightLights" unique_id=1987904816 instance=ExtResource("8_31c36")]
 position = Vector2(1712, 1424)
 
 [node name="Signs" type="Node2D" parent="." unique_id=395260556]

@@ -12,6 +12,8 @@
 [ext_resource type="SpriteFrames" uid="uid://itfidf78jmm5" path="res://assets/npcs/classes/worker_frames.tres" id="safari_worker"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/kanto_safari_4/kanto_safari_4.visual.tscn" id="visual"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="night_light"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ylf2b"]
 texture = ExtResource("3_2cbeu")
 texture_region_size = Vector2i(32, 32)
@@ -472,6 +474,16 @@ shape = SubResource("horizontal")
 [node name="RouteTransitionHint" parent="Exits/ToNorth" unique_id=1200551089 instance=ExtResource("7_aqmjq")]
 z_as_relative = false
 tile_footprint = Vector2i(5, 1)
+
+[node name="NightLights" type="Node2D" parent="."]
+
+[node name="RestHouseLantern" parent="NightLights" instance=ExtResource("night_light")]
+position = Vector2(496, 368)
+
+[node name="RestHouseWindow" parent="NightLights" instance=ExtResource("night_light")]
+position = Vector2(336, 432)
+max_energy = 0.55
+light_texture_scale = 0.55
 
 [connection signal="body_entered" from="Exits/ToEast" to="Exits/ToEast" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToNorth" to="Exits/ToNorth" method="_on_body_entered"]

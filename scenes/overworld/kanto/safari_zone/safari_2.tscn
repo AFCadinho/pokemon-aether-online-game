@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" uid="uid://bdi2qbau6f5eo" path="res://scenes/npcs/overworld_pokemon.tscn" id="safari_pokemon"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/kanto_safari_2/kanto_safari_2.visual.tscn" id="visual"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="night_light"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mcqi7"]
 texture = ExtResource("3_voc11")
 texture_region_size = Vector2i(32, 32)
@@ -611,6 +613,16 @@ flow_direction = "left"
 
 [node name="Safari2Sign" parent="Signs" unique_id=1485923432 instance=ExtResource("12_d6xjy")]
 position = Vector2(352, 1424)
+
+[node name="NightLights" type="Node2D" parent="."]
+
+[node name="RestHouseLantern" parent="NightLights" instance=ExtResource("night_light")]
+position = Vector2(976, 624)
+
+[node name="RestHouseWindow" parent="NightLights" instance=ExtResource("night_light")]
+position = Vector2(1136, 688)
+max_energy = 0.55
+light_texture_scale = 0.55
 
 [connection signal="body_entered" from="Exits/ToWestLower" to="Exits/ToWestLower" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToWestUpper" to="Exits/ToWestUpper" method="_on_body_entered"]
