@@ -174,7 +174,7 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=1881720729]
 
-[node name="GymGuide" parent="Entities/NPCs" instance=ExtResource("14_gym_guide")]
+[node name="GymGuide" parent="Entities/NPCs" unique_id=914477833 instance=ExtResource("14_gym_guide")]
 position = Vector2(528, 944)
 npc_id = "kanto_fuchsia_city_gym_guide"
 display_name = "Fuchsia Gym Guide"
