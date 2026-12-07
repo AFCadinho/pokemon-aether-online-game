@@ -6,6 +6,8 @@ const EXPECTED_SIGN_MAPS: Dictionary = {
 	"kanto_fuchsia_city_town_sign": "kanto_fuchsia_city",
 	"kanto_fuchsia_city_gym": "kanto_fuchsia_city",
 	"kanto_fuchsia_city_safari_zone": "kanto_fuchsia_city",
+	"kanto_safari_1_sign": "kanto_safari_1",
+	"kanto_safari_2_sign": "kanto_safari_2",
 	"kanto_route_19_route_sign": "kanto_route_19",
 	"kanto_route_19_surf_tips": "kanto_route_19",
 	"kanto_route_19_coastal_grass": "kanto_route_19",

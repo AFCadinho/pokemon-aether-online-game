@@ -1,0 +1,26 @@
+{
+  "regionId": "kanto",
+  "signs": [
+    {
+      "id": "kanto_safari_1_sign",
+      "mapId": "kanto_safari_1",
+      "type": "road",
+      "title": "Zona Safari 1",
+      "lines": [
+        "Boas-vindas à Zona Safari!",
+        "A trilha leste leva à Zona 2, a trilha norte à Zona 3 e a trilha oeste à Zona 4.",
+        "Siga pela trilha sul para voltar ao portão de Fuchsia."
+      ]
+    },
+    {
+      "id": "kanto_safari_2_sign",
+      "mapId": "kanto_safari_2",
+      "type": "road",
+      "title": "Zona Safari 2",
+      "lines": [
+        "Paras e Doduo andam pelo capim alto ao redor do lago. Ao surfar, fique de olho em Totodile.",
+        "Siga pela trilha sudoeste para voltar à Zona 1. A trilha noroeste leva à Zona 3."
+      ]
+    }
+  ]
+}

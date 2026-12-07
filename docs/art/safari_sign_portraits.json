@@ -1,0 +1,14 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "date": "2026-12-07",
+  "assets": [
+    {
+      "path": "assets/sprites/sign_previews/safari_zone_1.png",
+      "prompt": "Use case: stylized-concept. A square, fully opaque illustrated location portrait for an in-game trail sign, readable at 256 pixels. View from the sandy entrance path into a lush safari reserve. Warm timber rest house with a rust-red tiled roof, a tall black globe lantern, rows of rounded evergreen trees, tall meadow grass and a calm turquoise pond beyond a low wooded terrace. Sunny hand-painted anime environment art, clear focal point, soft natural greens and warm light. Full bleed, no people, creatures, text, emblems, border, UI, or watermark."
+    },
+    {
+      "path": "assets/sprites/sign_previews/safari_zone_2.png",
+      "prompt": "Use case: stylized-concept. A square, fully opaque illustrated location portrait for an in-game trail sign, readable at 256 pixels. View along the east safari area’s blue pond toward a short wooden landing and a compact timber rest house with a rust-red tiled roof below a grass-topped ochre cliff. Reeds and low wildflowers trace the shore, with dark evergreen trees at the edges. Sunny hand-painted anime environment art, clear focal point on the pond and landing. Full bleed, no people, creatures, text, emblems, border, UI, or watermark."
+    }
+  ]
+}
