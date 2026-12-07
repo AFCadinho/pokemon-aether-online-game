@@ -1,0 +1,16 @@
+{
+  "regionId": "kanto",
+  "signs": [
+    {
+      "id": "kanto_safari_1_sign",
+      "type": "road",
+      "title": "野生原野区 1",
+      "lines": [
+        "欢迎来到野生原野区！",
+        "沿东边的小路可到达 2 区，向北可到达 3 区，向西可到达 4 区。",
+        "沿南边的小路可返回浅红市入口。"
+      ]
+    }
+  ],
+  "mapId": "kanto_safari_1"
+}

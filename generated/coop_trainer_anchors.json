@@ -1150,6 +1150,16 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/fuchsia_city/fuchsia_city.tscn",
 			"trainerId": ""
 		},
+		"kanto_fuchsia_city_gym_guide": {
+			"mapId": "kanto_fuchsia_gym",
+			"position": {
+				"x": 528.0,
+				"y": 944.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/fuchsia_city/fuchsia_gym.tscn",
+			"trainerId": ""
+		},
 		"kanto_fuchsia_city_gym_juggler_kirk": {
 			"mapId": "kanto_fuchsia_gym",
 			"position": {
@@ -4399,6 +4409,86 @@
 			"radius": 112.0,
 			"scenePath": "res://scenes/overworld/kanto/routes/kanto_route_9.tscn",
 			"trainerId": "kanto_route_9_picnicker_caitlin"
+		},
+		"kanto_safari_1_pond_watcher_bram": {
+			"mapId": "kanto_safari_1",
+			"position": {
+				"x": 2000.0,
+				"y": 752.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
+			"trainerId": ""
+		},
+		"kanto_safari_1_ranger_inez": {
+			"mapId": "kanto_safari_1",
+			"position": {
+				"x": 1360.0,
+				"y": 1456.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
+			"trainerId": ""
+		},
+		"kanto_safari_2_tracker_bo": {
+			"mapId": "kanto_safari_2",
+			"position": {
+				"x": 400.0,
+				"y": 1008.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
+			"trainerId": ""
+		},
+		"kanto_safari_2_visitor_lina": {
+			"mapId": "kanto_safari_2",
+			"position": {
+				"x": 1104.0,
+				"y": 752.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
+			"trainerId": ""
+		},
+		"kanto_safari_3_researcher_mei": {
+			"mapId": "kanto_safari_3",
+			"position": {
+				"x": 880.0,
+				"y": 432.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_3.tscn",
+			"trainerId": ""
+		},
+		"kanto_safari_3_trail_surveyor_oren": {
+			"mapId": "kanto_safari_3",
+			"position": {
+				"x": 2000.0,
+				"y": 720.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_3.tscn",
+			"trainerId": ""
+		},
+		"kanto_safari_4_angler_finn": {
+			"mapId": "kanto_safari_4",
+			"position": {
+				"x": 1616.0,
+				"y": 1360.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_4.tscn",
+			"trainerId": ""
+		},
+		"kanto_safari_4_ranger_ada": {
+			"mapId": "kanto_safari_4",
+			"position": {
+				"x": 400.0,
+				"y": 528.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_4.tscn",
+			"trainerId": ""
 		},
 		"kanto_ss_anne_captain": {
 			"mapId": "kanto_ss_anne_2f",

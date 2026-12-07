@@ -1,0 +1,16 @@
+{
+  "regionId": "kanto",
+  "signs": [
+    {
+      "id": "kanto_safari_1_sign",
+      "type": "road",
+      "title": "Zona Safari 1",
+      "lines": [
+        "Boas-vindas à Zona Safari!",
+        "A trilha leste leva à Zona 2, a trilha norte à Zona 3 e a trilha oeste à Zona 4.",
+        "Siga pela trilha sul para voltar ao portão de Fuchsia."
+      ]
+    }
+  ],
+  "mapId": "kanto_safari_1"
+}

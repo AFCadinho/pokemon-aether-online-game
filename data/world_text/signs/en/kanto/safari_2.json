@@ -1,0 +1,15 @@
+{
+  "regionId": "kanto",
+  "signs": [
+    {
+      "id": "kanto_safari_2_sign",
+      "type": "road",
+      "title": "Safari Zone 2",
+      "lines": [
+        "Paras and Doduo roam the grass around the pond. Keep an eye out for Totodile while surfing.",
+        "Take the southwest path to return to Zone 1. The northwest path leads to Zone 3."
+      ]
+    }
+  ],
+  "mapId": "kanto_safari_2"
+}

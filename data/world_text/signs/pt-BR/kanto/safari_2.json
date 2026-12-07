@@ -1,0 +1,15 @@
+{
+  "regionId": "kanto",
+  "signs": [
+    {
+      "id": "kanto_safari_2_sign",
+      "type": "road",
+      "title": "Zona Safari 2",
+      "lines": [
+        "Paras e Doduo andam pelo capim alto ao redor do lago. Ao surfar, fique de olho em Totodile.",
+        "Siga pela trilha sudoeste para voltar à Zona 1. A trilha noroeste leva à Zona 3."
+      ]
+    }
+  ],
+  "mapId": "kanto_safari_2"
+}

@@ -1,0 +1,16 @@
+{
+  "regionId": "kanto",
+  "signs": [
+    {
+      "id": "kanto_safari_1_sign",
+      "type": "road",
+      "title": "Safari Zone 1",
+      "lines": [
+        "Welcome to the Safari Zone!",
+        "The eastern trail leads to Zone 2, the northern trail to Zone 3, and the western trail to Zone 4.",
+        "Follow the southern path to return to the Fuchsia gate."
+      ]
+    }
+  ],
+  "mapId": "kanto_safari_1"
+}

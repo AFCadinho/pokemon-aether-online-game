@@ -1,0 +1,15 @@
+{
+  "regionId": "kanto",
+  "signs": [
+    {
+      "id": "kanto_safari_2_sign",
+      "type": "road",
+      "title": "野生原野区 2",
+      "lines": [
+        "派拉斯和嘟嘟常在池塘边的高草丛里活动。冲浪时可以留意小锯鳄。",
+        "沿西南方向的小路可返回 1 区，沿西北方向的小路可前往 3 区。"
+      ]
+    }
+  ],
+  "mapId": "kanto_safari_2"
+}
