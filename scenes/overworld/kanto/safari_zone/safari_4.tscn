@@ -8,6 +8,11 @@
 [ext_resource type="Script" uid="uid://b4mxhub6xfe7t" path="res://scripts/world/kanto/safari_zone_map.gd" id="metadata"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/kanto_safari_4/kanto_safari_4.visual.tscn" id="visual"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="safari_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="safari_pokemon"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/worker_frames.tres" id="safari_worker"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/gentleman_frames.tres" id="safari_gentleman"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ylf2b"]
 texture = ExtResource("3_2cbeu")
 texture_region_size = Vector2i(32, 32)
@@ -302,6 +307,9 @@ size = Vector2(192, 32)
 [node name="Safari4" type="Node2D" unique_id=361395222]
 script = ExtResource("metadata")
 map_id = "kanto_safari_4"
+encounter_area_id = "kanto_safari_4"
+grass_encounter_chance = 0.21
+surf_encounter_chance = 0.1
 map_display_name = "Safari Zone 4"
 world_access_group_id = "kanto_safari_zone"
 world_access_group_label = "Safari Zone"
@@ -357,7 +365,69 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=712138519]
 
+[node name="RangerAda" parent="Entities/NPCs" instance=ExtResource("safari_dialogue")]
+position = Vector2(400, 528)
+npc_id = "kanto_safari_4_ranger_ada"
+npc_definition_id = "trainer_class_worker"
+dialogue_id = "kanto_safari_4_ranger_ada_default"
+display_name = "Ranger Ada"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("safari_worker")
+
+[node name="AnglerFinn" parent="Entities/NPCs" instance=ExtResource("safari_dialogue")]
+position = Vector2(1616, 1360)
+npc_id = "kanto_safari_4_angler_finn"
+npc_definition_id = "trainer_class_gentleman"
+dialogue_id = "kanto_safari_4_angler_finn_default"
+display_name = "Angler Finn"
+facing_direction = Vector2(0, -1)
+npc_sprite_frames = ExtResource("safari_gentleman")
+
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=1013540353]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Doduo" parent="Entities/Pokemon" instance=ExtResource("safari_pokemon")]
+position = Vector2(2128, 1392)
+overworld_pokemon_id = "kanto_safari_4_doduo_1"
+species_id = "doduo"
+level = 26
+dialogue_id = "kanto_safari_4_doduo_cry"
+display_name = "Doduo"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 3.2
+movement_speed_pixels = 30.0
+movement_wait_jitter_seconds = 1.0
+
+[node name="Exeggcute" parent="Entities/Pokemon" instance=ExtResource("safari_pokemon")]
+position = Vector2(464, 656)
+overworld_pokemon_id = "kanto_safari_4_exeggcute_1"
+species_id = "exeggcute"
+level = 25
+dialogue_id = "kanto_safari_4_exeggcute_cry"
+display_name = "Exeggcute"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 3.2
+movement_speed_pixels = 30.0
+movement_wait_jitter_seconds = 1.0
+
+[node name="Venonat" parent="Entities/Pokemon" instance=ExtResource("safari_pokemon")]
+position = Vector2(688, 1584)
+overworld_pokemon_id = "kanto_safari_4_venonat_1"
+species_id = "venonat"
+level = 23
+dialogue_id = "kanto_safari_4_venonat_cry"
+display_name = "Venonat"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 3.2
+movement_speed_pixels = 30.0
+movement_wait_jitter_seconds = 1.0
 
 [node name="Spawns" type="Node2D" parent="." unique_id=1362202050]
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Populate all four Safari Zones with wild encounters, dialogue NPCs and visible Pokémon. Find a different generation of starters in each zone.
+
 - Refresh Safari Zone 4 scenery, including shoreline rocks, and import its animated water and flowers.
 
 - Refresh Safari Zone 3 scenery and import its animated water and flowers.

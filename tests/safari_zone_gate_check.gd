@@ -17,6 +17,9 @@ func _run() -> void:
         _check(loader.scene_for_map(map.map_id) == path, "browser map lookup")
         _check(map.get_node_or_null("Visuals") != null, "visual scene attached")
         if path.contains("/safari_zone/"):
+            _check(map.get_wild_encounter_area_id() == map.map_id, "Safari map uses its own encounter table")
+            _check(map.get_node("Entities/NPCs").get_child_count() >= 2, "Safari map has dialogue NPCs")
+            _check(map.get_node("Entities/Pokemon").get_child_count() >= 3, "Safari map has overworld Pokémon")
             var default_spawn: Marker2D = map.get_node("Spawns/DefaultSpawn")
             var collision: TileMapLayer = map.get_node("Tiles/Collision")
             _check(map.get_safe_restored_player_position(collision.global_position) == default_spawn.global_position, "legacy origin restores at the default spawn")
