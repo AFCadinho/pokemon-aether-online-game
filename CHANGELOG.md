@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add illustrated, localized trail signs to Safari Zones 1 and 2.
+
 - Light the lanterns and rest-house windows in all four Safari Zones at night.
 
 - Populate all four Safari Zones with wild encounters, dialogue NPCs and visible Pokémon. Find a different generation of starters in each zone.

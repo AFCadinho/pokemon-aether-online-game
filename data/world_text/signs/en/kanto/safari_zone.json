@@ -1,0 +1,26 @@
+{
+  "regionId": "kanto",
+  "signs": [
+    {
+      "id": "kanto_safari_1_sign",
+      "mapId": "kanto_safari_1",
+      "type": "road",
+      "title": "Safari Zone 1",
+      "lines": [
+        "Welcome to the Safari Zone!",
+        "The eastern trail leads to Zone 2, the northern trail to Zone 3, and the western trail to Zone 4.",
+        "Follow the southern path to return to the Fuchsia gate."
+      ]
+    },
+    {
+      "id": "kanto_safari_2_sign",
+      "mapId": "kanto_safari_2",
+      "type": "road",
+      "title": "Safari Zone 2",
+      "lines": [
+        "Paras and Doduo roam the grass around the pond. Keep an eye out for Totodile while surfing.",
+        "Take the southwest path to return to Zone 1. The northwest path leads to Zone 3."
+      ]
+    }
+  ]
+}
