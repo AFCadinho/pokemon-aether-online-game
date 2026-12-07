@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Refresh Safari Zone 4 scenery and import its animated water and flowers.
+- Refresh Safari Zone 4 scenery, including shoreline rocks, and import its animated water and flowers.
 
 - Refresh Safari Zone 3 scenery and import its animated water and flowers.
 
