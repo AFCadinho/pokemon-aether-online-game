@@ -14,6 +14,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/hiker_frames.tres" id="safari_hiker"]
 
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="night_light"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="house_hint"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6te70"]
 texture = ExtResource("3_rmy7w")
@@ -175,6 +176,9 @@ size = Vector2(192, 32)
 [sub_resource type="RectangleShape2D" id="vertical"]
 size = Vector2(32, 192)
 
+[sub_resource type="RectangleShape2D" id="house_door_shape"]
+size = Vector2(62, 30)
+
 [node name="Safari3" type="Node2D" unique_id=854334829]
 script = ExtResource("metadata")
 map_id = "kanto_safari_3"
@@ -298,7 +302,27 @@ position = Vector2(2512, 624)
 [node name="FromSouthWest" type="Marker2D" parent="Spawns" unique_id=1171294661]
 position = Vector2(496, 1872)
 
+[node name="FromHouse" type="Marker2D" parent="Spawns"]
+position = Vector2(880, 400)
+
 [node name="Exits" type="Node2D" parent="." unique_id=201943342]
+
+[node name="ToHouse" type="Area2D" parent="Exits"]
+position = Vector2(896, 352)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_3_rest_house.tscn"
+target_spawn_name = "FromSafariZone"
+transition_id = "kanto_safari_3__to_rest_house"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToHouse"]
+position = Vector2(0, 16)
+shape = SubResource("house_door_shape")
+
+[node name="DoorTransitionHint" parent="Exits/ToHouse" instance=ExtResource("house_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(2, 1)
+flow_direction = "up"
 
 [node name="ToSouthEast" type="Area2D" parent="Exits" unique_id=1241044144]
 position = Vector2(1392, 1904)
@@ -364,3 +388,4 @@ light_texture_scale = 0.55
 [connection signal="body_entered" from="Exits/ToSouthEast" to="Exits/ToSouthEast" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToEast" to="Exits/ToEast" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToSouthWest" to="Exits/ToSouthWest" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToHouse" to="Exits/ToHouse" method="_on_body_entered"]

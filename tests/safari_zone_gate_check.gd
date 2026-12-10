@@ -7,16 +7,31 @@ func _init() -> void:
 
 func _run() -> void:
     var paths: Array[String] = ["res://scenes/overworld/kanto/transition_buildings/safari_zone_gate.tscn"]
+    var house_paths: Array[String] = []
     for i in range(1, 5):
         paths.append("res://scenes/overworld/kanto/safari_zone/safari_%d.tscn" % i)
+        var house_kind := "secret" if i == 4 else "rest"
+        house_paths.append("res://scenes/overworld/kanto/safari_zone/safari_%d_%s_house.tscn" % [i, house_kind])
     var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://generated/world_access_catalog.json"))
     var loader = load("res://scripts/services/web_asset_module_service.gd")
-    for path in paths:
+    var player := (load("res://scenes/player.tscn") as PackedScene).instantiate()
+    player.set_script(load("res://tests/support/fuchsia_movement_probe.gd"))
+    for path in paths + house_paths:
         var map := (load(path) as PackedScene).instantiate()
         root.add_child(map)
         _check(loader.scene_for_map(map.map_id) == path, "browser map lookup")
         _check(map.get_node_or_null("Visuals") != null, "visual scene attached")
-        if path.contains("/safari_zone/"):
+        if path in house_paths:
+            var zone_path := paths[house_paths.find(path) + 1]
+            var return_exit: Area2D = map.get_node("Exits/ToSafariZone")
+            _check(return_exit.target_scene_path == zone_path, "house returns to its own Safari zone")
+            _check(return_exit.transition_facing_direction == "down", "house return faces away from the door")
+            _check(map.lighting_profile == "indoor" and map.weather_profile == "disabled", "house uses indoor lighting and weather")
+            _check(loader.module_for_scene(path) == "kanto-extended-maps", "house loads from the extended browser module")
+        elif path.contains("/safari_zone/"):
+            var house_exit: Area2D = map.get_node("Exits/ToHouse")
+            _check(house_exit.target_scene_path == house_paths[paths.find(path) - 1], "Safari doorway leads to its own house")
+            _check(house_exit.transition_facing_direction == "up", "house arrival faces into the room")
             _check(map.get_wild_encounter_area_id() == map.map_id, "Safari map uses its own encounter table")
             _check(map.get_node("Entities/NPCs").get_child_count() >= 2, "Safari map has dialogue NPCs")
             _check(map.get_node("Entities/Pokemon").get_child_count() >= 3, "Safari map has overworld Pokémon")
@@ -48,10 +63,14 @@ func _run() -> void:
             for return_exit in target.get_node("Exits").get_children():
                 if return_exit is Area2D:
                     _check(not return_exit.contains_world_position(arrival.position), "arrival avoids return trigger")
+                    if return_exit.name in [&"ToHouse", &"ToSafariZone"]:
+                        _check(not player.overlaps_exit_at(return_exit, arrival.position), "player body clears the return doorway")
             var entry: Dictionary = catalog.transitions[exit_node.transition_id]
             _check(entry.sourceMapId == map.map_id and entry.destinationAreaId == target.map_id, "catalog matches endpoints")
+            _check(entry.destination.position == {"x": arrival.position.x, "y": arrival.position.y}, "catalog matches the arrival marker")
             target.free()
         map.free()
+    player.free()
     print("SAFARI_ZONE_GATE ", "FAIL" if failed else "PASS")
     quit(1 if failed else 0)
 
