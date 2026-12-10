@@ -177,7 +177,7 @@
   "world.vermilion_gym.puzzle.solved": "Both switches are on! The electric barriers are off. The way to Lt. Surge is clear.",
   "world.vermilion_gym.puzzle.barrier_closed": "An electric barrier blocks the way. Find the two switches hidden in the bins to turn it off.",
   "ui.trainer_card.wallet.casino_tokens": "Casino Tokens",
-  "ui.trainer_card.wallet.casino_tokens_description": "Buy Casino Tokens from Iris at Celadon Game Corner. Games and prizes will be available later.",
+  "ui.trainer_card.wallet.casino_tokens_description": "Buy Casino Tokens from Iris or play the slot machine in Celadon Game Corner.",
   "ui.staff.dev.add_casino_tokens": "Add Casino Tokens",
   "ui.staff.dev.casino_tokens_added": "Added {amount} Casino Tokens.",
   "ui.staff.dev.casino_tokens_failed": "Could not add Casino Tokens: {error}",

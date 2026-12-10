@@ -549,6 +549,51 @@ func _finish_casino_purchase(response: Dictionary) -> Dictionary:
 	return {"success": false, "retryRequired": true, "error": response.get("error", "")}
 
 
+func open_casino_machine() -> Dictionary:
+	return await _casino_machine_request("open", {})
+
+
+func spin_casino_machine(session_id: String, sequence: int) -> Dictionary:
+	return await _casino_machine_request("spin", {"sessionId": session_id, "sequence": sequence})
+
+
+func close_casino_machine(session_id: String) -> void:
+	await _casino_machine_request("close", {"sessionId": session_id})
+
+
+func _casino_machine_request(action: String, payload: Dictionary) -> Dictionary:
+	if not AuthService.is_authenticated():
+		return {"success": false, "error": "Not authenticated."}
+	_sync_casino_owner()
+	var account_key := _casino_pending_owner
+	var base_url: String = await GatewayApiConfig.get_base_url()
+	_sync_casino_owner()
+	if account_key != _casino_pending_owner or not AuthService.is_authenticated():
+		return {"success": false, "error": "Account changed."}
+	var response := await _request_json(
+		base_url + "/game/casino/machine/" + action, HTTPClient.METHOD_POST,
+		GatewayApiConfig.get_json_headers(), JSON.stringify(payload)
+	)
+	_sync_casino_owner()
+	if account_key != _casino_pending_owner or not AuthService.is_authenticated():
+		return {"success": false, "error": "Account changed."}
+	if not bool(response.get("success", false)):
+		var status := int(response.get("status", 0))
+		var code := str(_dictionary_from_value(_dictionary_from_value(response.get("body")).get("detail")).get("code", ""))
+		response["retryRequired"] = action == "spin" and (not response.has("body") or status >= 500 or status == 429)
+		response["machineError"] = code
+		return response
+
+	var body := _dictionary_from_value(response.get("body"))
+	if action == "close":
+		return {"success": true}
+	var wallet := _dictionary_from_value(body.get("wallet"))
+	if not wallet.has("casino_tokens") or not wallet.has("money"):
+		return {"success": false, "retryRequired": action == "spin", "error": "Invalid machine response."}
+	body["success"] = true
+	return body
+
+
 func apply_wallet_result(result: Dictionary) -> void:
 	if not bool(result.get("success", false)):
 		return

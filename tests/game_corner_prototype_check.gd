@@ -5,6 +5,31 @@ const MACHINE := preload("res://scenes/interface/game_corner_prototype.tscn")
 var failures := PackedStringArray()
 
 
+class LiveWallet extends Node:
+	var sequences := PackedInt32Array()
+	var balances := PackedInt32Array()
+	var closed_session := ""
+
+	func open_casino_machine() -> Dictionary:
+		return {"success": true, "sessionId": "fixture", "wallet": {"casino_tokens": 20},
+			"stake": 2, "winChance": 20, "maxChance": 40, "jackpotChance": 1, "payouts": [4, 5, 6, 8, 30]}
+
+	func spin_casino_machine(session_id: String, sequence: int) -> Dictionary:
+		sequences.append(sequence)
+		await get_tree().process_frame
+		if sequences.size() == 1:
+			return {"success": false, "retryRequired": true}
+		return {"success": true, "wallet": {"casino_tokens": 48},
+			"spin": {"sessionId": session_id, "sequence": sequence, "symbols": [4, 4, 4],
+				"payout": 30, "nextChance": 20}}
+
+	func apply_wallet_result(response: Dictionary) -> void:
+		balances.append(int(response.wallet.casino_tokens))
+
+	func close_casino_machine(session_id: String) -> void:
+		closed_session = session_id
+
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -27,7 +52,7 @@ func _run() -> void:
 	_expect(machine.payout_dialog.dialog_text.contains("Aether crystal   ·   30 tokens"), "payout table lists the jackpot")
 	_expect(machine.payout_dialog.dialog_text.contains("Jackpot chance: 1%"), "payout table states the fixed jackpot chance")
 	machine.payout_dialog.hide()
-	_expect(machine.win_chance == 20 and machine.test_tokens == 30, "viewing payouts does not change the spin state")
+	_expect(machine.win_chance == 20 and machine.token_balance == 30, "viewing payouts does not change the spin state")
 
 	viewport.size = Vector2i(640, 360)
 	await process_frame
@@ -48,7 +73,7 @@ func _run() -> void:
 	_expect(first_reel.current.texture.get_size() == Vector2(120, 24), "atlas contains five 24×24 cells")
 	_expect(first_reel.current.hframes == 5, "each reel uses the five atlas symbols")
 	for round_index in 60:
-		machine.test_tokens = 30
+		machine.token_balance = 30
 		var previous_chance: int = machine.win_chance
 		machine.spin_button.pressed.emit()
 		var result: PackedInt32Array = machine.round_result.duplicate()
@@ -68,12 +93,12 @@ func _run() -> void:
 		if match_three:
 			saw_win = true
 			_expect(machine.win_chance == 20, "win resets luck")
-			_expect(machine.test_tokens == 28 + machine.PAYOUTS[result[0]], "match pays once")
+			_expect(machine.token_balance == 28 + machine.PAYOUTS[result[0]], "match pays once")
 			_expect(first_reel.get_theme_stylebox("panel") == first_reel.lit_frame, "matching reels light up")
 		else:
 			saw_loss = true
 			_expect(machine.win_chance == mini(previous_chance + 5, 40), "loss adds five points up to 40%")
-			_expect(machine.test_tokens == 28, "mismatched symbols do not pay")
+			_expect(machine.token_balance == 28, "mismatched symbols do not pay")
 			_expect(first_reel.get_theme_stylebox("panel") != first_reel.lit_frame, "mismatched reels stay unlit")
 		saw_cap = saw_cap or machine.win_chance == 40
 		if saw_win and saw_loss and saw_cap:
@@ -87,26 +112,58 @@ func _run() -> void:
 	machine.spin_button.pressed.emit()
 	machine.spin_button.pressed.emit()
 	_expect(machine.luck_bar.value == 15, "meter displays the accumulated bonus")
-	var settled_balance: int = machine.test_tokens
+	var settled_balance: int = machine.token_balance
 	machine.close_button.pressed.emit()
 	_expect(not machine.cabinet.visible and machine.open_button.visible, "close returns to the preview opener")
 	_expect(machine.round_result.is_empty() and not machine.is_processing(), "close stops the pending reveal")
 	machine.open_button.pressed.emit()
 	_expect(machine.win_chance == 20, "reopen starts at baseline")
-	_expect(machine.test_tokens == settled_balance, "close preserves the settled balance")
+	_expect(machine.token_balance == settled_balance, "close preserves the settled balance")
 	_expect(not first_reel.current.visible and not first_reel.incoming.visible, "reopen clears the previous reel art")
 
-	machine.test_tokens = 0
+	machine.token_balance = 0
 	machine.close_button.pressed.emit()
 	machine.open_button.pressed.emit()
 	_expect(machine.spin_button.disabled, "empty balance disables spins")
 	_expect(machine.result_label.text == machine.OUT_OF_TOKENS, "empty balance explains how to replay")
 
 	_check_spin_distribution(machine)
+	await _check_live_spin(viewport)
 
 	if failures.is_empty():
 		print("Game Corner prototype checks passed.")
 	quit(0 if failures.is_empty() else 1)
+
+
+func _check_live_spin(viewport: SubViewport) -> void:
+	var service := LiveWallet.new()
+	viewport.add_child(service)
+	var machine = MACHINE.instantiate()
+	machine.wallet_service = service
+	viewport.add_child(machine)
+	await process_frame
+	_expect(machine.balance_label.text == "Casino Tokens: 20", "live machine loads the server balance")
+	machine.spin_button.pressed.emit()
+	machine.spin_button.pressed.emit()
+	_expect(machine.close_button.disabled, "a pending request settles before the interface can close")
+	await process_frame
+	await process_frame
+	_expect(service.sequences == PackedInt32Array([1]), "double input sends only one pending spin")
+	_expect(machine.spin_button.text == "Retry spin", "ambiguous result offers a retry")
+	machine.spin_button.pressed.emit()
+	await process_frame
+	await process_frame
+	_expect(service.sequences == PackedInt32Array([1, 1]), "retry uses the original spin sequence")
+	_expect(service.balances == PackedInt32Array([20, 48]), "settled wallet is applied once before reveal")
+	_expect(machine.balance_label.text == "Casino Tokens: 18", "live preview withholds the payout until reveal")
+	_expect(machine.round_result == PackedInt32Array([4, 4, 4]), "live reels use server symbols")
+	for index in 3:
+		machine.spin_button.pressed.emit()
+	_expect(machine.balance_label.text == "Casino Tokens: 48", "live round shows the settled balance")
+	machine.close_button.pressed.emit()
+	_expect(service.closed_session == "fixture", "closing invalidates this machine session")
+	machine.queue_free()
+	service.queue_free()
 
 
 func _check_spin_distribution(machine: Control) -> void:

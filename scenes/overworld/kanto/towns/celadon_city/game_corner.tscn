@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://fi00rcn6uea1" path="res://assets/npcs/Ultimate Gen 4 Overworlds Pack/All Official Overworlds/NPC_113_Mart_M.png" id="13_17fqp"]
 [ext_resource type="Script" path="res://scripts/world/npcs/casino_token_vendor.gd" id="casino_vendor"]
+[ext_resource type="Script" path="res://scripts/world/interactables/casino_machine.gd" id="casino_machine"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
@@ -529,6 +530,15 @@ movement_speed_pixels = 46.0
 movement_wait_jitter_seconds = 1.0
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=294245030]
+
+[node name="CasinoMachine" type="Node2D" parent="Entities/Interactables"]
+position = Vector2(336, 336)
+script = ExtResource("casino_machine")
+interactable_id = "kanto_celadon_game_corner_machine"
+interactable_kind = "casino_machine"
+display_name = "Slot Machine"
+blocks_movement = false
+interaction_shape_size = Vector2(96, 64)
 
 [node name="Tiles" type="Node2D" parent="." unique_id=1022654826]
 visible = false

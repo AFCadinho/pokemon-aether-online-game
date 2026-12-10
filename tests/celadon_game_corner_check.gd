@@ -44,6 +44,9 @@ func _run() -> void:
 		var destination: Dictionary = catalog.transitions[transition.transition_id].destination
 		_check(destination.mapId == pair[1].map_id and destination.spawnMarker == str(pair[2].name), "Canonical server arrival marker")
 		_check(destination.position == {"x": pair[2].position.x, "y": pair[2].position.y}, "Server arrival matches scene coordinates")
+	var machine := corner.get_node_or_null("Entities/Interactables/CasinoMachine")
+	_check(machine != null and machine.interactable_id == "kanto_celadon_game_corner_machine",
+		"Celadon includes the casino machine interactable")
 	_check(corner.get_node("Exits").get_child_count() == 2, "City and Rocket Hideout are connected")
 	_check(LOADER.module_for_scene(SCENE_PATH) == LOADER.EXTENDED_MODULE_NAME, "Browser can load Game Corner")
 	var errors: Array[String] = VALIDATOR.new().validate(corner.get_node("Visual"), "res://generated/tiled_visuals/celadon_game_corner/celadon_game_corner.visual.tileset.tres")

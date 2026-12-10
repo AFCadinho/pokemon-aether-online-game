@@ -177,7 +177,7 @@
   "world.vermilion_gym.puzzle.solved": "两个开关都已开启！电流屏障已关闭，通往 Lt. Surge 的道路畅通了。",
   "world.vermilion_gym.puzzle.barrier_closed": "电流屏障挡住了去路。找到藏在垃圾桶中的两个开关，就能关闭屏障。",
   "ui.trainer_card.wallet.casino_tokens": "Casino Tokens",
-  "ui.trainer_card.wallet.casino_tokens_description": "可在玉虹游戏城向艾莉丝购买赌场代币。游戏和奖品将于之后开放。",
+  "ui.trainer_card.wallet.casino_tokens_description": "在玉虹游戏城向艾莉丝购买代币，或游玩老虎机。",
   "ui.staff.dev.add_casino_tokens": "添加 Casino Tokens",
   "ui.staff.dev.casino_tokens_added": "已添加 {amount} Casino Tokens。",
   "ui.staff.dev.casino_tokens_failed": "无法添加 Casino Tokens：{error}",
