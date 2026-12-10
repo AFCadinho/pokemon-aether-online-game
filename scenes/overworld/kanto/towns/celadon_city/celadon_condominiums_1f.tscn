@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="saffron_story"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="tea_host"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/elder_f_frames.tres" id="tea_host_frames"]
+
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/celadon_condominiums_1f/celadon_condominiums_1f.visual.tscn" id="visual"]
 [ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="metadata"]
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="exit"]
@@ -156,6 +160,18 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities"]
 
 [node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="TeaHost" parent="Entities/NPCs" instance=ExtResource("tea_host")]
+position = Vector2(432, 784)
+npc_id = "kanto_celadon_condominiums_tea_host"
+npc_definition_id = "kanto_celadon_condominiums_tea_host"
+display_name = "Celadon Resident"
+npc_sprite_frames = ExtResource("tea_host_frames")
+preload_quest_markers = true
+
+[node name="SaffronStoryHook" type="Node" parent="Entities/NPCs/TeaHost"]
+script = ExtResource("saffron_story")
+interaction_id = "kanto_celadon_tea_for_the_guard"
 
 [node name="Pokemon" type="Node2D" parent="Entities"]
 
