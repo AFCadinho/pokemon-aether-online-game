@@ -22,6 +22,19 @@ func _run() -> void:
 	_check(guard.guard_role == "transition_guard" and guard.guarded_transition_id == "kanto_route_7_saffron_gate__to_saffron_city", "guard controls the Saffron entry")
 	_check(not guard.requires_party_pokemon and guard.movement_behavior == "idle", "guard uses Saffron access rules and stays at the counter")
 	_check(not guard.separate_passage_dialogue, "talking to the west guard can hand over the tea")
+	var request_hook: Node = guard.get_node_or_null("TeaRequestStoryHook")
+	_check(request_hook != null and request_hook.interaction_id == "kanto_route_7_saffron_tea_request",
+		"the west guard has a story interaction to ask for tea")
+	var story := root.get_node("StoryService")
+	for step_id in ["ask_west_guard", "give_tea"]:
+		story.call("apply_story", {"quests": [{
+			"questId": "travel_to_saffron_from_celadon",
+			"status": "active",
+			"steps": [{"stepId": step_id, "status": "active"}],
+		}]})
+		var expected_hook := request_hook if step_id == "ask_west_guard" else guard.get_node("SaffronStoryHook")
+		_check(guard.call("_find_story_hook") == expected_hook, "guard chooses the correct dialogue for " + step_id)
+	story.call("reset_story")
 	var story_actors := [
 		[FUCHSIA_GYM, "GymLeaderKoga", "kanto_fuchsia_city_gym_koga", "kanto_fuchsia_koga_dojo_referral"],
 		[CELADON_CONDOMINIUMS, "TeaHost", "kanto_celadon_condominiums_tea_host", "kanto_celadon_tea_for_the_guard"],
