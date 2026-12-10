@@ -1,5 +1,22 @@
 extends SceneTree
 
+class SafariWorldProbe extends Node:
+    var is_loading_map := false
+    var is_in_battle := false
+    var battle_results_pending := false
+    var wild_battle_resume_pending := false
+    var trainer_resume_request_in_progress := false
+    var return_attempts := 0
+    var notices: Array[String] = []
+
+    func begin_authorized_teleport(_ignore_movement: bool) -> Dictionary:
+        return_attempts += 1
+        return {"success": false}
+
+    func add_system_message(message: String) -> void:
+        notices.append(message)
+
+
 var failed := false
 
 func _init() -> void:
@@ -29,6 +46,8 @@ func _run() -> void:
             _check(map.lighting_profile == "indoor" and map.weather_profile == "disabled", "house uses indoor lighting and weather")
             _check(loader.module_for_scene(path) == "kanto-extended-maps", "house loads from the extended browser module")
         elif path.contains("/safari_zone/"):
+            if map.map_id == "kanto_safari_1":
+                _check_visit_timer(map)
             var house_exit: Area2D = map.get_node("Exits/ToHouse")
             _check(house_exit.target_scene_path == house_paths[paths.find(path) - 1], "Safari doorway leads to its own house")
             _check(house_exit.transition_facing_direction == "up", "house arrival faces into the room")
@@ -105,6 +124,43 @@ func _answer_ticket_dialog(map: Node, ticket_ids: Array[String], selected: int) 
         dialog.emit_signal("canceled")
     else:
         dialog.emit_signal("confirmed")
+
+func _check_visit_timer(map: Node) -> void:
+    var state := root.get_node("GameState")
+    var previous_map: Node = state.get("current_map")
+    state.set("current_map", map)
+
+    var world := SafariWorldProbe.new()
+    root.add_child(world)
+    world.add_to_group("ui_overlay")
+    var controller = load("res://scripts/world/safari_visit_controller.gd").new()
+    world.add_child(controller)
+    controller.set_process(false)
+    controller._apply_status({"inside": true, "expiresAtUnix": 560.0, "serverTimeUnix": 500.0})
+    controller._process(0.0)
+    _check(controller.timer_panel.visible and controller.timer_label.text.contains("00:01:00"), "Safari timer uses the remaining seconds from the server clock")
+    _check(controller._format_remaining(604800) == "168:00:00", "the timer shows total hours for a week pass")
+    controller._process(0.0)
+    _check(world.notices.size() == 1, "the one-minute Safari warning appears once per pass")
+
+    controller._apply_status({"inside": true, "serverTimeUnix": 561.0})
+    controller.next_request_msec = 0
+    world.is_in_battle = true
+    controller._process(0.0)
+    _check(not controller.timer_panel.visible and world.return_attempts == 0, "expiry does not interrupt a battle")
+    world.is_in_battle = false
+    world.battle_results_pending = true
+    controller._process(0.0)
+    _check(world.return_attempts == 0, "expiry waits for the battle results")
+    world.battle_results_pending = false
+    controller._process(0.0)
+    _check(world.return_attempts == 1, "expiry requests return once the battle results finish")
+
+    state.set("current_map", previous_map)
+    controller._process(0.0)
+    _check(not controller.timer_panel.visible, "the pass timer is hidden outside Safari")
+    world.free()
+
 
 func _check(ok: bool, label: String) -> void:
     if not ok:

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show the Safari pass timer and warn players before returning them to the gate at expiry.
+
 - Animate the doors of all four Safari Zone houses as players enter and leave.
 
 - Add Safari ticket selection and timed pass entry at the Fuchsia Safari Zone attendant.

@@ -179,6 +179,7 @@ var active_wild_pokemon_species := ""
 var active_wild_encounter_type := ""
 var active_wild_replay_shiny := false
 var wild_battle_resume_pending := false
+var battle_results_pending := false
 var trainer_resume_request_in_progress := false
 var active_weekly_boss_id := ""
 var active_weekly_boss_difficulty := ""
@@ -4859,6 +4860,7 @@ func _on_battle_ended(result: Dictionary) -> void:
 		return
 	if should_respawn_after_loss:
 		_begin_blackout_respawn_transition()
+	battle_results_pending = true
 	end_wild_battle(should_respawn_after_loss)
 	if not should_respawn_after_loss:
 		_finish_trainer_battle_npc(
@@ -4874,6 +4876,7 @@ func _on_battle_ended(result: Dictionary) -> void:
 		await _respawn_after_battle_loss()
 		_finish_blackout_respawn_transition()
 		_finish_trainer_battle_npc(reward_trainer_id, false)
+		battle_results_pending = false
 		return
 	if is_future_self_battle:
 		var party_heal_result: Dictionary = await PartyHealService.heal_current_party_and_save({}, false)
@@ -4905,6 +4908,7 @@ func _on_battle_ended(result: Dictionary) -> void:
 		_unlock_overworld_after_battle()
 	if should_offer_shiny_replay_favorite:
 		_show_shiny_replay_favorite_dialog(reward_battle_id, reward_species)
+	battle_results_pending = false
 
 
 func _show_shiny_replay_favorite_dialog(battle_id: String, species: String) -> void:

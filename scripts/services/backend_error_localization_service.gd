@@ -11,6 +11,7 @@ const CATALOG_PATHS: Dictionary = {
 }
 
 const CODE_TO_KEY: Dictionary = {
+	"safari_pass_expired": "ui.safari.visit_expired",
 	"casino_activity_blocked": "backend.error.action_blocked",
 	"casino_vendor_required": "ui.casino.visit",
 	"casino_request_conflict": "backend.error.request_conflict",
