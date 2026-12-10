@@ -1,4 +1,19 @@
 {
+  "safari-ticket-hour": {
+    "name": "Ingresso da Zona Safari (1 hora)",
+    "shortDesc": "Um ingresso para 1 hora na Zona Safari.",
+    "flavorText": "Um ingresso para 1 hora na Zona Safari."
+  },
+  "safari-ticket-day": {
+    "name": "Ingresso da Zona Safari (24 horas)",
+    "shortDesc": "Um ingresso para 24 horas na Zona Safari.",
+    "flavorText": "Um ingresso para 24 horas na Zona Safari."
+  },
+  "safari-ticket-week": {
+    "name": "Ingresso da Zona Safari (7 dias)",
+    "shortDesc": "Um ingresso para 7 dias na Zona Safari.",
+    "flavorText": "Um ingresso para 7 dias na Zona Safari."
+  },
   "encounter-guard": {
     "name": "Encounter Guard",
     "shortDesc": "Protege até 3.000 encontros selvagens. Consumido no primeiro Ultra Rare, Legendary ou Shiny: desbloqueie em 60 segundos ou o encontro termina e você é desconectado."

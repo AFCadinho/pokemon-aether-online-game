@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Meet the Safari Ticket Seller at the Fuchsia Safari Zone Gate and buy tickets for 1 hour, 24 hours, or 7 days in advance.
+
 - Download optional browser map packs from versioned R2 storage when entering areas that need them.
 
 - Use compact imports for location illustrations in sign dialogues and the Town Map to reduce the browser download.

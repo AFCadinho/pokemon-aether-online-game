@@ -1,4 +1,19 @@
 {
+  "safari-ticket-hour": {
+    "name": "狩猎地带门票（1小时）",
+    "shortDesc": "可在狩猎地带停留1小时的门票。",
+    "flavorText": "可在狩猎地带停留1小时的门票。"
+  },
+  "safari-ticket-day": {
+    "name": "狩猎地带门票（24小时）",
+    "shortDesc": "可在狩猎地带停留24小时的门票。",
+    "flavorText": "可在狩猎地带停留24小时的门票。"
+  },
+  "safari-ticket-week": {
+    "name": "狩猎地带门票（7天）",
+    "shortDesc": "可在狩猎地带停留7天的门票。",
+    "flavorText": "可在狩猎地带停留7天的门票。"
+  },
   "encounter-guard": {
     "name": "Encounter Guard",
     "shortDesc": "最多保护 3,000 次野生遭遇。首次遇到 Ultra Rare、Legendary 或 Shiny 时消耗：须在 60 秒内解锁，否则遭遇结束并退出登录。"

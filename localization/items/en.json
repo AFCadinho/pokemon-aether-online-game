@@ -1,4 +1,19 @@
 {
+  "safari-ticket-hour": {
+    "name": "Safari Ticket (1 Hour)",
+    "shortDesc": "A ticket for 1 hour in the Safari Zone.",
+    "flavorText": "A ticket for 1 hour in the Safari Zone."
+  },
+  "safari-ticket-day": {
+    "name": "Safari Ticket (24 Hours)",
+    "shortDesc": "A ticket for 24 hours in the Safari Zone.",
+    "flavorText": "A ticket for 24 hours in the Safari Zone."
+  },
+  "safari-ticket-week": {
+    "name": "Safari Ticket (7 Days)",
+    "shortDesc": "A ticket for 7 days in the Safari Zone.",
+    "flavorText": "A ticket for 7 days in the Safari Zone."
+  },
   "encounter-guard": {
     "name": "Encounter Guard",
     "shortDesc": "Protects up to 3,000 wild encounters. Consumed on your first Ultra Rare, Legendary or Shiny: unlock within 60 seconds or the encounter ends and you are logged out."

@@ -33,6 +33,8 @@ static func load_icon(
 		return _load_texture(ICON_ROOT + "AETHERBAND.png")
 	if canonical_id == "gold-coin":
 		return _load_texture(ICON_ROOT + "GIMMIGHOULCOIN.png")
+	if canonical_id in ["safari-ticket-hour", "safari-ticket-day", "safari-ticket-week"]:
+		return _load_texture("res://assets/ui/store_service_ticket.svg")
 	if canonical_id == "aether-gift-voucher":
 		return _load_texture("res://assets/ui/store_credit_card.svg")
 	if canonical_id.begins_with("aether-credit-voucher-"):

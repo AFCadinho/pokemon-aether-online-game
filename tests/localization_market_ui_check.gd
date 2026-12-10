@@ -186,6 +186,30 @@ func _check_market_runtime_translation() -> void:
 		"closing a modal does not release an overworld lock owned by another flow"
 	)
 	game_state.call("unlock_overworld_input")
+
+	localization_manager.call("set_locale", "nl")
+	var settings := root.get_node("SettingsManager")
+	var original_name_language: String = settings.get("content_name_language")
+	settings.set("content_name_language", "localized")
+	overlay.call("open_market", {
+		"id": "safari_ticket_shop",
+		"name": "Safari Ticket Seller",
+		"items": [{
+			"itemId": "safari-ticket-day",
+			"name": "Safari Ticket (24 Hours)",
+			"category": "key-items",
+			"costs": [{"currency": "money", "amount": 3000}],
+		}],
+	})
+	_check(title != null and title.text == "Safariticketverkoper", "Safari shop title renders in Dutch")
+	selected_item = overlay.get("market_selected_item") as Dictionary
+	_check(selected_item.get("name") == "Safariticket (24 uur)", "Safari ticket renders its localized Bag name")
+	_check(
+		detail_description != null and detail_description.text == "Een ticket voor 24 uur in de Safari Zone.",
+		"Safari ticket renders its localized description"
+	)
+	overlay.call("_hide_market_popup")
+	settings.set("content_name_language", original_name_language)
 	for loader_property: String in ["pokemon_summary_sprite_loader", "pokedex_sprite_loader"]:
 		var loader := overlay.get(loader_property) as Node
 		if loader != null:

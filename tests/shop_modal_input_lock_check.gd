@@ -18,7 +18,7 @@ func _run() -> void:
 	npc.nearby_player = player
 	npc.story_visibility_active = true
 	# Use the real popup opening path and reproduce the NPC-to-shop handoff.
-	for market_id: String in ["standard_pokemart", "evolution_item_shop", "mega_stone_shop", "z_crystal_shop", "battle_point_exchange"]:
+	for market_id: String in ["standard_pokemart", "evolution_item_shop", "mega_stone_shop", "z_crystal_shop", "battle_point_exchange", "safari_ticket_shop"]:
 		for mode: String in (["player_buys", "player_sells"] if market_id == "standard_pokemart" else ["player_buys"]):
 			state.lock_overworld_input()
 			overlay.open_market({"id": market_id, "items": []}, mode)

@@ -33,6 +33,11 @@ func _run() -> void:
             _check(grass != null and grass.get_meta("tiled_name", "") == "Grass" and not grass.get_used_cells().is_empty(), "tall grass has a dedicated depth-sorted visual layer")
         if path.contains("safari_zone_gate"):
             _check(not map.get_node("Entities/NPCs/GateNPC").passage_closed, "Safari passage opens")
+            var seller := map.get_node_or_null("Entities/NPCs/SafariTicketVendor")
+            _check(seller != null, "Safari gate has a market attendant for tickets")
+            if seller != null:
+                _check(seller.npc_definition_id == "kanto_fuchsia_safari_ticket_vendor", "seller uses the Safari NPC definition")
+                _check(seller.market_id == "safari_ticket_shop" and seller.market_mode == "player_buys", "seller opens the Safari ticket shop")
         for exit_node in map.get_node("Exits").get_children():
             if not exit_node is Area2D:
                 continue

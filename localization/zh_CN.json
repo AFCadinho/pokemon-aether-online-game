@@ -6879,6 +6879,7 @@
   "ui.evolution.result.bonus_created": "{pokemon}出现在你的同行队伍中。",
   "ui.trade.review.evolves_to": "此次交换后将进化为{pokemon}。",
   "ui.item_dex.shop.evolution_item_shop": "进化道具商人",
+  "ui.item_dex.shop.safari_ticket_shop": "狩猎地带售票员",
   "ui.guild_base.furniture.sofa_blue": "蓝色沙发",
   "ui.guild_base.furniture.sofa_red": "红色沙发",
   "ui.guild_base.furniture.sofa_white": "白色沙发",

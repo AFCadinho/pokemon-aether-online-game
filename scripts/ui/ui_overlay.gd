@@ -24011,6 +24011,8 @@ func _apply_market_context_copy() -> void:
 	var market_name := str(market_context.get("name", "")).strip_edges()
 	if str(market_context.get("id", "")) == "daycare_wing_merchant":
 		market_name = LocalizationManager.text("ui.aethering.merchant")
+	elif str(market_context.get("id", "")) == "safari_ticket_shop":
+		market_name = LocalizationManager.text("ui.item_dex.shop.safari_ticket_shop")
 	if player_is_selling:
 		market_title_label.text = (
 			LocalizationManager.text("ui.market.title.named_buyer", {"market": market_name})
