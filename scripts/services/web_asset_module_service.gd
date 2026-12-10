@@ -29,9 +29,13 @@ const MISTY_MAP_SCENES := {
 }
 const EXTENDED_MAP_SCENES := {
 	"kanto_safari_1": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
+	"kanto_safari_1_rest_house": "res://scenes/overworld/kanto/safari_zone/safari_1_rest_house.tscn",
 	"kanto_safari_2": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",
+	"kanto_safari_2_rest_house": "res://scenes/overworld/kanto/safari_zone/safari_2_rest_house.tscn",
 	"kanto_safari_3": "res://scenes/overworld/kanto/safari_zone/safari_3.tscn",
+	"kanto_safari_3_rest_house": "res://scenes/overworld/kanto/safari_zone/safari_3_rest_house.tscn",
 	"kanto_safari_4": "res://scenes/overworld/kanto/safari_zone/safari_4.tscn",
+	"kanto_safari_4_secret_house": "res://scenes/overworld/kanto/safari_zone/safari_4_secret_house.tscn",
 
 	"kanto_route_18_mine": "res://scenes/overworld/kanto/caves/route_18_mine/route_18_mine.tscn",
 	"kanto_route_18": "res://scenes/overworld/kanto/routes/kanto_route_18.tscn",

@@ -1,0 +1,77 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3_rest_house/assets/kanto_safari_3_rest_house.visual.tileset.compact_source_1_0.texture.res" id="1_5f5rc"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3_rest_house/assets/kanto_safari_3_rest_house.visual.tileset.compact_source_3073_0.texture.res" id="2_p5ode"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/kanto_safari_3_rest_house/assets/kanto_safari_3_rest_house.visual.tileset.compact_source_4097_0.texture.res" id="3_f6mu0"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tsdy2"]
+texture = ExtResource("1_5f5rc")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wyl4a"]
+texture = ExtResource("2_p5ode")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nqf7r"]
+texture = ExtResource("3_f6mu0")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_tsdy2")
+sources/1 = SubResource("TileSetAtlasSource_wyl4a")
+sources/2 = SubResource("TileSetAtlasSource_nqf7r")
+metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/interior/safari_zone/Safari 3 Rest House.tmx"
+metadata/tiled_compact_atlas_version = 1

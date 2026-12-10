@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explore the three Rest Houses and the Secret House in the Safari Zone.
+
 - Meet the Safari Ticket Seller at the Fuchsia Safari Zone Gate and buy tickets for 1 hour, 24 hours, or 7 days in advance.
 
 - Download optional browser map packs from versioned R2 storage when entering areas that need them.

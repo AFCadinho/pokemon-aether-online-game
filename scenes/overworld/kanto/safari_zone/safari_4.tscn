@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/kanto_safari_4/kanto_safari_4.visual.tscn" id="visual"]
 
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="night_light"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="house_hint"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ylf2b"]
 texture = ExtResource("3_2cbeu")
@@ -305,6 +306,9 @@ size = Vector2(32, 192)
 [sub_resource type="RectangleShape2D" id="horizontal"]
 size = Vector2(192, 32)
 
+[sub_resource type="RectangleShape2D" id="house_door_shape"]
+size = Vector2(62, 30)
+
 [node name="Safari4" type="Node2D" unique_id=361395222]
 script = ExtResource("metadata")
 map_id = "kanto_safari_4"
@@ -440,7 +444,27 @@ position = Vector2(2512, 1328)
 [node name="FromNorth" type="Marker2D" parent="Spawns" unique_id=367723415]
 position = Vector2(1936, 48)
 
+[node name="FromHouse" type="Marker2D" parent="Spawns"]
+position = Vector2(400, 464)
+
 [node name="Exits" type="Node2D" parent="." unique_id=417126623]
+
+[node name="ToHouse" type="Area2D" parent="Exits"]
+position = Vector2(416, 416)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_4_secret_house.tscn"
+target_spawn_name = "FromSafariZone"
+transition_id = "kanto_safari_4__to_secret_house"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToHouse"]
+position = Vector2(0, 16)
+shape = SubResource("house_door_shape")
+
+[node name="DoorTransitionHint" parent="Exits/ToHouse" instance=ExtResource("house_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(2, 1)
+flow_direction = "up"
 
 [node name="ToEast" type="Area2D" parent="Exits" unique_id=1595318969]
 position = Vector2(2544, 1328)
@@ -487,3 +511,4 @@ light_texture_scale = 0.55
 
 [connection signal="body_entered" from="Exits/ToEast" to="Exits/ToEast" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToNorth" to="Exits/ToNorth" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToHouse" to="Exits/ToHouse" method="_on_body_entered"]
