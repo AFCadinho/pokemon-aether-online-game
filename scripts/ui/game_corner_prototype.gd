@@ -7,9 +7,10 @@ const BASE_CHANCE := 20
 const MAX_CHANCE := 40
 const LOSS_BONUS := 5
 const JACKPOT_CHANCE := 1
-const SYMBOLS := ["Cherry", "Bell", "Star", "Crown", "Crystal"]
+const SYMBOLS := ["Cherry", "Bell", "Star", "Crown", "Aether crystal"]
 const PAYOUTS := [4, 5, 6, 8, 30]
 const JACKPOT_SYMBOL := 4
+const REEL := preload("res://scripts/ui/game_corner_reel.gd")
 const OUT_OF_TOKENS := "Out of test tokens. Relaunch the preview to play again."
 
 var rng := RandomNumberGenerator.new()
@@ -45,15 +46,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	animation_time += delta
-	var step := int(animation_time * 12.0)
 	for index in range(stopped_reels, reels.get_child_count()):
-		_show_symbol(index, (step * (index + 1) + index) % SYMBOLS.size())
+		var tape_position := animation_time * (6.0 + index) + index * 2
+		var cell := int(tape_position)
+		var offset := floorf(fposmod(tape_position, 1.0) * REEL.SYMBOL_SPACING)
+		var reel := reels.get_child(index) as REEL
+		reel.scroll(cell % SYMBOLS.size(), (cell + 1) % SYMBOLS.size(), offset)
 
 
 func _open_machine() -> void:
 	win_chance = BASE_CHANCE
-	for index in reels.get_child_count():
-		reels.get_child(index).text = "—"
+	_reset_reels()
 	result_label.text = "Match three symbols to win." if test_tokens >= STAKE else OUT_OF_TOKENS
 	set_process(false)
 	cabinet.show()
@@ -68,6 +71,7 @@ func _close_machine() -> void:
 	stopped_reels = 0
 	win_chance = BASE_CHANCE
 	set_process(false)
+	_reset_reels()
 	cabinet.hide()
 	open_button.show()
 	open_button.grab_focus()
@@ -78,7 +82,9 @@ func _advance() -> void:
 		_start_spin()
 		return
 
-	_show_symbol(stopped_reels, round_result[stopped_reels])
+	var reel := reels.get_child(stopped_reels) as REEL
+	var symbol := round_result[stopped_reels]
+	reel.reveal(symbol, SYMBOLS[symbol])
 	stopped_reels += 1
 	if stopped_reels == round_result.size():
 		_finish_spin()
@@ -94,7 +100,9 @@ func _start_spin() -> void:
 	test_tokens += payout - STAKE
 	stopped_reels = 0
 	animation_time = 0.0
+	_reset_reels()
 	result_label.text = ""
+	_process(0.0)
 	set_process(true)
 	_refresh()
 
@@ -125,7 +133,11 @@ func _finish_spin() -> void:
 	var payout := _get_payout(round_result)
 	if payout > 0:
 		win_chance = BASE_CHANCE
-		result_label.text = "You won %d test tokens." % payout
+		for node in reels.get_children():
+			(node as REEL).light_up()
+		var matched_symbol := round_result[0]
+		var result_name := "Jackpot" if matched_symbol == JACKPOT_SYMBOL else "%s match" % SYMBOLS[matched_symbol]
+		result_label.text = "%s · +%d test tokens" % [result_name, payout]
 	else:
 		win_chance = mini(win_chance + LOSS_BONUS, MAX_CHANCE)
 		result_label.text = "No match."
@@ -150,5 +162,6 @@ func _refresh() -> void:
 		spin_button.disabled = false
 
 
-func _show_symbol(index: int, symbol: int) -> void:
-	reels.get_child(index).text = SYMBOLS[symbol]
+func _reset_reels() -> void:
+	for node in reels.get_children():
+		(node as REEL).reset()

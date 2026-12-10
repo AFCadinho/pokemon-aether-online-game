@@ -1,0 +1,75 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_corner_reel.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/game_corner/reel_symbols.png" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="Frame"]
+bg_color = Color(0.10, 0.073, 0.15, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.46, 0.32, 0.36, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="LitFrame"]
+bg_color = Color(0.19, 0.125, 0.23, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.76, 0.36, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="Theme" id="ReelTheme"]
+Panel/styles/panel = SubResource("Frame")
+
+[node name="Reel" type="Panel"]
+custom_minimum_size = Vector2(74, 62)
+size_flags_horizontal = 3
+mouse_filter = 1
+texture_filter = 1
+theme = SubResource("ReelTheme")
+script = ExtResource("1")
+lit_frame = SubResource("LitFrame")
+
+[node name="Window" type="Control" parent="."]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+mouse_filter = 2
+
+[node name="Center" type="Control" parent="Window"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+mouse_filter = 2
+
+[node name="Current" type="Sprite2D" parent="Window/Center"]
+unique_name_in_owner = true
+visible = false
+scale = Vector2(2, 2)
+texture = ExtResource("2")
+hframes = 5
+
+[node name="Incoming" type="Sprite2D" parent="Window/Center"]
+unique_name_in_owner = true
+visible = false
+scale = Vector2(2, 2)
+texture = ExtResource("2")
+hframes = 5

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add a standalone Game Corner machine preview with test tokens and a session-based luck bonus.
+- Add a standalone Game Corner machine preview with test tokens, a session-based luck bonus, and animated pixel-art reels.
 
 - Play Zame’s Safari Zone Field remaster across the four Safari Zones and their houses.
 
