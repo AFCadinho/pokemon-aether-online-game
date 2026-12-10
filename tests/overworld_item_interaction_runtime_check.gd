@@ -41,6 +41,37 @@ func _run() -> void:
 	_check(item.nearby_player == player, "the overworld item tracks the adjacent local player")
 	_check(item._is_player_facing_interactable(player), "the adjacent player can face the overworld item")
 
+	item.free()
+	var pickup_scene := load("res://scenes/world/interactables/overworld_item.tscn") as PackedScene
+	var hidden_pickup = pickup_scene.instantiate()
+	hidden_pickup.position = Vector2(80, 80)
+	hidden_pickup.set("pickup_id", "test_hidden_pickup")
+	hidden_pickup.set("item_id", "leaf-stone")
+	hidden_pickup.set("hidden_pickup", true)
+	test_root.add_child(hidden_pickup)
+	await physics_frame
+	await physics_frame
+
+	_check(not hidden_pickup.get_node("Sprite2D").visible, "a hidden pickup has no visible sprite")
+	_check(
+		not hidden_pickup.blocks_world_position(hidden_pickup.position),
+		"a hidden pickup does not block movement"
+	)
+	_check(
+		hidden_pickup.player_nearby and hidden_pickup._is_player_facing_interactable(player),
+		"an adjacent player can face and interact with a hidden pickup"
+	)
+	hidden_pickup.set_claimed(true)
+	_check(
+		not hidden_pickup.interaction_area.monitoring,
+		"a claimed hidden pickup stops listening for interactions"
+	)
+	hidden_pickup.set_claimed(false)
+	_check(
+		hidden_pickup.interaction_area.monitoring and not hidden_pickup.blocks_world_position(hidden_pickup.position),
+		"restoring an unclaimed hidden pickup enables interaction without blocking movement"
+	)
+
 	test_root.queue_free()
 	quit(1 if failed else 0)
 
