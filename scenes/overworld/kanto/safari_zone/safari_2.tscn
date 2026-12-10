@@ -15,6 +15,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="night_light"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="house_hint"]
+[ext_resource type="Script" path="res://scripts/world/map_door_set.gd" id="house_door_set"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mcqi7"]
 texture = ExtResource("3_voc11")
@@ -434,7 +435,7 @@ sources/0 = SubResource("TileSetAtlasSource_md2gg")
 size = Vector2(32, 192)
 
 [sub_resource type="RectangleShape2D" id="house_door_shape"]
-size = Vector2(62, 30)
+size = Vector2(64, 32)
 
 [node name="Safari2" type="Node2D" unique_id=464005326]
 script = ExtResource("metadata")
@@ -584,7 +585,7 @@ position = Vector2(1040, 720)
 [node name="Exits" type="Node2D" parent="." unique_id=1469877363]
 
 [node name="ToHouse" type="Area2D" parent="Exits"]
-position = Vector2(1056, 672)
+position = Vector2(1056, 688)
 script = ExtResource("exit")
 target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_2_rest_house.tscn"
 target_spawn_name = "FromSafariZone"
@@ -592,7 +593,7 @@ transition_id = "kanto_safari_2__to_rest_house"
 transition_facing_direction = "up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToHouse"]
-position = Vector2(0, 16)
+position = Vector2(0, -16)
 shape = SubResource("house_door_shape")
 
 [node name="DoorTransitionHint" parent="Exits/ToHouse" instance=ExtResource("house_hint")]
@@ -639,6 +640,9 @@ position = Vector2(352, 1424)
 sign_id = "kanto_safari_2_sign"
 sign_type = "road"
 fallback_lines = Array[String](["Paras and Doduo roam the grass around the pond. Keep an eye out for Totodile while surfing.", "Take the southwest path to return to Zone 1. The northwest path leads to Zone 3."])
+
+[node name="MapDoors" type="Node" parent="."]
+script = ExtResource("house_door_set")
 
 [node name="NightLights" type="Node2D" parent="."]
 

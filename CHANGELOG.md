@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Animate the doors of all four Safari Zone houses as players enter and leave.
+
 - Add Safari ticket selection and timed pass entry at the Fuchsia Safari Zone attendant.
 
 - Use the updated arrival points when entering the Rest Houses in Safari Zones 1–3.

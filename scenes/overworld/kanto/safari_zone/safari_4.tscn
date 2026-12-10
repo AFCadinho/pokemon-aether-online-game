@@ -14,6 +14,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="night_light"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="house_hint"]
+[ext_resource type="Script" path="res://scripts/world/map_door_set.gd" id="house_door_set"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ylf2b"]
 texture = ExtResource("3_2cbeu")
@@ -307,7 +308,7 @@ size = Vector2(32, 192)
 size = Vector2(192, 32)
 
 [sub_resource type="RectangleShape2D" id="house_door_shape"]
-size = Vector2(62, 30)
+size = Vector2(64, 32)
 
 [node name="Safari4" type="Node2D" unique_id=361395222]
 script = ExtResource("metadata")
@@ -450,7 +451,7 @@ position = Vector2(400, 464)
 [node name="Exits" type="Node2D" parent="." unique_id=417126623]
 
 [node name="ToHouse" type="Area2D" parent="Exits"]
-position = Vector2(416, 416)
+position = Vector2(416, 432)
 script = ExtResource("exit")
 target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_4_secret_house.tscn"
 target_spawn_name = "FromSafariZone"
@@ -458,7 +459,7 @@ transition_id = "kanto_safari_4__to_secret_house"
 transition_facing_direction = "up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToHouse"]
-position = Vector2(0, 16)
+position = Vector2(0, -16)
 shape = SubResource("house_door_shape")
 
 [node name="DoorTransitionHint" parent="Exits/ToHouse" instance=ExtResource("house_hint")]
@@ -498,6 +499,9 @@ shape = SubResource("horizontal")
 [node name="RouteTransitionHint" parent="Exits/ToNorth" unique_id=1200551089 instance=ExtResource("7_aqmjq")]
 z_as_relative = false
 tile_footprint = Vector2i(5, 1)
+
+[node name="MapDoors" type="Node" parent="."]
+script = ExtResource("house_door_set")
 
 [node name="NightLights" type="Node2D" parent="."]
 
