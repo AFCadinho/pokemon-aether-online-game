@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Safari ticket selection and timed pass entry at the Fuchsia Safari Zone attendant.
+
 - Use the updated arrival points when entering the Rest Houses in Safari Zones 1–3.
 
 - Draw the Safari 1 and 2 Rest House countertops above players and refresh the Safari 4 Secret House desks.

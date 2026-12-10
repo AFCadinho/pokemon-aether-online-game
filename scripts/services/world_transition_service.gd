@@ -70,7 +70,12 @@ func get_transition_access(transition_id: String, force_refresh := false) -> Dic
 	return {"success": true, "access": access}
 
 
-func enter_transition(transition_id: String, facing_direction: String, confirm_entry_fee := false) -> Dictionary:
+func enter_transition(
+	transition_id: String,
+	facing_direction: String,
+	confirm_entry_fee := false,
+	safari_ticket_item_id := ""
+) -> Dictionary:
 	var normalized_transition_id := transition_id.strip_edges()
 	var normalized_facing_direction := facing_direction.strip_edges().to_lower()
 	if normalized_transition_id.is_empty():
@@ -84,7 +89,12 @@ func enter_transition(transition_id: String, facing_direction: String, confirm_e
 		if not bool(checked.get("success", false)):
 			return checked
 		var access := _dictionary_from_value(checked.get("access", {}))
-		if bool(access.get("allowed", false)) or (confirm_entry_fee and str(access.get("reasonCode", "")) == "ENTRY_FEE_REQUIRED"):
+		var reason := str(access.get("reasonCode", ""))
+		var has_admission_payment := (
+			(confirm_entry_fee and reason == "ENTRY_FEE_REQUIRED")
+			or (not safari_ticket_item_id.is_empty() and reason == "SAFARI_TICKET_REQUIRED")
+		)
+		if bool(access.get("allowed", false)) or has_admission_payment:
 			var area_id := str(access.get("areaId", ""))
 			var scene_path := WebAssetModuleService.scene_for_map(area_id)
 			if not scene_path.is_empty():
@@ -96,6 +106,8 @@ func enter_transition(transition_id: String, facing_direction: String, confirm_e
 	var enter_payload := {"facingDirection": normalized_facing_direction}
 	if confirm_entry_fee:
 		enter_payload["confirmEntryFee"] = true
+	if not safari_ticket_item_id.is_empty():
+		enter_payload["safariTicketItemId"] = safari_ticket_item_id
 	var response := await _request_json(
 		base_url + (_transition_enter_endpoint() % normalized_transition_id.uri_encode()),
 		HTTPClient.METHOD_POST,
@@ -115,6 +127,8 @@ func enter_transition(transition_id: String, facing_direction: String, confirm_e
 		PlayerWalletService.apply_wallet_result({"success": true, "wallet": wallet})
 	if not story.is_empty():
 		StoryService.apply_story_if_not_stale(story)
+	if bool(body.get("allowed", false)) and not safari_ticket_item_id.is_empty():
+		InventoryService.load_inventory.call_deferred()
 	return {
 		"success": true,
 		"allowed": bool(body.get("allowed", false)),

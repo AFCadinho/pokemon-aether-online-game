@@ -5705,7 +5705,9 @@
 			"locationGroupId": "kanto_safari_zone",
 			"locationGroupLabel": "Safari Zone",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://4gfq375gstwo"
+			],
 			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_4_secret_house.tscn",
 			"spawnPoints": {
 				"from_safari_zone": {
@@ -5714,7 +5716,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromSafariZone",
 					"tile": {
-						"x": 5,
+						"x": 6,
 						"y": 12
 					}
 				}
@@ -12303,10 +12305,12 @@
 		"kanto_safari_4__to_secret_house": {
 			"destination": {
 				"mapId": "kanto_safari_4_secret_house",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://4gfq375gstwo"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_4_secret_house.tscn",
 				"position": {
-					"x": 176.0,
+					"x": 208.0,
 					"y": 400.0
 				},
 				"spawnMarker": "FromSafariZone"

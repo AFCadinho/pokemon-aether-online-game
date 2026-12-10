@@ -47,7 +47,20 @@ func _run() -> void:
             var grass := map.get_node_or_null("Visuals/Grass") as TileMapLayer
             _check(grass != null and grass.get_meta("tiled_name", "") == "Grass" and not grass.get_used_cells().is_empty(), "tall grass has a dedicated depth-sorted visual layer")
         if path.contains("safari_zone_gate"):
-            _check(not map.get_node("Entities/NPCs/GateNPC").passage_closed, "Safari passage opens")
+            var guard := map.get_node("Entities/NPCs/GateNPC")
+            var entry: Area2D = map.get_node("Exits/ToNorth")
+            _check(entry.automatic_transition, "pass holders can walk directly through the entrance")
+            _check(guard.handles_world_transition(entry.transition_id), "Safari guard handles admission for the north entrance")
+            current_scene = map
+            var weekly_and_hourly: Array[String] = ["safari-ticket-hour", "safari-ticket-week"]
+            _answer_ticket_dialog.call_deferred(map, weekly_and_hourly, 1)
+            _check(await guard._choose_ticket(weekly_and_hourly) == "safari-ticket-week", "confirmation returns the selected owned ticket")
+            await process_frame
+            var daily_only: Array[String] = ["safari-ticket-day"]
+            _answer_ticket_dialog.call_deferred(map, daily_only, -1)
+            _check(await guard._choose_ticket(daily_only) == "", "canceling single-ticket confirmation returns no ticket")
+            await process_frame
+            current_scene = null
             var seller := map.get_node_or_null("Entities/NPCs/SafariTicketVendor")
             _check(seller != null, "Safari gate has a market attendant for tickets")
             if seller != null:
@@ -67,12 +80,31 @@ func _run() -> void:
                         _check(not player.overlaps_exit_at(return_exit, arrival.position), "player body clears the return doorway")
             var entry: Dictionary = catalog.transitions[exit_node.transition_id]
             _check(entry.sourceMapId == map.map_id and entry.destinationAreaId == target.map_id, "catalog matches endpoints")
-            _check(entry.destination.position == {"x": arrival.position.x, "y": arrival.position.y}, "catalog matches the arrival marker")
+            _check(entry.destination.position == {"x": arrival.position.x, "y": arrival.position.y}, "%s catalog arrival %s matches scene marker %s" % [exit_node.transition_id, entry.destination.position, arrival.position])
             target.free()
         map.free()
     player.free()
     print("SAFARI_ZONE_GATE ", "FAIL" if failed else "PASS")
     quit(1 if failed else 0)
+
+func _answer_ticket_dialog(map: Node, ticket_ids: Array[String], selected: int) -> void:
+    var dialog := map.get_child(-1).get_child(0)
+    var options := dialog.find_children("*", "OptionButton", true, false)
+    var item_localization := root.get_node("ItemLocalization")
+    if ticket_ids.size() > 1:
+        _check(options.size() == 1, "multiple owned ticket types use a selector")
+        if not options.is_empty():
+            var menu := options[0] as OptionButton
+            _check(menu.item_count == ticket_ids.size(), "selector only shows owned ticket types")
+            for index in range(ticket_ids.size()):
+                _check(menu.get_item_text(index) == item_localization.display_name(ticket_ids[index]), "selector shows the localized ticket name")
+            menu.select(selected)
+    else:
+        _check(options.is_empty(), "a single ticket uses a direct confirmation")
+    if selected < 0:
+        dialog.emit_signal("canceled")
+    else:
+        dialog.emit_signal("confirmed")
 
 func _check(ok: bool, label: String) -> void:
     if not ok:
