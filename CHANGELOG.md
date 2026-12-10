@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give Ranger Elias a Pokémon Ranger dialogue portrait.
+
 - Find Ranger Elias in Safari Zone 4's Secret House to receive HM Surf.
 
 - Show the Kanto Safari pass timer in personal boosts throughout the world and warn Safari visitors before returning them to the gate.
