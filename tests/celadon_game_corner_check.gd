@@ -18,14 +18,7 @@ func _run() -> void:
 	var spawn := corner.get_node("Spawns/FromOutside") as Marker2D
 	_check(corner.map_id == MAP_ID and corner.world_access_group_id == city.map_id, "Game Corner shares Celadon access settings")
 	_check(corner.world_access_area_type == "interior" and corner.lighting_profile == "indoor" and corner.weather_profile == "disabled", "Indoor lighting and weather")
-	# Black canvas padding is not public floor. Flood beyond the map bounds
-	# to prove the actual playable floor is enclosed.
-	var seat_count := 0
-	for bank: Vector3i in [Vector3i(3, 8, 3), Vector3i(9, 9, 3), Vector3i(17, 9, 3), Vector3i(23, 8, 3), Vector3i(6, 13, 4), Vector3i(20, 13, 4)]:
-		for y in range(bank.y, bank.y + bank.z):
-			for x: int in [bank.x - 1, bank.x + 2]:
-				seat_count += 1
-	_check(seat_count == 40, "All forty playing positions were checked")
+	await _check_casino_seats(corner)
 	_check(corner.get_node("Visual/Objects").z_index < corner.get_node("Entities").z_index, "Cushions draw below the player")
 	var entrance := city.get_node("Exits/ToGameCorner")
 	var exit_node := corner.get_node("Exits/ToOutside")
@@ -44,9 +37,6 @@ func _run() -> void:
 		var destination: Dictionary = catalog.transitions[transition.transition_id].destination
 		_check(destination.mapId == pair[1].map_id and destination.spawnMarker == str(pair[2].name), "Canonical server arrival marker")
 		_check(destination.position == {"x": pair[2].position.x, "y": pair[2].position.y}, "Server arrival matches scene coordinates")
-	var machine := corner.get_node_or_null("Entities/Interactables/CasinoMachine")
-	_check(machine != null and machine.interactable_id == "kanto_celadon_game_corner_machine",
-		"Celadon includes the casino machine interactable")
 	_check(corner.get_node("Exits").get_child_count() == 2, "City and Rocket Hideout are connected")
 	_check(LOADER.module_for_scene(SCENE_PATH) == LOADER.EXTENDED_MODULE_NAME, "Browser can load Game Corner")
 	var errors: Array[String] = VALIDATOR.new().validate(corner.get_node("Visual"), "res://generated/tiled_visuals/celadon_game_corner/celadon_game_corner.visual.tileset.tres")
@@ -55,6 +45,45 @@ func _run() -> void:
 	city.free()
 	print("CELADON_GAME_CORNER ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+
+func _check_casino_seats(corner: Node) -> void:
+	const SEAT_SCENE := "res://scenes/world/interactables/casino_machine.tscn"
+	var interactables := corner.get_node("Entities/Interactables")
+	var seat_count := 0
+	for child in interactables.get_children():
+		if child.scene_file_path == SEAT_SCENE:
+			seat_count += 1
+	_check(seat_count == 40, "All forty blue seats use one shared scene")
+
+	for bank: Vector3i in [Vector3i(3, 8, 3), Vector3i(9, 9, 3), Vector3i(17, 9, 3), Vector3i(23, 8, 3), Vector3i(6, 13, 4), Vector3i(20, 13, 4)]:
+		for y in range(bank.y, bank.y + bank.z):
+			for side in 2:
+				var x: int = bank.x - 1 if side == 0 else bank.x + 2
+				var seat := interactables.get_node_or_null("CasinoSeat_%d_%d" % [x, y])
+				_check(seat != null and seat.scene_file_path == SEAT_SCENE, "Blue seat at %d,%d uses the shared scene" % [x, y])
+				if seat != null:
+					_check(seat.position == Vector2(x * 32 + 16, y * 32 + 16) and seat.cabinet_facing == side,
+						"Blue seat at %d,%d is centered and faces its machine bank" % [x, y])
+
+	var seat := (load(SEAT_SCENE) as PackedScene).instantiate()
+	var player := Node2D.new()
+	root.add_child(seat)
+	seat.set_process(false)
+	root.add_child(player)
+	seat.position = Vector2(80, 272)
+	player.position = seat.position
+	seat.player_nearby = true
+	seat.nearby_player = player
+	Input.action_press("interact")
+	if not Input.is_action_just_pressed("interact"):
+		await process_frame
+	_check(seat._can_start_manual_interaction(), "Interact selects the chair the player stands on")
+	player.position += Vector2.DOWN * 32
+	_check(not seat._can_start_manual_interaction(), "The neighboring chair cannot open this machine")
+	Input.action_release("interact")
+	seat.free()
+	player.free()
 
 
 func _check(ok: bool, description: String) -> void:
