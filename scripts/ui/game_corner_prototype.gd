@@ -194,7 +194,7 @@ func _machine_error(response: Dictionary, fallback: String) -> String:
 		"casino_tokens_balance_overflow":
 			return "Your Casino Token balance is too high to spin."
 		"casino_machine_required":
-			return "Stand next to the machine to play."
+			return "Stand on a blue seat to play."
 		_:
 			return fallback
 
