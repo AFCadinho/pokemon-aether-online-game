@@ -45,6 +45,12 @@ func _run() -> void:
             _check(return_exit.transition_facing_direction == "down", "house return faces away from the door")
             _check(map.lighting_profile == "indoor" and map.weather_profile == "disabled", "house uses indoor lighting and weather")
             _check(loader.module_for_scene(path) == "kanto-extended-maps", "house loads from the extended browser module")
+            if map.map_id == "kanto_safari_4_secret_house":
+                var ranger := map.get_node_or_null("Entities/NPCs/RangerElias") as ItemGiftNPC
+                _check(ranger != null, "Secret House has an item gift ranger")
+                if ranger != null:
+                    _check(ranger.npc_id == "kanto_safari_4_ranger_elias", "ranger uses the Safari NPC definition")
+                    _check(ranger.reward_id == "kanto_safari_4_secret_house_surf" and ranger.reward_item_id == "hm-surf", "ranger gives HM Surf")
         elif path.contains("/safari_zone/"):
             if map.map_id == "kanto_safari_1":
                 _check_visit_timer(map)
