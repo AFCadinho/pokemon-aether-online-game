@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show Koga’s main quest icon when he has news about the Fighting Dojo.
+
 - Put Trainer Progress story chapters in journey order and include the missing Kanto quests.
 
 - Speak to the guard at Saffron’s west gate before collecting his tea in Celadon.

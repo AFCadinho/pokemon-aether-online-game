@@ -127,10 +127,20 @@ func _setup_badge_marker() -> void:
 func _refresh_badge_marker() -> void:
 	if badge_marker == null:
 		return
-	badge_marker.visible = badge_icon_texture != null
+	_sync_badge_marker_visibility()
 	badge_marker.modulate = Color.WHITE if _has_own_badge() else Color("#8490a6b8")
 	if _has_own_badge():
 		mark_trainer_completed()
+
+
+func _refresh_quest_marker() -> void:
+	super._refresh_quest_marker()
+	_sync_badge_marker_visibility()
+
+
+func _sync_badge_marker_visibility() -> void:
+	if badge_marker != null:
+		badge_marker.visible = badge_icon_texture != null and (quest_marker == null or not quest_marker.visible)
 
 
 func _string_array(value: Variant) -> Array[String]:
