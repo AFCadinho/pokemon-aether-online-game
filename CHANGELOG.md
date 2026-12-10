@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give Daan in the Celadon Condominiums rooftop room his own dialogue portrait.
+
 - Keep players visible when they walk onto the stairs on the second and third floors of the Celadon Condominiums.
 
 - Fix a duplicate interactables node that triggered a load warning in Safari Zone 4.
