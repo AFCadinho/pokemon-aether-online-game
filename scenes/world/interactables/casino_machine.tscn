@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/interactables/casino_machine.gd" id="1"]
+
+[node name="CasinoMachine" type="Node2D"]
+script = ExtResource("1")
+interactable_kind = "casino_machine"
+display_name = "Slot Machine"
+blocks_movement = false
+requires_facing = false
+interaction_shape_size = Vector2(32, 32)
