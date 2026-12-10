@@ -35,6 +35,7 @@ const STORY_CHECKPOINTS: Array[Dictionary] = [
 	{"id": "journey_start", "chapter_id": "pallet", "label_key": "ui.staff.story_checkpoint.journey_start"},
 	{"id": "choose_starter", "chapter_id": "pallet", "label_key": "ui.staff.story_checkpoint.choose_starter"},
 	{"id": "oaks_parcel", "chapter_id": "pallet", "label_key": "ui.staff.story_checkpoint.oaks_parcel"},
+	{"id": "get_town_map", "chapter_id": "pallet", "label_key": "ui.staff.story_checkpoint.get_town_map"},
 	{"id": "route_22_gary", "chapter_id": "viridian", "label_key": "ui.staff.story_checkpoint.route_22_gary"},
 	{"id": "trainer_school", "chapter_id": "viridian", "label_key": "ui.staff.story_checkpoint.trainer_school"},
 	{"id": "after_dadinho", "chapter_id": "viridian", "label_key": "ui.staff.story_checkpoint.after_dadinho"},
@@ -48,6 +49,7 @@ const STORY_CHECKPOINTS: Array[Dictionary] = [
 	{"id": "cerulean_nugget_bridge", "chapter_id": "cerulean", "label_key": "ui.staff.story_checkpoint.cerulean_nugget_bridge"},
 	{"id": "help_bill", "chapter_id": "cerulean", "label_key": "ui.staff.story_checkpoint.help_bill"},
 	{"id": "challenge_misty", "chapter_id": "cerulean", "label_key": "ui.staff.story_checkpoint.challenge_misty"},
+	{"id": "discover_pokemon_potential", "chapter_id": "route_5", "label_key": "ui.staff.story_checkpoint.discover_pokemon_potential"},
 	{"id": "board_ss_anne", "chapter_id": "vermilion", "label_key": "ui.staff.story_checkpoint.board_ss_anne"},
 	{"id": "ss_anne_rival", "chapter_id": "vermilion", "label_key": "ui.staff.story_checkpoint.ss_anne_rival"},
 	{"id": "ss_anne_captain", "chapter_id": "vermilion", "label_key": "ui.staff.story_checkpoint.ss_anne_captain"},
@@ -77,11 +79,17 @@ const STORY_CHECKPOINTS: Array[Dictionary] = [
 	{"id": "rocket_hideout_plan", "chapter_id": "game_corner", "label_key": "ui.staff.story_checkpoint.rocket_hideout_plan"},
 	{"id": "rocket_hideout_scope", "chapter_id": "game_corner", "label_key": "ui.staff.story_checkpoint.rocket_hideout_scope"},
 	{"id": "rocket_hideout_return", "chapter_id": "game_corner", "label_key": "ui.staff.story_checkpoint.rocket_hideout_return"},
-	{"id": "tower_marowak", "chapter_id": "pokemon_tower", "label_key": "ui.staff.story_checkpoint.tower_marowak"},
-	{"id": "tower_marowak_farewell", "chapter_id": "pokemon_tower", "label_key": "ui.staff.story_checkpoint.tower_marowak_farewell"},
-	{"id": "tower_rescue_fuji", "chapter_id": "pokemon_tower", "label_key": "ui.staff.story_checkpoint.tower_rescue_fuji"},
-	{"id": "tower_fuji_thanks", "chapter_id": "pokemon_tower", "label_key": "ui.staff.story_checkpoint.tower_fuji_thanks"},
-	{"id": "fuji_house_reward", "chapter_id": "pokemon_tower", "label_key": "ui.staff.story_checkpoint.fuji_house_reward"},
+	{"id": "tower_marowak", "chapter_id": "pokemon_tower_return", "label_key": "ui.staff.story_checkpoint.tower_marowak"},
+	{"id": "tower_marowak_farewell", "chapter_id": "pokemon_tower_return", "label_key": "ui.staff.story_checkpoint.tower_marowak_farewell"},
+	{"id": "tower_rescue_fuji", "chapter_id": "pokemon_tower_return", "label_key": "ui.staff.story_checkpoint.tower_rescue_fuji"},
+	{"id": "tower_fuji_thanks", "chapter_id": "pokemon_tower_return", "label_key": "ui.staff.story_checkpoint.tower_fuji_thanks"},
+	{"id": "fuji_house_reward", "chapter_id": "pokemon_tower_return", "label_key": "ui.staff.story_checkpoint.fuji_house_reward"},
+	{"id": "challenge_koga", "chapter_id": "fuchsia", "label_key": "ui.staff.story_checkpoint.challenge_koga"},
+	{"id": "koga_dojo_referral", "chapter_id": "fuchsia", "label_key": "ui.staff.story_checkpoint.koga_dojo_referral"},
+	{"id": "saffron_west_guard", "chapter_id": "saffron_reopening", "label_key": "ui.staff.story_checkpoint.saffron_west_guard"},
+	{"id": "saffron_collect_tea", "chapter_id": "saffron_reopening", "label_key": "ui.staff.story_checkpoint.saffron_collect_tea"},
+	{"id": "saffron_give_tea", "chapter_id": "saffron_reopening", "label_key": "ui.staff.story_checkpoint.saffron_give_tea"},
+	{"id": "enter_saffron", "chapter_id": "saffron_reopening", "label_key": "ui.staff.story_checkpoint.enter_saffron"},
 ]
 const STORY_CHAPTERS: Array[Dictionary] = [
 	{"id": "pallet", "label_key": "ui.staff.story_chapter.pallet"},
@@ -89,29 +97,33 @@ const STORY_CHAPTERS: Array[Dictionary] = [
 	{"id": "pewter", "label_key": "ui.staff.story_chapter.pewter"},
 	{"id": "mt_moon", "label_key": "ui.staff.story_chapter.mt_moon"},
 	{"id": "cerulean", "label_key": "ui.staff.story_chapter.cerulean"},
+	{"id": "route_5", "label_key": "ui.staff.story_chapter.route_5"},
 	{"id": "vermilion", "label_key": "ui.staff.story_chapter.vermilion"},
+	{"id": "saffron", "label_key": "ui.staff.story_chapter.saffron"},
 	{"id": "rock_tunnel", "label_key": "ui.staff.story_chapter.rock_tunnel"},
 	{"id": "lavender", "label_key": "ui.staff.story_chapter.lavender"},
 	{"id": "pokemon_tower", "label_key": "ui.staff.story_chapter.pokemon_tower"},
 	{"id": "after_tower", "label_key": "ui.staff.story_chapter.after_tower"},
 	{"id": "celadon", "label_key": "ui.staff.story_chapter.celadon"},
 	{"id": "game_corner", "label_key": "ui.staff.story_chapter.game_corner"},
-	{"id": "saffron", "label_key": "ui.staff.story_chapter.saffron"},
+	{"id": "pokemon_tower_return", "label_key": "ui.staff.story_chapter.pokemon_tower_return"},
+	{"id": "fuchsia", "label_key": "ui.staff.story_chapter.fuchsia"},
+	{"id": "saffron_reopening", "label_key": "ui.staff.story_chapter.saffron_reopening"},
 ]
 const SIDE_QUESTS: Array[Dictionary] = [
 	{"id": "train_starter_to_level_10", "label_key": "ui.staff.side_quest.starter_training"},
-	{"id": "learn_to_fish", "label_key": "ui.staff.side_quest.fishing"},
-	{"id": "learn_to_pickpocket", "label_key": "ui.staff.side_quest.pickpocket"},
 	{"id": "catch_route_22_mankey", "label_key": "ui.staff.side_quest.catching"},
+	{"id": "learn_to_pickpocket", "label_key": "ui.staff.side_quest.pickpocket"},
 	{"id": "viridian_ev_training", "label_key": "ui.staff.side_quest.ev_training"},
+	{"id": "route_2_oak_assistant_flash", "label_key": "story.kanto.route_2_oak_assistant.title"},
 	{"id": "learn_rock_smash", "label_key": "ui.staff.side_quest.rock_smash"},
-	{
-		"id": "pokemon_fan_club_chairman",
-		"label_key": "ui.staff.side_quest.pokemon_fan_club_chairman",
-	},
 	{"id": "cerulean_cave_clearance", "label_key": "ui.staff.side_quest.cerulean_cave_clearance"},
+	{"id": "learn_to_fish", "label_key": "ui.staff.side_quest.fishing"},
+	{"id": "pokemon_fan_club_chairman", "label_key": "ui.staff.side_quest.pokemon_fan_club_chairman"},
 	{"id": "ss_anne_crew_report", "label_key": "ui.staff.side_quest.ss_anne_crew_report"},
 	{"id": "ss_anne_titanic_pose", "label_key": "ui.staff.side_quest.ss_anne_titanic_pose"},
+	{"id": "route16_bird_research", "label_key": "story.kanto.bird_research.title"},
+	{"id": "fuchsia_gold_teeth", "label_key": "story.kanto.fuchsia_gold_teeth.title"},
 ]
 
 const UI_BG := Color("#050b14fa")
@@ -585,9 +597,7 @@ func _build_side_quests_ui(layout: VBoxContainer) -> void:
 	side_quest_select.custom_minimum_size = Vector2(0, 40)
 	side_quest_select.focus_mode = Control.FOCUS_NONE
 	_apply_story_checkpoint_dropdown_style(side_quest_select)
-	for side_quest: Dictionary in SIDE_QUESTS:
-		side_quest_select.add_item(_t(str(side_quest.get("label_key", ""))))
-		side_quest_select.set_item_metadata(side_quest_select.item_count - 1, str(side_quest.get("id", "")))
+	_refresh_side_quest_options()
 	side_quests_content.add_child(side_quest_select)
 	var side_actions := HBoxContainer.new()
 	side_actions.add_theme_constant_override("separation", 10)
@@ -774,6 +784,18 @@ func _selected_story_chapter_id() -> String:
 	if story_chapter_select == null or story_chapter_select.selected < 0:
 		return ""
 	return str(story_chapter_select.get_item_metadata(story_chapter_select.selected))
+
+
+func _refresh_side_quest_options() -> void:
+	if side_quest_select == null:
+		return
+	var selected := side_quest_select.selected
+	side_quest_select.clear()
+	for side_quest: Dictionary in SIDE_QUESTS:
+		side_quest_select.add_item(_t(side_quest["label_key"]))
+		side_quest_select.set_item_metadata(side_quest_select.item_count - 1, side_quest["id"])
+	if selected >= 0 and selected < side_quest_select.item_count:
+		side_quest_select.select(selected)
 
 
 func _on_story_chapter_selected(_index: int) -> void:
@@ -1042,6 +1064,7 @@ func _on_locale_changed(_locale: String) -> void:
 	_render_key_items()
 	_refresh_story_chapter_options()
 	_refresh_story_checkpoint_options()
+	_refresh_side_quest_options()
 
 
 func _on_header_gui_input(event: InputEvent) -> void:
