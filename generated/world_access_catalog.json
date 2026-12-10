@@ -755,7 +755,9 @@
 			"locationGroupId": "kanto_celadon_city",
 			"locationGroupLabel": "Celadon City",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://dt4pab6xrs02c"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_3f.tscn",
 			"spawnPoints": {
 				"from_main_stairs_down": {
@@ -775,7 +777,7 @@
 					"spawnMarker": "FromMainStairsUp",
 					"tile": {
 						"x": 17,
-						"y": 5
+						"y": 4
 					}
 				},
 				"from_rear_stairs_down": {
@@ -795,7 +797,7 @@
 					"spawnMarker": "FromRearStairsUp",
 					"tile": {
 						"x": 7,
-						"y": 5
+						"y": 4
 					}
 				}
 			},
@@ -7766,7 +7768,9 @@
 		"kanto_celadon_condominiums_2f__main_stairs_up": {
 			"destination": {
 				"mapId": "kanto_celadon_condominiums_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dt4pab6xrs02c"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_3f.tscn",
 				"position": {
 					"x": 464.0,
@@ -7796,7 +7800,9 @@
 		"kanto_celadon_condominiums_2f__rear_stairs_up": {
 			"destination": {
 				"mapId": "kanto_celadon_condominiums_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dt4pab6xrs02c"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_3f.tscn",
 				"position": {
 					"x": 144.0,
@@ -7870,11 +7876,13 @@
 		"kanto_celadon_condominiums_roof__main_stairs_down": {
 			"destination": {
 				"mapId": "kanto_celadon_condominiums_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dt4pab6xrs02c"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_3f.tscn",
 				"position": {
 					"x": 560.0,
-					"y": 176.0
+					"y": 144.0
 				},
 				"spawnMarker": "FromMainStairsUp"
 			},
@@ -7884,11 +7892,13 @@
 		"kanto_celadon_condominiums_roof__rear_stairs_down": {
 			"destination": {
 				"mapId": "kanto_celadon_condominiums_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dt4pab6xrs02c"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_3f.tscn",
 				"position": {
 					"x": 240.0,
-					"y": 176.0
+					"y": 144.0
 				},
 				"spawnMarker": "FromRearStairsUp"
 			},
