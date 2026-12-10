@@ -443,6 +443,27 @@ position = Vector2(496, 496)
 pickup_id = "kanto_safari_4_gold_teeth"
 item_id = "gold-teeth"
 
+[node name="MaxRevive" parent="Entities/Interactables/Items" instance=ExtResource("overworld_pickup")]
+position = Vector2(240, 624)
+pickup_id = "kanto_safari_4_max_revive"
+item_id = "max-revive"
+
+[node name="MaxPotion" parent="Entities/Interactables/Items" instance=ExtResource("overworld_pickup")]
+position = Vector2(336, 1616)
+pickup_id = "kanto_safari_4_max_potion"
+item_id = "max-potion"
+
+[node name="TMDoubleTeam" parent="Entities/Interactables/Items" instance=ExtResource("overworld_pickup")]
+position = Vector2(656, 624)
+pickup_id = "kanto_safari_4_tm_double_team"
+item_id = "tm-double-team"
+
+[node name="Revive" parent="Entities/Interactables/Items" instance=ExtResource("overworld_pickup")]
+position = Vector2(432, 560)
+pickup_id = "kanto_safari_4_revive_hidden"
+item_id = "revive"
+hidden_pickup = true
+
 [node name="Spawns" type="Node2D" parent="." unique_id=1362202050]
 
 [node name="DefaultSpawn" type="Marker2D" parent="Spawns" unique_id=1331209446]

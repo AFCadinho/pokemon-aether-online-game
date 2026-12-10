@@ -13,6 +13,7 @@ const MACHINE_BALL_TEXTURE := preload(
 @export var pickup_id := ""
 @export var item_id := ""
 @export_range(1, 999, 1) var quantity := 1
+@export var hidden_pickup := false
 
 @onready var item_sprite := $Sprite2D as Sprite2D
 
@@ -23,7 +24,7 @@ var claim_in_flight := false
 func _ready() -> void:
 	interactable_kind = "overworld_item"
 	display_name = LocalizationManager.text("ui.overworld_item.name")
-	blocks_movement = true
+	blocks_movement = not hidden_pickup
 	requires_facing = true
 	_apply_item_visual()
 	super._ready()
@@ -33,7 +34,10 @@ func _ready() -> void:
 
 
 func _apply_item_visual() -> void:
-	if item_sprite == null or not _is_machine_item():
+	if item_sprite == null:
+		return
+	item_sprite.visible = not hidden_pickup
+	if hidden_pickup or not _is_machine_item():
 		return
 	var machine_texture := AtlasTexture.new()
 	machine_texture.atlas = MACHINE_BALL_TEXTURE
@@ -125,7 +129,7 @@ func _notify_pickup_warning(message: String) -> void:
 func set_claimed(value: bool) -> void:
 	claimed = value
 	visible = not value
-	blocks_movement = not value
+	blocks_movement = not value and not hidden_pickup
 	set_process(not value)
 	if interaction_area != null:
 		interaction_area.monitoring = not value

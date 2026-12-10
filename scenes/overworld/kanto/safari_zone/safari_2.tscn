@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="night_light"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="house_hint"]
 [ext_resource type="Script" path="res://scripts/world/map_door_set.gd" id="house_door_set"]
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/overworld_item.tscn" id="overworld_pickup"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mcqi7"]
 texture = ExtResource("3_voc11")
@@ -568,6 +569,28 @@ movement_tiles = 1
 movement_wait_seconds = 3.2
 movement_speed_pixels = 30.0
 movement_wait_jitter_seconds = 1.0
+
+[node name="Items" type="Node2D" parent="Entities/Interactables"]
+
+[node name="LeafStone" parent="Entities/Interactables/Items" instance=ExtResource("overworld_pickup")]
+position = Vector2(1520, 1040)
+pickup_id = "kanto_safari_2_leaf_stone"
+item_id = "leaf-stone"
+
+[node name="TMSunnyDay" parent="Entities/Interactables/Items" instance=ExtResource("overworld_pickup")]
+position = Vector2(1136, 880)
+pickup_id = "kanto_safari_2_tm_sunny_day"
+item_id = "tm-sunny-day"
+
+[node name="MaxPotion" parent="Entities/Interactables/Items" instance=ExtResource("overworld_pickup")]
+position = Vector2(400, 1104)
+pickup_id = "kanto_safari_2_max_potion"
+item_id = "max-potion"
+
+[node name="FullRestore" parent="Entities/Interactables/Items" instance=ExtResource("overworld_pickup")]
+position = Vector2(912, 720)
+pickup_id = "kanto_safari_2_full_restore"
+item_id = "full-restore"
 
 [node name="Spawns" type="Node2D" parent="." unique_id=1472134854]
 
