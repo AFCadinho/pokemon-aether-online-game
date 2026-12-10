@@ -1,15 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=4 uid="uid://bmiq1xsd7xsai"]
 
-[ext_resource type="PackedScene" path="res://generated/tiled_visuals/celadon_condominiums_2f/celadon_condominiums_2f.visual.tscn" id="visual"]
-[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="metadata"]
-[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="exit"]
+[ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision"]
+[ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
+[ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
+[ext_resource type="SpriteFrames" uid="uid://bmw8v3ctsygiq" path="res://assets/npcs/classes/socialite_frames.tres" id="frames_socialite"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
-[ext_resource type="Texture2D" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision"]
-
-[ext_resource type="Script" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
-
-[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="resident"]
-[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/socialite_frames.tres" id="frames_socialite"]
+[ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="metadata"]
+[ext_resource type="PackedScene" uid="uid://cqj4cmsw38oxt" path="res://scenes/npcs/dialogue_npc.tscn" id="resident"]
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/celadon_condominiums_2f/celadon_condominiums_2f.visual.tscn" id="visual"]
 
 [sub_resource type="TileSetAtlasSource" id="collision_source"]
 texture = ExtResource("collision")
@@ -32,7 +30,7 @@ size = Vector2(32, 32)
 [sub_resource type="RectangleShape2D" id="shape_MainStairsDown"]
 size = Vector2(32, 32)
 
-[node name="CeladonCondominiums2F" type="Node2D"]
+[node name="CeladonCondominiums2F" type="Node2D" unique_id=299343117]
 script = ExtResource("metadata")
 map_id = "kanto_celadon_condominiums_2f"
 map_region_name = "Kanto"
@@ -46,16 +44,16 @@ region_id = "kanto"
 lighting_profile = "indoor"
 weather_profile = "disabled"
 
-[node name="Visual" parent="." instance=ExtResource("visual")]
+[node name="Visual" parent="." unique_id=955421915 instance=ExtResource("visual")]
 
-[node name="Tiles" type="Node2D" parent="."]
+[node name="Tiles" type="Node2D" parent="." unique_id=228389245]
 
-[node name="Collision" type="TileMapLayer" parent="Tiles"]
+[node name="Collision" type="TileMapLayer" parent="Tiles" unique_id=911967506]
 visible = false
-tile_set = SubResource("collision_tileset")
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAABAAEAAAAAAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAAEAAEAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAEAAAAAAAAAAAAHAAEAAAAAAAAAAAAIAAEAAAAAAAAAAAAJAAEAAAAAAAAAAAAKAAEAAAAAAAAAAAALAAEAAAAAAAAAAAAMAAEAAAAAAAAAAAANAAEAAAAAAAAAAAAOAAEAAAAAAAAAAAAPAAEAAAAAAAAAAAAQAAEAAAAAAAAAAAARAAEAAAAAAAAAAAASAAEAAAAAAAAAAAATAAEAAAAAAAAAAAAUAAEAAAAAAAAAAAAVAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAABAAIAAAAAAAAAAAACAAIAAAAAAAAAAAADAAIAAAAAAAAAAAAEAAIAAAAAAAAAAAAFAAIAAAAAAAAAAAAGAAIAAAAAAAAAAAAHAAIAAAAAAAAAAAAIAAIAAAAAAAAAAAAJAAIAAAAAAAAAAAAKAAIAAAAAAAAAAAALAAIAAAAAAAAAAAAMAAIAAAAAAAAAAAANAAIAAAAAAAAAAAAOAAIAAAAAAAAAAAAPAAIAAAAAAAAAAAAQAAIAAAAAAAAAAAARAAIAAAAAAAAAAAASAAIAAAAAAAAAAAATAAIAAAAAAAAAAAAUAAIAAAAAAAAAAAAVAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAAAAAAAAAAEAAMAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAAAAAAAAAAHAAMAAAAAAAAAAAAIAAMAAAAAAAAAAAAJAAMAAAAAAAAAAAAKAAMAAAAAAAAAAAALAAMAAAAAAAAAAAAMAAMAAAAAAAAAAAANAAMAAAAAAAAAAAAOAAMAAAAAAAAAAAAPAAMAAAAAAAAAAAAQAAMAAAAAAAAAAAARAAMAAAAAAAAAAAASAAMAAAAAAAAAAAATAAMAAAAAAAAAAAAUAAMAAAAAAAAAAAAVAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAJAAQAAAAAAAAAAAAKAAQAAAAAAAAAAAALAAQAAAAAAAAAAAAMAAQAAAAAAAAAAAANAAQAAAAAAAAAAAAOAAQAAAAAAAAAAAATAAQAAAAAAAAAAAAUAAQAAAAAAAAAAAAVAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAABAAUAAAAAAAAAAAACAAUAAAAAAAAAAAAIAAUAAAAAAAAAAAAJAAUAAAAAAAAAAAAKAAUAAAAAAAAAAAALAAUAAAAAAAAAAAAMAAUAAAAAAAAAAAASAAUAAAAAAAAAAAATAAUAAAAAAAAAAAAUAAUAAAAAAAAAAAAVAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAABAAYAAAAAAAAAAAAKAAYAAAAAAAAAAAALAAYAAAAAAAAAAAAUAAYAAAAAAAAAAAAVAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAABAAcAAAAAAAAAAAACAAcAAAAAAAAAAAADAAcAAAAAAAAAAAAEAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAAAAAAAAAAHAAcAAAAAAAAAAAAIAAcAAAAAAAAAAAAJAAcAAAAAAAAAAAAKAAcAAAAAAAAAAAALAAcAAAAAAAAAAAAUAAcAAAAAAAAAAAAVAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAABAAgAAAAAAAAAAAACAAgAAAAAAAAAAAADAAgAAAAAAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAGAAgAAAAAAAAAAAAHAAgAAAAAAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAAAAAAAAAAKAAgAAAAAAAAAAAALAAgAAAAAAAAAAAAMAAgAAAAAAAAAAAATAAgAAAAAAAAAAAAUAAgAAAAAAAAAAAAVAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAkAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAAkAAAAAAAAAAAAJAAkAAAAAAAAAAAAKAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAkAAAAAAAAAAAATAAkAAAAAAAAAAAAUAAkAAAAAAAAAAAAVAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAABAAoAAAAAAAAAAAACAAoAAAAAAAAAAAADAAoAAAAAAAAAAAAEAAoAAAAAAAAAAAAFAAoAAAAAAAAAAAAGAAoAAAAAAAAAAAAIAAoAAAAAAAAAAAAJAAoAAAAAAAAAAAAKAAoAAAAAAAAAAAALAAoAAAAAAAAAAAAMAAoAAAAAAAAAAAATAAoAAAAAAAAAAAAUAAoAAAAAAAAAAAAVAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAAKAAsAAAAAAAAAAAALAAsAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAABAAwAAAAAAAAAAAAKAAwAAAAAAAAAAAALAAwAAAAAAAAAAAAMAAwAAAAAAAAAAAATAAwAAAAAAAAAAAAUAAwAAAAAAAAAAAAVAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAABAA0AAAAAAAAAAAAJAA0AAAAAAAAAAAAKAA0AAAAAAAAAAAALAA0AAAAAAAAAAAAMAA0AAAAAAAAAAAATAA0AAAAAAAAAAAAUAA0AAAAAAAAAAAAVAA0AAAAAAAAAAAAAAA4AAAAAAAAAAAABAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAAAAAAAAAAHAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAAAAAAAAAMAA4AAAAAAAAAAAATAA4AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAABAA8AAAAAAAAAAAAEAA8AAAAAAAAAAAAFAA8AAAAAAAAAAAAGAA8AAAAAAAAAAAAHAA8AAAAAAAAAAAAJAA8AAAAAAAAAAAAKAA8AAAAAAAAAAAALAA8AAAAAAAAAAAAUAA8AAAAAAAAAAAAVAA8AAAAAAAAAAAAAABAAAAAAAAAAAAABABAAAAAAAAAAAAAEABAAAAAAAAAAAAAFABAAAAAAAAAAAAAGABAAAAAAAAAAAAAHABAAAAAAAAAAAAAJABAAAAAAAAAAAAAKABAAAAAAAAAAAAALABAAAAAAAAAAAAAMABAAAAAAAAAAAAATABAAAAAAAAAAAAAUABAAAAAAAAAAAAAVABAAAAAAAAAAAAAAABEAAAAAAAAAAAABABEAAAAAAAAAAAAEABEAAAAAAAAAAAAFABEAAAAAAAAAAAAGABEAAAAAAAAAAAAHABEAAAAAAAAAAAAKABEAAAAAAAAAAAALABEAAAAAAAAAAAAMABEAAAAAAAAAAAATABEAAAAAAAAAAAAUABEAAAAAAAAAAAAVABEAAAAAAAAAAAAAABIAAAAAAAAAAAABABIAAAAAAAAAAAAKABIAAAAAAAAAAAALABIAAAAAAAAAAAAMABIAAAAAAAAAAAATABIAAAAAAAAAAAAUABIAAAAAAAAAAAAVABIAAAAAAAAAAAAAABMAAAAAAAAAAAABABMAAAAAAAAAAAAUABMAAAAAAAAAAAAVABMAAAAAAAAAAAAAABQAAAAAAAAAAAABABQAAAAAAAAAAAAUABQAAAAAAAAAAAAVABQAAAAAAAAAAAAAABUAAAAAAAAAAAABABUAAAAAAAAAAAACABUAAAAAAAAAAAADABUAAAAAAAAAAAAEABUAAAAAAAAAAAAFABUAAAAAAAAAAAAGABUAAAAAAAAAAAAHABUAAAAAAAAAAAAIABUAAAAAAAAAAAAJABUAAAAAAAAAAAAKABUAAAAAAAAAAAALABUAAAAAAAAAAAATABUAAAAAAAAAAAAUABUAAAAAAAAAAAAVABUAAAAAAAAAAAAAABYAAAAAAAAAAAABABYAAAAAAAAAAAACABYAAAAAAAAAAAADABYAAAAAAAAAAAAEABYAAAAAAAAAAAAFABYAAAAAAAAAAAAGABYAAAAAAAAAAAAHABYAAAAAAAAAAAAIABYAAAAAAAAAAAAJABYAAAAAAAAAAAAKABYAAAAAAAAAAAALABYAAAAAAAAAAAATABYAAAAAAAAAAAAUABYAAAAAAAAAAAAVABYAAAAAAAAAAAAAABcAAAAAAAAAAAABABcAAAAAAAAAAAACABcAAAAAAAAAAAADABcAAAAAAAAAAAAEABcAAAAAAAAAAAAFABcAAAAAAAAAAAAGABcAAAAAAAAAAAAHABcAAAAAAAAAAAAIABcAAAAAAAAAAAAJABcAAAAAAAAAAAAKABcAAAAAAAAAAAALABcAAAAAAAAAAAATABcAAAAAAAAAAAAUABcAAAAAAAAAAAAVABcAAAAAAAAAAAAAABgAAAAAAAAAAAABABgAAAAAAAAAAAACABgAAAAAAAAAAAAHABgAAAAAAAAAAAAIABgAAAAAAAAAAAAJABgAAAAAAAAAAAATABgAAAAAAAAAAAAUABgAAAAAAAAAAAAVABgAAAAAAAAAAAAAABkAAAAAAAAAAAABABkAAAAAAAAAAAACABkAAAAAAAAAAAATABkAAAAAAAAAAAAUABkAAAAAAAAAAAAVABkAAAAAAAAAAAAAABoAAAAAAAAAAAABABoAAAAAAAAAAAACABoAAAAAAAAAAAATABoAAAAAAAAAAAAUABoAAAAAAAAAAAAVABoAAAAAAAAAAAAAABsAAAAAAAAAAAABABsAAAAAAAAAAAACABsAAAAAAAAAAAADABsAAAAAAAAAAAAEABsAAAAAAAAAAAAFABsAAAAAAAAAAAAGABsAAAAAAAAAAAAHABsAAAAAAAAAAAAIABsAAAAAAAAAAAAJABsAAAAAAAAAAAAKABsAAAAAAAAAAAALABsAAAAAAAAAAAAMABsAAAAAAAAAAAANABsAAAAAAAAAAAAOABsAAAAAAAAAAAAPABsAAAAAAAAAAAAQABsAAAAAAAAAAAARABsAAAAAAAAAAAASABsAAAAAAAAAAAATABsAAAAAAAAAAAAUABsAAAAAAAAAAAAVABsAAAAAAAAAAAA=")
+tile_set = SubResource("collision_tileset")
 
-[node name="FloorVisibilityMask" type="Node2D" parent="."]
+[node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=497476498]
 z_index = 4096
 z_as_relative = false
 script = ExtResource("floor_mask")
@@ -64,63 +62,63 @@ floor_regions = {
 }
 follow_player_floor = false
 
-[node name="Top" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Top" type="Polygon2D" parent="FloorVisibilityMask" unique_id=773701133]
 
-[node name="Bottom" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Bottom" type="Polygon2D" parent="FloorVisibilityMask" unique_id=528106546]
 
-[node name="Left" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Left" type="Polygon2D" parent="FloorVisibilityMask" unique_id=665964810]
 
-[node name="Right" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Right" type="Polygon2D" parent="FloorVisibilityMask" unique_id=641432205]
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=137001195]
 
-[node name="FromRearStairsUp" type="Marker2D" parent="Spawns"]
-position = Vector2(176, 176)
+[node name="FromRearStairsUp" type="Marker2D" parent="Spawns" unique_id=2098451699]
+position = Vector2(144, 144)
 
-[node name="FromMainStairsUp" type="Marker2D" parent="Spawns"]
-position = Vector2(496, 176)
+[node name="FromMainStairsUp" type="Marker2D" parent="Spawns" unique_id=963088447]
+position = Vector2(464, 144)
 
-[node name="FromRearStairsDown" type="Marker2D" parent="Spawns"]
+[node name="FromRearStairsDown" type="Marker2D" parent="Spawns" unique_id=2044825720]
 position = Vector2(240, 144)
 
-[node name="FromMainStairsDown" type="Marker2D" parent="Spawns"]
+[node name="FromMainStairsDown" type="Marker2D" parent="Spawns" unique_id=967579310]
 position = Vector2(560, 144)
 
-[node name="Exits" type="Node2D" parent="."]
+[node name="Exits" type="Node2D" parent="." unique_id=1649212394]
 
-[node name="RearStairsUp" type="Area2D" parent="Exits"]
-position = Vector2(112, 176)
+[node name="RearStairsUp" type="Area2D" parent="Exits" unique_id=1344034708]
+position = Vector2(112, 144)
 script = ExtResource("exit")
 target_scene_path = "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_3f.tscn"
 target_spawn_name = "FromRearStairsDown"
 transition_id = "kanto_celadon_condominiums_2f__rear_stairs_up"
 transition_facing_direction = "right"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/RearStairsUp"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/RearStairsUp" unique_id=730381987]
+position = Vector2(-16, 0)
 shape = SubResource("shape_RearStairsUp")
 
-[node name="TransitionHint" parent="Exits/RearStairsUp" instance=ExtResource("hint")]
+[node name="TransitionHint" parent="Exits/RearStairsUp" unique_id=1381870690 instance=ExtResource("hint")]
 z_as_relative = false
-tile_footprint = Vector2i(1, 1)
 flow_direction = "left"
 
-[node name="MainStairsUp" type="Area2D" parent="Exits"]
-position = Vector2(432, 176)
+[node name="MainStairsUp" type="Area2D" parent="Exits" unique_id=767058571]
+position = Vector2(432, 144)
 script = ExtResource("exit")
 target_scene_path = "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_3f.tscn"
 target_spawn_name = "FromMainStairsDown"
 transition_id = "kanto_celadon_condominiums_2f__main_stairs_up"
 transition_facing_direction = "right"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/MainStairsUp"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/MainStairsUp" unique_id=894512699]
+position = Vector2(-16, 0)
 shape = SubResource("shape_MainStairsUp")
 
-[node name="TransitionHint" parent="Exits/MainStairsUp" instance=ExtResource("hint")]
+[node name="TransitionHint" parent="Exits/MainStairsUp" unique_id=1283099561 instance=ExtResource("hint")]
 z_as_relative = false
-tile_footprint = Vector2i(1, 1)
 flow_direction = "left"
 
-[node name="RearStairsDown" type="Area2D" parent="Exits"]
+[node name="RearStairsDown" type="Area2D" parent="Exits" unique_id=620440844]
 position = Vector2(272, 144)
 script = ExtResource("exit")
 target_scene_path = "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_1f.tscn"
@@ -128,15 +126,15 @@ target_spawn_name = "FromRearStairsTo2F"
 transition_id = "kanto_celadon_condominiums_2f__rear_stairs_down"
 transition_facing_direction = "left"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/RearStairsDown"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/RearStairsDown" unique_id=1311913172]
+position = Vector2(16, 0)
 shape = SubResource("shape_RearStairsDown")
 
-[node name="TransitionHint" parent="Exits/RearStairsDown" instance=ExtResource("hint")]
+[node name="TransitionHint" parent="Exits/RearStairsDown" unique_id=433377982 instance=ExtResource("hint")]
 z_as_relative = false
-tile_footprint = Vector2i(1, 1)
 flow_direction = "right"
 
-[node name="MainStairsDown" type="Area2D" parent="Exits"]
+[node name="MainStairsDown" type="Area2D" parent="Exits" unique_id=1122070418]
 position = Vector2(592, 144)
 script = ExtResource("exit")
 target_scene_path = "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_1f.tscn"
@@ -144,32 +142,31 @@ target_spawn_name = "FromMainStairsTo2F"
 transition_id = "kanto_celadon_condominiums_2f__main_stairs_down"
 transition_facing_direction = "left"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/MainStairsDown"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/MainStairsDown" unique_id=891533093]
+position = Vector2(16, 0)
 shape = SubResource("shape_MainStairsDown")
 
-[node name="TransitionHint" parent="Exits/MainStairsDown" instance=ExtResource("hint")]
+[node name="TransitionHint" parent="Exits/MainStairsDown" unique_id=1707007967 instance=ExtResource("hint")]
 z_as_relative = false
-tile_footprint = Vector2i(1, 1)
 flow_direction = "right"
 
-[node name="Entities" type="Node2D" parent="."]
+[node name="Entities" type="Node2D" parent="." unique_id=1928886213]
 z_index = 5
 y_sort_enabled = true
 
-[node name="Players" type="Node2D" parent="Entities"]
+[node name="Players" type="Node2D" parent="Entities" unique_id=73002762]
 
-[node name="NPCs" type="Node2D" parent="Entities"]
+[node name="NPCs" type="Node2D" parent="Entities" unique_id=712773631]
 
-[node name="EditorLotte" parent="Entities/NPCs" instance=ExtResource("resident")]
+[node name="EditorLotte" parent="Entities/NPCs" unique_id=1812986862 instance=ExtResource("resident")]
 position = Vector2(112, 400)
 npc_id = "kanto_celadon_condominiums_editor_lotte"
 display_name = "Lotte"
 npc_sprite_frames = ExtResource("frames_socialite")
-facing_direction = Vector2(0, 1)
 
-[node name="Pokemon" type="Node2D" parent="Entities"]
+[node name="Pokemon" type="Node2D" parent="Entities" unique_id=15618825]
 
-[node name="Interactables" type="Node2D" parent="Entities"]
+[node name="Interactables" type="Node2D" parent="Entities" unique_id=448008737]
 
 [connection signal="body_entered" from="Exits/RearStairsUp" to="Exits/RearStairsUp" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/MainStairsUp" to="Exits/MainStairsUp" method="_on_body_entered"]
