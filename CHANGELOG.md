@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a standalone Game Corner machine preview with test tokens and a session-based luck bonus.
+
 - Play Zame’s Safari Zone Field remaster across the four Safari Zones and their houses.
 
 - Add a pixel-art thermos icon for the Tea key item in the Bag.
