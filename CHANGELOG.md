@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Speak to the guard at Saffron’s west gate before collecting his tea in Celadon.
+
 - After defeating Koga, speak with him about the Fighting Dojo and pick up tea in Celadon Condominiums.
 
 - Find the Warden’s Gold Teeth outside the Secret House in Safari Zone 4.
