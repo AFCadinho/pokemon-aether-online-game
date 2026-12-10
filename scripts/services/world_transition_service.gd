@@ -139,6 +139,22 @@ func enter_transition(
 	}
 
 
+func get_safari_visit() -> Dictionary:
+	var base_url: String = await GatewayApiConfig.get_base_url()
+	return await _request_json(
+		base_url + "/game/world/safari/visit", HTTPClient.METHOD_GET,
+		GatewayApiConfig.get_accept_headers(), ""
+	)
+
+
+func return_from_safari() -> Dictionary:
+	var base_url: String = await GatewayApiConfig.get_base_url()
+	return await _request_json(
+		base_url + "/game/world/safari/return", HTTPClient.METHOD_POST,
+		GatewayApiConfig.get_accept_headers(), ""
+	)
+
+
 func clear_cache() -> void:
 	transition_access_cache.clear()
 	area_access_cache.clear()
