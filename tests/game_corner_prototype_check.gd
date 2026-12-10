@@ -9,9 +9,10 @@ class LiveWallet extends Node:
 	var sequences := PackedInt32Array()
 	var balances := PackedInt32Array()
 	var closed_session := ""
+	var opening_balance := 20
 
 	func open_casino_machine() -> Dictionary:
-		return {"success": true, "sessionId": "fixture", "wallet": {"casino_tokens": 20},
+		return {"success": true, "sessionId": "fixture", "wallet": {"casino_tokens": opening_balance},
 			"stake": 2, "winChance": 20, "maxChance": 40, "jackpotChance": 1, "payouts": [4, 5, 6, 8, 30]}
 
 	func spin_casino_machine(session_id: String, sequence: int) -> Dictionary:
@@ -72,6 +73,7 @@ func _run() -> void:
 	var first_reel = machine.reels.get_child(0)
 	_expect(first_reel.current.texture.get_size() == Vector2(120, 24), "atlas contains five 24×24 cells")
 	_expect(first_reel.current.hframes == 5, "each reel uses the five atlas symbols")
+	_expect_idle_symbols(machine)
 	for round_index in 60:
 		machine.token_balance = 30
 		var previous_chance: int = machine.win_chance
@@ -119,7 +121,7 @@ func _run() -> void:
 	machine.open_button.pressed.emit()
 	_expect(machine.win_chance == 20, "reopen starts at baseline")
 	_expect(machine.token_balance == settled_balance, "close preserves the settled balance")
-	_expect(not first_reel.current.visible and not first_reel.incoming.visible, "reopen clears the previous reel art")
+	_expect_idle_symbols(machine)
 
 	machine.token_balance = 0
 	machine.close_button.pressed.emit()
@@ -143,13 +145,21 @@ func _check_live_spin(viewport: SubViewport) -> void:
 	viewport.add_child(machine)
 	await process_frame
 	_expect(machine.balance_label.text == "Casino Tokens: 20", "live machine loads the server balance")
+	_expect_idle_symbols(machine)
 	machine.spin_button.pressed.emit()
 	machine.spin_button.pressed.emit()
 	_expect(machine.close_button.disabled, "a pending request settles before the interface can close")
+	_expect(machine.spin_button.disabled and machine.spin_button.text == "Spinning…", "pending spin has immediate visible feedback")
+	_expect(machine.round_result.is_empty() and machine.is_processing(), "reels move before server confirmation")
+	var first_reel = machine.reels.get_child(0)
+	var initial_offset: float = first_reel.current.position.y
+	machine._process(0.125)
+	_expect(first_reel.incoming.visible and first_reel.current.position.y != initial_offset, "pending reel art moves through the window")
 	await process_frame
 	await process_frame
 	_expect(service.sequences == PackedInt32Array([1]), "double input sends only one pending spin")
 	_expect(machine.spin_button.text == "Retry spin", "ambiguous result offers a retry")
+	_expect_idle_symbols(machine)
 	machine.spin_button.pressed.emit()
 	await process_frame
 	await process_frame
@@ -157,13 +167,35 @@ func _check_live_spin(viewport: SubViewport) -> void:
 	_expect(service.balances == PackedInt32Array([20, 48]), "settled wallet is applied once before reveal")
 	_expect(machine.balance_label.text == "Casino Tokens: 18", "live preview withholds the payout until reveal")
 	_expect(machine.round_result == PackedInt32Array([4, 4, 4]), "live reels use server symbols")
+	_expect(machine.is_processing() and not machine.spin_button.disabled, "confirmed spin can reveal the reels")
 	for index in 3:
 		machine.spin_button.pressed.emit()
 	_expect(machine.balance_label.text == "Casino Tokens: 48", "live round shows the settled balance")
 	machine.close_button.pressed.emit()
 	_expect(service.closed_session == "fixture", "closing invalidates this machine session")
 	machine.queue_free()
+	await process_frame
+
+	service.opening_balance = 0
+	var empty_machine = MACHINE.instantiate()
+	empty_machine.wallet_service = service
+	viewport.add_child(empty_machine)
+	await process_frame
+	await process_frame
+	_expect_idle_symbols(empty_machine)
+	_expect(empty_machine.spin_button.disabled, "live spins still require the stake")
+	_expect(empty_machine.result_label.text.contains("Iris"), "a player with no tokens is directed to the cashier")
+	_expect_layout(empty_machine.cabinet, viewport.size, "landscape with a zero balance")
+	empty_machine.queue_free()
 	service.queue_free()
+
+
+func _expect_idle_symbols(machine: Control) -> void:
+	_expect(not machine.is_processing(), "idle reels remain still")
+	for index in machine.reels.get_child_count():
+		var reel = machine.reels.get_child(index)
+		_expect(reel.current.visible and not reel.incoming.visible, "idle reel displays one symbol")
+		_expect(reel.current.frame == machine.IDLE_SYMBOLS[index], "idle reel displays its starting symbol")
 
 
 func _check_spin_distribution(machine: Control) -> void:

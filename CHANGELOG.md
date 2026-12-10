@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show reel symbols as soon as the Game Corner machine opens, and animate them while a spin is being confirmed.
+
 - Find 13 more overworld items, including two hidden pickups, across the Safari Zone.
 
 - Play the slot machines from any blue seat in Celadon’s Game Corner using Casino Tokens.

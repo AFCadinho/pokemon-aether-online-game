@@ -12,7 +12,9 @@ const JACKPOT_CHANCE := 1
 const SYMBOLS := ["Cherry", "Bell", "Star", "Crown", "Aether crystal"]
 const PAYOUTS := [4, 5, 6, 8, 30]
 const JACKPOT_SYMBOL := 4
+const IDLE_SYMBOLS := [0, 1, JACKPOT_SYMBOL]
 const REEL := preload("res://scripts/ui/game_corner_reel.gd")
+const BUY_TOKENS := "Buy Casino Tokens from Iris."
 const OUT_OF_TOKENS := "Out of test tokens. Relaunch the preview to play again."
 
 # When injected by the map interactable, the service owns spin outcomes and balance.
@@ -75,13 +77,13 @@ func _process(delta: float) -> void:
 
 
 func _open_machine() -> void:
+	set_process(false)
+	_reset_reels()
 	if wallet_service != null:
 		await _open_live_machine()
 		return
 	win_chance = BASE_CHANCE
-	_reset_reels()
-	result_label.text = "Match three symbols to win." if token_balance >= STAKE else OUT_OF_TOKENS
-	set_process(false)
+	result_label.text = _idle_message()
 	cabinet.show()
 	open_button.hide()
 	_refresh()
@@ -112,7 +114,6 @@ func _open_live_machine() -> void:
 	open_button.hide()
 	token_balance = 0
 	result_label.text = "Opening the machine…"
-	set_process(false)
 	request_pending = true
 	_refresh()
 	var response: Dictionary = await wallet_service.open_casino_machine()
@@ -145,11 +146,13 @@ func _start_live_spin() -> void:
 		return
 
 	request_pending = true
+	_start_rolling()
 	result_label.text = "Waiting for the machine…"
 	_refresh()
 	var response: Dictionary = await wallet_service.spin_casino_machine(server_session, next_sequence)
 	request_pending = false
 	if not bool(response.get("success", false)):
+		_stop_rolling()
 		retry_spin = bool(response.get("retryRequired", false))
 		machine_available = retry_spin
 		var fallback := "Retry to recover this spin." if retry_spin else "Close and reopen the machine to play again."
@@ -163,6 +166,7 @@ func _start_live_spin() -> void:
 	var next_chance := int(receipt.get("nextChance", -1))
 	if str(receipt.get("sessionId", "")) != server_session or int(receipt.get("sequence", 0)) != next_sequence \
 			or not _valid_symbols(symbols) or payout < 0 or next_chance < base_win_chance or next_chance > live_max_chance:
+		_stop_rolling()
 		retry_spin = true
 		result_label.text = "Could not read the spin. Retry to recover it."
 		_refresh()
@@ -175,7 +179,8 @@ func _start_live_spin() -> void:
 	token_balance = int(response.wallet.casino_tokens)
 	wallet_service.apply_wallet_result(response)
 	round_result = PackedInt32Array(symbols)
-	_begin_reveal()
+	result_label.text = ""
+	_refresh()
 
 
 func _valid_symbols(symbols: Variant) -> bool:
@@ -190,7 +195,7 @@ func _valid_symbols(symbols: Variant) -> bool:
 func _machine_error(response: Dictionary, fallback: String) -> String:
 	match str(response.get("machineError", "")):
 		"casino_insufficient_tokens":
-			return "You need more Casino Tokens to spin."
+			return BUY_TOKENS
 		"casino_tokens_balance_overflow":
 			return "Your Casino Token balance is too high to spin."
 		"casino_machine_required":
@@ -203,7 +208,7 @@ func _idle_message() -> String:
 	if token_balance >= live_stake:
 		return "Match three symbols to win."
 	if wallet_service != null:
-		return "You need more Casino Tokens to spin."
+		return BUY_TOKENS
 	return OUT_OF_TOKENS
 
 
@@ -240,17 +245,22 @@ func _start_spin() -> void:
 	round_result = _draw_result()
 	round_payout = _get_payout(round_result)
 	token_balance += round_payout - STAKE
-	_begin_reveal()
+	_start_rolling()
+	result_label.text = ""
+	_refresh()
 
 
-func _begin_reveal() -> void:
+func _start_rolling() -> void:
 	stopped_reels = 0
 	animation_time = 0.0
 	_reset_reels()
-	result_label.text = ""
 	_process(0.0)
 	set_process(true)
-	_refresh()
+
+
+func _stop_rolling() -> void:
+	set_process(false)
+	_reset_reels()
 
 
 func _draw_result() -> PackedInt32Array:
@@ -310,14 +320,17 @@ func _refresh() -> void:
 	luck_bar.value = win_chance - base_win_chance
 	close_button.disabled = request_pending
 	payouts_button.disabled = request_pending or not machine_available or not round_result.is_empty()
-	if round_result.is_empty():
+	if request_pending:
+		spin_button.text = "Spinning…" if is_processing() else "Connecting…"
+		spin_button.disabled = true
+	elif round_result.is_empty():
 		spin_button.text = "Retry spin" if retry_spin else "Spin · %d %s" % [live_stake, _token_name()]
-		spin_button.disabled = request_pending or not machine_available or (token_balance < live_stake and not retry_spin)
+		spin_button.disabled = not machine_available or (token_balance < live_stake and not retry_spin)
 	else:
 		spin_button.text = "Stop reel %d" % (stopped_reels + 1)
 		spin_button.disabled = false
 
 
 func _reset_reels() -> void:
-	for node in reels.get_children():
-		(node as REEL).reset()
+	for index in reels.get_child_count():
+		(reels.get_child(index) as REEL).reset(IDLE_SYMBOLS[index])
