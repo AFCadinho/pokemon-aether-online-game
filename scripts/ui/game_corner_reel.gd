@@ -10,11 +10,13 @@ const SYMBOL_SPACING := 52.0
 var stop_tween: Tween
 
 
-func reset() -> void:
+func reset(symbol: int) -> void:
 	if stop_tween != null:
 		stop_tween.kill()
 	remove_theme_stylebox_override("panel")
-	current.hide()
+	current.frame = symbol
+	current.position.y = 0.0
+	current.show()
 	incoming.hide()
 	tooltip_text = ""
 
