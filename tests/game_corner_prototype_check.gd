@@ -30,31 +30,43 @@ func _run() -> void:
 	var saw_win := false
 	var saw_loss := false
 	var saw_cap := false
+	var first_reel = machine.reels.get_child(0)
+	_expect(first_reel.current.texture.get_size() == Vector2(120, 24), "atlas contains five 24×24 cells")
+	_expect(first_reel.current.hframes == 5, "each reel uses the five atlas symbols")
 	for round_index in 60:
 		machine.test_tokens = 30
 		var previous_chance: int = machine.win_chance
 		machine.spin_button.pressed.emit()
 		var result: PackedInt32Array = machine.round_result.duplicate()
+		_expect(first_reel.incoming.visible, "scrolling reel shows the next symbol")
 		var match_three := result[0] == result[1] and result[1] == result[2]
 		_expect(machine.balance_label.text == "Test tokens: 28", "balance shows only the stake before reveal")
 		_expect(machine.is_processing(), "start animates reels")
 		for index in 3:
 			_expect(machine.spin_button.text == "Stop reel %d" % (index + 1), "one stop per reel")
 			machine.spin_button.pressed.emit()
-			_expect(machine.reels.get_child(index).text == machine.SYMBOLS[result[index]], "each stop reveals the stored symbol")
+			var reel = machine.reels.get_child(index)
+			_expect(reel.current.visible and reel.current.frame == result[index], "each stop reveals the stored symbol")
+			_expect(not reel.incoming.visible, "each stop hides the incoming symbol")
+			_expect(reel.tooltip_text == machine.SYMBOLS[result[index]], "the stopped symbol has a name")
 		_expect(not machine.is_processing(), "three stops end the animation")
 		if match_three:
 			saw_win = true
 			_expect(machine.win_chance == 20, "win resets luck")
 			_expect(machine.test_tokens == 28 + machine.PAYOUTS[result[0]], "match pays once")
+			_expect(first_reel.get_theme_stylebox("panel") == first_reel.lit_frame, "matching reels light up")
 		else:
 			saw_loss = true
 			_expect(machine.win_chance == mini(previous_chance + 5, 40), "loss adds five points up to 40%")
 			_expect(machine.test_tokens == 28, "mismatched symbols do not pay")
+			_expect(first_reel.get_theme_stylebox("panel") != first_reel.lit_frame, "mismatched reels stay unlit")
 		saw_cap = saw_cap or machine.win_chance == 40
 		if saw_win and saw_loss and saw_cap:
 			break
 	_expect(saw_win and saw_loss and saw_cap, "seeded rounds exercise wins, losses and the cap")
+
+	await create_timer(0.20).timeout
+	_expect(is_zero_approx(first_reel.current.position.y), "the stop animation lands in the center")
 
 	machine.win_chance = 35
 	machine.spin_button.pressed.emit()
@@ -67,6 +79,7 @@ func _run() -> void:
 	machine.open_button.pressed.emit()
 	_expect(machine.win_chance == 20, "reopen starts at baseline")
 	_expect(machine.test_tokens == settled_balance, "close preserves the settled balance")
+	_expect(not first_reel.current.visible and not first_reel.incoming.visible, "reopen clears the previous reel art")
 
 	machine.test_tokens = 0
 	machine.close_button.pressed.emit()
