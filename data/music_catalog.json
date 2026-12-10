@@ -97,6 +97,10 @@
       "label": "Celadon City Remastered (HeartGold & SoulSilver) - Zame",
       "path": "res://assets/music/overworld/kanto/towns/celadon_city_remastered_zame.ogg"
     },
+    "overworld.kanto.safari_zone_field_remastered_zame": {
+      "label": "Safari Zone Field (Remaster) - Zame",
+      "path": "res://assets/music/overworld/kanto/safari_zone/safari_zone_field_remastered_zame.ogg"
+    },
     "overworld.kanto.interior.celadon_game_corner_remastered_zame": {
       "label": "Game Corner (Johto) Remastered (HeartGold & SoulSilver) - Zame",
       "path": "res://assets/music/overworld/kanto/interiors/celadon_game_corner_remastered_zame.ogg"
@@ -112,6 +116,7 @@
     "kanto.pewter_city": "overworld.kanto.viridian_city",
     "kanto.routes_11_15": "overworld.kanto.routes_11_15_zame",
     "kanto.routes_3_10_16_22": "overworld.kanto.routes_3_10_16_22",
+    "kanto.safari_zone": "overworld.kanto.safari_zone_field_remastered_zame",
     "aether_clash.duel": "overworld.aether_clash.duel",
     "kanto.rocket_hideout": "overworld.kanto.interior.rocket_hideout_remastered_zame"
   }

@@ -315,6 +315,7 @@ size = Vector2(64, 32)
 script = ExtResource("metadata")
 map_id = "kanto_safari_4"
 map_display_name = "Safari Zone 4"
+music_profile_id = "kanto.safari_zone"
 world_access_group_id = "kanto_safari_zone"
 world_access_group_label = "Safari Zone"
 world_access_area_type = "wilderness"
