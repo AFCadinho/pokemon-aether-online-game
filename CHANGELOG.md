@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Draw the Safari 1 and 2 Rest House countertops above players and refresh the Safari 4 Secret House desks.
+
 - Explore the three Rest Houses and the Secret House in the Safari Zone.
 
 - Meet the Safari Ticket Seller at the Fuchsia Safari Zone Gate and buy tickets for 1 hour, 24 hours, or 7 days in advance.
