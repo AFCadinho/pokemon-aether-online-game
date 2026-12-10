@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Put Trainer Progress story chapters in journey order and include the missing Kanto quests.
+
 - Speak to the guard at Saffron’s west gate before collecting his tea in Celadon.
 
 - After defeating Koga, speak with him about the Fighting Dojo and pick up tea in Celadon Condominiums.
