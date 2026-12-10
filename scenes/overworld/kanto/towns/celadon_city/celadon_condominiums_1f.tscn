@@ -221,7 +221,7 @@ y_sort_enabled = true
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=663695212]
 
 [node name="TeaHost" parent="Entities/NPCs" unique_id=388384550 instance=ExtResource("resident")]
-position = Vector2(192, 368)
+position = Vector2(208, 368)
 npc_id = "kanto_celadon_condominiums_tea_host"
 npc_definition_id = "kanto_celadon_condominiums_tea_host"
 display_name = "Celadon Resident"
@@ -233,7 +233,7 @@ script = ExtResource("saffron_story")
 interaction_id = "kanto_celadon_tea_for_the_guard"
 
 [node name="ResidentBram" parent="Entities/NPCs" unique_id=784458013 instance=ExtResource("resident")]
-position = Vector2(576, 656)
+position = Vector2(592, 656)
 npc_id = "kanto_celadon_condominiums_resident_bram"
 display_name = "Bram"
 facing_direction = Vector2(-1, 0)
@@ -242,7 +242,7 @@ npc_sprite_frames = ExtResource("frames_poke_fan_m")
 [node name="Pokemon" type="Node2D" parent="Entities" unique_id=2037846522]
 
 [node name="Meowth" parent="Entities/Pokemon" unique_id=350056315 instance=ExtResource("ambient_pokemon")]
-position = Vector2(128, 400)
+position = Vector2(144, 400)
 overworld_pokemon_id = "kanto_celadon_condominiums_1f_meowth"
 species_id = "meowth"
 level = 14
@@ -254,7 +254,7 @@ movement_wait_seconds = 3.0
 movement_speed_pixels = 32.0
 
 [node name="Clefairy" parent="Entities/Pokemon" unique_id=1250970878 instance=ExtResource("ambient_pokemon")]
-position = Vector2(208, 592)
+position = Vector2(432, 176)
 overworld_pokemon_id = "kanto_celadon_condominiums_1f_clefairy"
 species_id = "clefairy"
 level = 12
