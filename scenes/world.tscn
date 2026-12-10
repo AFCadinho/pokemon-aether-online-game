@@ -71,7 +71,7 @@ script = ExtResource("9_wild_encounter_transition")
 [node name="UIOverlay" parent="." unique_id=2126675853 instance=ExtResource("5_71j4m")]
 layer = 2
 
-[node name="SafariVisitController" type="CanvasLayer" parent="."]
+[node name="SafariVisitController" type="Node" parent="."]
 script = ExtResource("12_safari_visit")
 
 [node name="ContentCreatorPhotoMode" parent="." instance=ExtResource("10_creator_photo")]
