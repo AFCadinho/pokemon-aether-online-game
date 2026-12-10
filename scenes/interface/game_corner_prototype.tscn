@@ -76,9 +76,18 @@ layout_mode = 2
 tooltip_text = "Close machine"
 text = "×"
 
-[node name="Balance" type="Label" parent="Center/Cabinet/Content"]
+[node name="TokenRow" type="HBoxContainer" parent="Center/Cabinet/Content"]
+layout_mode = 2
+
+[node name="Balance" type="Label" parent="Center/Cabinet/Content/TokenRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Payouts" type="Button" parent="Center/Cabinet/Content/TokenRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Payouts"
 
 [node name="Reels" type="HBoxContainer" parent="Center/Cabinet/Content"]
 unique_name_in_owner = true
@@ -122,3 +131,10 @@ vertical_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
+
+[node name="PayoutDialog" type="AcceptDialog" parent="."]
+unique_name_in_owner = true
+title = "Game Corner payouts"
+visible = false
+transient = true
+exclusive = true

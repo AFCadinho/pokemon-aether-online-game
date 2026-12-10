@@ -1,6 +1,6 @@
 extends Control
 
-# Local preview balance and odds for evaluating the interface.
+# Preview balance validated in docs/game_corner_balance.md.
 const STARTING_TOKENS := 30
 const STAKE := 2
 const BASE_CHANCE := 20
@@ -24,6 +24,8 @@ var animation_time := 0.0
 @onready var open_button: Button = %OpenMachine
 @onready var spin_button: Button = %Spin
 @onready var close_button: Button = %CloseMachine
+@onready var payouts_button: Button = %Payouts
+@onready var payout_dialog: AcceptDialog = %PayoutDialog
 @onready var balance_label: Label = %Balance
 @onready var reels: HBoxContainer = %Reels
 @onready var chance_label: Label = %Chance
@@ -35,6 +37,7 @@ func _ready() -> void:
 	open_button.pressed.connect(_open_machine)
 	close_button.pressed.connect(_close_machine)
 	spin_button.pressed.connect(_advance)
+	payouts_button.pressed.connect(_show_payouts)
 	_open_machine()
 
 
@@ -75,6 +78,15 @@ func _close_machine() -> void:
 	cabinet.hide()
 	open_button.show()
 	open_button.grab_focus()
+
+
+func _show_payouts() -> void:
+	var rows := PackedStringArray(["Match three. Each spin costs %d." % STAKE])
+	for index in SYMBOLS.size():
+		rows.append("%s   ·   %d tokens" % [SYMBOLS[index], PAYOUTS[index]])
+	rows.append("Jackpot chance: %d%% on every spin." % JACKPOT_CHANCE)
+	payout_dialog.dialog_text = "\n".join(rows)
+	payout_dialog.popup_centered(Vector2i(280, 235))
 
 
 func _advance() -> void:
@@ -154,6 +166,7 @@ func _refresh() -> void:
 	balance_label.text = "Test tokens: %d" % shown_balance
 	chance_label.text = "Chance to win: %d%%" % win_chance
 	luck_bar.value = win_chance - BASE_CHANCE
+	payouts_button.disabled = not round_result.is_empty()
 	if round_result.is_empty():
 		spin_button.text = "Spin · %d test tokens" % STAKE
 		spin_button.disabled = test_tokens < STAKE

@@ -12,6 +12,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(320, 480)
+	viewport.gui_embed_subwindows = true
 	root.add_child(viewport)
 	var machine = MACHINE.instantiate()
 	viewport.add_child(machine)
@@ -19,10 +20,23 @@ func _run() -> void:
 	await process_frame
 	_expect_layout(machine.cabinet, viewport.size, "narrow portrait")
 
+	machine.payouts_button.pressed.emit()
+	await process_frame
+	_expect(machine.payout_dialog.visible, "payouts button opens the table")
+	_expect(machine.payout_dialog.size.x <= viewport.size.x, "payout table fits narrow portrait")
+	_expect(machine.payout_dialog.dialog_text.contains("Aether crystal   ·   30 tokens"), "payout table lists the jackpot")
+	_expect(machine.payout_dialog.dialog_text.contains("Jackpot chance: 1%"), "payout table states the fixed jackpot chance")
+	machine.payout_dialog.hide()
+	_expect(machine.win_chance == 20 and machine.test_tokens == 30, "viewing payouts does not change the spin state")
+
 	viewport.size = Vector2i(640, 360)
 	await process_frame
 	await process_frame
 	_expect_layout(machine.cabinet, viewport.size, "landscape")
+	machine.payouts_button.pressed.emit()
+	await process_frame
+	_expect(machine.payout_dialog.size.y < viewport.size.y - 30, "payout table and title bar fit landscape, found %s" % machine.payout_dialog.size)
+	machine.payout_dialog.hide()
 	_expect(not machine.is_processing(), "idle reels should stay still")
 	_expect(machine.win_chance == 20, "new machine starts at 20%")
 
@@ -42,6 +56,7 @@ func _run() -> void:
 		var match_three := result[0] == result[1] and result[1] == result[2]
 		_expect(machine.balance_label.text == "Test tokens: 28", "balance shows only the stake before reveal")
 		_expect(machine.is_processing(), "start animates reels")
+		_expect(machine.payouts_button.disabled, "payout table stays closed during a spin")
 		for index in 3:
 			_expect(machine.spin_button.text == "Stop reel %d" % (index + 1), "one stop per reel")
 			machine.spin_button.pressed.emit()
@@ -87,9 +102,33 @@ func _run() -> void:
 	_expect(machine.spin_button.disabled, "empty balance disables spins")
 	_expect(machine.result_label.text == machine.OUT_OF_TOKENS, "empty balance explains how to replay")
 
+	_check_spin_distribution(machine)
+
 	if failures.is_empty():
 		print("Game Corner prototype checks passed.")
 	quit(0 if failures.is_empty() else 1)
+
+
+func _check_spin_distribution(machine: Control) -> void:
+	const SPINS := 100_000
+	machine.rng.seed = 306
+	machine.win_chance = machine.BASE_CHANCE
+	var wins := 0
+	var jackpots := 0
+	var tokens_paid := 0
+	for index in SPINS:
+		var result: PackedInt32Array = machine._draw_result()
+		var payout: int = machine._get_payout(result)
+		tokens_paid += payout
+		if payout == 0:
+			machine.win_chance = mini(machine.win_chance + machine.LOSS_BONUS, machine.MAX_CHANCE)
+		else:
+			wins += 1
+			jackpots += int(result[0] == machine.JACKPOT_SYMBOL)
+			machine.win_chance = machine.BASE_CHANCE
+	_expect(absf(float(wins) / SPINS - 0.28551) < 0.005, "repeated spins match the expected win frequency")
+	_expect(absf(float(jackpots) / SPINS - 0.01) < 0.0015, "jackpots stay near 1%")
+	_expect(absf(float(tokens_paid) / (SPINS * machine.STAKE) - 0.94209) < 0.02, "repeated spins match the expected payout")
 
 
 func _expect_layout(panel: Control, bounds: Vector2i, label: String) -> void:
