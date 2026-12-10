@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a pixel-art thermos icon for the Tea key item in the Bag.
+
 - Play the item-received sound when the Celadon resident gives you Tea, and refresh the Bag after you deliver it.
 
 - Give all Celadon Condominiums residents their own dialogue portraits.
