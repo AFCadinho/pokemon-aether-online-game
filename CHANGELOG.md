@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Give Daan in the Celadon Condominiums rooftop room his own dialogue portrait.
+- Give all Celadon Condominiums residents their own dialogue portraits.
 
 - Keep players visible when they walk onto the stairs on the second and third floors of the Celadon Condominiums.
 

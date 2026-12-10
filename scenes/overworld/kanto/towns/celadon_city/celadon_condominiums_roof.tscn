@@ -272,6 +272,7 @@ npc_id = "kanto_celadon_condominiums_gardener_iris"
 display_name = "Iris"
 facing_direction = Vector2(1, 0)
 npc_sprite_frames = ExtResource("frames_poke_fan_f")
+portrait_id = "showdown_aromalady_gen6"
 
 [node name="Pokemon" type="Node2D" parent="Entities" unique_id=819817883]
 
