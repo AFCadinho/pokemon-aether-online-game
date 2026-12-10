@@ -2,6 +2,8 @@ extends SceneTree
 
 const CITY := "res://scenes/overworld/kanto/towns/fuchsia_city/fuchsia_city.tscn"
 const GYM := "res://scenes/overworld/kanto/towns/fuchsia_city/fuchsia_gym.tscn"
+const KOGA := "kanto_fuchsia_city_gym_koga"
+const REFERRAL := "travel_to_saffron_from_celadon"
 var failed := false
 
 func _init() -> void:
@@ -11,6 +13,13 @@ func _run() -> void:
 	var city := (load(CITY) as PackedScene).instantiate()
 	city.position = Vector2(4096,0)
 	var gym := (load(GYM) as PackedScene).instantiate()
+	var metadata := root.get_node("NpcMetadataService")
+	var cache_key: String = metadata.call("_get_cache_key", metadata.call("_get_http_locale"), KOGA)
+	metadata.npc_metadata_cache[cache_key] = {"success": true, "metadata": {
+		"id": KOGA,
+		"name": "Koga",
+		"questMarkers": [{"questId": REFERRAL, "stepId": "hear_koga_out", "statuses": ["active"]}],
+	}}
 	for map in [city,gym]:
 		for exit_node in map.get_node("Exits").get_children(): exit_node.monitoring = false
 	root.add_child(city)
@@ -46,7 +55,9 @@ func _run() -> void:
 			_check(actor.position == expected[0], "%s matches the original handoff tile" % actor_name)
 			_check(actor.trainer_id == expected[1], "%s resolves to its battle data" % actor_name)
 			_check(actor.sight_range_tiles == expected[2], "%s only detects along its clear approach" % actor_name)
-	_check(gym.get_node("Entities/NPCs/GymLeaderKoga").badge_id == "soul", "Koga awards the Soul Badge")
+	var koga := gym_npcs.get_node("GymLeaderKoga")
+	_check(koga.badge_id == "soul", "Koga awards the Soul Badge")
+	_check_koga_referral_marker(koga)
 	var walls := gym.get_node_or_null("Entities/Interactables/InvisibleWalls")
 	_check(walls != null and walls.has_method("blocks_world_position"), "InvisibleWalls keeps its movement-blocker script attached")
 	var mask: Node = gym.get_node("FloorVisibilityMask")
@@ -85,6 +96,32 @@ func _run() -> void:
 	gym.free()
 	print("FUCHSIA_GYM ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+func _check_koga_referral_marker(koga: Node) -> void:
+	var story := root.get_node("StoryService")
+	var marker := koga.get_node_or_null("QuestMarker") as Control
+	_check(marker != null, "Koga preloads the quest marker from his NPC metadata")
+	if marker == null:
+		return
+	_check(not marker.visible and koga.badge_marker.visible, "Before victory Koga shows the badge")
+	story.call("apply_story", {"quests": [{
+		"questId": REFERRAL, "questType": "main", "status": "active",
+		"steps": [{"stepId": "hear_koga_out", "status": "active"}],
+	}]})
+	_check(marker.visible and not koga.badge_marker.visible, "Koga's quest icon takes priority when the referral unlocks")
+	_check(koga.quest_marker_icon.texture.resource_path == "res://assets/ui/main_quest_marker.svg",
+		"Koga shows the main quest icon")
+	koga.call("_refresh_badge_marker")
+	_check(not koga.badge_marker.visible, "A badge refresh does not cover the active quest icon")
+	story.call("apply_story", {"quests": [{
+		"questId": REFERRAL, "questType": "main", "status": "active",
+		"steps": [
+			{"stepId": "hear_koga_out", "status": "completed"},
+			{"stepId": "ask_west_guard", "status": "active"},
+		],
+	}]})
+	_check(not marker.visible and koga.badge_marker.visible, "Koga's badge returns after the referral conversation")
+	story.call("reset_story")
 
 func _point(tile: Vector2i) -> Vector2:
 	return Vector2(tile)*32+Vector2(16,16)
