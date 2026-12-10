@@ -5455,7 +5455,9 @@
 			"locationGroupId": "kanto_safari_zone",
 			"locationGroupLabel": "Safari Zone",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://dj8be2edu2ech"
+			],
 			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_1_rest_house.tscn",
 			"spawnPoints": {
 				"from_safari_zone": {
@@ -5464,7 +5466,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromSafariZone",
 					"tile": {
-						"x": 5,
+						"x": 6,
 						"y": 12
 					}
 				}
@@ -5533,7 +5535,9 @@
 			"locationGroupId": "kanto_safari_zone",
 			"locationGroupLabel": "Safari Zone",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://bqk5v4e5cq4f4"
+			],
 			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_2_rest_house.tscn",
 			"spawnPoints": {
 				"from_safari_zone": {
@@ -5542,7 +5546,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromSafariZone",
 					"tile": {
-						"x": 5,
+						"x": 6,
 						"y": 12
 					}
 				}
@@ -5621,7 +5625,9 @@
 			"locationGroupId": "kanto_safari_zone",
 			"locationGroupLabel": "Safari Zone",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://djddcrtsjewyp"
+			],
 			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_3_rest_house.tscn",
 			"spawnPoints": {
 				"from_safari_zone": {
@@ -5630,7 +5636,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromSafariZone",
 					"tile": {
-						"x": 5,
+						"x": 6,
 						"y": 12
 					}
 				}
@@ -12041,10 +12047,12 @@
 		"kanto_safari_1__to_rest_house": {
 			"destination": {
 				"mapId": "kanto_safari_1_rest_house",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dj8be2edu2ech"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_1_rest_house.tscn",
 				"position": {
-					"x": 176.0,
+					"x": 208.0,
 					"y": 400.0
 				},
 				"spawnMarker": "FromSafariZone"
@@ -12119,10 +12127,12 @@
 		"kanto_safari_2__to_rest_house": {
 			"destination": {
 				"mapId": "kanto_safari_2_rest_house",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://bqk5v4e5cq4f4"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_2_rest_house.tscn",
 				"position": {
-					"x": 176.0,
+					"x": 208.0,
 					"y": 400.0
 				},
 				"spawnMarker": "FromSafariZone"
@@ -12181,10 +12191,12 @@
 		"kanto_safari_3__to_rest_house": {
 			"destination": {
 				"mapId": "kanto_safari_3_rest_house",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://djddcrtsjewyp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/safari_zone/safari_3_rest_house.tscn",
 				"position": {
-					"x": 176.0,
+					"x": 208.0,
 					"y": 400.0
 				},
 				"spawnMarker": "FromSafariZone"
