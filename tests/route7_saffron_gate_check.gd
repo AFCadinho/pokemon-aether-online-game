@@ -6,6 +6,7 @@ const CITY := "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn
 const TEMPLATE := "res://scenes/overworld/kanto/reusable_interiors/horizontal_transition_building_template.tscn"
 const FUCHSIA_GYM := "res://scenes/overworld/kanto/towns/fuchsia_city/fuchsia_gym.tscn"
 const CELADON_CONDOMINIUMS := "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_1f.tscn"
+const SAFFRON_QUEST := "travel_to_saffron_from_celadon"
 var failed := false
 
 func _init() -> void:
@@ -28,7 +29,7 @@ func _run() -> void:
 	var story := root.get_node("StoryService")
 	for step_id in ["ask_west_guard", "give_tea"]:
 		story.call("apply_story", {"quests": [{
-			"questId": "travel_to_saffron_from_celadon",
+			"questId": SAFFRON_QUEST,
 			"status": "active",
 			"steps": [{"stepId": step_id, "status": "active"}],
 		}]})
@@ -73,10 +74,40 @@ func _run() -> void:
 	_check(gate.get_node("FloorVisibilityMask").floor_regions[&"ground_floor"].has_point(gate.get_node("Spawns/FromEast").position), "east arrival is visible")
 	var loader = load("res://scripts/services/web_asset_module_service.gd")
 	_check(loader.module_for_scene(GATE) == loader.EXTENDED_MODULE_NAME, "browser loads the gate from the extended module")
+	await _check_guard_marker(gate, guard, story)
 	for map: Node in maps.values():
 		map.free()
 	print("ROUTE7_SAFFRON_GATE ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+func _check_guard_marker(gate: Node, guard: Node, story: Node) -> void:
+	var metadata := root.get_node("NpcMetadataService")
+	var cache_key: String = metadata.call("_get_cache_key", metadata.call("_get_http_locale"), guard.npc_id)
+	metadata.npc_metadata_cache[cache_key] = {"success": true, "metadata": {
+		"questMarkers": [
+			{"questId": SAFFRON_QUEST, "stepId": "ask_west_guard", "statuses": ["active"]},
+			{"questId": SAFFRON_QUEST, "stepId": "give_tea", "statuses": ["active"]},
+		],
+	}}
+	# Admission is tested above. Exercise marker preloading without a live server.
+	guard.guarded_transition_id = ""
+	root.add_child(gate)
+	await process_frame
+	var marker := guard.get_node_or_null("QuestMarker") as Control
+	_check(marker != null, "west guard preloads quest markers")
+	if marker == null:
+		return
+	_check(not marker.visible, "west guard stays unmarked before the referral")
+	for step_id in ["ask_west_guard", "collect_tea", "give_tea", "enter_saffron"]:
+		story.call("apply_story", {"quests": [{
+			"questId": SAFFRON_QUEST,
+			"questType": "main",
+			"status": "active",
+			"steps": [{"stepId": step_id, "status": "active"}],
+		}]})
+		_check(marker.visible == (step_id in ["ask_west_guard", "give_tea"]),
+			"west guard shows the marker only for his conversations: " + step_id)
+	story.call("reset_story")
 
 func _check(ok: bool, label: String) -> void:
 	if not ok:
