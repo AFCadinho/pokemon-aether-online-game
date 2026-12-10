@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://de08o02yn518y"]
 
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/celadon_condominiums_roof/assets/celadon_condominiums_roof.visual.tileset.compact_source_1_0.texture.res" id="1_xsf2m"]
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/celadon_condominiums_roof/assets/celadon_condominiums_roof.visual.tileset.compact_source_3073_0.texture.res" id="2_1wd5u"]
