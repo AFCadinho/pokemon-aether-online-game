@@ -1,5 +1,7 @@
 [gd_scene format=4 uid="uid://b7fhph5sam2w5"]
 
+[ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="saffron_story"]
+
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/fuchsia_gym/fuchsia_gym.visual.tscn" id="1_visual"]
 [ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="2_metadata"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="3_exit"]
@@ -191,6 +193,11 @@ display_name = "Koga"
 npc_sprite_frames = ExtResource("13_koga_frames")
 portrait_id = "showdown_koga_lgpe"
 battle_environment_id = "pvp_stadium"
+preload_quest_markers = true
+
+[node name="SaffronStoryHook" type="Node" parent="Entities/NPCs/GymLeaderKoga"]
+script = ExtResource("saffron_story")
+interaction_id = "kanto_fuchsia_koga_dojo_referral"
 
 [node name="JugglerNate" parent="Entities/NPCs" unique_id=892223140 instance=ExtResource("8_trainer")]
 position = Vector2(336, 784)

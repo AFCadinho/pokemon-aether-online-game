@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- After defeating Koga, speak with him about the Fighting Dojo and pick up tea in Celadon Condominiums.
+
 - Find the Warden’s Gold Teeth outside the Secret House in Safari Zone 4.
 
 - Give Ranger Elias a Pokémon Ranger dialogue portrait.

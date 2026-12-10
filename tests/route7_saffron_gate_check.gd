@@ -4,6 +4,8 @@ const ROUTE := "res://scenes/overworld/kanto/routes/kanto_route_7.tscn"
 const GATE := "res://scenes/overworld/kanto/transition_buildings/route_7_saffron_gate.tscn"
 const CITY := "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn"
 const TEMPLATE := "res://scenes/overworld/kanto/reusable_interiors/horizontal_transition_building_template.tscn"
+const FUCHSIA_GYM := "res://scenes/overworld/kanto/towns/fuchsia_city/fuchsia_gym.tscn"
+const CELADON_CONDOMINIUMS := "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_1f.tscn"
 var failed := false
 
 func _init() -> void:
@@ -11,7 +13,7 @@ func _init() -> void:
 
 func _run() -> void:
 	var maps := {}
-	for path in [ROUTE, GATE, CITY, TEMPLATE]:
+	for path in [ROUTE, GATE, CITY, TEMPLATE, FUCHSIA_GYM, CELADON_CONDOMINIUMS]:
 		maps[path] = (load(path) as PackedScene).instantiate()
 	var gate: Node = maps[GATE]
 	_check(gate.lighting_profile == "indoor" and gate.weather_profile == "disabled", "gate uses indoor lighting and weather")
@@ -19,6 +21,17 @@ func _run() -> void:
 	var guard: Node = gate.get_node("Entities/NPCs/GateNPC")
 	_check(guard.guard_role == "transition_guard" and guard.guarded_transition_id == "kanto_route_7_saffron_gate__to_saffron_city", "guard controls the Saffron entry")
 	_check(not guard.requires_party_pokemon and guard.movement_behavior == "idle", "guard uses Saffron access rules and stays at the counter")
+	_check(not guard.separate_passage_dialogue, "talking to the west guard can hand over the tea")
+	var story_actors := [
+		[FUCHSIA_GYM, "GymLeaderKoga", "kanto_fuchsia_city_gym_koga", "kanto_fuchsia_koga_dojo_referral"],
+		[CELADON_CONDOMINIUMS, "TeaHost", "kanto_celadon_condominiums_tea_host", "kanto_celadon_tea_for_the_guard"],
+		[GATE, "GateNPC", "kanto_route_7_saffron_gate_attendant", "kanto_route_7_saffron_tea_handover"],
+	]
+	for actor in story_actors:
+		var npc: Node = maps[actor[0]].get_node_or_null("Entities/NPCs/" + actor[1])
+		var hook: Node = npc.get_node_or_null("SaffronStoryHook") if npc != null else null
+		_check(npc != null and npc.npc_id == actor[2] and hook != null and hook.interaction_id == actor[3],
+			"scene binds Saffron quest interaction " + actor[3])
 	guard.transition_access_resolved = true
 	guard.transition_access = {"allowed": false}
 	_check(not guard.call("is_gate_open"), "denied Saffron access keeps the guard closed")
