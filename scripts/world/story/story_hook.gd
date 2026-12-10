@@ -132,10 +132,10 @@ func try_handle_interaction(host: Node, player: Node2D, trigger: String) -> Dict
 	# newer state while still treating this completion receipt as successful.
 	StoryService.apply_story_if_not_stale(completion_result.get("story", {}))
 	var effects := completion_result.get("effects", []) as Array
-	if not effects.is_empty():
+	if not effects.is_empty() or bool(completion_result.get("refreshInventory", false)):
 		await InventoryService.load_inventory()
-		if InventoryService.notify_story_reward_effects(effects):
-			SfxManager.play("item_received")
+	if InventoryService.notify_story_reward_effects(effects):
+		SfxManager.play("item_received")
 	return _finish({
 		"success": true,
 		"handled": true,

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Play the item-received sound when the Celadon resident gives you Tea, and refresh the Bag after you deliver it.
+
 - Give all Celadon Condominiums residents their own dialogue portraits.
 
 - Keep players visible when they walk onto the stairs on the second and third floors of the Celadon Condominiums.
