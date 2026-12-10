@@ -6879,6 +6879,7 @@
   "ui.evolution.result.bonus_created": "{pokemon} appeared in your party.",
   "ui.trade.review.evolves_to": "Evolves into {pokemon} after this trade.",
   "ui.item_dex.shop.evolution_item_shop": "Evolution Item Seller",
+  "ui.item_dex.shop.safari_ticket_shop": "Safari Ticket Seller",
   "ui.guild_base.furniture.sofa_blue": "Blue sofa",
   "ui.guild_base.furniture.sofa_red": "Red sofa",
   "ui.guild_base.furniture.sofa_white": "White sofa",

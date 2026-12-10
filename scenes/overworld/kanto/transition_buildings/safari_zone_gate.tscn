@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/overworld/kanto/reusable_interiors/vertical_transition_building_template.tscn" id="1_template"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/market_attendant_npc.tscn" id="2_market_attendant"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mugshots/market_attendance.png" id="3_clerk_mugshot"]
 
 [node name="SafariZoneGate" instance=ExtResource("1_template")]
 map_id = "kanto_fuchsia_safari_zone_gate"
@@ -22,6 +24,19 @@ passage_closed = false
 requires_party_pokemon = false
 blocked_dialogue_id = "area_closed_blocked"
 
+[node name="SafariTicketVendor" parent="Entities/NPCs" instance=ExtResource("2_market_attendant")]
+position = Vector2(240, 528)
+npc_id = "kanto_fuchsia_safari_ticket_vendor"
+npc_definition_id = "kanto_fuchsia_safari_ticket_vendor"
+display_name = ""
+localized_display_name_key = "ui.item_dex.shop.safari_ticket_shop"
+facing_direction = Vector2(1, 0)
+mugshot = ExtResource("3_clerk_mugshot")
+market_id = "safari_ticket_shop"
+
+[node name="InteractionArea" parent="Entities/NPCs/SafariTicketVendor" index="1"]
+position = Vector2(32, 0)
+
 [node name="ToNorth" parent="Exits" index="0"]
 target_scene_path = "res://scenes/overworld/kanto/safari_zone/safari_1.tscn"
 target_spawn_name = "FromGate"
@@ -42,3 +57,5 @@ tile_map_data = PackedByteArray("AAAIABQAAAABAAEAAAAJABQAAAABAAEAAAAKABQAAAABAAE
 
 [node name="SafariPassageAnchor" type="Marker2D" parent="."]
 position = Vector2(336, 240)
+
+[editable path="Entities/NPCs/SafariTicketVendor"]

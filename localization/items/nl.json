@@ -1,4 +1,19 @@
 {
+  "safari-ticket-hour": {
+    "name": "Safariticket (1 uur)",
+    "shortDesc": "Een ticket voor 1 uur in de Safari Zone.",
+    "flavorText": "Een ticket voor 1 uur in de Safari Zone."
+  },
+  "safari-ticket-day": {
+    "name": "Safariticket (24 uur)",
+    "shortDesc": "Een ticket voor 24 uur in de Safari Zone.",
+    "flavorText": "Een ticket voor 24 uur in de Safari Zone."
+  },
+  "safari-ticket-week": {
+    "name": "Safariticket (7 dagen)",
+    "shortDesc": "Een ticket voor 7 dagen in de Safari Zone.",
+    "flavorText": "Een ticket voor 7 dagen in de Safari Zone."
+  },
   "encounter-guard": {
     "name": "Encounter Guard",
     "shortDesc": "Beschermt maximaal 3.000 wilde encounters. Verbruikt bij je eerste Ultra Rare, Legendary of Shiny: unlock binnen 60 seconden, anders eindigt de encounter en word je uitgelogd."
