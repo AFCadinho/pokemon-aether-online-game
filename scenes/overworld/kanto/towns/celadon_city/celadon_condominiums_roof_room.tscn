@@ -157,6 +157,7 @@ position = Vector2(144, 176)
 npc_id = "kanto_celadon_condominiums_tutor_daan"
 display_name = "Daan"
 npc_sprite_frames = ExtResource("frames_elder")
+portrait_id = "showdown_gentleman_gen6"
 
 [node name="Pokemon" type="Node2D" parent="Entities" unique_id=1444275992]
 
