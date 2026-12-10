@@ -1701,5 +1701,121 @@
         116
       ]
     }
+  ],
+  "res://scenes/overworld/kanto/safari_zone/safari_1.tscn": [
+    {
+      "activation": [
+        -6.0,
+        -8.0,
+        64.0,
+        96.0
+      ],
+      "arrivals": [
+        "FromHouse"
+      ],
+      "bounds": [
+        1606.0,
+        1390.0,
+        52.0,
+        48.0
+      ],
+      "enabled": true,
+      "exit": "Exits/ToHouse",
+      "id": "Safari1HouseDoor",
+      "kind": "double",
+      "label": "ToHouse",
+      "layers": [
+        "Doors"
+      ],
+      "lock": "",
+      "visual": "Visuals"
+    }
+  ],
+  "res://scenes/overworld/kanto/safari_zone/safari_2.tscn": [
+    {
+      "activation": [
+        -6.0,
+        -8.0,
+        64.0,
+        96.0
+      ],
+      "arrivals": [
+        "FromHouse"
+      ],
+      "bounds": [
+        1030.0,
+        654.0,
+        52.0,
+        48.0
+      ],
+      "enabled": true,
+      "exit": "Exits/ToHouse",
+      "id": "Safari2HouseDoor",
+      "kind": "double",
+      "label": "ToHouse",
+      "layers": [
+        "Doors"
+      ],
+      "lock": "",
+      "visual": "Visuals"
+    }
+  ],
+  "res://scenes/overworld/kanto/safari_zone/safari_3.tscn": [
+    {
+      "activation": [
+        -6.0,
+        -8.0,
+        64.0,
+        96.0
+      ],
+      "arrivals": [
+        "FromHouse"
+      ],
+      "bounds": [
+        870.0,
+        334.0,
+        52.0,
+        48.0
+      ],
+      "enabled": true,
+      "exit": "Exits/ToHouse",
+      "id": "Safari3HouseDoor",
+      "kind": "double",
+      "label": "ToHouse",
+      "layers": [
+        "Doors"
+      ],
+      "lock": "",
+      "visual": "Visuals"
+    }
+  ],
+  "res://scenes/overworld/kanto/safari_zone/safari_4.tscn": [
+    {
+      "activation": [
+        -6.0,
+        -8.0,
+        64.0,
+        96.0
+      ],
+      "arrivals": [
+        "FromHouse"
+      ],
+      "bounds": [
+        390.0,
+        398.0,
+        52.0,
+        48.0
+      ],
+      "enabled": true,
+      "exit": "Exits/ToHouse",
+      "id": "Safari4HouseDoor",
+      "kind": "double",
+      "label": "ToHouse",
+      "layers": [
+        "Doors"
+      ],
+      "lock": "",
+      "visual": "Visuals"
+    }
   ]
 }

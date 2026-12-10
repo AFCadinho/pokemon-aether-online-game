@@ -216,7 +216,10 @@ func _check_world_doors() -> void:
 			_check(door.is_connected("body_entered", Callable(door, "_on_body_entered")), "physics signal remains connected")
 			# Some entrances share a return door (department store); still test
 			# their approach and use every configured return marker where present.
-			await _check_physics_entry(door, threshold, threshold + Vector2(0, 32))
+			var approach_offsets := [Vector2(-16, 0), Vector2(16, 0)] if double_door else [Vector2.ZERO]
+			for offset: Vector2 in approach_offsets:
+				var threshold_tile := threshold + offset
+				await _check_physics_entry(door, threshold_tile, threshold_tile + Vector2(0, 32))
 			for spawn: String in entry.arrivals:
 				var arrival := map.get_node("Spawns/" + spawn) as Node2D
 				await _check_physics_entry(door, threshold, arrival.global_position)
