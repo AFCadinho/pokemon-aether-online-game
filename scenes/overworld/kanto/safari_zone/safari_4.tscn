@@ -435,8 +435,6 @@ movement_wait_seconds = 3.2
 movement_speed_pixels = 30.0
 movement_wait_jitter_seconds = 1.0
 
-[node name="Interactables" type="Node2D" parent="Entities"]
-
 [node name="Items" type="Node2D" parent="Entities/Interactables"]
 
 [node name="GoldTeeth" parent="Entities/Interactables/Items" instance=ExtResource("overworld_pickup")]

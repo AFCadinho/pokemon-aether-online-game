@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix a duplicate interactables node that triggered a load warning in Safari Zone 4.
+
 - Meet residents, studio staff, and Pokémon across the Celadon Condominiums.
 
 - Show Koga’s main quest icon when he has news about the Fighting Dojo.
