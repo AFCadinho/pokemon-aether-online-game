@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Play the first slot machine in Celadon’s Game Corner using Casino Tokens.
+
 - Add a standalone Game Corner machine preview with test tokens, a session-based luck bonus, animated pixel-art reels, and an in-game payout table.
 
 - Play Zame’s Safari Zone Field remaster across the four Safari Zones and their houses.

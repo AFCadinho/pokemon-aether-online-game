@@ -177,7 +177,7 @@
   "world.vermilion_gym.puzzle.solved": "Beide schakelaars staan aan! De elektrische barrières zijn uit. De weg naar Lt. Surge is vrij.",
   "world.vermilion_gym.puzzle.barrier_closed": "Een elektrische barrière blokkeert de weg. Zoek de twee verborgen schakelaars in de prullenbakken om deze uit te schakelen.",
   "ui.trainer_card.wallet.casino_tokens": "Casino Tokens",
-  "ui.trainer_card.wallet.casino_tokens_description": "Koop Casino Tokens bij Iris in de Celadon Game Corner. Spellen en prijzen volgen later.",
+  "ui.trainer_card.wallet.casino_tokens_description": "Koop casinotokens bij Iris of speel op de gokautomaat in de Game Corner van Celadon.",
   "ui.staff.dev.add_casino_tokens": "Casino Tokens toevoegen",
   "ui.staff.dev.casino_tokens_added": "{amount} Casino Tokens toegevoegd.",
   "ui.staff.dev.casino_tokens_failed": "Casino Tokens toevoegen mislukt: {error}",

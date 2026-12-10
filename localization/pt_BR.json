@@ -177,7 +177,7 @@
   "world.vermilion_gym.puzzle.solved": "Os dois interruptores estão ligados! As barreiras elétricas foram desligadas. O caminho até Lt. Surge está livre.",
   "world.vermilion_gym.puzzle.barrier_closed": "Uma barreira elétrica bloqueia o caminho. Encontre os dois interruptores escondidos nas lixeiras para desligá-la.",
   "ui.trainer_card.wallet.casino_tokens": "Casino Tokens",
-  "ui.trainer_card.wallet.casino_tokens_description": "Compre Casino Tokens com Iris no Game Corner de Celadon. Jogos e prêmios estarão disponíveis depois.",
+  "ui.trainer_card.wallet.casino_tokens_description": "Compre fichas com Iris ou jogue na máquina caça-níqueis do Game Corner de Celadon.",
   "ui.staff.dev.add_casino_tokens": "Adicionar Casino Tokens",
   "ui.staff.dev.casino_tokens_added": "{amount} Casino Tokens adicionados.",
   "ui.staff.dev.casino_tokens_failed": "Não foi possível adicionar Casino Tokens: {error}",
