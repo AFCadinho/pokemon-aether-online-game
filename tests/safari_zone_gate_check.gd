@@ -51,6 +51,7 @@ func _run() -> void:
                 if ranger != null:
                     _check(ranger.npc_id == "kanto_safari_4_ranger_elias", "ranger uses the Safari NPC definition")
                     _check(ranger.reward_id == "kanto_safari_4_secret_house_surf" and ranger.reward_item_id == "hm-surf", "ranger gives HM Surf")
+                    _check(ranger.portrait_id == "showdown_pokemonranger_gen6" and ranger.mugshot != null, "ranger loads the Pokémon Ranger portrait")
         elif path.contains("/safari_zone/"):
             if map.map_id == "kanto_safari_1":
                 _check_visit_timer(map)
