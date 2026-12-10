@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Keep players visible when they walk onto the stairs on the second floor of the Celadon Condominiums.
+- Keep players visible when they walk onto the stairs on the second and third floors of the Celadon Condominiums.
 
 - Fix a duplicate interactables node that triggered a load warning in Safari Zone 4.
 

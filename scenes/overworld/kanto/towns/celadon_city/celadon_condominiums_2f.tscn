@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="metadata"]
 [ext_resource type="PackedScene" uid="uid://cqj4cmsw38oxt" path="res://scenes/npcs/dialogue_npc.tscn" id="resident"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/celadon_condominiums_2f/celadon_condominiums_2f.visual.tscn" id="visual"]
-[ext_resource type="Script" path="res://scripts/world/kanto/towns/celadon_condominiums_2f_visual.gd" id="stair_visual"]
+[ext_resource type="Script" path="res://scripts/world/kanto/towns/celadon_condominiums_stair_visual.gd" id="stair_visual"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qjne4"]
 texture = ExtResource("collision")
@@ -103,6 +103,7 @@ weather_profile = "disabled"
 
 [node name="Visual" parent="." unique_id=955421915 instance=ExtResource("visual")]
 script = ExtResource("stair_visual")
+stair_areas = Array[Rect2i]([Rect2i(2, 2, 3, 4), Rect2i(8, 3, 2, 3), Rect2i(12, 2, 3, 4), Rect2i(18, 3, 2, 3)])
 
 [node name="Tiles" type="Node2D" parent="." unique_id=228389245]
 visible = false
