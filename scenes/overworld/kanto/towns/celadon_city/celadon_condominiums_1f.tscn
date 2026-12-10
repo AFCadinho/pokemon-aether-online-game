@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="saffron_story"]
-[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="tea_host"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="resident"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/elder_f_frames.tres" id="tea_host_frames"]
 
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/celadon_condominiums_1f/celadon_condominiums_1f.visual.tscn" id="visual"]
@@ -11,6 +11,9 @@
 [ext_resource type="Texture2D" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision"]
 
 [ext_resource type="Script" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
+
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/poke_fan_m_frames.tres" id="frames_poke_fan_m"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="ambient_pokemon"]
 
 [sub_resource type="TileSetAtlasSource" id="collision_source"]
 texture = ExtResource("collision")
@@ -161,7 +164,7 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
-[node name="TeaHost" parent="Entities/NPCs" instance=ExtResource("tea_host")]
+[node name="TeaHost" parent="Entities/NPCs" instance=ExtResource("resident")]
 position = Vector2(432, 784)
 npc_id = "kanto_celadon_condominiums_tea_host"
 npc_definition_id = "kanto_celadon_condominiums_tea_host"
@@ -173,7 +176,34 @@ preload_quest_markers = true
 script = ExtResource("saffron_story")
 interaction_id = "kanto_celadon_tea_for_the_guard"
 
+[node name="ResidentBram" parent="Entities/NPCs" instance=ExtResource("resident")]
+position = Vector2(272, 368)
+npc_id = "kanto_celadon_condominiums_resident_bram"
+display_name = "Bram"
+npc_sprite_frames = ExtResource("frames_poke_fan_m")
+facing_direction = Vector2(-1, 0)
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Meowth" parent="Entities/Pokemon" instance=ExtResource("ambient_pokemon")]
+position = Vector2(368, 816)
+overworld_pokemon_id = "kanto_celadon_condominiums_1f_meowth"
+species_id = "meowth"
+level = 14
+display_name = "Meowth"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 3.0
+movement_speed_pixels = 32.0
+
+[node name="Clefairy" parent="Entities/Pokemon" instance=ExtResource("ambient_pokemon")]
+position = Vector2(208, 592)
+overworld_pokemon_id = "kanto_celadon_condominiums_1f_clefairy"
+species_id = "clefairy"
+level = 12
+display_name = "Clefairy"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

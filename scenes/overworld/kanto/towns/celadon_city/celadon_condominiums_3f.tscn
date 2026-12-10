@@ -8,6 +8,11 @@
 
 [ext_resource type="Script" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="resident"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_f_frames.tres" id="frames_ace_trainer_f"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="frames_scientist_m"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="ambient_pokemon"]
+
 [sub_resource type="TileSetAtlasSource" id="collision_source"]
 texture = ExtResource("collision")
 texture_region_size = Vector2i(32, 32)
@@ -157,7 +162,29 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="IllustratorLina" parent="Entities/NPCs" instance=ExtResource("resident")]
+position = Vector2(112, 496)
+npc_id = "kanto_celadon_condominiums_illustrator_lina"
+display_name = "Lina"
+npc_sprite_frames = ExtResource("frames_ace_trainer_f")
+facing_direction = Vector2(0, -1)
+
+[node name="ProgrammerIvo" parent="Entities/NPCs" instance=ExtResource("resident")]
+position = Vector2(272, 528)
+npc_id = "kanto_celadon_condominiums_programmer_ivo"
+display_name = "Ivo"
+npc_sprite_frames = ExtResource("frames_scientist_m")
+facing_direction = Vector2(0, -1)
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Porygon" parent="Entities/Pokemon" instance=ExtResource("ambient_pokemon")]
+position = Vector2(240, 368)
+overworld_pokemon_id = "kanto_celadon_condominiums_3f_porygon"
+species_id = "porygon"
+level = 19
+display_name = "Porygon"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 
