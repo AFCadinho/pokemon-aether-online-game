@@ -228,6 +228,7 @@ position = Vector2(112, 400)
 npc_id = "kanto_celadon_condominiums_editor_lotte"
 display_name = "Lotte"
 npc_sprite_frames = ExtResource("frames_socialite")
+portrait_id = "showdown_lady_gen6"
 
 [node name="Pokemon" type="Node2D" parent="Entities" unique_id=15618825]
 

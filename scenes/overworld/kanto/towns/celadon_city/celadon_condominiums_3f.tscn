@@ -227,6 +227,7 @@ npc_id = "kanto_celadon_condominiums_illustrator_lina"
 display_name = "Lina"
 facing_direction = Vector2(0, -1)
 npc_sprite_frames = ExtResource("frames_ace_trainer_f")
+portrait_id = "showdown_acetrainerf_gen6"
 
 [node name="ProgrammerIvo" parent="Entities/NPCs" unique_id=878095873 instance=ExtResource("resident")]
 position = Vector2(272, 528)
@@ -234,6 +235,7 @@ npc_id = "kanto_celadon_condominiums_programmer_ivo"
 display_name = "Ivo"
 facing_direction = Vector2(0, -1)
 npc_sprite_frames = ExtResource("frames_scientist_m")
+portrait_id = "showdown_scientist_gen7"
 
 [node name="Pokemon" type="Node2D" parent="Entities" unique_id=893244230]
 
