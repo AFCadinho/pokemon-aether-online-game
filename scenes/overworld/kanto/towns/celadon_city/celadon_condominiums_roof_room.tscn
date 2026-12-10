@@ -1,30 +1,84 @@
-[gd_scene format=3]
+[gd_scene format=4 uid="uid://wixv3gcyiw06"]
 
-[ext_resource type="PackedScene" path="res://generated/tiled_visuals/celadon_condominiums_roof_room/celadon_condominiums_roof_room.visual.tscn" id="visual"]
-[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="metadata"]
-[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="exit"]
+[ext_resource type="PackedScene" uid="uid://bdi2qbau6f5eo" path="res://scenes/npcs/overworld_pokemon.tscn" id="ambient_pokemon"]
+[ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision"]
+[ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
+[ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
+[ext_resource type="SpriteFrames" uid="uid://ctgjk0yaqmm8o" path="res://assets/npcs/classes/elder_frames.tres" id="frames_elder"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
-[ext_resource type="Texture2D" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision"]
+[ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="metadata"]
+[ext_resource type="PackedScene" uid="uid://cqj4cmsw38oxt" path="res://scenes/npcs/dialogue_npc.tscn" id="resident"]
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/celadon_condominiums_roof_room/celadon_condominiums_roof_room.visual.tscn" id="visual"]
 
-[ext_resource type="Script" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
-
-[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="resident"]
-[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/elder_frames.tres" id="frames_elder"]
-[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="ambient_pokemon"]
-
-[sub_resource type="TileSetAtlasSource" id="collision_source"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_de02w"]
 texture = ExtResource("collision")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+7:0/0 = 0
+8:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+8:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+7:2/0 = 0
+8:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+7:3/0 = 0
+8:3/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+6:4/0 = 0
+7:4/0 = 0
+8:4/0 = 0
+3:5/0 = 0
+4:5/0 = 0
+0:6/0 = 0
+1:6/0 = 0
+2:6/0 = 0
+3:6/0 = 0
+4:6/0 = 0
+5:6/0 = 0
+0:7/0 = 0
+1:7/0 = 0
+2:7/0 = 0
+3:7/0 = 0
+4:7/0 = 0
+5:7/0 = 0
 
-[sub_resource type="TileSet" id="collision_tileset"]
+[sub_resource type="TileSet" id="TileSet_8qr8w"]
 tile_size = Vector2i(32, 32)
-sources/0 = SubResource("collision_source")
+sources/0 = SubResource("TileSetAtlasSource_de02w")
 
 [sub_resource type="RectangleShape2D" id="shape_RoofExit"]
 size = Vector2(64, 32)
 
-[node name="CeladonCondominiumsRoofRoom" type="Node2D"]
+[node name="CeladonCondominiumsRoofRoom" type="Node2D" unique_id=692111587]
 script = ExtResource("metadata")
 map_id = "kanto_celadon_condominiums_roof_room"
 map_region_name = "Kanto"
@@ -38,16 +92,18 @@ region_id = "kanto"
 lighting_profile = "indoor"
 weather_profile = "disabled"
 
-[node name="Visual" parent="." instance=ExtResource("visual")]
+[node name="Visual" parent="." unique_id=1878598644 instance=ExtResource("visual")]
 
-[node name="Tiles" type="Node2D" parent="."]
-
-[node name="Collision" type="TileMapLayer" parent="Tiles"]
+[node name="Tiles" type="Node2D" parent="." unique_id=1827283915]
 visible = false
-tile_set = SubResource("collision_tileset")
-tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAABAAEAAAAAAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAAEAAEAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAEAAAAAAAAAAAAHAAEAAAAAAAAAAAAIAAEAAAAAAAAAAAAJAAEAAAAAAAAAAAAKAAEAAAAAAAAAAAALAAEAAAAAAAAAAAAMAAEAAAAAAAAAAAANAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAABAAIAAAAAAAAAAAACAAIAAAAAAAAAAAADAAIAAAAAAAAAAAAEAAIAAAAAAAAAAAAFAAIAAAAAAAAAAAAGAAIAAAAAAAAAAAAHAAIAAAAAAAAAAAAIAAIAAAAAAAAAAAAJAAIAAAAAAAAAAAAKAAIAAAAAAAAAAAALAAIAAAAAAAAAAAAMAAIAAAAAAAAAAAANAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAAAAAAAAAAEAAMAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAAAAAAAAAAHAAMAAAAAAAAAAAAIAAMAAAAAAAAAAAAJAAMAAAAAAAAAAAAKAAMAAAAAAAAAAAALAAMAAAAAAAAAAAAMAAMAAAAAAAAAAAANAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAABAAQAAAAAAAAAAAAKAAQAAAAAAAAAAAALAAQAAAAAAAAAAAAMAAQAAAAAAAAAAAANAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAABAAUAAAAAAAAAAAAFAAUAAAAAAAAAAAAGAAUAAAAAAAAAAAAHAAUAAAAAAAAAAAAMAAUAAAAAAAAAAAANAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAABAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAGAAYAAAAAAAAAAAAHAAYAAAAAAAAAAAAJAAYAAAAAAAAAAAAMAAYAAAAAAAAAAAANAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAABAAcAAAAAAAAAAAAMAAcAAAAAAAAAAAANAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAABAAgAAAAAAAAAAAACAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAHAAgAAAAAAAAAAAALAAgAAAAAAAAAAAAMAAgAAAAAAAAAAAANAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAABAAoAAAAAAAAAAAACAAoAAAAAAAAAAAALAAoAAAAAAAAAAAAMAAoAAAAAAAAAAAANAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAAAAAAAAAAKAAsAAAAAAAAAAAALAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAABAAwAAAAAAAAAAAACAAwAAAAAAAAAAAADAAwAAAAAAAAAAAAEAAwAAAAAAAAAAAAFAAwAAAAAAAAAAAAGAAwAAAAAAAAAAAAHAAwAAAAAAAAAAAAIAAwAAAAAAAAAAAAJAAwAAAAAAAAAAAAKAAwAAAAAAAAAAAALAAwAAAAAAAAAAAAMAAwAAAAAAAAAAAANAAwAAAAAAAAAAAA=")
 
-[node name="FloorVisibilityMask" type="Node2D" parent="."]
+[node name="Collision" type="TileMapLayer" parent="Tiles" unique_id=1532811468]
+visible = false
+z_index = 4096
+tile_map_data = PackedByteArray("AAABAAEAAAABAAEAAAABAAIAAAABAAEAAAABAAMAAAABAAEAAAABAAQAAAABAAEAAAABAAUAAAABAAEAAAABAAYAAAABAAEAAAABAAcAAAABAAEAAAABAAgAAAABAAEAAAABAAkAAAABAAEAAAABAAoAAAABAAEAAAABAAsAAAABAAEAAAACAAsAAAABAAEAAAADAAsAAAABAAEAAAAEAAsAAAABAAEAAAAFAAsAAAABAAEAAAAFAAwAAAABAAEAAAAGAAwAAAABAAEAAAAHAAwAAAABAAEAAAAIAAwAAAABAAEAAAAIAAsAAAABAAEAAAAJAAsAAAABAAEAAAAKAAsAAAABAAEAAAALAAsAAAABAAEAAAAMAAsAAAABAAEAAAAMAAEAAAABAAEAAAAMAAIAAAABAAEAAAAMAAMAAAABAAEAAAAMAAQAAAABAAEAAAAMAAUAAAABAAEAAAAMAAYAAAABAAEAAAAMAAcAAAABAAEAAAAMAAgAAAABAAEAAAAMAAkAAAABAAEAAAAMAAoAAAABAAEAAAACAAEAAAABAAEAAAACAAIAAAABAAEAAAACAAMAAAABAAEAAAADAAEAAAABAAEAAAADAAIAAAABAAEAAAADAAMAAAABAAEAAAAEAAEAAAABAAEAAAAEAAIAAAABAAEAAAAEAAMAAAABAAEAAAAFAAEAAAABAAEAAAAFAAIAAAABAAEAAAAFAAMAAAABAAEAAAAGAAEAAAABAAEAAAAGAAIAAAABAAEAAAAGAAMAAAABAAEAAAAHAAEAAAABAAEAAAAHAAIAAAABAAEAAAAHAAMAAAABAAEAAAAIAAEAAAABAAEAAAAIAAIAAAABAAEAAAAIAAMAAAABAAEAAAAJAAEAAAABAAEAAAAJAAIAAAABAAEAAAAJAAMAAAABAAEAAAAKAAEAAAABAAEAAAAKAAIAAAABAAEAAAAKAAMAAAABAAEAAAALAAEAAAABAAEAAAALAAIAAAABAAEAAAALAAMAAAABAAEAAAAKAAQAAAABAAEAAAALAAQAAAABAAEAAAALAAoAAAABAAEAAAAHAAgAAAABAAEAAAAFAAgAAAABAAEAAAAJAAYAAAABAAEAAAAFAAUAAAABAAEAAAAFAAYAAAABAAEAAAAGAAUAAAABAAEAAAAGAAYAAAABAAEAAAAHAAUAAAABAAEAAAAHAAYAAAABAAEAAAACAAoAAAABAAEAAAA=")
+tile_set = SubResource("TileSet_8qr8w")
+
+[node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=1314157942]
 z_index = 4096
 z_as_relative = false
 script = ExtResource("floor_mask")
@@ -56,22 +112,22 @@ floor_regions = {
 }
 follow_player_floor = false
 
-[node name="Top" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Top" type="Polygon2D" parent="FloorVisibilityMask" unique_id=933932261]
 
-[node name="Bottom" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Bottom" type="Polygon2D" parent="FloorVisibilityMask" unique_id=355052477]
 
-[node name="Left" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Left" type="Polygon2D" parent="FloorVisibilityMask" unique_id=2031408987]
 
-[node name="Right" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Right" type="Polygon2D" parent="FloorVisibilityMask" unique_id=878490952]
 
-[node name="Spawns" type="Node2D" parent="."]
+[node name="Spawns" type="Node2D" parent="." unique_id=1407135101]
 
-[node name="FromRoofExit" type="Marker2D" parent="Spawns"]
-position = Vector2(208, 304)
+[node name="FromRoofExit" type="Marker2D" parent="Spawns" unique_id=1597926597]
+position = Vector2(240, 336)
 
-[node name="Exits" type="Node2D" parent="."]
+[node name="Exits" type="Node2D" parent="." unique_id=3891738]
 
-[node name="RoofExit" type="Area2D" parent="Exits"]
+[node name="RoofExit" type="Area2D" parent="Exits" unique_id=945922548]
 position = Vector2(224, 368)
 script = ExtResource("exit")
 target_scene_path = "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_roof.tscn"
@@ -79,39 +135,38 @@ target_spawn_name = "FromRoofRoomEntrance"
 transition_id = "kanto_celadon_condominiums_roof_room__roof_exit"
 transition_facing_direction = "down"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/RoofExit"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/RoofExit" unique_id=777528430]
+position = Vector2(0, 16)
 shape = SubResource("shape_RoofExit")
 
-[node name="TransitionHint" parent="Exits/RoofExit" instance=ExtResource("hint")]
+[node name="TransitionHint" parent="Exits/RoofExit" unique_id=199470718 instance=ExtResource("hint")]
 z_as_relative = false
 tile_footprint = Vector2i(2, 1)
 flow_direction = "down"
 
-[node name="Entities" type="Node2D" parent="."]
+[node name="Entities" type="Node2D" parent="." unique_id=1702288951]
 z_index = 5
 y_sort_enabled = true
 
-[node name="Players" type="Node2D" parent="Entities"]
+[node name="Players" type="Node2D" parent="Entities" unique_id=6178334]
 
-[node name="NPCs" type="Node2D" parent="Entities"]
+[node name="NPCs" type="Node2D" parent="Entities" unique_id=907757300]
 
-[node name="TutorDaan" parent="Entities/NPCs" instance=ExtResource("resident")]
+[node name="TutorDaan" parent="Entities/NPCs" unique_id=691536617 instance=ExtResource("resident")]
 position = Vector2(144, 176)
 npc_id = "kanto_celadon_condominiums_tutor_daan"
 display_name = "Daan"
 npc_sprite_frames = ExtResource("frames_elder")
-facing_direction = Vector2(0, 1)
 
-[node name="Pokemon" type="Node2D" parent="Entities"]
+[node name="Pokemon" type="Node2D" parent="Entities" unique_id=1444275992]
 
-[node name="Eevee" parent="Entities/Pokemon" instance=ExtResource("ambient_pokemon")]
+[node name="Eevee" parent="Entities/Pokemon" unique_id=151215336 instance=ExtResource("ambient_pokemon")]
 position = Vector2(304, 272)
 overworld_pokemon_id = "kanto_celadon_condominiums_roof_room_eevee"
 species_id = "eevee"
 level = 16
 display_name = "Eevee"
-facing_direction = Vector2(0, 1)
 
-[node name="Interactables" type="Node2D" parent="Entities"]
+[node name="Interactables" type="Node2D" parent="Entities" unique_id=344013034]
 
 [connection signal="body_entered" from="Exits/RoofExit" to="Exits/RoofExit" method="_on_body_entered"]
