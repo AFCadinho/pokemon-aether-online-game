@@ -8,6 +8,10 @@
 
 [ext_resource type="Script" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="resident"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/elder_frames.tres" id="frames_elder"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="ambient_pokemon"]
+
 [sub_resource type="TileSetAtlasSource" id="collision_source"]
 texture = ExtResource("collision")
 texture_region_size = Vector2i(32, 32)
@@ -91,7 +95,22 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="TutorDaan" parent="Entities/NPCs" instance=ExtResource("resident")]
+position = Vector2(144, 176)
+npc_id = "kanto_celadon_condominiums_tutor_daan"
+display_name = "Daan"
+npc_sprite_frames = ExtResource("frames_elder")
+facing_direction = Vector2(0, 1)
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Eevee" parent="Entities/Pokemon" instance=ExtResource("ambient_pokemon")]
+position = Vector2(304, 272)
+overworld_pokemon_id = "kanto_celadon_condominiums_roof_room_eevee"
+species_id = "eevee"
+level = 16
+display_name = "Eevee"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 
