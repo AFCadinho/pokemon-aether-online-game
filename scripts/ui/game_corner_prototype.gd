@@ -1,0 +1,154 @@
+extends Control
+
+# Local preview balance and odds for evaluating the interface.
+const STARTING_TOKENS := 30
+const STAKE := 2
+const BASE_CHANCE := 20
+const MAX_CHANCE := 40
+const LOSS_BONUS := 5
+const JACKPOT_CHANCE := 1
+const SYMBOLS := ["Cherry", "Bell", "Star", "Crown", "Crystal"]
+const PAYOUTS := [4, 5, 6, 8, 30]
+const JACKPOT_SYMBOL := 4
+const OUT_OF_TOKENS := "Out of test tokens. Relaunch the preview to play again."
+
+var rng := RandomNumberGenerator.new()
+var test_tokens := STARTING_TOKENS
+var win_chance := BASE_CHANCE
+var round_result := PackedInt32Array()
+var stopped_reels := 0
+var animation_time := 0.0
+
+@onready var cabinet: PanelContainer = %Cabinet
+@onready var open_button: Button = %OpenMachine
+@onready var spin_button: Button = %Spin
+@onready var close_button: Button = %CloseMachine
+@onready var balance_label: Label = %Balance
+@onready var reels: HBoxContainer = %Reels
+@onready var chance_label: Label = %Chance
+@onready var luck_bar: ProgressBar = %Luck
+@onready var result_label: Label = %Result
+
+
+func _ready() -> void:
+	open_button.pressed.connect(_open_machine)
+	close_button.pressed.connect(_close_machine)
+	spin_button.pressed.connect(_advance)
+	_open_machine()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if cabinet.visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_close_machine()
+
+
+func _process(delta: float) -> void:
+	animation_time += delta
+	var step := int(animation_time * 12.0)
+	for index in range(stopped_reels, reels.get_child_count()):
+		_show_symbol(index, (step * (index + 1) + index) % SYMBOLS.size())
+
+
+func _open_machine() -> void:
+	win_chance = BASE_CHANCE
+	for index in reels.get_child_count():
+		reels.get_child(index).text = "—"
+	result_label.text = "Match three symbols to win." if test_tokens >= STAKE else OUT_OF_TOKENS
+	set_process(false)
+	cabinet.show()
+	open_button.hide()
+	_refresh()
+	spin_button.grab_focus()
+
+
+func _close_machine() -> void:
+	# The preview settles the result at the start of the spin.
+	round_result.clear()
+	stopped_reels = 0
+	win_chance = BASE_CHANCE
+	set_process(false)
+	cabinet.hide()
+	open_button.show()
+	open_button.grab_focus()
+
+
+func _advance() -> void:
+	if round_result.is_empty():
+		_start_spin()
+		return
+
+	_show_symbol(stopped_reels, round_result[stopped_reels])
+	stopped_reels += 1
+	if stopped_reels == round_result.size():
+		_finish_spin()
+	_refresh()
+
+
+func _start_spin() -> void:
+	if test_tokens < STAKE:
+		return
+
+	round_result = _draw_result()
+	var payout := _get_payout(round_result)
+	test_tokens += payout - STAKE
+	stopped_reels = 0
+	animation_time = 0.0
+	result_label.text = ""
+	set_process(true)
+	_refresh()
+
+
+func _draw_result() -> PackedInt32Array:
+	var roll := rng.randi_range(1, 100)
+	if roll <= win_chance:
+		var symbol := JACKPOT_SYMBOL
+		if roll > JACKPOT_CHANCE:
+			symbol = rng.randi_range(0, JACKPOT_SYMBOL - 1)
+		return PackedInt32Array([symbol, symbol, symbol])
+
+	var first := rng.randi_range(0, SYMBOLS.size() - 1)
+	var second := rng.randi_range(0, SYMBOLS.size() - 1)
+	var third := rng.randi_range(0, SYMBOLS.size() - 1)
+	if first == second and second == third:
+		third = (third + rng.randi_range(1, SYMBOLS.size() - 1)) % SYMBOLS.size()
+	return PackedInt32Array([first, second, third])
+
+
+func _get_payout(symbols: PackedInt32Array) -> int:
+	if symbols[0] == symbols[1] and symbols[1] == symbols[2]:
+		return PAYOUTS[symbols[0]]
+	return 0
+
+
+func _finish_spin() -> void:
+	var payout := _get_payout(round_result)
+	if payout > 0:
+		win_chance = BASE_CHANCE
+		result_label.text = "You won %d test tokens." % payout
+	else:
+		win_chance = mini(win_chance + LOSS_BONUS, MAX_CHANCE)
+		result_label.text = "No match."
+	if test_tokens < STAKE:
+		result_label.text += " " + OUT_OF_TOKENS
+	round_result.clear()
+	set_process(false)
+
+
+func _refresh() -> void:
+	var shown_balance := test_tokens
+	if not round_result.is_empty():
+		shown_balance -= _get_payout(round_result)
+	balance_label.text = "Test tokens: %d" % shown_balance
+	chance_label.text = "Chance to win: %d%%" % win_chance
+	luck_bar.value = win_chance - BASE_CHANCE
+	if round_result.is_empty():
+		spin_button.text = "Spin · %d test tokens" % STAKE
+		spin_button.disabled = test_tokens < STAKE
+	else:
+		spin_button.text = "Stop reel %d" % (stopped_reels + 1)
+		spin_button.disabled = false
+
+
+func _show_symbol(index: int, symbol: int) -> void:
+	reels.get_child(index).text = SYMBOLS[symbol]

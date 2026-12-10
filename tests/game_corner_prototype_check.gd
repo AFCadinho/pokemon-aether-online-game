@@ -1,0 +1,89 @@
+extends SceneTree
+
+const MACHINE := preload("res://scenes/interface/game_corner_prototype.tscn")
+
+var failures := PackedStringArray()
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(320, 480)
+	root.add_child(viewport)
+	var machine = MACHINE.instantiate()
+	viewport.add_child(machine)
+	await process_frame
+	await process_frame
+	_expect_layout(machine.cabinet, viewport.size, "narrow portrait")
+
+	viewport.size = Vector2i(640, 360)
+	await process_frame
+	await process_frame
+	_expect_layout(machine.cabinet, viewport.size, "landscape")
+	_expect(not machine.is_processing(), "idle reels should stay still")
+	_expect(machine.win_chance == 20, "new machine starts at 20%")
+
+	machine.rng.seed = 177
+	var saw_win := false
+	var saw_loss := false
+	var saw_cap := false
+	for round_index in 60:
+		machine.test_tokens = 30
+		var previous_chance: int = machine.win_chance
+		machine.spin_button.pressed.emit()
+		var result: PackedInt32Array = machine.round_result.duplicate()
+		var match_three := result[0] == result[1] and result[1] == result[2]
+		_expect(machine.balance_label.text == "Test tokens: 28", "balance shows only the stake before reveal")
+		_expect(machine.is_processing(), "start animates reels")
+		for index in 3:
+			_expect(machine.spin_button.text == "Stop reel %d" % (index + 1), "one stop per reel")
+			machine.spin_button.pressed.emit()
+			_expect(machine.reels.get_child(index).text == machine.SYMBOLS[result[index]], "each stop reveals the stored symbol")
+		_expect(not machine.is_processing(), "three stops end the animation")
+		if match_three:
+			saw_win = true
+			_expect(machine.win_chance == 20, "win resets luck")
+			_expect(machine.test_tokens == 28 + machine.PAYOUTS[result[0]], "match pays once")
+		else:
+			saw_loss = true
+			_expect(machine.win_chance == mini(previous_chance + 5, 40), "loss adds five points up to 40%")
+			_expect(machine.test_tokens == 28, "mismatched symbols do not pay")
+		saw_cap = saw_cap or machine.win_chance == 40
+		if saw_win and saw_loss and saw_cap:
+			break
+	_expect(saw_win and saw_loss and saw_cap, "seeded rounds exercise wins, losses and the cap")
+
+	machine.win_chance = 35
+	machine.spin_button.pressed.emit()
+	machine.spin_button.pressed.emit()
+	_expect(machine.luck_bar.value == 15, "meter displays the accumulated bonus")
+	var settled_balance: int = machine.test_tokens
+	machine.close_button.pressed.emit()
+	_expect(not machine.cabinet.visible and machine.open_button.visible, "close returns to the preview opener")
+	_expect(machine.round_result.is_empty() and not machine.is_processing(), "close stops the pending reveal")
+	machine.open_button.pressed.emit()
+	_expect(machine.win_chance == 20, "reopen starts at baseline")
+	_expect(machine.test_tokens == settled_balance, "close preserves the settled balance")
+
+	machine.test_tokens = 0
+	machine.close_button.pressed.emit()
+	machine.open_button.pressed.emit()
+	_expect(machine.spin_button.disabled, "empty balance disables spins")
+	_expect(machine.result_label.text == machine.OUT_OF_TOKENS, "empty balance explains how to replay")
+
+	if failures.is_empty():
+		print("Game Corner prototype checks passed.")
+	quit(0 if failures.is_empty() else 1)
+
+
+func _expect_layout(panel: Control, bounds: Vector2i, label: String) -> void:
+	_expect(Rect2(Vector2.ZERO, Vector2(bounds)).encloses(panel.get_global_rect()), "cabinet fits " + label)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)
+		push_error(message)
