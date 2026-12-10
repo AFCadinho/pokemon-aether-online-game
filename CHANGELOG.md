@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Find the Warden’s Gold Teeth outside the Secret House in Safari Zone 4.
+
 - Give Ranger Elias a Pokémon Ranger dialogue portrait.
 
 - Find Ranger Elias in Safari Zone 4's Secret House to receive HM Surf.
