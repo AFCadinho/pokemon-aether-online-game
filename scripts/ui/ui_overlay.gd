@@ -14113,8 +14113,26 @@ func _refresh_personal_buffs_from_entitlements() -> void:
 	var encounter_guard_buff := _current_encounter_guard_buff()
 	if not encounter_guard_buff.is_empty():
 		buffs.push_front(encounter_guard_buff)
+	var safari_buff := _current_safari_buff()
+	if not safari_buff.is_empty():
+		buffs.push_front(safari_buff)
 	_render_personal_buffs(buffs)
 	_refresh_aether_blessing_membership_status()
+
+
+func _current_safari_buff() -> Dictionary:
+	var visit := get_node_or_null("../SafariVisitController")
+	if visit == null:
+		return {}
+	var remaining: int = visit.call("remaining_seconds")
+	if remaining <= 0:
+		return {}
+	return {
+		"id": "kanto_safari",
+		"name_key": "ui.buff.safari.name",
+		"remaining": _format_personal_buff_remaining(remaining),
+		"compactRemaining": _format_personal_buff_remaining(remaining, true),
+	}
 
 
 func _current_encounter_guard_buff() -> Dictionary:
@@ -14212,13 +14230,13 @@ func _current_aether_blessing_personal_buff(
 		"id": buff_id,
 		"name_key": name_key,
 		"description_key": description_key,
-		"remaining": _format_aether_blessing_remaining(remaining_seconds),
-		"compactRemaining": _format_aether_blessing_remaining(remaining_seconds, true),
+		"remaining": _format_personal_buff_remaining(remaining_seconds),
+		"compactRemaining": _format_personal_buff_remaining(remaining_seconds, true),
 		"expiresAt": expires_at,
 	}
 
 
-func _format_aether_blessing_remaining(total_seconds: int, compact: bool = false) -> String:
+func _format_personal_buff_remaining(total_seconds: int, compact: bool = false) -> String:
 	var safe_seconds := maxi(total_seconds, 0)
 	var days := safe_seconds / 86400
 	var hours := (safe_seconds % 86400) / 3600

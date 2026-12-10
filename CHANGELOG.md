@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Show the Safari pass timer and warn players before returning them to the gate at expiry.
+- Show the Kanto Safari pass timer in personal boosts throughout the world and warn Safari visitors before returning them to the gate.
 
 - Animate the doors of all four Safari Zone houses as players enter and leave.
 

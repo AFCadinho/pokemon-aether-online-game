@@ -134,12 +134,13 @@ func _check_visit_timer(map: Node) -> void:
     root.add_child(world)
     world.add_to_group("ui_overlay")
     var controller = load("res://scripts/world/safari_visit_controller.gd").new()
+    controller.name = "SafariVisitController"
     world.add_child(controller)
     controller.set_process(false)
+    controller.was_inside = true
     controller._apply_status({"inside": true, "expiresAtUnix": 560.0, "serverTimeUnix": 500.0})
     controller._process(0.0)
-    _check(controller.timer_panel.visible and controller.timer_label.text.contains("00:01:00"), "Safari timer uses the remaining seconds from the server clock")
-    _check(controller._format_remaining(604800) == "168:00:00", "the timer shows total hours for a week pass")
+    _check(controller.remaining_seconds() == 60, "Safari timer is synchronized to the server clock")
     controller._process(0.0)
     _check(world.notices.size() == 1, "the one-minute Safari warning appears once per pass")
 
@@ -147,7 +148,7 @@ func _check_visit_timer(map: Node) -> void:
     controller.next_request_msec = 0
     world.is_in_battle = true
     controller._process(0.0)
-    _check(not controller.timer_panel.visible and world.return_attempts == 0, "expiry does not interrupt a battle")
+    _check(world.return_attempts == 0, "expiry does not interrupt a battle")
     world.is_in_battle = false
     world.battle_results_pending = true
     controller._process(0.0)
@@ -156,9 +157,22 @@ func _check_visit_timer(map: Node) -> void:
     controller._process(0.0)
     _check(world.return_attempts == 1, "expiry requests return once the battle results finish")
 
-    state.set("current_map", previous_map)
+    var outside := (load("res://scenes/overworld/kanto/transition_buildings/safari_zone_gate.tscn") as PackedScene).instantiate()
+    state.set("current_map", outside)
+    root.remove_child(world)
+    var overlay = load("res://scripts/ui/ui_overlay.gd").new()
+    world.add_child(overlay)
+    controller._apply_status({"inside": false, "expiresAtUnix": 560.0, "serverTimeUnix": 500.0})
+    _check(overlay._buff_tooltip(overlay._current_safari_buff()).contains("1m"), "the personal boost shows the minutes remaining")
+    controller._apply_status({"inside": false, "expiresAtUnix": 605300.0, "serverTimeUnix": 500.0})
     controller._process(0.0)
-    _check(not controller.timer_panel.visible, "the pass timer is hidden outside Safari")
+    var boost: Dictionary = overlay._current_safari_buff()
+    _check(boost.get("id") == "kanto_safari" and boost.get("compactRemaining") == "7d", "the Safari boost stays visible outside the zone and shows a seven-day pass")
+    controller._apply_status({"inside": false, "serverTimeUnix": 605300.0})
+    controller._process(0.0)
+    _check(overlay._current_safari_buff().is_empty() and world.return_attempts == 1, "an expired outside pass disappears without teleporting the player")
+    state.set("current_map", previous_map)
+    outside.free()
     world.free()
 
 
