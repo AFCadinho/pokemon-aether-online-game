@@ -187,6 +187,7 @@ encounter_area_id = "kanto_safari_3"
 grass_encounter_chance = 0.21
 surf_encounter_chance = 0.1
 map_display_name = "Safari Zone 3"
+music_profile_id = "kanto.safari_zone"
 world_access_group_id = "kanto_safari_zone"
 world_access_group_label = "Safari Zone"
 world_access_area_type = "wilderness"

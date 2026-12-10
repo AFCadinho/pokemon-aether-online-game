@@ -195,6 +195,18 @@ func _run() -> void:
 		_check_equal(music_manager.call("get_map_music_path", map), hideout_track,
 			"%s selects the shared Rocket Hideout soundtrack at runtime" % floor_id)
 		map.free()
+	var safari_track := "res://assets/music/overworld/kanto/safari_zone/safari_zone_field_remastered_zame.ogg"
+	var safari_stream := load(safari_track) as AudioStreamOggVorbis
+	_check(safari_stream != null and absf(safari_stream.get_length() - 132.2) < 1.0,
+		"Safari Zone OGG decodes with the complete source duration")
+	var safari_directory := "res://scenes/overworld/kanto/safari_zone"
+	for scene_file: String in DirAccess.get_files_at(safari_directory):
+		if not scene_file.ends_with(".tscn"):
+			continue
+		var map := (load(safari_directory.path_join(scene_file)) as PackedScene).instantiate()
+		_check_equal(music_manager.call("get_map_music_path", map), safari_track,
+			"%s selects the shared Safari Zone soundtrack at runtime" % scene_file)
+		map.free()
 	music_manager.free()
 	inherited_interior.free()
 	print("map_music_profile_check: %s" % ("FAIL" if failed else "PASS"))
