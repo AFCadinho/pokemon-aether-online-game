@@ -1,7 +1,8 @@
 # Changelog
 
 ## Unreleased
-\n- Find 13 more overworld items, including two hidden pickups, across the Safari Zone.
+
+- Find 13 more overworld items, including two hidden pickups, across the Safari Zone.
 
 - Play the slot machines from any blue seat in Celadon’s Game Corner using Casino Tokens.
 
