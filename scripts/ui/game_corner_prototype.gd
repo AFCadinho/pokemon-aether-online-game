@@ -13,6 +13,8 @@ const SYMBOLS := ["Cherry", "Bell", "Star", "Crown", "Aether crystal"]
 const PAYOUTS := [4, 5, 6, 8, 30]
 const JACKPOT_SYMBOL := 4
 const IDLE_SYMBOLS := [0, 1, JACKPOT_SYMBOL]
+const MAX_CABINET_SCALE := 2.25
+const SCREEN_MARGIN := Vector2(14, 14)
 const REEL := preload("res://scripts/ui/game_corner_reel.gd")
 const BUY_TOKENS := "Buy Casino Tokens from Iris."
 const OUT_OF_TOKENS := "Out of test tokens. Relaunch the preview to play again."
@@ -57,7 +59,23 @@ func _ready() -> void:
 	close_button.pressed.connect(_close_machine)
 	spin_button.pressed.connect(_advance)
 	payouts_button.pressed.connect(_show_payouts)
+	resized.connect(_layout_cabinet)
+	cabinet.minimum_size_changed.connect(_layout_cabinet)
 	_open_machine()
+	_layout_cabinet()
+
+
+func _layout_cabinet() -> void:
+	var available := size - SCREEN_MARGIN * 2.0
+	if available.x <= 0.0 or available.y <= 0.0:
+		return
+	var cabinet_size := cabinet.get_combined_minimum_size()
+	var fit := minf(available.x / cabinet_size.x, available.y / cabinet_size.y)
+	var display_scale := minf(MAX_CABINET_SCALE, fit)
+	for panel: Control in [cabinet, open_button]:
+		panel.size = panel.get_combined_minimum_size()
+		panel.scale = Vector2.ONE * display_scale
+		panel.position = ((size - panel.size * display_scale) * 0.5).round()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -218,7 +236,9 @@ func _show_payouts() -> void:
 		rows.append("%s   ·   %d tokens" % [SYMBOLS[index], live_payouts[index]])
 	rows.append("Jackpot chance: %d%% on every spin." % live_jackpot_chance)
 	payout_dialog.dialog_text = "\n".join(rows)
-	payout_dialog.popup_centered(Vector2i(280, 235))
+	var dialog_scale := cabinet.scale.x
+	payout_dialog.content_scale_factor = dialog_scale
+	payout_dialog.popup_centered(Vector2i(Vector2(280, 235) * dialog_scale))
 
 
 func _advance() -> void:

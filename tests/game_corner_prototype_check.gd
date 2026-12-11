@@ -63,6 +63,15 @@ func _run() -> void:
 	await process_frame
 	_expect(machine.payout_dialog.size.y < viewport.size.y - 30, "payout table and title bar fit landscape, found %s" % machine.payout_dialog.size)
 	machine.payout_dialog.hide()
+	viewport.size = Vector2i(1280, 720)
+	await process_frame
+	await process_frame
+	_expect_layout(machine.cabinet, viewport.size, "desktop")
+	_expect(_panel_bounds(machine.cabinet).size.x >= 540.0, "desktop cabinet uses the available space")
+
+	viewport.size = Vector2i(640, 360)
+	await process_frame
+	await process_frame
 	_expect(not machine.is_processing(), "idle reels should stay still")
 	_expect(machine.win_chance == 20, "new machine starts at 20%")
 
@@ -71,6 +80,12 @@ func _run() -> void:
 	var saw_loss := false
 	var saw_cap := false
 	var first_reel = machine.reels.get_child(0)
+	var reel_texture: Texture2D = first_reel.current.texture
+	var source := Image.new()
+	var source_bytes := FileAccess.get_file_as_bytes("res://assets/ui/game_corner/reel_symbols.png")
+	_expect(source.load_png_from_buffer(source_bytes) == OK, "source spritesheet is readable")
+	_expect(reel_texture is ImageTexture, "the scene loads a native texture without the PNG import")
+	_expect(reel_texture.get_image().get_data() == source.get_data(), "embedded art matches the source spritesheet")
 	_expect(first_reel.current.texture.get_size() == Vector2(120, 24), "atlas contains five 24×24 cells")
 	_expect(first_reel.current.hframes == 5, "each reel uses the five atlas symbols")
 	_expect_idle_symbols(machine)
@@ -221,7 +236,11 @@ func _check_spin_distribution(machine: Control) -> void:
 
 
 func _expect_layout(panel: Control, bounds: Vector2i, label: String) -> void:
-	_expect(Rect2(Vector2.ZERO, Vector2(bounds)).encloses(panel.get_global_rect()), "cabinet fits " + label)
+	_expect(Rect2(Vector2.ZERO, Vector2(bounds)).encloses(_panel_bounds(panel)), "cabinet fits " + label)
+
+
+func _panel_bounds(panel: Control) -> Rect2:
+	return panel.get_global_transform() * Rect2(Vector2.ZERO, panel.size)
 
 
 func _expect(condition: bool, message: String) -> void:
