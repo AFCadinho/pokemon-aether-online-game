@@ -102,9 +102,9 @@ func _run() -> void:
 	for scene_path: String in MT_MOON_SCENE_PATHS:
 		_check_scene_track(scene_path, 'music_track_id = "%s"' % MT_MOON_TRACK_ID, "%s uses the dedicated Mt. Moon track" % scene_path)
 	_check_equal(str((tracks.get(CERULEAN_CITY_TRACK_ID, {}) as Dictionary).get("path", "")), CERULEAN_CITY_TRACK, "Cerulean City catalog track has the expected path")
-	_check_scene_track(CERULEAN_CITY_SCENE_PATH, 'music_track_id = "%s"' % CERULEAN_CITY_TRACK_ID, "Cerulean City uses its dedicated catalog track")
+	_check_scene_track(CERULEAN_CITY_SCENE_PATH, 'music_profile_id = "kanto.cerulean_city"', "Cerulean City uses its shared music profile")
 	_check_equal(str((tracks.get(CELADON_CITY_TRACK_ID, {}) as Dictionary).get("path", "")), CELADON_CITY_TRACK, "Celadon City catalog track has the expected path")
-	_check_scene_track("res://scenes/overworld/kanto/towns/celadon_city/celadon_city.tscn", 'music_track_id = "%s"' % CELADON_CITY_TRACK_ID, "Celadon City uses its dedicated catalog track")
+	_check_scene_track("res://scenes/overworld/kanto/towns/celadon_city/celadon_city.tscn", 'music_profile_id = "kanto.celadon_city"', "Celadon City uses its shared music profile")
 	_check_equal(str((tracks.get(CELADON_GAME_CORNER_TRACK_ID, {}) as Dictionary).get("path", "")), CELADON_GAME_CORNER_TRACK, "Celadon Game Corner catalog track has the expected path")
 	_check_scene_track("res://scenes/overworld/kanto/towns/celadon_city/game_corner.tscn", 'music_track_id = "%s"' % CELADON_GAME_CORNER_TRACK_ID, "Celadon Game Corner uses its dedicated catalog track")
 	_check_equal(str(profiles.get(GYM_PROFILE_ID, "")), GYM_TRACK_ID, "Gym interior profile resolves to its catalog track")
@@ -145,6 +145,16 @@ func _run() -> void:
 	_check_equal(music_manager.call("get_map_music_path", fuchsia_map), CERULEAN_CITY_TRACK,
 		"Fuchsia City resolves the shared Cerulean City track")
 	fuchsia_map.free()
+	var inherited_tracks := {
+		"towns/celadon_city/celadon_prize_corner.tscn": CELADON_CITY_TRACK,
+		"towns/cerulean_city/bike_store.tscn": CERULEAN_CITY_TRACK,
+		"transition_buildings/safari_zone_gate.tscn": CERULEAN_CITY_TRACK,
+	}
+	for relative_path: String in inherited_tracks:
+		var map := (load("res://scenes/overworld/kanto/" + relative_path) as PackedScene).instantiate()
+		_check_equal(music_manager.call("get_map_music_path", map), inherited_tracks[relative_path],
+			"%s resolves the theme of its city" % relative_path)
+		map.free()
 	for scene_path: String in [
 		"res://scenes/overworld/kanto/towns/celadon_city/celadon_city.tscn",
 		"res://scenes/overworld/kanto/towns/celadon_city/game_corner.tscn",

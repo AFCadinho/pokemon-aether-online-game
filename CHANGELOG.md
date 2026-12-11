@@ -6,6 +6,8 @@
 
 - Play the shared Cerulean City theme in Fuchsia City.
 
+- Continue the local theme when entering a building or nearby map without its own music.
+
 - Give Spin a dedicated row and show Game Corner results beside the win chance.
 
 - Give the Game Corner a custom cabinet with sharper text and pixel-art reels.

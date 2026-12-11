@@ -90,6 +90,12 @@ func get_map_music_path(map_node: Node) -> String:
 		if component_profile_track_path != "":
 			return component_profile_track_path
 
+		var location_profiles := _get_music_catalog_section("location_group_profiles")
+		var location_group_id := str(map_node.get("world_access_group_id")).strip_edges()
+		var location_track_path := get_music_profile_track_path(str(location_profiles.get(location_group_id, "")))
+		if location_track_path != "":
+			return location_track_path
+
 	return get_music_track_path(DEFAULT_OVERWORLD_MUSIC_ID)
 
 
