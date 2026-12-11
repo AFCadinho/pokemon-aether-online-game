@@ -1,6 +1,6 @@
 extends RefCounted
 ## Arena presentation contract. No battle rules or species-specific offsets.
-const IDS := ["celadon_game_corner", "celadon_gym", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "pewter_city_gym", "cerulean_city_gym", "classic", "forest", "cave", "sea", "stadium", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water"]
+const IDS := ["celadon_game_corner", "celadon_gym", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "pewter_city_gym", "cerulean_city_gym", "classic", "forest", "cave", "sea", "stadium", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water", "safari_1", "safari_1_water", "safari_2", "safari_2_water", "safari_3", "safari_3_water", "safari_4", "safari_4_water"]
 const Framing = preload("res://scripts/battle/arenas/shared/framing.gd")
 const OutdoorLighting = preload("res://scripts/battle/arenas/shared/outdoor_lighting.gd")
 const CAMERA_FOV := Framing.CAMERA_FOV
@@ -61,6 +61,14 @@ const DEFINITIONS := {
 	"cerulean_city_water": {"scope": "map", "map_id": "kanto_cerulean_city", "terrain": "water", "lighting": "outdoor", "builder": "maps/cerulean_city/arena.gd"},
 	"route_24": {"scope": "map", "map_id": "kanto_route_24", "terrain": "grass", "lighting": "outdoor", "builder": "maps/route_24/arena.gd"},
 	"route_24_water": {"scope": "map", "map_id": "kanto_route_24", "terrain": "water", "lighting": "outdoor", "builder": "maps/route_24/arena.gd"},
+	"safari_1": {"scope": "map", "map_id": "kanto_safari_1", "terrain": "grass", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/safari_zone/arena.gd"},
+	"safari_1_water": {"scope": "map", "map_id": "kanto_safari_1", "terrain": "water", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/safari_zone/arena.gd"},
+	"safari_2": {"scope": "map", "map_id": "kanto_safari_2", "terrain": "grass", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/safari_zone/arena.gd"},
+	"safari_2_water": {"scope": "map", "map_id": "kanto_safari_2", "terrain": "water", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/safari_zone/arena.gd"},
+	"safari_3": {"scope": "map", "map_id": "kanto_safari_3", "terrain": "grass", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/safari_zone/arena.gd"},
+	"safari_3_water": {"scope": "map", "map_id": "kanto_safari_3", "terrain": "water", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/safari_zone/arena.gd"},
+	"safari_4": {"scope": "map", "map_id": "kanto_safari_4", "terrain": "grass", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/safari_zone/arena.gd"},
+	"safari_4_water": {"scope": "map", "map_id": "kanto_safari_4", "terrain": "water", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/safari_zone/arena.gd"},
 	"route_25": {"scope": "map", "map_id": "kanto_route_25", "terrain": "grass", "lighting": "outdoor", "builder": "maps/route_25/arena.gd"},
 	"route_25_water": {"scope": "map", "map_id": "kanto_route_25", "terrain": "water", "lighting": "outdoor", "builder": "maps/route_25/arena.gd"},
 
@@ -112,7 +120,7 @@ static func camera_target(id: String) -> Vector3:
 	return Framing.camera_target(id)
 
 static func uses_forest_assets(id: String) -> bool:
-	return id in ["pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "forest", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water"]
+	return id in ["pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "forest", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water", "safari_1", "safari_1_water", "safari_2", "safari_2_water", "safari_3", "safari_3_water", "safari_4", "safari_4_water"]
 
 static func uses_outdoor_lighting(id: String) -> bool:
 	return str(definition(id).get("lighting", "fallback")) == "outdoor"
@@ -165,6 +173,9 @@ static func build(id: String, world: Node3D, camera: Camera3D = null) -> Node3D:
 			var region = preload("res://scripts/battle/arenas/maps/route_24/arena.gd").new()
 			region.water_battle = id.ends_with("_water")
 			return _apply_lighting(id, region.build(camera))
+		if id.begins_with("safari_"):
+			var safari = preload("res://scripts/battle/arenas/maps/safari_zone/arena.gd").new(id)
+			return _apply_lighting(id, safari.build(camera))
 		if id in ["route_25", "route_25_water"]:
 			var region = preload("res://scripts/battle/arenas/maps/route_25/arena.gd").new()
 			region.water_battle = id.ends_with("_water")
