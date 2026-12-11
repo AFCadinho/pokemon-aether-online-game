@@ -2,6 +2,8 @@ extends SceneTree
 
 const DIRECTORY := "res://scenes/overworld/kanto/towns/celadon_city/"
 const SCENE_PATH := DIRECTORY + "game_corner.tscn"
+const STADIUM_PATH := DIRECTORY + "celadon_battle_stadium.tscn"
+const STADIUM_TILESET := "res://generated/tiled_visuals/celadon_battle_stadium/celadon_battle_stadium.visual.tileset.tres"
 const MAP_ID := "kanto_celadon_game_corner"
 const LOADER := preload("res://scripts/services/web_asset_module_service.gd")
 const VALIDATOR := preload("res://addons/tiled_tmx_importer/importer/tmx_atlas_layout_validator.gd")
@@ -15,6 +17,7 @@ func _init() -> void:
 func _run() -> void:
 	var corner := (load(SCENE_PATH) as PackedScene).instantiate()
 	var city := (load(DIRECTORY + "celadon_city.tscn") as PackedScene).instantiate()
+	var stadium := (load(STADIUM_PATH) as PackedScene).instantiate()
 	var spawn := corner.get_node("Spawns/FromOutside") as Marker2D
 	_check(corner.map_id == MAP_ID and corner.world_access_group_id == city.map_id, "Game Corner shares Celadon access settings")
 	_check(corner.world_access_area_type == "interior" and corner.lighting_profile == "indoor" and corner.weather_profile == "disabled", "Indoor lighting and weather")
@@ -30,19 +33,32 @@ func _run() -> void:
 	_check(entrance.contains_world_position(Vector2(1264, 864)), "Entry covers the upper half of the visible city doorway at (39,27)")
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://generated/world_access_catalog.json"))
 	_check(catalog.areas.has(MAP_ID) and catalog.areas[MAP_ID].locationGroupId == city.map_id, "Server knows this city interior")
-	for pair: Array in [[entrance, corner, spawn], [exit_node, city, city_spawn]]:
+	var to_stadium := corner.get_node("Exits/ToBattleStadium")
+	var to_corner := stadium.get_node("Exits/ToGameCorner")
+	var stadium_arrival := stadium.get_node("Spawns/FromGameCorner") as Marker2D
+	var corner_arrival := corner.get_node("Spawns/FromBattleStadium") as Marker2D
+	_check(stadium.world_access_group_id == city.map_id, "Stadium shares Celadon access settings")
+	_check(to_stadium.target_scene_path == STADIUM_PATH and to_corner.target_scene_path == SCENE_PATH, "The staircase connects both scenes")
+	_check(not to_stadium.contains_world_position(corner_arrival.position), "The Game Corner arrival clears the return trigger")
+	_check(not to_corner.contains_world_position(stadium_arrival.position), "The stadium arrival clears the return trigger")
+	for pair: Array in [[entrance, corner, spawn], [exit_node, city, city_spawn],
+			[to_stadium, stadium, stadium_arrival], [to_corner, corner, corner_arrival]]:
 		var transition: Area2D = pair[0]
 		_check(transition.is_connected("body_entered", Callable(transition, "_on_body_entered")), "Player entry signal is connected")
 		_check(catalog.transitions.has(transition.transition_id), "Transition is registered on the server")
 		var destination: Dictionary = catalog.transitions[transition.transition_id].destination
 		_check(destination.mapId == pair[1].map_id and destination.spawnMarker == str(pair[2].name), "Canonical server arrival marker")
 		_check(destination.position == {"x": pair[2].position.x, "y": pair[2].position.y}, "Server arrival matches scene coordinates")
-	_check(corner.get_node("Exits").get_child_count() == 2, "City and Rocket Hideout are connected")
+	_check(corner.has_node("Exits/ToRocketHideout"), "Rocket Hideout remains connected")
 	_check(LOADER.module_for_scene(SCENE_PATH) == LOADER.EXTENDED_MODULE_NAME, "Browser can load Game Corner")
+	_check(LOADER.module_for_scene(STADIUM_PATH) == LOADER.EXTENDED_MODULE_NAME, "Browser can load Battle Stadium")
 	var errors: Array[String] = VALIDATOR.new().validate(corner.get_node("Visual"), "res://generated/tiled_visuals/celadon_game_corner/celadon_game_corner.visual.tileset.tres")
 	_check(errors.is_empty(), "Imported atlas layout: " + str(errors))
+	errors = VALIDATOR.new().validate(stadium.get_node("Visual"), STADIUM_TILESET)
+	_check(errors.is_empty(), "Stadium atlas layout: " + str(errors))
 	corner.free()
 	city.free()
+	stadium.free()
 	print("CELADON_GAME_CORNER ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
 

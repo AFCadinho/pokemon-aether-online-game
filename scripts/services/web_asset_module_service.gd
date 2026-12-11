@@ -62,6 +62,7 @@ const EXTENDED_MAP_SCENES := {
 	"kanto_rocket_hideout_b4f": "res://scenes/overworld/kanto/towns/celadon_city/rocket_hideout_b4f.tscn",
 	"kanto_celadon_gym": "res://scenes/overworld/kanto/towns/celadon_city/celadon_gym.tscn",
 	"kanto_celadon_game_corner": "res://scenes/overworld/kanto/towns/celadon_city/game_corner.tscn",
+	"kanto_celadon_battle_stadium": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
 	"kanto_celadon_city": "res://scenes/overworld/kanto/towns/celadon_city/celadon_city.tscn",
 	"kanto_route_19": "res://scenes/overworld/kanto/routes/kanto_route_19.tscn",
 	"kanto_route_19_fuchsia_gate": "res://scenes/overworld/kanto/transition_buildings/route_19_fuchsia_gate.tscn",

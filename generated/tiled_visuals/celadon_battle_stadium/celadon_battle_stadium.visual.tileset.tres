@@ -1,0 +1,191 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/celadon_battle_stadium/assets/celadon_battle_stadium.visual.tileset.compact_source_1_0.texture.res" id="1_eytix"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/celadon_battle_stadium/assets/celadon_battle_stadium.visual.tileset.compact_source_1025_0.texture.res" id="2_8hqwh"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/celadon_battle_stadium/assets/celadon_battle_stadium.visual.tileset.compact_source_2049_0.texture.res" id="3_u72yt"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/celadon_battle_stadium/assets/celadon_battle_stadium.visual.tileset.compact_source_3073_0.texture.res" id="4_eymiv"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/celadon_battle_stadium/assets/celadon_battle_stadium.visual.tileset.compact_source_4097_0.texture.res" id="5_etltr"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/celadon_battle_stadium/assets/celadon_battle_stadium.visual.tileset.compact_source_14193_0.texture.res" id="6_p53ll"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/celadon_battle_stadium/assets/celadon_battle_stadium.visual.tileset.compact_source_20001_0.texture.res" id="7_inoqy"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vlwj4"]
+texture = ExtResource("1_eytix")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6veai"]
+texture = ExtResource("2_8hqwh")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ue678"]
+texture = ExtResource("3_u72yt")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_uldnn"]
+texture = ExtResource("4_eymiv")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pwil3"]
+texture = ExtResource("5_etltr")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_re4gd"]
+texture = ExtResource("6_p53ll")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_14cl6"]
+texture = ExtResource("7_inoqy")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+6:4/0 = 0
+0:5/0 = 0
+1:5/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_vlwj4")
+sources/1 = SubResource("TileSetAtlasSource_6veai")
+sources/2 = SubResource("TileSetAtlasSource_ue678")
+sources/3 = SubResource("TileSetAtlasSource_uldnn")
+sources/4 = SubResource("TileSetAtlasSource_pwil3")
+sources/5 = SubResource("TileSetAtlasSource_re4gd")
+sources/6 = SubResource("TileSetAtlasSource_14cl6")
+metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/interior/celadon_city/Celadon Battle Stadium.tmx"
+metadata/tiled_compact_atlas_version = 1

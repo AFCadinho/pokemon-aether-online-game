@@ -28,6 +28,9 @@ size = Vector2(96, 32)
 [sub_resource type="RectangleShape2D" id="shape_hideout"]
 size = Vector2(32, 32)
 
+[sub_resource type="RectangleShape2D" id="shape_stadium"]
+size = Vector2(64, 32)
+
 [sub_resource type="RectangleShape2D" id="shape_guard_escape"]
 size = Vector2(160, 160)
 
@@ -336,6 +339,9 @@ position = Vector2(432, 560)
 [node name="FromRocketHideout" type="Marker2D" parent="Spawns" unique_id=1173283882]
 position = Vector2(752, 176)
 
+[node name="FromBattleStadium" type="Marker2D" parent="Spawns"]
+position = Vector2(144, 176)
+
 [node name="Exits" type="Node2D" parent="." unique_id=22082981]
 
 [node name="ToOutside" type="Area2D" parent="Exits" unique_id=1298271860]
@@ -370,6 +376,22 @@ shape = SubResource("shape_hideout")
 [node name="TransitionHint" parent="Exits/ToRocketHideout" unique_id=1121953156 instance=ExtResource("hint")]
 z_as_relative = false
 flow_direction = "right"
+
+[node name="ToBattleStadium" type="Area2D" parent="Exits"]
+position = Vector2(96, 176)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn"
+target_spawn_name = "FromGameCorner"
+transition_id = "kanto_celadon_game_corner__to_battle_stadium"
+transition_facing_direction = "right"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToBattleStadium"]
+shape = SubResource("shape_stadium")
+
+[node name="TransitionHint" parent="Exits/ToBattleStadium" instance=ExtResource("hint")]
+z_as_relative = false
+tile_footprint = Vector2i(2, 1)
+flow_direction = "left"
 
 [node name="Entities" type="Node2D" parent="." unique_id=350445373]
 z_index = 5
@@ -682,5 +704,6 @@ tile_set = SubResource("TileSet_o1wif")
 
 [connection signal="body_entered" from="Exits/ToOutside" to="Exits/ToOutside" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToRocketHideout" to="Exits/ToRocketHideout" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToBattleStadium" to="Exits/ToBattleStadium" method="_on_body_entered"]
 
 [editable path="Entities/NPCs/HostIris"]
