@@ -22,6 +22,8 @@ preserve existing settings and environment resources.
 | Map-specific | Cerulean City, land/water | `cerulean_city`, `cerulean_city_water` | Outdoor | `maps/cerulean_city/arena.gd` |
 | Map-specific | Route 24, land/water | `route_24`, `route_24_water` | Outdoor | `maps/route_24/arena.gd` |
 | Map-specific | Safari Zone 1–4, grass and water (including wild encounters) | `safari_1` through `safari_4`, plus `_water` | Outdoor | `maps/safari_zone/arena.gd` |
+| Map-specific | Vermilion Gym | `vermilion_city_gym` | Enclosed | `maps/vermilion_city_gym/arena.gd` |
+| Map-specific | Fuchsia Gym | `fuchsia_gym` | Enclosed | `maps/fuchsia_gym/arena.gd` |
 | Map-specific | Route 25, land/water | `route_25`, `route_25_water` | Outdoor | `maps/route_25/arena.gd` |
 
 `classic` is the presenter's fallback surface, not a separately authored map.
