@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/celadon_prize_corner/celadon_prize_corner.visual.tscn" id="visual"]
 
 [ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="clerk"]
+[ext_resource type="Script" path="res://scripts/world/npcs/casino_prize_vendor.gd" id="prize_shop"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/poke_fan_f_frames.tres" id="pokemon_clerk_frames"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/mart_m_frames.tres" id="item_clerk_frames"]
 
@@ -148,8 +149,9 @@ y_sort_enabled = true
 
 [node name="PokemonPrizeClerk" parent="Entities/NPCs" instance=ExtResource("clerk")]
 position = Vector2(144, 208)
+script = ExtResource("prize_shop")
 display_name = "Mira"
-dialogue_lines = Array[String](["Welcome to the Pokémon prize counter! I'm getting our Pokémon ready.", "We'll have Abra, Clefairy, Dratini, Scyther, Pinsir, and Porygon."])
+market_id = "celadon_pokemon_prizes"
 npc_sprite_frames = ExtResource("pokemon_clerk_frames")
 portrait_id = "showdown_pokefanf_gen6"
 manual_interaction_reach_tiles = 2
@@ -163,8 +165,9 @@ shape = SubResource("counter_interaction")
 
 [node name="ItemPrizeClerk" parent="Entities/NPCs" instance=ExtResource("clerk")]
 position = Vector2(336, 208)
+script = ExtResource("prize_shop")
 display_name = "Leo"
-dialogue_lines = Array[String](["This is the item prize counter. I'm still setting up the exchange.", "Our first prize will be an Ability Patch for 2,000 Casino Tokens."])
+market_id = "celadon_item_prizes"
 npc_sprite_frames = ExtResource("item_clerk_frames")
 portrait_id = "showdown_clerk_gen8"
 manual_interaction_reach_tiles = 2

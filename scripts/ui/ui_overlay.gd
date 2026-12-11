@@ -23965,6 +23965,7 @@ func _normalize_market_items(items_value: Variant) -> Array[Dictionary]:
 		var purchase_cost := _market_item_purchase_cost(item)
 		normalized_items.append(ItemLocalization.localize_item({
 			"id": item_id,
+			"speciesId": str(item.get("speciesId", "")),
 			"canonicalItemId": canonical_item_id,
 			"ownershipVariant": str(item.get("ownershipVariant", "")).strip_edges().to_lower(),
 			"name": str(item.get("name", _format_item_name_from_id(item_id))),
@@ -24042,9 +24043,11 @@ func _apply_market_context_copy() -> void:
 			market_name if not market_name.is_empty()
 			else LocalizationManager.text("ui.market.title.default")
 		)
-	var activity := LocalizationManager.text(
-		"ui.market.subtitle.sell" if player_is_selling else "ui.market.subtitle.buy"
-	)
+	var is_pokemon_counter := str(market_context.get("id", "")) == "celadon_pokemon_prizes"
+	var subtitle_key := "ui.market.subtitle.sell" if player_is_selling else "ui.market.subtitle.buy"
+	if str(market_context.get("id", "")) in MarketService.PRIZE_MARKETS:
+		subtitle_key = "ui.trainer_card.wallet.casino_tokens"
+	var activity := LocalizationManager.text(subtitle_key)
 	var place := str(market_context.get("location", "")).strip_edges()
 	if place.is_empty():
 		place = str(market_context.get("region", "")).strip_edges()
@@ -24076,9 +24079,10 @@ func _apply_market_context_copy() -> void:
 	market_action_caption_label.text = LocalizationManager.text(
 		"ui.market.action.sale" if player_is_selling else "ui.market.action.purchase"
 	)
-	market_delivery_hint_label.text = LocalizationManager.text(
-		"ui.market.delivery.sell" if player_is_selling else "ui.market.delivery.buy"
-	)
+	var delivery_key := "ui.market.delivery.sell" if player_is_selling else "ui.market.delivery.buy"
+	if is_pokemon_counter:
+		delivery_key = "ui.market.delivery.pokemon"
+	market_delivery_hint_label.text = LocalizationManager.text(delivery_key)
 	market_search_input.placeholder_text = LocalizationManager.text(
 		"ui.market.search.sell" if player_is_selling else "ui.market.search.buy"
 	)
@@ -24142,7 +24146,7 @@ func _market_item_purchase_cost(item: Dictionary) -> Dictionary:
 			continue
 		var cost: Dictionary = cost_value
 		var currency := str(cost.get("currency", "")).strip_edges().to_lower()
-		if currency not in ["money", "aetherite", "battle_points"]:
+		if currency not in ["money", "aetherite", "battle_points", "casino_tokens"]:
 			continue
 		return cost.duplicate(true)
 	return {}
@@ -24282,7 +24286,7 @@ func _create_market_item_button(item: Dictionary) -> Control:
 
 	var item_icon := TextureRect.new()
 	item_icon.custom_minimum_size = Vector2(42, 42)
-	item_icon.texture = _load_item_icon(item_id)
+	item_icon.texture = _market_product_icon(item)
 	item_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	item_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	item_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -24383,6 +24387,13 @@ func _apply_market_item_row_style(row: PanelContainer, selected: bool, hovered: 
 		style.shadow_size = 4
 		style.shadow_offset = Vector2.ZERO
 	row.add_theme_stylebox_override("panel", style)
+
+func _market_product_icon(item: Dictionary) -> Texture2D:
+	var species := str(item.get("speciesId", ""))
+	if not species.is_empty():
+		return PokemonAssets.load_home_sprite(species, false)
+	return _load_item_icon(str(item.get("id", "")))
+
 
 func _market_item_description(item: Dictionary) -> String:
 	return ItemLocalization.shop_description(item).strip_edges()
@@ -24529,7 +24540,7 @@ func _refresh_market_detail() -> void:
 	var quantity: int = max(int(market_quantity_spinbox.value), 1)
 	var unit_price: int = max(int(market_selected_item.get("price", 0)), 0)
 	var currency := str(market_selected_item.get("currency", "money"))
-	market_detail_icon.texture = _load_item_icon(item_id)
+	market_detail_icon.texture = _market_product_icon(market_selected_item)
 	market_detail_icon.modulate = Color.WHITE
 	market_detail_name_label.text = item_name
 	var category_text := _market_category_label(category).to_upper()
@@ -24550,6 +24561,7 @@ func _refresh_market_detail() -> void:
 	)
 	market_quantity_spinbox.editable = (
 		not market_purchase_in_progress
+		and market_quantity_spinbox.max_value > 1
 		and not bool(market_selected_item.get("accountUnique", false))
 	)
 
@@ -24577,6 +24589,8 @@ func _market_currency_balance(currency: String) -> int:
 			return maxi(PlayerSave.aetherite, 0)
 		"battle_points":
 			return maxi(PlayerSave.battle_points, 0)
+		"casino_tokens":
+			return maxi(PlayerSave.casino_tokens, 0)
 	return maxi(PlayerSave.money, 0)
 
 
@@ -24586,6 +24600,8 @@ func _market_currency_label(currency: String) -> String:
 			return LocalizationManager.text("ui.trainer_card.wallet.aetherite")
 		"battle_points":
 			return LocalizationManager.text("ui.trainer_card.wallet.battle_points")
+		"casino_tokens":
+			return LocalizationManager.text("ui.trainer_card.wallet.casino_tokens")
 	return LocalizationManager.text("ui.trainer_card.wallet.money")
 
 
@@ -24596,6 +24612,8 @@ func _format_market_currency_amount(amount: int, currency: String) -> String:
 			return "%s Aetherite" % formatted
 		"battle_points":
 			return "%s BP" % formatted
+		"casino_tokens":
+			return "%s %s" % [formatted, _market_currency_label(currency)]
 	return "₽%s" % formatted
 
 func _on_market_buy_pressed() -> void:
@@ -24653,6 +24671,7 @@ func _submit_market_transaction(item: Dictionary, quantity: int) -> void:
 		)
 	market_purchase_in_progress = false
 	if not bool(result.get("success", false)):
+		_refresh_market_purchase_state()
 		_set_market_status(
 			LocalizationManager.text(
 				"ui.market.status.sell_failed" if player_is_selling else "ui.market.status.buy_failed",
@@ -24660,7 +24679,6 @@ func _submit_market_transaction(item: Dictionary, quantity: int) -> void:
 			),
 			true
 		)
-		_refresh_market_purchase_state()
 		return
 
 	PlayerWalletService.apply_wallet_result(result)
@@ -24699,7 +24717,11 @@ func _submit_market_transaction(item: Dictionary, quantity: int) -> void:
 				paid_amount,
 				str(transaction.get("currency", "money"))
 			))
-		add_item_reward_notification(item_id, transacted_quantity)
+		if str(item.get("speciesId", "")).is_empty():
+			add_item_reward_notification(item_id, transacted_quantity)
+		else:
+			add_reward_notification("prize:%s" % str(transaction.get("requestId", item_id)),
+				item_name, _market_product_icon(item), transacted_quantity, "×")
 		SfxManager.play("npc_shop_purchase")
 		if bool(market_selected_item.get("accountUnique", false)):
 			_mark_market_item_owned(item_id)

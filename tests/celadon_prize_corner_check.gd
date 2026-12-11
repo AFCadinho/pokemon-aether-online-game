@@ -85,8 +85,8 @@ func _check_prize_counters(room: Node2D) -> void:
 	room.add_child(customer)
 
 	var clerks := {
-		"PokemonPrizeClerk": [Vector2(144, 272), "Dratini"],
-		"ItemPrizeClerk": [Vector2(336, 272), "Ability Patch for 2,000 Casino Tokens"],
+		"PokemonPrizeClerk": [Vector2(144, 272), "celadon_pokemon_prizes"],
+		"ItemPrizeClerk": [Vector2(336, 272), "celadon_item_prizes"],
 	}
 	for clerk_name: String in clerks:
 		var clerk := room.get_node_or_null("Entities/NPCs/" + clerk_name) as DialogueNPC
@@ -100,8 +100,7 @@ func _check_prize_counters(room: Node2D) -> void:
 			await physics_frame
 		_check(clerk.player_nearby and clerk.nearby_player == customer, clerk_name + " detects the player across the counter")
 		_check(clerk._is_player_facing_npc(customer), clerk_name + " can be approached facing the counter")
-		var lines := await clerk._get_dialogue_metadata_lines()
-		_check(str(details[1]) in " ".join(lines), clerk_name + " introduces the planned prizes")
+		_check(clerk.get("market_id") == details[1], clerk_name + " opens the matching prize shop")
 	customer.free()
 
 

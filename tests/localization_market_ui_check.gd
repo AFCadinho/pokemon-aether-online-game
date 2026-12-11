@@ -208,6 +208,7 @@ func _check_market_runtime_translation() -> void:
 		detail_description != null and detail_description.text == "Een ticket voor 24 uur in de Safari Zone.",
 		"Safari ticket renders its localized description"
 	)
+	_check_prize_markets(overlay)
 	overlay.call("_hide_market_popup")
 	settings.set("content_name_language", original_name_language)
 	for loader_property: String in ["pokemon_summary_sprite_loader", "pokedex_sprite_loader"]:
@@ -215,6 +216,46 @@ func _check_market_runtime_translation() -> void:
 		if loader != null:
 			loader.free()
 	overlay.free()
+
+
+func _check_prize_markets(overlay: Node) -> void:
+	var player_save := root.get_node("PlayerSave")
+	var original_tokens := int(player_save.get("casino_tokens"))
+	player_save.set("casino_tokens", 1200)
+	overlay.call("open_market", {
+		"id": "celadon_pokemon_prizes",
+		"name": "Pokémon Prizes",
+		"items": [{
+			"itemId": "dratini",
+			"speciesId": "dratini",
+			"name": "Dratini",
+			"category": "Pokémon",
+			"shortDesc": "Level 20",
+			"maxPurchaseQuantity": 1,
+			"costs": [{"currency": "casino_tokens", "amount": 1200}],
+		}],
+	})
+	var wallet := overlay.get("market_money_label") as Label
+	var delivery := overlay.get("market_delivery_hint_label") as Label
+	var icon := overlay.get("market_detail_icon") as TextureRect
+	var buy := overlay.get("market_buy_button") as Button
+	_check(wallet.text.contains("Casino Tokens"), "prize shop shows the Casino Token balance")
+	_check(not buy.disabled and buy.text.contains("Casino Tokens"), "the exact token balance can buy a Pokémon")
+	_check(delivery.text.contains("je team") and icon.texture != null, "Pokémon shop shows delivery and the species sprite")
+
+	overlay.call("open_market", {
+		"id": "celadon_item_prizes",
+		"name": "Item Prizes",
+		"items": [{
+			"itemId": "ability-patch",
+			"name": "Ability Patch",
+			"category": "medicine",
+			"maxPurchaseQuantity": 1,
+			"costs": [{"currency": "casino_tokens", "amount": 2000}],
+		}],
+	})
+	_check(buy.disabled and buy.text.contains("Casino Tokens"), "an unaffordable Patch cannot be purchased")
+	player_save.set("casino_tokens", original_tokens)
 
 
 func _check(condition: bool, label: String) -> void:

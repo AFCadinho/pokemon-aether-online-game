@@ -1985,6 +1985,7 @@
   "ui.market.action.selling": "Verkopen...",
   "ui.market.action.buy_total": "Kopen · {total}",
   "ui.market.action.sell_total": "Verkopen · {total}",
+  "ui.market.delivery.pokemon": "Pokémon gaan naar je team, of naar je pc als je team vol is.",
   "ui.market.delivery.buy": "Aankopen worden direct in je Tas geplaatst.",
   "ui.market.delivery.sell": "Verkochte items worden direct uit je Tas verwijderd.",
   "ui.market.confirm_sale_title": "Verkoop bevestigen",

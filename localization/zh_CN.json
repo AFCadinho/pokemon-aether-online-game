@@ -1951,6 +1951,7 @@
   "ui.market.action.selling": "出售...",
   "ui.market.action.buy_total": "购买 · {total}",
   "ui.market.action.sell_total": "出售 · {total}",
+  "ui.market.delivery.pokemon": "宝可梦会加入队伍；如果队伍已满，则会送到电脑。",
   "ui.market.delivery.buy": "购买的商品将直接发送到您的包中。",
   "ui.market.delivery.sell": "已售出的物品会立即从您的包中移除。",
   "ui.market.confirm_sale_title": "确认出售",

@@ -1951,6 +1951,7 @@
   "ui.market.action.selling": "Vendendo...",
   "ui.market.action.buy_total": "Comprar · {total}",
   "ui.market.action.sell_total": "Vender · {total}",
+  "ui.market.delivery.pokemon": "Os Pokémon entram na sua equipe ou vão para o PC se ela estiver cheia.",
   "ui.market.delivery.buy": "As compras são enviadas diretamente para sua Bolsa.",
   "ui.market.delivery.sell": "Os itens vendidos são removidos imediatamente da sua Bolsa.",
   "ui.market.confirm_sale_title": "Confirmar venda",
