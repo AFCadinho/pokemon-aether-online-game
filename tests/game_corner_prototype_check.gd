@@ -85,6 +85,8 @@ func _run() -> void:
 	await process_frame
 	_expect(not machine.is_processing(), "idle reels should stay still")
 	_expect(machine.win_chance == 20, "new machine starts at 20%")
+	_expect(machine.result_label.text.is_empty(), "idle machine leaves the area above Spin clear")
+	var idle_spin_bounds := _panel_bounds(machine.spin_button)
 
 	machine.rng.seed = 177
 	var saw_win := false
@@ -146,6 +148,8 @@ func _run() -> void:
 	_expect(saw_win and saw_loss and saw_cap, "seeded rounds exercise wins, losses and the cap")
 
 	await create_timer(0.20).timeout
+	_expect(_panel_bounds(machine.spin_button).is_equal_approx(idle_spin_bounds),
+		"showing a spin result keeps the Spin button in place")
 	_expect(is_zero_approx(first_reel.strip.position.y), "the stop animation lands in the center")
 
 	machine.win_chance = 35
@@ -182,6 +186,7 @@ func _check_live_spin(viewport: SubViewport) -> void:
 	viewport.add_child(machine)
 	await process_frame
 	_expect(machine.balance_label.text == "Casino Tokens: 20", "live machine loads the server balance")
+	_expect(machine.result_label.text.is_empty(), "live machine opens without a result message")
 	_expect_idle_symbols(machine)
 	machine.spin_button.pressed.emit()
 	machine.spin_button.pressed.emit()
