@@ -132,7 +132,7 @@ func _open_machine() -> void:
 		await _open_live_machine()
 		return
 	win_chance = BASE_CHANCE
-	result_label.text = _idle_message()
+	result_label.text = _token_shortage_message() if token_balance < live_stake else ""
 	cabinet.show()
 	open_button.hide()
 	_refresh()
@@ -162,7 +162,6 @@ func _close_machine() -> void:
 func _open_live_machine() -> void:
 	open_button.hide()
 	token_balance = 0
-	result_label.text = "Opening the machine…"
 	request_pending = true
 	_refresh()
 	var response: Dictionary = await wallet_service.open_casino_machine()
@@ -184,7 +183,7 @@ func _open_live_machine() -> void:
 	live_payouts = PackedInt32Array(payouts)
 	token_balance = int(response.wallet.casino_tokens)
 	wallet_service.apply_wallet_result(response)
-	result_label.text = _idle_message()
+	result_label.text = _token_shortage_message() if token_balance < live_stake else ""
 	_refresh()
 	spin_button.grab_focus()
 
@@ -249,9 +248,7 @@ func _machine_error(response: Dictionary, fallback: String) -> String:
 			return fallback
 
 
-func _idle_message() -> String:
-	if token_balance >= live_stake:
-		return "Match three in the middle."
+func _token_shortage_message() -> String:
 	if wallet_service != null:
 		return BUY_TOKENS
 	return OUT_OF_TOKENS
@@ -370,7 +367,7 @@ func _finish_spin() -> void:
 	result_label.modulate = WIN_COLOR if net > 0 else LOSS_COLOR
 	result_label.text = "%s %s" % [_signed_tokens(net), _token_name()]
 	if token_balance < live_stake:
-		result_label.text += "\n" + _idle_message()
+		result_label.text += "\n" + _token_shortage_message()
 	round_result.clear()
 	set_process(false)
 

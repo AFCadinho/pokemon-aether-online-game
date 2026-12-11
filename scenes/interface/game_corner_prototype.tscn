@@ -114,30 +114,30 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Payline")
 
-[node name="LuckRow" type="HBoxContainer" parent="Center/Cabinet/Content"]
+[node name="StatusRow" type="HBoxContainer" parent="Center/Cabinet/Content"]
 layout_mode = 2
+theme_override_constants/separation = 10
 
-[node name="Chance" type="Label" parent="Center/Cabinet/Content/LuckRow"]
+[node name="Odds" type="VBoxContainer" parent="Center/Cabinet/Content/StatusRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 1
+
+[node name="Chance" type="Label" parent="Center/Cabinet/Content/StatusRow/Odds"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
 
-[node name="ResetHint" type="Label" parent="Center/Cabinet/Content/LuckRow"]
+[node name="ResetHint" type="Label" parent="Center/Cabinet/Content/StatusRow/Odds"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.75, 0.80, 1)
 theme_override_font_sizes/font_size = 14
 text = "Resets on close"
 
-[node name="ResultPanel" type="PanelContainer" parent="Center/Cabinet/Content"]
-layout_mode = 2
-theme_type_variation = &"Result"
-
-[node name="Result" type="Label" parent="Center/Cabinet/Content/ResultPanel"]
+[node name="Result" type="Label" parent="Center/Cabinet/Content/StatusRow"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 44)
-theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
+size_flags_horizontal = 3
+horizontal_alignment = 2
 autowrap_mode = 3
 vertical_alignment = 1
 

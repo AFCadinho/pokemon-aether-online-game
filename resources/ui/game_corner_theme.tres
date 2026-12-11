@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=13 format=3]
+[gd_resource type="Theme" load_steps=12 format=3]
 
 [sub_resource type="StyleBoxFlat" id="Cabinet"]
 content_margin_left = 22.0
@@ -163,22 +163,6 @@ corner_radius_top_right = 11
 corner_radius_bottom_right = 11
 corner_radius_bottom_left = 11
 
-[sub_resource type="StyleBoxFlat" id="Result"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0.0627, 0.1137, 0.1490, 1.0000)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.1686, 0.2549, 0.3020, 1.0000)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
 [sub_resource type="StyleBoxFlat" id="Dialog"]
 content_margin_bottom = 12.0
 bg_color = Color(0.0824, 0.1412, 0.1804, 1.0000)
@@ -202,8 +186,6 @@ Cabinet/styles/panel = SubResource("Cabinet")
 Cabinet/base_type = &"PanelContainer"
 ReelWell/styles/panel = SubResource("ReelWell")
 ReelWell/base_type = &"PanelContainer"
-Result/styles/panel = SubResource("Result")
-Result/base_type = &"PanelContainer"
 SpinButton/base_type = &"Button"
 SpinButton/font_sizes/font_size = 18
 AcceptDialog/styles/panel = SubResource("Dialog")
