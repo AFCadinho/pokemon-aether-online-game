@@ -226,9 +226,9 @@ func _check_prize_markets(overlay: Node) -> void:
 		"id": "celadon_pokemon_prizes",
 		"name": "Pokémon Prizes",
 		"items": [{
-			"itemId": "dratini",
+			"itemId": "dratini-box",
 			"speciesId": "dratini",
-			"name": "Dratini",
+			"name": "Dratini Box",
 			"category": "Pokémon",
 			"shortDesc": "Level 20",
 			"maxPurchaseQuantity": 1,
@@ -241,7 +241,12 @@ func _check_prize_markets(overlay: Node) -> void:
 	var buy := overlay.get("market_buy_button") as Button
 	_check(wallet.text.contains("Casino Tokens"), "prize shop shows the Casino Token balance")
 	_check(not buy.disabled and buy.text.contains("Casino Tokens"), "the exact token balance can buy a Pokémon")
-	_check(delivery.text.contains("je team") and icon.texture != null, "Pokémon shop shows delivery and the species sprite")
+	_check(delivery.text.contains("je Bag") and icon.texture != null, "Pokémon shop shows delivery and the species sprite")
+
+	var box := {"id": "dratini-box", "name": "Dratini Box", "useAction": "open_pokemon_prize_box"}
+	_check(overlay.call("_bag_item_can_use_from_bag", box) and overlay.call("_bag_item_use_action_label", box) == "Box openen",
+		"the Dratini Box can be opened from the Bag")
+	_check(not overlay.call("_bag_item_can_assign_to_hotbar", box), "a prize box requires the Bag confirmation")
 
 	overlay.call("open_market", {
 		"id": "celadon_item_prizes",

@@ -25327,7 +25327,7 @@ func _bag_item_can_use_from_bag(item: Dictionary) -> bool:
 	var use_action := str(item.get("useAction", "")).strip_edges()
 	if use_action in ["unlock_appearance", "open_item_bundle"] and not _bag_item_matches_player_gender(item):
 		return false
-	if INVENTORY_ITEM_USE_POLICY.is_overworld_consumable(item):
+	if use_action == "open_pokemon_prize_box" or INVENTORY_ITEM_USE_POLICY.is_overworld_consumable(item):
 		return true
 	if use_action in ["activate_shiny_charm", "open_shiny_tracker", "open_gift_voucher", "open_mount_license", "unlock_appearance", "open_item_bundle", "open_mount_box", "redeem_aether_blessing", "redeem_credit_voucher", "trainer_name_change", "trainer_gender_change", "apply_guild_emblem_template"]:
 		return true
@@ -25348,6 +25348,8 @@ func _bag_item_can_assign_to_hotbar(item: Dictionary) -> bool:
 func _bag_item_use_action_label(item: Dictionary) -> String:
 	if str(item.get("useAction", "")) == "donate_guild_room_template":
 		return LocalizationManager.text("ui.guild_design.at_manager")
+	if str(item.get("useAction", "")) == "open_pokemon_prize_box":
+		return LocalizationManager.text("ui.bag.prize_box.open")
 	if _bag_item_can_use_from_bag(item):
 		return LocalizationManager.text("ui.bag.action.use")
 	var use_action := str(item.get("useAction", "")).strip_edges()
@@ -25682,6 +25684,16 @@ func _activate_encounter_guard(expected_token := "", revision := -1) -> void:
 	_add_chat_message(LocalizationManager.text("ui.encounter_guard.activated"))
 
 
+func _open_pokemon_prize_box(item_id: String) -> void:
+	var world: Node = GameState.get_world()
+	if world == null or not world.has_method("open_pokemon_prize_box"):
+		return
+	_hide_bag_popup()
+	_deactivate_ui_panel(bag_popup)
+	await world.call("open_pokemon_prize_box", item_id)
+	await _load_bag_inventory()
+
+
 func _on_bag_item_selected(item: Dictionary) -> void:
 	var item_id := _normalize_item_id(str(item.get("id", "")))
 	if item_id == "":
@@ -25713,6 +25725,16 @@ func _on_bag_item_selected(item: Dictionary) -> void:
 		return
 	if use_action == "unlock_appearance" and not _bag_item_matches_player_gender(item):
 		_add_chat_message(_bag_item_detail_description(item))
+		return
+	if use_action == "open_pokemon_prize_box":
+		_show_ui_confirm_popup(
+			str(item.get("name", item_id)),
+			LocalizationManager.text("ui.bag.prize_box.confirm_message"),
+			LocalizationManager.text("ui.bag.prize_box.open"),
+			Callable(self, "_open_pokemon_prize_box").bind(item_id),
+			Vector2i(480, 210),
+			true
+		)
 		return
 	if use_action == "open_mount_box":
 		if bag_mount_box_busy:

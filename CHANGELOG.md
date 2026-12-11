@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open Pokémon prizes from Celadon in your Bag to start wild encounters.
+
 - See when the next Game Corner spin is guaranteed to win at the current stake.
 
 - Enter a custom even stake at the Game Corner or use Max to stake up to 20 Casino Tokens.
