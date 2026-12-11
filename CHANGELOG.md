@@ -4,6 +4,8 @@
 
 - Take the new left staircase in the Celadon Game Corner to the Battle Stadium.
 
+- Show the Pokémon HOME sprite as the item icon for each Pokémon prize box.
+
 - Battle Lt. Surge, Koga and their trainers in new 3D arenas in Vermilion and Fuchsia.
 
 - Battle in unique grass and water arenas across all four Safari Zone areas in 3D.
