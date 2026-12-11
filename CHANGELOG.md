@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Shop for Pokémon and Ability Patches with Casino Tokens at Mira and Leo’s counters.
+
 - Choose your Game Corner stake or spin immediately with the default wager of 2 Casino Tokens.
 
 - Meet Mira and Leo at the Pokémon and item counters in Celadon Prize Corner.

@@ -1985,6 +1985,7 @@
   "ui.market.action.selling": "Selling...",
   "ui.market.action.buy_total": "Buy · {total}",
   "ui.market.action.sell_total": "Sell · {total}",
+  "ui.market.delivery.pokemon": "Pokémon join your party, or go to your PC if your party is full.",
   "ui.market.delivery.buy": "Purchases are delivered directly to your Bag.",
   "ui.market.delivery.sell": "Sold items are removed from your Bag immediately.",
   "ui.market.confirm_sale_title": "Confirm sale",
