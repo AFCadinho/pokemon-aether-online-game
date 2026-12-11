@@ -1,8 +1,8 @@
 [gd_scene format=4 uid="uid://tsg33essa75u"]
 
 [ext_resource type="Texture2D" uid="uid://fi00rcn6uea1" path="res://assets/npcs/Ultimate Gen 4 Overworlds Pack/All Official Overworlds/NPC_113_Mart_M.png" id="13_17fqp"]
-[ext_resource type="Script" path="res://scripts/world/npcs/casino_token_vendor.gd" id="casino_vendor"]
 [ext_resource type="PackedScene" path="res://scenes/world/interactables/casino_machine.tscn" id="casino_machine"]
+[ext_resource type="Script" path="res://scripts/world/npcs/casino_token_vendor.gd" id="casino_vendor"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
@@ -29,7 +29,7 @@ size = Vector2(96, 32)
 size = Vector2(32, 32)
 
 [sub_resource type="RectangleShape2D" id="shape_stadium"]
-size = Vector2(64, 32)
+size = Vector2(32, 32)
 
 [sub_resource type="RectangleShape2D" id="shape_guard_escape"]
 size = Vector2(160, 160)
@@ -38,87 +38,87 @@ size = Vector2(160, 160)
 atlas = ExtResource("13_17fqp")
 region = Rect2(0, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_hauda"]
-atlas = ExtResource("13_17fqp")
-region = Rect2(0, 0, 64, 64)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_jdcu5"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(0, 64, 64, 64)
+region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8kcv7"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(0, 128, 64, 64)
+region = Rect2(0, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_v630c"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(0, 192, 64, 64)
+region = Rect2(0, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yj4be"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 192, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_clvy1"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4iu0o"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(128, 0, 64, 64)
+region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_emon5"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(192, 0, 64, 64)
+region = Rect2(128, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_21hst"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(0, 64, 64, 64)
+region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yq3ew"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(64, 64, 64, 64)
+region = Rect2(0, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vt7jc"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(128, 64, 64, 64)
+region = Rect2(64, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qw5mq"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(192, 64, 64, 64)
+region = Rect2(128, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_40gug"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(0, 128, 64, 64)
+region = Rect2(192, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6dimq"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(64, 128, 64, 64)
+region = Rect2(0, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xdlj1"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(128, 128, 64, 64)
+region = Rect2(64, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_64r7w"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(192, 128, 64, 64)
+region = Rect2(128, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k7yd5"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(0, 192, 64, 64)
+region = Rect2(192, 128, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4l75b"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(64, 192, 64, 64)
+region = Rect2(0, 192, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p7qce"]
 atlas = ExtResource("13_17fqp")
-region = Rect2(128, 192, 64, 64)
+region = Rect2(64, 192, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_n28du"]
 atlas = ExtResource("13_17fqp")
+region = Rect2(128, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tgas0"]
+atlas = ExtResource("13_17fqp")
 region = Rect2(192, 192, 64, 64)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_tgas0"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_m2q24"]
 animations = [{
 "frames": [{
 "duration": 1.0,
@@ -130,7 +130,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_hauda")
+"texture": SubResource("AtlasTexture_jdcu5")
 }],
 "loop": true,
 "name": &"idle_down",
@@ -138,7 +138,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_jdcu5")
+"texture": SubResource("AtlasTexture_8kcv7")
 }],
 "loop": true,
 "name": &"idle_left",
@@ -146,7 +146,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_8kcv7")
+"texture": SubResource("AtlasTexture_v630c")
 }],
 "loop": true,
 "name": &"idle_right",
@@ -154,16 +154,13 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_v630c")
+"texture": SubResource("AtlasTexture_yj4be")
 }],
 "loop": true,
 "name": &"idle_up",
 "speed": 5.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_yj4be")
-}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_clvy1")
 }, {
@@ -172,15 +169,15 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_emon5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_21hst")
 }],
 "loop": true,
 "name": &"walk_down",
 "speed": 5.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_21hst")
-}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_yq3ew")
 }, {
@@ -189,15 +186,15 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_qw5mq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_40gug")
 }],
 "loop": true,
 "name": &"walk_left",
 "speed": 5.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_40gug")
-}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_6dimq")
 }, {
@@ -206,15 +203,15 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_64r7w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k7yd5")
 }],
 "loop": true,
 "name": &"walk_right",
 "speed": 5.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_k7yd5")
-}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_4l75b")
 }, {
@@ -223,6 +220,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_n28du")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tgas0")
 }],
 "loop": true,
 "name": &"walk_up",
@@ -300,7 +300,6 @@ sources/0 = SubResource("TileSetAtlasSource_q7va0")
 [node name="CeladonGameCorner" type="Node2D" unique_id=528190411]
 script = ExtResource("metadata")
 map_id = "kanto_celadon_game_corner"
-music_track_id = "overworld.kanto.interior.celadon_game_corner_remastered_zame"
 map_region_name = "Kanto"
 map_display_name = "Celadon Game Corner"
 world_access_group_id = "kanto_celadon_city"
@@ -311,6 +310,7 @@ location_name = "Celadon Game Corner"
 region_id = "kanto"
 lighting_profile = "indoor"
 weather_profile = "disabled"
+music_track_id = "overworld.kanto.interior.celadon_game_corner_remastered_zame"
 
 [node name="Visual" parent="." unique_id=123032442 instance=ExtResource("visual")]
 
@@ -339,7 +339,7 @@ position = Vector2(432, 560)
 [node name="FromRocketHideout" type="Marker2D" parent="Spawns" unique_id=1173283882]
 position = Vector2(752, 176)
 
-[node name="FromBattleStadium" type="Marker2D" parent="Spawns"]
+[node name="FromBattleStadium" type="Marker2D" parent="Spawns" unique_id=1150868127]
 position = Vector2(144, 176)
 
 [node name="Exits" type="Node2D" parent="." unique_id=22082981]
@@ -377,20 +377,20 @@ shape = SubResource("shape_hideout")
 z_as_relative = false
 flow_direction = "right"
 
-[node name="ToBattleStadium" type="Area2D" parent="Exits"]
-position = Vector2(96, 176)
+[node name="ToBattleStadium" type="Area2D" parent="Exits" unique_id=1824295503]
+position = Vector2(112, 176)
 script = ExtResource("exit")
 target_scene_path = "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn"
 target_spawn_name = "FromGameCorner"
 transition_id = "kanto_celadon_game_corner__to_battle_stadium"
 transition_facing_direction = "right"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToBattleStadium"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToBattleStadium" unique_id=2040274352]
+position = Vector2(-16, 0)
 shape = SubResource("shape_stadium")
 
-[node name="TransitionHint" parent="Exits/ToBattleStadium" instance=ExtResource("hint")]
+[node name="TransitionHint" parent="Exits/ToBattleStadium" unique_id=26819486 instance=ExtResource("hint")]
 z_as_relative = false
-tile_footprint = Vector2i(2, 1)
 flow_direction = "left"
 
 [node name="Entities" type="Node2D" parent="." unique_id=350445373]
@@ -451,7 +451,7 @@ movement_wait_jitter_seconds = 0.8
 manual_interaction_reach_tiles = 3
 
 [node name="AnimatedSprite2D" parent="Entities/NPCs/HostIris/Look" parent_id_path=PackedInt32Array(2087610299, 1214042111) index="0" unique_id=1079755674]
-sprite_frames = SubResource("SpriteFrames_tgas0")
+sprite_frames = SubResource("SpriteFrames_m2q24")
 
 [node name="InteractionArea" parent="Entities/NPCs/HostIris" index="1" unique_id=1449738252]
 position = Vector2(0, 64)
@@ -553,143 +553,143 @@ movement_wait_jitter_seconds = 1.0
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=294245030]
 
-[node name="CasinoSeat_2_8" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_2_8" parent="Entities/Interactables" unique_id=148472703 instance=ExtResource("casino_machine")]
 position = Vector2(80, 272)
 
-[node name="CasinoSeat_5_8" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_5_8" parent="Entities/Interactables" unique_id=1875911604 instance=ExtResource("casino_machine")]
 position = Vector2(176, 272)
 cabinet_facing = 1
 
-[node name="CasinoSeat_2_9" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_2_9" parent="Entities/Interactables" unique_id=447510762 instance=ExtResource("casino_machine")]
 position = Vector2(80, 304)
 
-[node name="CasinoSeat_5_9" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_5_9" parent="Entities/Interactables" unique_id=597460195 instance=ExtResource("casino_machine")]
 position = Vector2(176, 304)
 cabinet_facing = 1
 
-[node name="CasinoSeat_2_10" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_2_10" parent="Entities/Interactables" unique_id=1460556314 instance=ExtResource("casino_machine")]
 position = Vector2(80, 336)
 
-[node name="CasinoSeat_5_10" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_5_10" parent="Entities/Interactables" unique_id=2008653288 instance=ExtResource("casino_machine")]
 position = Vector2(176, 336)
 cabinet_facing = 1
 
-[node name="CasinoSeat_8_9" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_8_9" parent="Entities/Interactables" unique_id=1363554345 instance=ExtResource("casino_machine")]
 position = Vector2(272, 304)
 
-[node name="CasinoSeat_11_9" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_11_9" parent="Entities/Interactables" unique_id=2086219844 instance=ExtResource("casino_machine")]
 position = Vector2(368, 304)
 cabinet_facing = 1
 
-[node name="CasinoSeat_8_10" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_8_10" parent="Entities/Interactables" unique_id=1639449830 instance=ExtResource("casino_machine")]
 position = Vector2(272, 336)
 
-[node name="CasinoSeat_11_10" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_11_10" parent="Entities/Interactables" unique_id=1193715157 instance=ExtResource("casino_machine")]
 position = Vector2(368, 336)
 cabinet_facing = 1
 
-[node name="CasinoSeat_8_11" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_8_11" parent="Entities/Interactables" unique_id=1681056412 instance=ExtResource("casino_machine")]
 position = Vector2(272, 368)
 
-[node name="CasinoSeat_11_11" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_11_11" parent="Entities/Interactables" unique_id=1407416934 instance=ExtResource("casino_machine")]
 position = Vector2(368, 368)
 cabinet_facing = 1
 
-[node name="CasinoSeat_16_9" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_16_9" parent="Entities/Interactables" unique_id=1434162214 instance=ExtResource("casino_machine")]
 position = Vector2(528, 304)
 
-[node name="CasinoSeat_19_9" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_19_9" parent="Entities/Interactables" unique_id=229165865 instance=ExtResource("casino_machine")]
 position = Vector2(624, 304)
 cabinet_facing = 1
 
-[node name="CasinoSeat_16_10" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_16_10" parent="Entities/Interactables" unique_id=480770105 instance=ExtResource("casino_machine")]
 position = Vector2(528, 336)
 
-[node name="CasinoSeat_19_10" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_19_10" parent="Entities/Interactables" unique_id=151715816 instance=ExtResource("casino_machine")]
 position = Vector2(624, 336)
 cabinet_facing = 1
 
-[node name="CasinoSeat_16_11" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_16_11" parent="Entities/Interactables" unique_id=877568573 instance=ExtResource("casino_machine")]
 position = Vector2(528, 368)
 
-[node name="CasinoSeat_19_11" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_19_11" parent="Entities/Interactables" unique_id=1444839579 instance=ExtResource("casino_machine")]
 position = Vector2(624, 368)
 cabinet_facing = 1
 
-[node name="CasinoSeat_22_8" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_22_8" parent="Entities/Interactables" unique_id=193141782 instance=ExtResource("casino_machine")]
 position = Vector2(720, 272)
 
-[node name="CasinoSeat_25_8" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_25_8" parent="Entities/Interactables" unique_id=390581966 instance=ExtResource("casino_machine")]
 position = Vector2(816, 272)
 cabinet_facing = 1
 
-[node name="CasinoSeat_22_9" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_22_9" parent="Entities/Interactables" unique_id=35960022 instance=ExtResource("casino_machine")]
 position = Vector2(720, 304)
 
-[node name="CasinoSeat_25_9" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_25_9" parent="Entities/Interactables" unique_id=568960416 instance=ExtResource("casino_machine")]
 position = Vector2(816, 304)
 cabinet_facing = 1
 
-[node name="CasinoSeat_22_10" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_22_10" parent="Entities/Interactables" unique_id=1721917382 instance=ExtResource("casino_machine")]
 position = Vector2(720, 336)
 
-[node name="CasinoSeat_25_10" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_25_10" parent="Entities/Interactables" unique_id=1092787607 instance=ExtResource("casino_machine")]
 position = Vector2(816, 336)
 cabinet_facing = 1
 
-[node name="CasinoSeat_5_13" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_5_13" parent="Entities/Interactables" unique_id=1880706224 instance=ExtResource("casino_machine")]
 position = Vector2(176, 432)
 
-[node name="CasinoSeat_8_13" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_8_13" parent="Entities/Interactables" unique_id=1061387904 instance=ExtResource("casino_machine")]
 position = Vector2(272, 432)
 cabinet_facing = 1
 
-[node name="CasinoSeat_5_14" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_5_14" parent="Entities/Interactables" unique_id=1210205747 instance=ExtResource("casino_machine")]
 position = Vector2(176, 464)
 
-[node name="CasinoSeat_8_14" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_8_14" parent="Entities/Interactables" unique_id=1506979339 instance=ExtResource("casino_machine")]
 position = Vector2(272, 464)
 cabinet_facing = 1
 
-[node name="CasinoSeat_5_15" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_5_15" parent="Entities/Interactables" unique_id=808774432 instance=ExtResource("casino_machine")]
 position = Vector2(176, 496)
 
-[node name="CasinoSeat_8_15" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_8_15" parent="Entities/Interactables" unique_id=943142983 instance=ExtResource("casino_machine")]
 position = Vector2(272, 496)
 cabinet_facing = 1
 
-[node name="CasinoSeat_5_16" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_5_16" parent="Entities/Interactables" unique_id=879608118 instance=ExtResource("casino_machine")]
 position = Vector2(176, 528)
 
-[node name="CasinoSeat_8_16" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_8_16" parent="Entities/Interactables" unique_id=148027100 instance=ExtResource("casino_machine")]
 position = Vector2(272, 528)
 cabinet_facing = 1
 
-[node name="CasinoSeat_19_13" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_19_13" parent="Entities/Interactables" unique_id=52112769 instance=ExtResource("casino_machine")]
 position = Vector2(624, 432)
 
-[node name="CasinoSeat_22_13" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_22_13" parent="Entities/Interactables" unique_id=301366488 instance=ExtResource("casino_machine")]
 position = Vector2(720, 432)
 cabinet_facing = 1
 
-[node name="CasinoSeat_19_14" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_19_14" parent="Entities/Interactables" unique_id=1080190593 instance=ExtResource("casino_machine")]
 position = Vector2(624, 464)
 
-[node name="CasinoSeat_22_14" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_22_14" parent="Entities/Interactables" unique_id=80483131 instance=ExtResource("casino_machine")]
 position = Vector2(720, 464)
 cabinet_facing = 1
 
-[node name="CasinoSeat_19_15" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_19_15" parent="Entities/Interactables" unique_id=1855856265 instance=ExtResource("casino_machine")]
 position = Vector2(624, 496)
 
-[node name="CasinoSeat_22_15" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_22_15" parent="Entities/Interactables" unique_id=1311371740 instance=ExtResource("casino_machine")]
 position = Vector2(720, 496)
 cabinet_facing = 1
 
-[node name="CasinoSeat_19_16" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_19_16" parent="Entities/Interactables" unique_id=730991850 instance=ExtResource("casino_machine")]
 position = Vector2(624, 528)
 
-[node name="CasinoSeat_22_16" parent="Entities/Interactables" instance=ExtResource("casino_machine")]
+[node name="CasinoSeat_22_16" parent="Entities/Interactables" unique_id=65309521 instance=ExtResource("casino_machine")]
 position = Vector2(720, 528)
 cabinet_facing = 1
 
