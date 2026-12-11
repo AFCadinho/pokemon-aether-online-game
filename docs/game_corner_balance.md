@@ -1,6 +1,6 @@
 # Game Corner prototype balance
 
-The default stake is **2 casino tokens**. Players can also stake **4, 10, or 20**. The table shows payouts at the default stake. Payouts at other stakes scale in proportion to the amount wagered. The server settles the gross payout. The machine displays the net change after deducting the stake.
+The default stake is **2 casino tokens**. Players can enter any even stake from **2 to 20**. The Max button selects the highest allowed stake the current balance can cover. The table shows payouts at the default stake. Payouts at other stakes scale in proportion to the amount wagered. The server settles the gross payout. The machine displays the net change after deducting the stake.
 
 | Match | Token payout | Net tokens |
 | --- | ---: | ---: |

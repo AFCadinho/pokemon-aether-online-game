@@ -5,7 +5,8 @@ signal finished
 # Preview balance validated in docs/game_corner_balance.md.
 const STARTING_TOKENS := 30
 const STAKE := 2
-const STAKE_OPTIONS := [STAKE, 4, 10, 20]
+const MAX_STAKE := 20
+const STAKE_OPTIONS := [STAKE, 4, 10, MAX_STAKE]
 const BASE_CHANCE := 20
 const MAX_CHANCE := 40
 const LOSS_BONUS := 5
@@ -38,6 +39,8 @@ var retry_spin := false
 var machine_available := true
 var base_stake := STAKE
 var stake := STAKE
+var max_stake := 0
+var stake_input_valid := true
 var last_spin_stake := STAKE
 var live_max_chance := MAX_CHANCE
 var live_jackpot_chance := JACKPOT_CHANCE
@@ -66,6 +69,8 @@ var next_stop_time := 0.0
 @onready var reset_hint: Label = %ResetHint
 @onready var stake_selector: HBoxContainer = %StakeSelector
 @onready var stake_choices: HBoxContainer = %Choices
+@onready var stake_input: LineEdit = %StakeInput
+@onready var max_stake_button: Button = %MaxStake
 @onready var result_label: Label = %Result
 
 
@@ -84,6 +89,8 @@ func _ready() -> void:
 	close_button.pressed.connect(_close_machine)
 	spin_button.pressed.connect(_spin_pressed)
 	payouts_button.pressed.connect(_show_payouts)
+	stake_input.text_changed.connect(_on_stake_text_changed)
+	max_stake_button.pressed.connect(_choose_max_stake)
 	payout_dialog.visibility_changed.connect(func() -> void: payout_shade.visible = payout_dialog.visible)
 	for symbol: String in SYMBOLS:
 		_add_payout_row(symbol)
@@ -91,18 +98,23 @@ func _ready() -> void:
 	resized.connect(_layout_cabinet)
 	cabinet.minimum_size_changed.connect(_layout_cabinet)
 	if wallet_service == null:
-		_build_stake_choices(STAKE_OPTIONS)
+		_build_stake_choices(STAKE_OPTIONS, MAX_STAKE)
 	_open_machine()
 	_layout_cabinet()
 
 
-func _build_stake_choices(options: Array) -> void:
-	stake_selector.visible = options.size() > 1
+func _build_stake_choices(options: Array, limit: int) -> void:
+	max_stake = limit
+	stake_input.visible = max_stake >= base_stake
+	max_stake_button.visible = stake_input.visible
+	stake_input.tooltip_text = "Enter an even stake between %d and %d tokens." % [base_stake, max_stake]
+	stake_selector.visible = options.size() > 1 or stake_input.visible
 	if not stake_selector.visible:
 		return
 	reset_hint.text = "Resets on change or close"
 	stake_selector.get_node("Label").tooltip_text = "The win bonus resets when you spin at a different stake."
 	var group := ButtonGroup.new()
+	group.allow_unpress = true
 	for option: Variant in options:
 		var amount := int(option)
 		var button := Button.new()
@@ -118,12 +130,46 @@ func _build_stake_choices(options: Array) -> void:
 
 
 func _choose_stake(amount: int) -> void:
-	if stake == amount:
+	stake_input.text = str(amount)
+	_apply_stake(amount)
+
+
+func _on_stake_text_changed(new_text: String) -> void:
+	var value := new_text.strip_edges()
+	var amount := value.to_int() if value.is_valid_int() and value.length() <= str(max_stake).length() else 0
+	if amount < base_stake or amount > max_stake or amount % base_stake != 0:
+		stake_input_valid = false
+		_sync_stake_choices()
+		result_label.modulate = LOSS_COLOR
+		result_label.text = "Enter an even stake from %d to %d." % [base_stake, max_stake]
+		_refresh()
 		return
+	_apply_stake(amount)
+
+
+func _apply_stake(amount: int) -> void:
+	var changed := not stake_input_valid or stake != amount
+	stake_input_valid = true
 	stake = amount
-	result_label.modulate = Color.WHITE
-	result_label.text = _token_shortage_message() if token_balance < stake else ""
+	_sync_stake_choices()
+	if changed:
+		result_label.modulate = Color.WHITE
+		result_label.text = _token_shortage_message() if token_balance < stake else ""
 	_refresh()
+
+
+func _sync_stake_choices() -> void:
+	for choice: Button in stake_choices.get_children():
+		choice.set_pressed_no_signal(stake_input_valid and int(choice.text) == stake)
+
+
+func _maximum_affordable_stake() -> int:
+	@warning_ignore("integer_division")
+	return mini(token_balance, max_stake) / base_stake * base_stake
+
+
+func _choose_max_stake() -> void:
+	_choose_stake(_maximum_affordable_stake())
 
 
 func _layout_cabinet() -> void:
@@ -168,8 +214,9 @@ func _open_machine() -> void:
 	_reset_reels()
 	stake = base_stake
 	last_spin_stake = base_stake
-	for choice: Button in stake_choices.get_children():
-		choice.set_pressed_no_signal(int(choice.text) == stake)
+	stake_input_valid = true
+	stake_input.text = str(base_stake)
+	_sync_stake_choices()
 	if wallet_service != null:
 		await _open_live_machine()
 		return
@@ -220,9 +267,10 @@ func _open_live_machine() -> void:
 	base_stake = int(response.stake)
 	stake = base_stake
 	last_spin_stake = base_stake
-	var options: Variant = response.get("stakeOptions")
+	stake_input.text = str(base_stake)
+	var options: Variant = response.get("stakeOptions", [])
 	if options is Array:
-		_build_stake_choices(options)
+		_build_stake_choices(options, int(response.get("maxStake", 0)))
 	base_win_chance = int(response.winChance)
 	win_chance = base_win_chance
 	live_max_chance = int(response.maxChance)
@@ -449,18 +497,25 @@ func _refresh() -> void:
 	var balance_name := "Test tokens" if wallet_service == null else "Casino Tokens"
 	balance_label.text = "%s: %d" % [balance_name, shown_balance]
 	var shown_chance := win_chance if stake == last_spin_stake else base_win_chance
-	chance_label.text = "Win chance: %d%%" % shown_chance
+	chance_label.text = "Win chance: %d%%" % shown_chance if stake_input_valid else "Win chance: —"
+	var stake_locked := request_pending or spinning or retry_spin or not machine_available
+	stake_input.editable = not stake_locked
+	max_stake_button.disabled = stake_locked or _maximum_affordable_stake() < base_stake
 	for choice: Button in stake_choices.get_children():
-		choice.disabled = request_pending or spinning or retry_spin or not machine_available
+		choice.disabled = stake_locked
 	close_button.disabled = request_pending
-	payouts_button.disabled = request_pending or not machine_available or spinning
+	payouts_button.disabled = request_pending or not machine_available or spinning or not stake_input_valid
 	if spinning:
 		spin_button.text = "Spinning…"
 	elif request_pending:
 		spin_button.text = "Connecting…"
+	elif retry_spin:
+		spin_button.text = "Retry spin"
+	elif stake_input_valid:
+		spin_button.text = "Spin · %d %s" % [stake, _token_name()]
 	else:
-		spin_button.text = "Retry spin" if retry_spin else "Spin · %d %s" % [stake, _token_name()]
-	spin_button.disabled = request_pending or spinning or not machine_available \
+		spin_button.text = "Spin"
+	spin_button.disabled = request_pending or spinning or not machine_available or not stake_input_valid \
 		or (token_balance < stake and not retry_spin)
 
 

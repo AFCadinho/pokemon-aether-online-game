@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Enter a custom even stake at the Game Corner or use Max to stake up to 20 Casino Tokens.
+
 - Shop for Pokémon and Ability Patches with Casino Tokens at Mira and Leo’s counters.
 
 - Choose your Game Corner stake or spin immediately with the default wager of 2 Casino Tokens.
