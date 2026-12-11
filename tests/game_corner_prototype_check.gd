@@ -54,8 +54,8 @@ func _run() -> void:
 	await process_frame
 	_expect(machine.payout_dialog.visible, "payouts button opens the table")
 	_expect(machine.payout_dialog.size.x <= viewport.size.x, "payout table fits narrow portrait")
-	_expect(machine.payout_dialog.dialog_text.contains("Aether crystal   ·   30 tokens"), "payout table lists the jackpot")
-	_expect(machine.payout_dialog.dialog_text.contains("Jackpot chance: 1%"), "payout table states the fixed jackpot chance")
+	_expect(machine.payout_dialog.dialog_text.contains("Aether crystal   +28 (1%)"), "payout table lists the net jackpot and odds")
+	_expect(machine.payout_dialog.dialog_text.contains("No match   −2"), "payout table lists the amount lost")
 	machine.payout_dialog.hide()
 	_expect(machine.win_chance == 20 and machine.token_balance == 30, "viewing payouts does not change the spin state")
 
@@ -104,12 +104,14 @@ func _run() -> void:
 		var result: PackedInt32Array = machine.round_result.duplicate()
 		_expect(first_reel.frames.size() == 4, "a fourth symbol feeds into the three visible rows")
 		var match_three := result[0] == result[1] and result[1] == result[2]
-		_expect(machine.balance_label.text == "Test tokens: 28", "balance shows only the stake before reveal")
-		_expect(machine.is_processing(), "start animates reels")
+		_expect(machine.balance_label.text == "Test tokens: 30", "balance stays steady before reveal")
+		_expect(machine.is_processing() and machine.spin_button.disabled, "one press animates the reels")
+		machine._process(machine.FIRST_STOP_DELAY * 0.5)
+		_expect(machine.stopped_reels == 0, "the first reel spins briefly before it stops")
 		_expect(machine.payouts_button.disabled, "payout table stays closed during a spin")
 		for index in 3:
-			_expect(machine.spin_button.text == "Stop reel %d" % (index + 1), "one stop per reel")
-			machine.spin_button.pressed.emit()
+			machine._process(machine.FIRST_STOP_DELAY)
+			_expect(machine.stopped_reels == index + 1, "one reel stops at a time without another press")
 			var reel = machine.reels.get_child(index)
 			_expect(reel.current.frame == result[index], "each stop reveals the stored symbol on the payline")
 			_expect(reel.strip.get_node("Above").visible and reel.strip.get_node("Below").visible,
@@ -119,12 +121,17 @@ func _run() -> void:
 		if match_three:
 			saw_win = true
 			_expect(machine.win_chance == 20, "win resets luck")
-			_expect(machine.token_balance == 28 + machine.PAYOUTS[result[0]], "match pays once")
+			var net: int = machine.PAYOUTS[result[0]] - 2
+			_expect(machine.token_balance == 30 + net, "match pays once")
+			_expect(machine.balance_label.text == "Test tokens: %d" % (30 + net), "balance updates in one step")
+			_expect(machine.result_label.text == "+%d test tokens" % net, "win displays only the net tokens gained")
 			_expect(first_reel.get_theme_stylebox("panel") == first_reel.lit_frame, "matching reels light up")
 		else:
 			saw_loss = true
 			_expect(machine.win_chance == mini(previous_chance + 5, 40), "loss adds five points up to 40%")
 			_expect(machine.token_balance == 28, "mismatched symbols do not pay")
+			_expect(machine.balance_label.text == "Test tokens: 28", "loss updates the balance in one step")
+			_expect(machine.result_label.text == "−2 test tokens", "loss displays only the tokens removed")
 			_expect(first_reel.get_theme_stylebox("panel") != first_reel.lit_frame, "mismatched reels stay unlit")
 		saw_cap = saw_cap or machine.win_chance == 40
 		if saw_win and saw_loss and saw_cap:
@@ -136,8 +143,7 @@ func _run() -> void:
 
 	machine.win_chance = 35
 	machine.spin_button.pressed.emit()
-	machine.spin_button.pressed.emit()
-	_expect(machine.luck_bar.value == 15, "meter displays the accumulated bonus")
+	_expect(machine.chance_label.text == "Win chance: 35%", "win chance displays the accumulated bonus")
 	var settled_balance: int = machine.token_balance
 	machine.close_button.pressed.emit()
 	_expect(not machine.cabinet.visible and machine.open_button.visible, "close returns to the preview opener")
@@ -189,20 +195,20 @@ func _check_live_spin(viewport: SubViewport) -> void:
 	await process_frame
 	_expect(service.sequences == PackedInt32Array([1, 1]), "retry uses the original spin sequence")
 	_expect(service.balances == PackedInt32Array([20, 48]), "settled wallet is applied once before reveal")
-	_expect(machine.balance_label.text == "Casino Tokens: 18", "live preview withholds the payout until reveal")
+	_expect(machine.balance_label.text == "Casino Tokens: 20", "live balance waits for the full result")
 	_expect(machine.round_result == PackedInt32Array([4, 4, 4]), "live reels use server symbols")
-	_expect(machine.is_processing() and not machine.spin_button.disabled, "confirmed spin can reveal the reels")
-	for index in 3:
-		machine.spin_button.pressed.emit()
+	_expect(machine.is_processing() and machine.spin_button.disabled, "confirmed spin continues automatically")
+	await create_timer(0.9).timeout
 	_expect(machine.balance_label.text == "Casino Tokens: 48", "live round shows the settled balance")
+	_expect(machine.result_label.text == "+28 Casino Tokens", "live jackpot shows net gain")
 	machine.spin_button.pressed.emit()
 	await process_frame
 	await process_frame
 	for index in 3:
-		machine.spin_button.pressed.emit()
+		machine._process(machine.FIRST_STOP_DELAY)
 	for reel in machine.reels.get_children():
 		_expect(reel.strip.get_node("Above").frame == 1, "the decorative top row matches")
-	_expect(machine.balance_label.text == "Casino Tokens: 46" and machine.result_label.text == "No match.",
+	_expect(machine.balance_label.text == "Casino Tokens: 46" and machine.result_label.text == "−2 Casino Tokens",
 		"a match outside the highlighted row does not pay")
 	machine.close_button.pressed.emit()
 	_expect(service.closed_session == "fixture", "closing invalidates this machine session")
