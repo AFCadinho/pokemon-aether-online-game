@@ -9,6 +9,8 @@ const PVP_STADIUM_ENVIRONMENT_ID := &"pvp_stadium"
 
 const PROFILES: Dictionary = {
 	&"celadon_game_corner": preload("res://resources/battle/environments/celadon_game_corner.tres"),
+	&"vermilion_city_gym": preload("res://resources/battle/environments/vermilion_city_gym.tres"),
+	&"fuchsia_gym": preload("res://resources/battle/environments/fuchsia_gym.tres"),
 	&"celadon_gym": preload("res://resources/battle/environments/celadon_gym.tres"),
 	&"pokemon_tower": preload("res://resources/battle/environments/pokemon_tower.tres"),
 	&"rocket_hideout": preload("res://resources/battle/environments/rocket_hideout.tres"),

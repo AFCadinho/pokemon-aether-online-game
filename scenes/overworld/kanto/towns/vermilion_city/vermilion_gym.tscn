@@ -155,7 +155,7 @@ npc_profile = ExtResource("surge_profile")
 npc_id = "kanto_alpha_gym_lt_surge"
 display_name = "Alpha Trial · Lt. Surge"
 npc_sprite_frames = ExtResource("8_8ig2e")
-battle_environment_id = "pvp_stadium"
+battle_environment_id = "vermilion_city_gym"
 
 [node name="WorkerDax" parent="Entities/NPCs" unique_id=328813408 instance=ExtResource("trainer")]
 position = Vector2(144, 784)
@@ -165,7 +165,7 @@ npc_definition_id = "trainer_class_worker"
 display_name = "Worker Dax"
 facing_direction = Vector2(1, 0)
 npc_sprite_frames = ExtResource("frames_worker")
-battle_environment_id = "pvp_stadium"
+battle_environment_id = "vermilion_city_gym"
 
 [node name="ScientistMira" parent="Entities/NPCs" unique_id=879809808 instance=ExtResource("trainer")]
 position = Vector2(592, 720)
@@ -175,7 +175,7 @@ npc_definition_id = "trainer_class_scientist_f"
 display_name = "Scientist Mira"
 facing_direction = Vector2(-1, 0)
 npc_sprite_frames = ExtResource("frames_scientist_f")
-battle_environment_id = "pvp_stadium"
+battle_environment_id = "vermilion_city_gym"
 
 [node name="GentlemanEdwin" parent="Entities/NPCs" unique_id=1550059326 instance=ExtResource("trainer")]
 position = Vector2(272, 560)
@@ -185,7 +185,7 @@ npc_definition_id = "trainer_class_gentleman"
 display_name = "Gentleman Edwin"
 facing_direction = Vector2(1, 0)
 npc_sprite_frames = ExtResource("frames_gentleman")
-battle_environment_id = "pvp_stadium"
+battle_environment_id = "vermilion_city_gym"
 
 [node name="Pokemon" type="Node2D" parent="Entities" unique_id=466378670]
 

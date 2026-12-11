@@ -1,10 +1,12 @@
 extends SceneTree
-## Actual map/NPC selection plus full camera orbit clearance of both indoor halls.
+## Actual map/NPC selection plus full camera orbit clearance of indoor halls.
 const Arenas = preload("res://scripts/battle/arenas/arena_catalog.gd")
 const Profiles = preload("res://scripts/battle/battle_environment_catalog.gd")
 const Resolver = preload("res://scripts/battle/battle_environment_resolver.gd")
 const Renderer = preload("res://scripts/battle/battle_ui/experimental_battle_3d.gd")
 const MAPS := {
+	"vermilion_city_gym": ["vermilion_city/vermilion_gym", ["GymLeaderLtSurge", "WorkerDax", "ScientistMira", "GentlemanEdwin"]],
+	"fuchsia_gym": ["fuchsia_city/fuchsia_gym", ["GymLeaderKoga", "JugglerNate", "JugglerKirk", "JugglerShawn", "TamerEdgar"]],
 	"pewter_city_gym": ["pewter_city/pewter_gym", ["GymLeaderBrock", "HikerFlint", "YoungsterStone"]],
 	"cerulean_city_gym": ["cerulean_city/cerulean_gym", ["GymLeaderMisty", "SwimmerLuis", "PicnickerDiana", "SwimmerBriana"]],
 }
@@ -42,7 +44,11 @@ func _run() -> void:
 		assert(arena.get_meta("source_map") == map_id)
 		assert(is_zero_approx(float(arena.get_meta("surface_height"))))
 		assert(arena.has_node("EnclosedHall") and not arena.has_node("OutdoorLighting"))
-		assert(arena.has_node("BrockDais") if id == "pewter_city_gym" else arena.has_node("MistyDais/MistyParasol"))
+		match id:
+			"pewter_city_gym": assert(arena.has_node("BrockDais"))
+			"cerulean_city_gym": assert(arena.has_node("MistyDais/MistyParasol"))
+			"vermilion_city_gym": assert(arena.get_node("SwitchBins").get_child_count() == 15)
+			"fuchsia_gym": assert(arena.has_node("MirrorMaze") and arena.has_node("MoonGate"))
 		var meshes: Array[MeshInstance3D] = []
 		_collect(arena, meshes)
 		assert(meshes.size() < 650, "Keep standalone arena passes modest")

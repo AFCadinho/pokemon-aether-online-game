@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Battle Lt. Surge, Koga and their trainers in new 3D arenas in Vermilion and Fuchsia.
+
 - Battle in unique grass and water arenas across all four Safari Zone areas in 3D.
 
 - Open Pokémon prizes from Celadon in your Bag to start wild encounters.
