@@ -140,6 +140,11 @@ func _run() -> void:
 	_check(lavender_stream != null and absf(lavender_stream.get_length() - 160.04) < 1.0,
 		"Lavender Town OGG decodes with the complete source duration")
 	var music_manager := load("res://scripts/services/music_manager.gd").new() as Node
+	var fuchsia_scene := load("res://scenes/overworld/kanto/towns/fuchsia_city/fuchsia_city.tscn") as PackedScene
+	var fuchsia_map := fuchsia_scene.instantiate()
+	_check_equal(music_manager.call("get_map_music_path", fuchsia_map), CERULEAN_CITY_TRACK,
+		"Fuchsia City resolves the shared Cerulean City track")
+	fuchsia_map.free()
 	for scene_path: String in [
 		"res://scenes/overworld/kanto/towns/celadon_city/celadon_city.tscn",
 		"res://scenes/overworld/kanto/towns/celadon_city/game_corner.tscn",
