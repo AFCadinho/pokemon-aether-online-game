@@ -4228,6 +4228,14 @@ func start_dev_wild_battle(wild_pokemon: Pokemon) -> void:
 		_resolve_battle_environment_id("wild", response)
 	)
 
+func open_pokemon_prize_box(item_id: String) -> void:
+	if GameState.current_map == null or player == null:
+		return
+	await start_triggered_wild_battle_for_area(
+		_get_map_id(GameState.current_map), "static", "", true, "prize-box:" + item_id
+	)
+
+
 func start_triggered_wild_battle_for_area(
 	area_id: String,
 	encounter_type: String = "grass",
