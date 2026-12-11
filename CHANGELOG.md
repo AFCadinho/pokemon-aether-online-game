@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give the Game Corner a custom cabinet with sharper text and pixel-art reels.
+
 - Spin the Game Corner reels with one press and see the net token change when they stop.
 
 - Show three rows of symbols in the Game Corner and highlight the middle row that pays.

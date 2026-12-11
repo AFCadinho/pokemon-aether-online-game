@@ -52,11 +52,15 @@ func _run() -> void:
 
 	machine.payouts_button.pressed.emit()
 	await process_frame
-	_expect(machine.payout_dialog.visible, "payouts button opens the table")
+	_expect(machine.payout_dialog.visible and machine.payout_shade.visible, "payouts button opens the modal table")
 	_expect(machine.payout_dialog.size.x <= viewport.size.x, "payout table fits narrow portrait")
-	_expect(machine.payout_dialog.dialog_text.contains("Aether crystal   +28 (1%)"), "payout table lists the net jackpot and odds")
-	_expect(machine.payout_dialog.dialog_text.contains("No match   −2"), "payout table lists the amount lost")
+	var payout_labels := PackedStringArray()
+	for label: Label in machine.payout_rows.get_children():
+		payout_labels.append(label.text)
+	_expect("Aether crystal|+28 (1%)" in "|".join(payout_labels), "payout table lists the net jackpot and odds")
+	_expect("No match|−2" in "|".join(payout_labels), "payout table lists the amount lost")
 	machine.payout_dialog.hide()
+	_expect(not machine.payout_shade.visible, "closing the payout table clears the backdrop")
 	_expect(machine.win_chance == 20 and machine.token_balance == 30, "viewing payouts does not change the spin state")
 
 	viewport.size = Vector2i(640, 360)
@@ -72,6 +76,9 @@ func _run() -> void:
 	await process_frame
 	_expect_layout(machine.cabinet, viewport.size, "desktop")
 	_expect(_panel_bounds(machine.cabinet).size.x >= 540.0, "desktop cabinet uses the available space")
+	var desktop_symbol := machine.reels.get_child(0).get_node("%Current") as Sprite2D
+	var pixel_size := desktop_symbol.get_screen_transform().get_scale().y
+	_expect(pixel_size >= 1.0 and is_equal_approx(pixel_size, roundf(pixel_size)), "desktop reel uses whole output pixels")
 
 	viewport.size = Vector2i(640, 360)
 	await process_frame

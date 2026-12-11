@@ -4,24 +4,24 @@
 [ext_resource type="Texture2D" path="res://assets/ui/game_corner/reel_symbols.texture.res" id="2"]
 
 [sub_resource type="StyleBoxFlat" id="Frame"]
-bg_color = Color(0.10, 0.073, 0.15, 1)
+bg_color = Color(0.065, 0.115, 0.145, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.46, 0.32, 0.36, 1)
+border_color = Color(0.20, 0.30, 0.36, 1)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_left = 5
 corner_radius_bottom_right = 5
 
 [sub_resource type="StyleBoxFlat" id="LitFrame"]
-bg_color = Color(0.19, 0.125, 0.23, 1)
+bg_color = Color(0.20, 0.19, 0.16, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(1, 0.76, 0.36, 1)
+border_color = Color(1, 0.80, 0.46, 1)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_left = 5
@@ -31,7 +31,7 @@ corner_radius_bottom_right = 5
 Panel/styles/panel = SubResource("Frame")
 
 [node name="Reel" type="Panel"]
-custom_minimum_size = Vector2(74, 120)
+custom_minimum_size = Vector2(74, 132)
 size_flags_horizontal = 3
 mouse_filter = 1
 texture_filter = 1
@@ -64,27 +64,23 @@ mouse_filter = 2
 unique_name_in_owner = true
 
 [node name="Incoming" type="Sprite2D" parent="Window/Center/Strip"]
-position = Vector2(0, -76)
-scale = Vector2(1.5, 1.5)
+position = Vector2(0, -84)
 texture = ExtResource("2")
 hframes = 5
 
 [node name="Above" type="Sprite2D" parent="Window/Center/Strip"]
-position = Vector2(0, -38)
-scale = Vector2(1.5, 1.5)
+position = Vector2(0, -42)
 texture = ExtResource("2")
 hframes = 5
 
 [node name="Current" type="Sprite2D" parent="Window/Center/Strip"]
 unique_name_in_owner = true
 position = Vector2(0, 0)
-scale = Vector2(1.5, 1.5)
 texture = ExtResource("2")
 hframes = 5
 
 [node name="Below" type="Sprite2D" parent="Window/Center/Strip"]
-position = Vector2(0, 38)
-scale = Vector2(1.5, 1.5)
+position = Vector2(0, 42)
 texture = ExtResource("2")
 hframes = 5
 
@@ -92,15 +88,15 @@ hframes = 5
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_bottom = -19.0
+offset_bottom = -21.0
 mouse_filter = 2
-color = Color(0.055, 0.038, 0.08, 0.56)
+color = Color(0.032, 0.068, 0.091, 0.62)
 
 [node name="LowerShade" type="ColorRect" parent="Window"]
 layout_mode = 1
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 19.0
+offset_top = 21.0
 mouse_filter = 2
-color = Color(0.055, 0.038, 0.08, 0.56)
+color = Color(0.032, 0.068, 0.091, 0.62)
