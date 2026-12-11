@@ -112,6 +112,8 @@
     "kanto.viridian_city": "overworld.kanto.viridian_city",
     "kanto.vermilion_city": "overworld.kanto.vermilion_city_remastered_zame",
     "kanto.lavender_town": "overworld.kanto.lavender_town_remastered_zame",
+    "kanto.celadon_city": "overworld.kanto.celadon_city_remastered_zame",
+    "kanto.cerulean_city": "overworld.kanto.cerulean_city",
     "kanto.ss_anne": "overworld.kanto.ss_anne_zame",
     "kanto.pewter_city": "overworld.kanto.viridian_city",
     "kanto.routes_11_15": "overworld.kanto.routes_11_15_zame",
@@ -119,5 +121,18 @@
     "kanto.safari_zone": "overworld.kanto.safari_zone_field_remastered_zame",
     "aether_clash.duel": "overworld.aether_clash.duel",
     "kanto.rocket_hideout": "overworld.kanto.interior.rocket_hideout_remastered_zame"
+  },
+  "location_group_profiles": {
+    "kanto_pallet_town": "kanto.pallet_town",
+    "kanto_viridian_city": "kanto.viridian_city",
+    "kanto_pewter_city": "kanto.pewter_city",
+    "kanto_cerulean_city": "kanto.cerulean_city",
+    "kanto_vermilion_city": "kanto.vermilion_city",
+    "kanto_lavender_town": "kanto.lavender_town",
+    "kanto_celadon_city": "kanto.celadon_city",
+    "kanto_fuchsia_city": "kanto.cerulean_city",
+    "kanto_safari_zone": "kanto.safari_zone",
+    "kanto_ss_anne": "kanto.ss_anne",
+    "kanto_rocket_hideout": "kanto.rocket_hideout"
   }
 }
