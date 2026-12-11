@@ -7,6 +7,13 @@ const LOADER := preload("res://scripts/services/web_asset_module_service.gd")
 const VALIDATOR := preload("res://addons/tiled_tmx_importer/importer/tmx_atlas_layout_validator.gd")
 var failed := false
 
+class Customer extends CharacterBody2D:
+	var last_direction := Vector2.UP
+
+	func get_feet_position() -> Vector2:
+		return global_position
+
+
 func _init() -> void:
 	_run.call_deferred()
 
@@ -59,10 +66,43 @@ func _run() -> void:
 	_check(mask.get_active_floor_region() == Rect2(0, 0, 480, 544) and mask.z_index == 4096, "Black mask fits the complete canvas")
 	for child: Polygon2D in mask.get_children():
 		_check(child.polygon.size() == 4 and child.color == Color.BLACK, "Mask polygon initialized")
+	await _check_prize_counters(room)
 	room.free()
 	city.free()
 	print("CELADON_PRIZE_CORNER ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+
+func _check_prize_counters(room: Node2D) -> void:
+	var customer := Customer.new()
+	customer.name = "Player"
+	var detection := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(32, 30.5)
+	detection.shape = shape
+	detection.position.y = -0.75
+	customer.add_child(detection)
+	room.add_child(customer)
+
+	var clerks := {
+		"PokemonPrizeClerk": [Vector2(144, 272), "Dratini"],
+		"ItemPrizeClerk": [Vector2(336, 272), "Ability Patch for 2,000 Casino Tokens"],
+	}
+	for clerk_name: String in clerks:
+		var clerk := room.get_node_or_null("Entities/NPCs/" + clerk_name) as DialogueNPC
+		_check(clerk != null, clerk_name + " is placed in the Prize Corner")
+		if clerk == null:
+			continue
+		clerk.set_process(false)
+		var details: Array = clerks[clerk_name]
+		customer.position = details[0]
+		for frame in range(3):
+			await physics_frame
+		_check(clerk.player_nearby and clerk.nearby_player == customer, clerk_name + " detects the player across the counter")
+		_check(clerk._is_player_facing_npc(customer), clerk_name + " can be approached facing the counter")
+		var lines := await clerk._get_dialogue_metadata_lines()
+		_check(str(details[1]) in " ".join(lines), clerk_name + " introduces the planned prizes")
+	customer.free()
 
 
 func _check(ok: bool, label: String) -> void:

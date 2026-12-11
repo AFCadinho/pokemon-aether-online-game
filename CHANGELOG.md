@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Meet Mira and Leo at the Pokémon and item counters in Celadon Prize Corner.
+
 - Give Spin a dedicated row and show Game Corner results beside the win chance.
 
 - Give the Game Corner a custom cabinet with sharper text and pixel-art reels.
