@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Meet Mira and Leo at the Pokémon and item counters in Celadon Prize Corner.
+
 - Play the shared Cerulean City theme in Fuchsia City.
 
 - Give Spin a dedicated row and show Game Corner results beside the win chance.

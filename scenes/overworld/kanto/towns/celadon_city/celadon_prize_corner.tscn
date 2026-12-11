@@ -7,6 +7,13 @@
 [ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="metadata"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/celadon_prize_corner/celadon_prize_corner.visual.tscn" id="visual"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="clerk"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/poke_fan_f_frames.tres" id="pokemon_clerk_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/mart_m_frames.tres" id="item_clerk_frames"]
+
+[sub_resource type="RectangleShape2D" id="counter_interaction"]
+size = Vector2(32, 32)
+
 [sub_resource type="RectangleShape2D" id="exit_shape"]
 size = Vector2(32, 32)
 
@@ -139,6 +146,36 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=1605424519]
 
+[node name="PokemonPrizeClerk" parent="Entities/NPCs" instance=ExtResource("clerk")]
+position = Vector2(144, 208)
+display_name = "Mira"
+dialogue_lines = Array[String](["Welcome to the Pokémon prize counter! I'm getting our Pokémon ready.", "We'll have Abra, Clefairy, Dratini, Scyther, Pinsir, and Porygon."])
+npc_sprite_frames = ExtResource("pokemon_clerk_frames")
+portrait_id = "showdown_pokefanf_gen6"
+manual_interaction_reach_tiles = 2
+natural_ambient_movement = false
+
+[node name="InteractionArea" parent="Entities/NPCs/PokemonPrizeClerk" index="1"]
+position = Vector2(0, 64)
+
+[node name="CollisionShape2D" parent="Entities/NPCs/PokemonPrizeClerk/InteractionArea" index="0"]
+shape = SubResource("counter_interaction")
+
+[node name="ItemPrizeClerk" parent="Entities/NPCs" instance=ExtResource("clerk")]
+position = Vector2(336, 208)
+display_name = "Leo"
+dialogue_lines = Array[String](["This is the item prize counter. I'm still setting up the exchange.", "Our first prize will be an Ability Patch for 2,000 Casino Tokens."])
+npc_sprite_frames = ExtResource("item_clerk_frames")
+portrait_id = "showdown_clerk_gen8"
+manual_interaction_reach_tiles = 2
+natural_ambient_movement = false
+
+[node name="InteractionArea" parent="Entities/NPCs/ItemPrizeClerk" index="1"]
+position = Vector2(0, 64)
+
+[node name="CollisionShape2D" parent="Entities/NPCs/ItemPrizeClerk/InteractionArea" index="0"]
+shape = SubResource("counter_interaction")
+
 [node name="Pokemon" type="Node2D" parent="Entities" unique_id=456883197]
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=891305476]
@@ -153,3 +190,6 @@ tile_map_data = PackedByteArray("AAADAAQAAAABAAEAAAADAAUAAAABAAEAAAADAAYAAAABAAE
 tile_set = SubResource("TileSet_31o4h")
 
 [connection signal="body_entered" from="Exits/ToOutside" to="Exits/ToOutside" method="_on_body_entered"]
+
+[editable path="Entities/NPCs/PokemonPrizeClerk"]
+[editable path="Entities/NPCs/ItemPrizeClerk"]
