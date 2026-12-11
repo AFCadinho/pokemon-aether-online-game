@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/game_corner_prototype.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/interface/game_corner_reel.tscn" id="2"]
@@ -18,6 +18,14 @@ corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_left = 12
 corner_radius_bottom_right = 12
+
+[sub_resource type="StyleBoxEmpty" id="ReelWindow"]
+
+[sub_resource type="StyleBoxFlat" id="Payline"]
+draw_center = false
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.66, 0.37, 0.91)
 
 [node name="GameCornerPrototype" type="Control"]
 layout_mode = 3
@@ -52,7 +60,7 @@ text = "Open test machine"
 [node name="Cabinet" type="PanelContainer" parent="Center"]
 unique_name_in_owner = true
 layout_mode = 0
-custom_minimum_size = Vector2(284, 0)
+custom_minimum_size = Vector2(330, 0)
 theme_override_styles/panel = SubResource("Cabinet")
 
 [node name="Content" type="VBoxContainer" parent="Center/Cabinet"]
@@ -89,19 +97,33 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Payouts"
 
-[node name="Reels" type="HBoxContainer" parent="Center/Cabinet/Content"]
+[node name="ReelWindow" type="PanelContainer" parent="Center/Cabinet/Content"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("ReelWindow")
+
+[node name="Reels" type="HBoxContainer" parent="Center/Cabinet/Content/ReelWindow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="First" parent="Center/Cabinet/Content/Reels" instance=ExtResource("2")]
+[node name="First" parent="Center/Cabinet/Content/ReelWindow/Reels" instance=ExtResource("2")]
 layout_mode = 2
 
-[node name="Second" parent="Center/Cabinet/Content/Reels" instance=ExtResource("2")]
+[node name="Second" parent="Center/Cabinet/Content/ReelWindow/Reels" instance=ExtResource("2")]
 layout_mode = 2
+symbol_step = 2
 
-[node name="Third" parent="Center/Cabinet/Content/Reels" instance=ExtResource("2")]
+[node name="Third" parent="Center/Cabinet/Content/ReelWindow/Reels" instance=ExtResource("2")]
 layout_mode = 2
+symbol_step = 3
+
+[node name="Payline" type="Panel" parent="Center/Cabinet/Content/ReelWindow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Payline")
 
 [node name="Chance" type="Label" parent="Center/Cabinet/Content"]
 unique_name_in_owner = true

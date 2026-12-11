@@ -20,6 +20,10 @@ class LiveWallet extends Node:
 		await get_tree().process_frame
 		if sequences.size() == 1:
 			return {"success": false, "retryRequired": true}
+		if sequence == 2:
+			return {"success": true, "wallet": {"casino_tokens": 46},
+				"spin": {"sessionId": session_id, "sequence": sequence, "symbols": [0, 4, 3],
+					"payout": 0, "nextChance": 25}}
 		return {"success": true, "wallet": {"casino_tokens": 48},
 			"spin": {"sessionId": session_id, "sequence": sequence, "symbols": [4, 4, 4],
 				"payout": 30, "nextChance": 20}}
@@ -88,13 +92,17 @@ func _run() -> void:
 	_expect(reel_texture.get_image().get_data() == source.get_data(), "embedded art matches the source spritesheet")
 	_expect(first_reel.current.texture.get_size() == Vector2(120, 24), "atlas contains five 24×24 cells")
 	_expect(first_reel.current.hframes == 5, "each reel uses the five atlas symbols")
+	var payline := machine.get_node("%Payline") as Control
+	_expect(is_equal_approx(_panel_bounds(payline).get_center().y, _panel_bounds(first_reel).get_center().y),
+		"the highlighted payline crosses the middle of every reel")
+	_expect(is_equal_approx(payline.size.y, first_reel.SYMBOL_SPACING), "the payline highlights exactly one row")
 	_expect_idle_symbols(machine)
 	for round_index in 60:
 		machine.token_balance = 30
 		var previous_chance: int = machine.win_chance
 		machine.spin_button.pressed.emit()
 		var result: PackedInt32Array = machine.round_result.duplicate()
-		_expect(first_reel.incoming.visible, "scrolling reel shows the next symbol")
+		_expect(first_reel.frames.size() == 4, "a fourth symbol feeds into the three visible rows")
 		var match_three := result[0] == result[1] and result[1] == result[2]
 		_expect(machine.balance_label.text == "Test tokens: 28", "balance shows only the stake before reveal")
 		_expect(machine.is_processing(), "start animates reels")
@@ -103,8 +111,9 @@ func _run() -> void:
 			_expect(machine.spin_button.text == "Stop reel %d" % (index + 1), "one stop per reel")
 			machine.spin_button.pressed.emit()
 			var reel = machine.reels.get_child(index)
-			_expect(reel.current.visible and reel.current.frame == result[index], "each stop reveals the stored symbol")
-			_expect(not reel.incoming.visible, "each stop hides the incoming symbol")
+			_expect(reel.current.frame == result[index], "each stop reveals the stored symbol on the payline")
+			_expect(reel.strip.get_node("Above").visible and reel.strip.get_node("Below").visible,
+				"neighboring symbols remain in the reel window after a stop")
 			_expect(reel.tooltip_text == machine.SYMBOLS[result[index]], "the stopped symbol has a name")
 		_expect(not machine.is_processing(), "three stops end the animation")
 		if match_three:
@@ -123,7 +132,7 @@ func _run() -> void:
 	_expect(saw_win and saw_loss and saw_cap, "seeded rounds exercise wins, losses and the cap")
 
 	await create_timer(0.20).timeout
-	_expect(is_zero_approx(first_reel.current.position.y), "the stop animation lands in the center")
+	_expect(is_zero_approx(first_reel.strip.position.y), "the stop animation lands in the center")
 
 	machine.win_chance = 35
 	machine.spin_button.pressed.emit()
@@ -167,9 +176,9 @@ func _check_live_spin(viewport: SubViewport) -> void:
 	_expect(machine.spin_button.disabled and machine.spin_button.text == "Spinning…", "pending spin has immediate visible feedback")
 	_expect(machine.round_result.is_empty() and machine.is_processing(), "reels move before server confirmation")
 	var first_reel = machine.reels.get_child(0)
-	var initial_offset: float = first_reel.current.position.y
+	var initial_offset: float = first_reel.strip.position.y
 	machine._process(0.125)
-	_expect(first_reel.incoming.visible and first_reel.current.position.y != initial_offset, "pending reel art moves through the window")
+	_expect(first_reel.strip.position.y != initial_offset, "pending reel art moves through the window")
 	await process_frame
 	await process_frame
 	_expect(service.sequences == PackedInt32Array([1]), "double input sends only one pending spin")
@@ -186,6 +195,15 @@ func _check_live_spin(viewport: SubViewport) -> void:
 	for index in 3:
 		machine.spin_button.pressed.emit()
 	_expect(machine.balance_label.text == "Casino Tokens: 48", "live round shows the settled balance")
+	machine.spin_button.pressed.emit()
+	await process_frame
+	await process_frame
+	for index in 3:
+		machine.spin_button.pressed.emit()
+	for reel in machine.reels.get_children():
+		_expect(reel.strip.get_node("Above").frame == 1, "the decorative top row matches")
+	_expect(machine.balance_label.text == "Casino Tokens: 46" and machine.result_label.text == "No match.",
+		"a match outside the highlighted row does not pay")
 	machine.close_button.pressed.emit()
 	_expect(service.closed_session == "fixture", "closing invalidates this machine session")
 	machine.queue_free()
@@ -209,8 +227,12 @@ func _expect_idle_symbols(machine: Control) -> void:
 	_expect(not machine.is_processing(), "idle reels remain still")
 	for index in machine.reels.get_child_count():
 		var reel = machine.reels.get_child(index)
-		_expect(reel.current.visible and not reel.incoming.visible, "idle reel displays one symbol")
-		_expect(reel.current.frame == machine.IDLE_SYMBOLS[index], "idle reel displays its starting symbol")
+		var above: Sprite2D = reel.strip.get_node("Above")
+		var below: Sprite2D = reel.strip.get_node("Below")
+		_expect(above.visible and reel.current.visible and below.visible, "idle reel displays three symbols")
+		_expect(above.position.y < reel.current.position.y and reel.current.position.y < below.position.y,
+			"the three symbols occupy separate rows")
+		_expect(reel.current.frame == machine.IDLE_SYMBOLS[index], "the starting symbol appears in the middle row")
 
 
 func _check_spin_distribution(machine: Control) -> void:
