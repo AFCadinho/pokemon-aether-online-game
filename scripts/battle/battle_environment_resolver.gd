@@ -31,6 +31,13 @@ static func resolve(context: Dictionary) -> StringName:
 	if battle_kind == "wild" and str(context.get("map_id", "")).strip_edges() == "aether_clash_lobby":
 		return Catalog.PVP_STADIUM_ENVIRONMENT_ID
 
+	var location := str(context.get("map_id", "")).strip_edges()
+	if battle_kind in ["wild", "trainer"] and location in [
+		"kanto_safari_1", "kanto_safari_2", "kanto_safari_3", "kanto_safari_4"
+	]:
+		var water := WATER_ENCOUNTER_TYPES.has(_normalize_key(context.get("encounter_type", ""))) or bool(context.get("player_on_water", false))
+		return StringName(location.trim_prefix("kanto_") + ("_water" if water else ""))
+
 	# Authored interiors retain their environment on every floor. Explicit/PvP wins.
 	if battle_kind in ["wild", "trainer"]:
 		match str(context.get("map_id", "")).strip_edges():

@@ -10,7 +10,16 @@ const CERULEAN_RIVER_ORIGIN := Vector3(-24, 0, -34)
 const ROUTE_24_RIVER_ORIGIN := Vector3(32, 0, 43)
 const ROUTE_25_COAST_ORIGIN := Vector3(30, 0, 25)
 
+const SAFARI_LAKES := {
+	"safari_1_water": Vector3(-23, 0, -6),
+	"safari_2_water": Vector3(24, 0, 5),
+	"safari_3_water": Vector3(6, 0, -25),
+	"safari_4_water": Vector3(-8, 0, 25),
+}
+
 static func battle_origin(id: String) -> Vector3:
+	if SAFARI_LAKES.has(id):
+		return SAFARI_LAKES[id]
 	if id == "pallet_town_water":
 		return Vector3(-32, 0, 29)
 	if id == "viridian_city_water":
