@@ -1,6 +1,7 @@
 extends Panel
 
-const SYMBOL_SPACING := 38.0
+const SYMBOL_SPACING := 42.0
+const SYMBOL_DISPLAY_HEIGHT := 40.0
 
 @export var lit_frame: StyleBox
 @export_range(1, 4) var symbol_step := 1
@@ -10,6 +11,16 @@ const SYMBOL_SPACING := 38.0
 @onready var frames: Array[Node] = strip.get_children()
 
 var stop_tween: Tween
+
+
+func fit_symbols(output_scale: float) -> void:
+	var source_height := current.texture.get_height()
+	var ideal_scale := SYMBOL_DISPLAY_HEIGHT / source_height
+	var whole_pixels := floorf(ideal_scale * output_scale)
+	# Keep each source pixel the same size whenever a full output pixel fits.
+	var symbol_scale := whole_pixels / output_scale if whole_pixels >= 1.0 else ideal_scale
+	for frame in frames:
+		(frame as Sprite2D).scale = Vector2.ONE * symbol_scale
 
 
 func reset(symbol: int) -> void:

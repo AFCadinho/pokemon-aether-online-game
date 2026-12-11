@@ -1,31 +1,15 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/game_corner_prototype.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/interface/game_corner_reel.tscn" id="2"]
 
-[sub_resource type="StyleBoxFlat" id="Cabinet"]
-content_margin_left = 18.0
-content_margin_top = 12.0
-content_margin_right = 18.0
-content_margin_bottom = 12.0
-bg_color = Color(0.13, 0.092, 0.20, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.69, 0.49, 0.29, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_left = 12
-corner_radius_bottom_right = 12
-
-[sub_resource type="StyleBoxEmpty" id="ReelWindow"]
+[ext_resource type="Theme" path="res://resources/ui/game_corner_theme.tres" id="3"]
 
 [sub_resource type="StyleBoxFlat" id="Payline"]
 draw_center = false
 border_width_top = 1
 border_width_bottom = 1
-border_color = Color(0.92, 0.66, 0.37, 0.91)
+border_color = Color(0.94, 0.72, 0.43, 0.76)
 
 [node name="GameCornerPrototype" type="Control"]
 layout_mode = 3
@@ -34,6 +18,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+texture_filter = 2
+theme = ExtResource("3")
 script = ExtResource("1")
 
 [node name="Background" type="ColorRect" parent="."]
@@ -42,7 +28,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.045, 0.035, 0.065, 1)
+color = Color(0.025, 0.041, 0.063, 0.94)
 
 [node name="Center" type="Control" parent="."]
 layout_mode = 1
@@ -60,27 +46,29 @@ text = "Open test machine"
 [node name="Cabinet" type="PanelContainer" parent="Center"]
 unique_name_in_owner = true
 layout_mode = 0
-custom_minimum_size = Vector2(330, 0)
-theme_override_styles/panel = SubResource("Cabinet")
+custom_minimum_size = Vector2(392, 0)
+theme_type_variation = &"Cabinet"
 
 [node name="Content" type="VBoxContainer" parent="Center/Cabinet"]
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 10
 
 [node name="Header" type="HBoxContainer" parent="Center/Cabinet/Content"]
 layout_mode = 2
 
 [node name="Title" type="Label" parent="Center/Cabinet/Content/Header"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.82, 0.54, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.84, 0.60, 1)
+theme_override_font_sizes/font_size = 28
 text = "Game Corner"
 
 [node name="CloseMachine" type="Button" parent="Center/Cabinet/Content/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
+theme_override_font_sizes/font_size = 20
 tooltip_text = "Close machine"
 text = "×"
 
@@ -94,17 +82,18 @@ size_flags_horizontal = 3
 
 [node name="Payouts" type="Button" parent="Center/Cabinet/Content/TokenRow"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 text = "Payouts"
 
 [node name="ReelWindow" type="PanelContainer" parent="Center/Cabinet/Content"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("ReelWindow")
+theme_type_variation = &"ReelWell"
 
 [node name="Reels" type="HBoxContainer" parent="Center/Cabinet/Content/ReelWindow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
 [node name="First" parent="Center/Cabinet/Content/ReelWindow/Reels" instance=ExtResource("2")]
 layout_mode = 2
@@ -119,7 +108,7 @@ symbol_step = 3
 
 [node name="Payline" type="Panel" parent="Center/Cabinet/Content/ReelWindow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -135,26 +124,81 @@ size_flags_horizontal = 3
 
 [node name="ResetHint" type="Label" parent="Center/Cabinet/Content/LuckRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.77, 0.88, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.68, 0.75, 0.80, 1)
+theme_override_font_sizes/font_size = 14
 text = "Resets on close"
 
-[node name="Result" type="Label" parent="Center/Cabinet/Content"]
+[node name="ResultPanel" type="PanelContainer" parent="Center/Cabinet/Content"]
+layout_mode = 2
+theme_type_variation = &"Result"
+
+[node name="Result" type="Label" parent="Center/Cabinet/Content/ResultPanel"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 44)
 theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
 autowrap_mode = 3
 vertical_alignment = 1
 
 [node name="Spin" type="Button" parent="Center/Cabinet/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+theme_type_variation = &"SpinButton"
+
+[node name="PayoutShade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.01, 0.02, 0.03, 0.68)
 
 [node name="PayoutDialog" type="AcceptDialog" parent="."]
 unique_name_in_owner = true
 title = "Spin payouts"
+borderless = true
+transparent_bg = true
+ok_button_text = "Done"
+unresizable = true
 visible = false
 transient = true
 exclusive = true
+
+[node name="Inset" type="MarginContainer" parent="PayoutDialog"]
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 8
+
+[node name="Content" type="VBoxContainer" parent="PayoutDialog/Inset"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="PayoutDialog/Inset/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.60, 1)
+theme_override_font_sizes/font_size = 22
+text = "Spin payouts"
+
+[node name="Subtitle" type="Label" parent="PayoutDialog/Inset/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.75, 0.80, 1)
+theme_override_font_sizes/font_size = 14
+text = "Net token change per spin"
+
+[node name="Rule" type="ColorRect" parent="PayoutDialog/Inset/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.26, 0.34, 0.4, 1)
+
+[node name="PayoutRows" type="GridContainer" parent="PayoutDialog/Inset/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 1

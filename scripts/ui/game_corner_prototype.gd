@@ -19,6 +19,7 @@ const FIRST_STOP_DELAY := 0.42
 const REEL_STOP_INTERVAL := 0.16
 const WIN_COLOR := Color(0.60, 0.96, 0.73)
 const LOSS_COLOR := Color(1.0, 0.69, 0.66)
+const CABINET_FONT := preload("res://assets/fonts/DejaVuSans.ttf")
 const REEL := preload("res://scripts/ui/game_corner_reel.gd")
 const BUY_TOKENS := "Buy Casino Tokens from Iris."
 const OUT_OF_TOKENS := "Out of test tokens. Relaunch the preview to play again."
@@ -47,12 +48,15 @@ var stopped_reels := 0
 var animation_time := 0.0
 var next_stop_time := 0.0
 
+@onready var title_label: Label = %Title
 @onready var cabinet: PanelContainer = %Cabinet
 @onready var open_button: Button = %OpenMachine
 @onready var spin_button: Button = %Spin
 @onready var close_button: Button = %CloseMachine
 @onready var payouts_button: Button = %Payouts
 @onready var payout_dialog: AcceptDialog = %PayoutDialog
+@onready var payout_rows: GridContainer = %PayoutRows
+@onready var payout_shade: ColorRect = %PayoutShade
 @onready var balance_label: Label = %Balance
 @onready var reels: HBoxContainer = %Reels
 @onready var chance_label: Label = %Chance
@@ -60,10 +64,24 @@ var next_stop_time := 0.0
 
 
 func _ready() -> void:
+	# Keep scaled text sharp without changing the project's shared font import.
+	var font := CABINET_FONT.duplicate() as FontFile
+	font.multichannel_signed_distance_field = true
+	theme.default_font = font
+	payout_dialog.theme = theme
+	var heading_font := FontVariation.new()
+	heading_font.base_font = font
+	heading_font.variation_embolden = 0.6
+	title_label.add_theme_font_override("font", heading_font)
+	spin_button.add_theme_font_override("font", heading_font)
 	open_button.pressed.connect(_open_machine)
 	close_button.pressed.connect(_close_machine)
 	spin_button.pressed.connect(_spin_pressed)
 	payouts_button.pressed.connect(_show_payouts)
+	payout_dialog.visibility_changed.connect(func() -> void: payout_shade.visible = payout_dialog.visible)
+	for symbol: String in SYMBOLS:
+		_add_payout_row(symbol)
+	_add_payout_row("No match")
 	resized.connect(_layout_cabinet)
 	cabinet.minimum_size_changed.connect(_layout_cabinet)
 	_open_machine()
@@ -81,6 +99,10 @@ func _layout_cabinet() -> void:
 		panel.size = panel.get_combined_minimum_size()
 		panel.scale = Vector2.ONE * display_scale
 		panel.position = ((size - panel.size * display_scale) * 0.5).round()
+
+	var output_scale := get_screen_transform().get_scale().y * display_scale
+	for reel in reels.get_children():
+		(reel as REEL).fit_symbols(output_scale)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -235,17 +257,34 @@ func _idle_message() -> String:
 	return OUT_OF_TOKENS
 
 
+func _add_payout_row(symbol: String) -> void:
+	var name_label := Label.new()
+	name_label.text = symbol
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	payout_rows.add_child(name_label)
+	var amount := Label.new()
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	payout_rows.add_child(amount)
+
+
 func _show_payouts() -> void:
-	var rows := PackedStringArray(["Tokens added or removed per spin"])
 	for index in SYMBOLS.size():
-		var net := _signed_tokens(live_payouts[index] - live_stake)
-		var odds := " (%d%%)" % live_jackpot_chance if index == JACKPOT_SYMBOL else ""
-		rows.append("%s   %s%s" % [SYMBOLS[index], net, odds])
-	rows.append("No match   %s" % _signed_tokens(-live_stake))
-	payout_dialog.dialog_text = "\n".join(rows)
+		var net := live_payouts[index] - live_stake
+		var amount := _signed_tokens(net)
+		if index == JACKPOT_SYMBOL:
+			amount += " (%d%%)" % live_jackpot_chance
+		_set_payout_amount(index, amount, net)
+	_set_payout_amount(SYMBOLS.size(), _signed_tokens(-live_stake), -live_stake)
+
 	var dialog_scale := cabinet.scale.x
 	payout_dialog.content_scale_factor = dialog_scale
-	payout_dialog.popup_centered(Vector2i(Vector2(280, 235) * dialog_scale))
+	payout_dialog.popup_centered(Vector2i(Vector2(306, 260) * dialog_scale))
+
+
+func _set_payout_amount(row: int, amount: String, net: int) -> void:
+	var label := payout_rows.get_child(row * 2 + 1) as Label
+	label.text = amount
+	label.modulate = WIN_COLOR if net >= 0 else LOSS_COLOR
 
 
 func _spin_pressed() -> void:
