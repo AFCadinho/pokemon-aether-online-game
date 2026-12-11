@@ -4,6 +4,8 @@
 
 - Take the new left staircase in the Celadon Game Corner to the Battle Stadium.
 
+- Refresh the Celadon Battle Stadium interior with the latest Tiled artwork.
+
 - Show the Pokémon HOME sprite as the item icon for each Pokémon prize box.
 
 - Battle Lt. Surge, Koga and their trainers in new 3D arenas in Vermilion and Fuchsia.
