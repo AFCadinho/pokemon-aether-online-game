@@ -480,6 +480,29 @@
 			},
 			"weatherProfile": "disabled"
 		},
+		"kanto_celadon_battle_stadium": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Celadon Battle Stadium",
+			"locationGroupId": "kanto_celadon_city",
+			"locationGroupLabel": "Celadon City",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
+			"spawnPoints": {
+				"from_game_corner": {
+					"facingDirection": "down",
+					"label": "Game Corner",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromGameCorner",
+					"tile": {
+						"x": 5,
+						"y": 7
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
 		"kanto_celadon_city": {
 			"areaType": "exterior",
 			"defaultMode": "open",
@@ -906,6 +929,16 @@
 			],
 			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/game_corner.tscn",
 			"spawnPoints": {
+				"from_battle_stadium": {
+					"facingDirection": "down",
+					"label": "Battle Stadium",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromBattleStadium",
+					"tile": {
+						"x": 4,
+						"y": 5
+					}
+				},
 				"from_outside": {
 					"facingDirection": "down",
 					"label": "Outside",
@@ -7511,6 +7544,22 @@
 			"destinationAreaId": "guild_base_main_hall",
 			"sourceMapId": "guild_base_right_room"
 		},
+		"kanto_celadon_battle_stadium__to_game_corner": {
+			"destination": {
+				"mapId": "kanto_celadon_game_corner",
+				"mapSceneAliases": [
+					"uid://tsg33essa75u"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/celadon_city/game_corner.tscn",
+				"position": {
+					"x": 144.0,
+					"y": 176.0
+				},
+				"spawnMarker": "FromBattleStadium"
+			},
+			"destinationAreaId": "kanto_celadon_game_corner",
+			"sourceMapId": "kanto_celadon_battle_stadium"
+		},
 		"kanto_celadon_city__to_condominiums_main": {
 			"destination": {
 				"mapId": "kanto_celadon_condominiums_1f",
@@ -7964,6 +8013,20 @@
 			},
 			"destinationAreaId": "kanto_celadon_city",
 			"sourceMapId": "kanto_celadon_department_store"
+		},
+		"kanto_celadon_game_corner__to_battle_stadium": {
+			"destination": {
+				"mapId": "kanto_celadon_battle_stadium",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
+				"position": {
+					"x": 176.0,
+					"y": 240.0
+				},
+				"spawnMarker": "FromGameCorner"
+			},
+			"destinationAreaId": "kanto_celadon_battle_stadium",
+			"sourceMapId": "kanto_celadon_game_corner"
 		},
 		"kanto_celadon_game_corner__to_outside": {
 			"destination": {
