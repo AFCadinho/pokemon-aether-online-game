@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Show reel symbols as soon as the Game Corner machine opens, and animate them while a spin is being confirmed.
+- Show crisp reel symbols in a larger Game Corner window that scales to fit the screen.
 
 - Find 13 more overworld items, including two hidden pickups, across the Safari Zone.
 
