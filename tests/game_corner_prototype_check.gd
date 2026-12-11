@@ -25,7 +25,7 @@ class LiveWallet extends Node:
 		if sequence == 2:
 			return {"success": true, "wallet": {"casino_tokens": 46},
 				"spin": {"sessionId": session_id, "sequence": sequence, "stake": stake, "symbols": [0, 4, 3],
-					"payout": 0, "nextChance": 25}}
+					"payout": 0, "nextChance": 35, "guaranteedNextSpin": true}}
 		return {"success": true, "wallet": {"casino_tokens": 48 if sequence == 1 else 130},
 			"spin": {"sessionId": session_id, "sequence": sequence, "stake": stake, "symbols": [4, 4, 4],
 				"payout": 15 * stake, "nextChance": 20}}
@@ -96,7 +96,7 @@ func _run() -> void:
 	machine.rng.seed = 177
 	var saw_win := false
 	var saw_loss := false
-	var saw_cap := false
+	var saw_guarantee := false
 	var first_reel = machine.reels.get_child(0)
 	var reel_texture: Texture2D = first_reel.current.texture
 	var source := Image.new()
@@ -118,6 +118,9 @@ func _run() -> void:
 		var result: PackedInt32Array = machine.round_result.duplicate()
 		_expect(first_reel.frames.size() == 4, "a fourth symbol feeds into the three visible rows")
 		var match_three := result[0] == result[1] and result[1] == result[2]
+		if previous_chance == machine.GUARANTEE_THRESHOLD:
+			_expect(match_three, "fourth spin wins after three losses")
+			saw_guarantee = true
 		_expect(machine.balance_label.text == "Test tokens: 30", "balance stays steady before reveal")
 		_expect(machine.is_processing() and machine.spin_button.disabled, "one press animates the reels")
 		machine._process(machine.FIRST_STOP_DELAY * 0.5)
@@ -142,24 +145,25 @@ func _run() -> void:
 			_expect(first_reel.get_theme_stylebox("panel") == first_reel.lit_frame, "matching reels light up")
 		else:
 			saw_loss = true
-			_expect(machine.win_chance == mini(previous_chance + 5, 40), "loss adds five points up to 40%")
+			_expect(machine.win_chance == previous_chance + 5, "loss adds five points until a guaranteed spin")
 			_expect(machine.token_balance == 28, "mismatched symbols do not pay")
 			_expect(machine.balance_label.text == "Test tokens: 28", "loss updates the balance in one step")
 			_expect(machine.result_label.text == "−2 test tokens", "loss displays only the tokens removed")
+			if machine.win_chance == machine.GUARANTEE_THRESHOLD:
+				_expect(machine.chance_label.text == "Next spin wins at 2 tokens", "third loss displays the guarantee")
 			_expect(first_reel.get_theme_stylebox("panel") != first_reel.lit_frame, "mismatched reels stay unlit")
-		saw_cap = saw_cap or machine.win_chance == 40
-		if saw_win and saw_loss and saw_cap:
+		if saw_win and saw_loss and saw_guarantee:
 			break
-	_expect(saw_win and saw_loss and saw_cap, "seeded rounds exercise wins, losses and the cap")
+	_expect(saw_win and saw_loss and saw_guarantee, "seeded rounds exercise wins, losses and a guaranteed spin")
 
 	await create_timer(0.20).timeout
 	_expect(_panel_bounds(machine.spin_button).is_equal_approx(idle_spin_bounds),
 		"showing a spin result keeps the Spin button in place")
 	_expect(is_zero_approx(first_reel.strip.position.y), "the stop animation lands in the center")
 
-	machine.win_chance = 35
+	machine.win_chance = 30
 	machine.spin_button.pressed.emit()
-	_expect(machine.chance_label.text == "Win chance: 35%", "win chance displays the accumulated bonus")
+	_expect(machine.chance_label.text == "Win chance: 30%", "win chance displays the accumulated bonus")
 	var settled_balance: int = machine.token_balance
 	machine.close_button.pressed.emit()
 	_expect(not machine.cabinet.visible and machine.open_button.visible, "close returns to the preview opener")
@@ -230,8 +234,10 @@ func _check_live_spin(viewport: SubViewport) -> void:
 		_expect(reel.strip.get_node("Above").frame == 1, "the decorative top row matches")
 	_expect(machine.balance_label.text == "Casino Tokens: 46" and machine.result_label.text == "−2 Casino Tokens",
 		"a match outside the highlighted row does not pay")
+	_expect(machine.chance_label.text == "Next spin wins at 2 tokens", "live guarantee appears after the reveal")
 	machine.max_stake_button.pressed.emit()
 	_expect(machine.stake_input.text == "20", "Max caps an affordable stake at twenty")
+	_expect(machine.chance_label.text == "Win chance: 20%", "Max cannot display the guarantee at a higher stake")
 	machine.stake_choices.get_child(2).pressed.emit()
 	_expect(machine.stake_input.text == "10", "a quick choice fills the input")
 	for invalid: String in ["", "3", "22", "2.5", "200", "text"]:
@@ -307,15 +313,13 @@ func _check_spin_distribution(machine: Control) -> void:
 		var result: PackedInt32Array = machine._draw_result()
 		var payout: int = machine._get_payout(result)
 		tokens_paid += payout
-		if payout == 0:
-			machine.win_chance = mini(machine.win_chance + machine.LOSS_BONUS, machine.MAX_CHANCE)
-		else:
+		machine._advance_preview_chance(payout)
+		if payout > 0:
 			wins += 1
 			jackpots += int(result[0] == machine.JACKPOT_SYMBOL)
-			machine.win_chance = machine.BASE_CHANCE
-	_expect(absf(float(wins) / SPINS - 0.28551) < 0.005, "repeated spins match the expected win frequency")
+	_expect(absf(float(wins) / SPINS - 0.35461) < 0.005, "repeated spins match the expected win frequency")
 	_expect(absf(float(jackpots) / SPINS - 0.01) < 0.0015, "jackpots stay near 1%")
-	_expect(absf(float(tokens_paid) / (SPINS * machine.STAKE) - 0.94209) < 0.02, "repeated spins match the expected payout")
+	_expect(absf(float(tokens_paid) / (SPINS * machine.STAKE) - 1.14075) < 0.02, "repeated spins match the expected payout")
 
 
 func _expect_layout(panel: Control, bounds: Vector2i, label: String) -> void:

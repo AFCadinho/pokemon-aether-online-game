@@ -10,6 +10,7 @@ const STAKE_OPTIONS := [STAKE, 4, 10, MAX_STAKE]
 const BASE_CHANCE := 20
 const MAX_CHANCE := 40
 const LOSS_BONUS := 5
+const GUARANTEE_THRESHOLD := BASE_CHANCE + 3 * LOSS_BONUS
 const JACKPOT_CHANCE := 1
 const SYMBOLS := ["Cherry", "Bell", "Star", "Crown", "Aether crystal"]
 const PAYOUTS := [4, 5, 6, 8, 30]
@@ -31,6 +32,7 @@ var wallet_service: Node
 var server_session := ""
 var next_sequence := 1
 var next_win_chance := BASE_CHANCE
+var next_spin_guaranteed := false
 var base_win_chance := BASE_CHANCE
 var round_payout := 0
 var balance_before_spin := 0
@@ -49,6 +51,7 @@ var live_payouts := PackedInt32Array(PAYOUTS)
 var rng := RandomNumberGenerator.new()
 var token_balance := STARTING_TOKENS
 var win_chance := BASE_CHANCE
+var live_spin_guaranteed := false
 var round_result := PackedInt32Array()
 var stopped_reels := 0
 var animation_time := 0.0
@@ -318,6 +321,7 @@ func _start_live_spin() -> void:
 	retry_spin = false
 	next_sequence += 1
 	next_win_chance = next_chance
+	next_spin_guaranteed = bool(receipt.get("guaranteedNextSpin", false))
 	round_payout = payout
 	token_balance = int(response.wallet.casino_tokens)
 	wallet_service.apply_wallet_result(response)
@@ -434,7 +438,7 @@ func _stop_rolling() -> void:
 
 func _draw_result() -> PackedInt32Array:
 	var roll := rng.randi_range(1, 100)
-	if roll <= win_chance:
+	if roll <= win_chance or win_chance >= GUARANTEE_THRESHOLD:
 		var symbol := JACKPOT_SYMBOL
 		if roll > JACKPOT_CHANCE:
 			symbol = rng.randi_range(0, JACKPOT_SYMBOL - 1)
@@ -463,10 +467,9 @@ func _finish_spin() -> void:
 	last_spin_stake = stake
 	if wallet_service != null:
 		win_chance = next_win_chance
-	elif round_payout > 0:
-		win_chance = BASE_CHANCE
+		live_spin_guaranteed = next_spin_guaranteed
 	else:
-		win_chance = mini(win_chance + LOSS_BONUS, MAX_CHANCE)
+		_advance_preview_chance(round_payout)
 	if round_payout > 0:
 		for node in reels.get_children():
 			(node as REEL).light_up()
@@ -477,6 +480,10 @@ func _finish_spin() -> void:
 		result_label.text += "\n" + _token_shortage_message()
 	round_result.clear()
 	set_process(false)
+
+
+func _advance_preview_chance(payout: int) -> void:
+	win_chance = BASE_CHANCE if payout > 0 else mini(win_chance + LOSS_BONUS, GUARANTEE_THRESHOLD)
 
 
 func _signed_tokens(amount: int) -> String:
@@ -496,8 +503,15 @@ func _refresh() -> void:
 	var shown_balance := balance_before_spin if spinning else token_balance
 	var balance_name := "Test tokens" if wallet_service == null else "Casino Tokens"
 	balance_label.text = "%s: %d" % [balance_name, shown_balance]
-	var shown_chance := win_chance if stake == last_spin_stake else base_win_chance
-	chance_label.text = "Win chance: %d%%" % shown_chance if stake_input_valid else "Win chance: —"
+	var same_stake := stake == last_spin_stake
+	var shown_chance := win_chance if same_stake else base_win_chance
+	var guarantee_ready := win_chance >= GUARANTEE_THRESHOLD if wallet_service == null else live_spin_guaranteed
+	var show_guarantee := stake_input_valid and same_stake and guarantee_ready
+	chance_label.modulate = WIN_COLOR if show_guarantee else Color.WHITE
+	if show_guarantee:
+		chance_label.text = "Next spin wins at %d tokens" % stake
+	else:
+		chance_label.text = "Win chance: %d%%" % shown_chance if stake_input_valid else "Win chance: —"
 	var stake_locked := request_pending or spinning or retry_spin or not machine_available
 	stake_input.editable = not stake_locked
 	max_stake_button.disabled = stake_locked or _maximum_affordable_stake() < base_stake
