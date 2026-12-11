@@ -1,6 +1,6 @@
 # Game Corner prototype balance
 
-A spin costs **2 casino tokens**. Three identical symbols pay the amounts below. The server settles the gross payout. The machine displays the net change after deducting the stake.
+The default stake is **2 casino tokens**. Players can also stake **4, 10, or 20**. The table shows payouts at the default stake. Payouts at other stakes scale in proportion to the amount wagered. The server settles the gross payout. The machine displays the net change after deducting the stake.
 
 | Match | Token payout | Net tokens |
 | --- | ---: | ---: |
@@ -10,7 +10,7 @@ A spin costs **2 casino tokens**. Three identical symbols pay the amounts below.
 | Crown | 8 | +6 |
 | Aether crystal | 30 | +28 |
 
-The Aether crystal has a fixed **1%** chance on every spin. The four ordinary matches split the remaining win probability equally. Total win chance starts at **20%** and increases by **5 percentage points** after each loss up to **40%**. Any win or closing the machine resets the next spin to 20%. A spin already started still settles on close.
+The Aether crystal has a fixed **1%** chance on every spin. The four ordinary matches split the remaining win probability equally. Total win chance starts at **20%** and increases by **5 percentage points** after each loss up to **40%**. Any win or closing the machine resets the next spin to 20%. The first spin at a different stake also starts at 20%. A spin already started still settles on close.
 
 ## Expected play
 

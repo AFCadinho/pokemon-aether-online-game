@@ -7,26 +7,28 @@ var failures := PackedStringArray()
 
 class LiveWallet extends Node:
 	var sequences := PackedInt32Array()
+	var stakes := PackedInt32Array()
 	var balances := PackedInt32Array()
 	var closed_session := ""
 	var opening_balance := 20
 
 	func open_casino_machine() -> Dictionary:
 		return {"success": true, "sessionId": "fixture", "wallet": {"casino_tokens": opening_balance},
-			"stake": 2, "winChance": 20, "maxChance": 40, "jackpotChance": 1, "payouts": [4, 5, 6, 8, 30]}
+			"stake": 2, "stakeOptions": [2, 4, 10, 20], "winChance": 20, "maxChance": 40, "jackpotChance": 1, "payouts": [4, 5, 6, 8, 30]}
 
-	func spin_casino_machine(session_id: String, sequence: int) -> Dictionary:
+	func spin_casino_machine(session_id: String, sequence: int, stake: int) -> Dictionary:
 		sequences.append(sequence)
+		stakes.append(stake)
 		await get_tree().process_frame
 		if sequences.size() == 1:
 			return {"success": false, "retryRequired": true}
 		if sequence == 2:
 			return {"success": true, "wallet": {"casino_tokens": 46},
-				"spin": {"sessionId": session_id, "sequence": sequence, "symbols": [0, 4, 3],
+				"spin": {"sessionId": session_id, "sequence": sequence, "stake": stake, "symbols": [0, 4, 3],
 					"payout": 0, "nextChance": 25}}
-		return {"success": true, "wallet": {"casino_tokens": 48},
-			"spin": {"sessionId": session_id, "sequence": sequence, "symbols": [4, 4, 4],
-				"payout": 30, "nextChance": 20}}
+		return {"success": true, "wallet": {"casino_tokens": 48 if sequence == 1 else 186},
+			"spin": {"sessionId": session_id, "sequence": sequence, "stake": stake, "symbols": [4, 4, 4],
+				"payout": 15 * stake, "nextChance": 20}}
 
 	func apply_wallet_result(response: Dictionary) -> void:
 		balances.append(int(response.wallet.casino_tokens))
@@ -86,6 +88,8 @@ func _run() -> void:
 	_expect(not machine.is_processing(), "idle reels should stay still")
 	_expect(machine.win_chance == 20, "new machine starts at 20%")
 	_expect(machine.result_label.text.is_empty(), "idle machine leaves the area above Spin clear")
+	_expect(machine.stake_choices.get_child(0).button_pressed and machine.spin_button.text == "Spin · 2 test tokens",
+		"default stake is already selected for a quick spin")
 	var idle_spin_bounds := _panel_bounds(machine.spin_button)
 
 	machine.rng.seed = 177
@@ -201,11 +205,13 @@ func _check_live_spin(viewport: SubViewport) -> void:
 	await process_frame
 	_expect(service.sequences == PackedInt32Array([1]), "double input sends only one pending spin")
 	_expect(machine.spin_button.text == "Retry spin", "ambiguous result offers a retry")
+	_expect(machine.stake_choices.get_child(2).disabled, "stake selection stays locked while a spin needs retry")
 	_expect_idle_symbols(machine)
 	machine.spin_button.pressed.emit()
 	await process_frame
 	await process_frame
-	_expect(service.sequences == PackedInt32Array([1, 1]), "retry uses the original spin sequence")
+	_expect(service.sequences == PackedInt32Array([1, 1]) and service.stakes == PackedInt32Array([2, 2]),
+		"retry uses the original sequence and stake")
 	_expect(service.balances == PackedInt32Array([20, 48]), "settled wallet is applied once before reveal")
 	_expect(machine.balance_label.text == "Casino Tokens: 20", "live balance waits for the full result")
 	_expect(machine.round_result == PackedInt32Array([4, 4, 4]), "live reels use server symbols")
@@ -222,6 +228,20 @@ func _check_live_spin(viewport: SubViewport) -> void:
 		_expect(reel.strip.get_node("Above").frame == 1, "the decorative top row matches")
 	_expect(machine.balance_label.text == "Casino Tokens: 46" and machine.result_label.text == "−2 Casino Tokens",
 		"a match outside the highlighted row does not pay")
+	machine.stake_choices.get_child(2).pressed.emit()
+	_expect(machine.spin_button.text == "Spin · 10 Casino Tokens", "the button shows the selected stake")
+	_expect(machine.chance_label.text == "Win chance: 20%", "the selected stake starts at the base chance")
+	machine._show_payouts()
+	await process_frame
+	_expect(machine.payout_rows.get_child(9).text == "+140 (1%)", "payouts reflect the selected stake")
+	machine.payout_dialog.hide()
+	machine.spin_button.pressed.emit()
+	await process_frame
+	await process_frame
+	for index in 3:
+		machine._process(machine.FIRST_STOP_DELAY)
+	_expect(service.stakes[-1] == 10 and machine.result_label.text == "+140 Casino Tokens",
+		"the live spin sends the chosen stake and shows net winnings")
 	machine.close_button.pressed.emit()
 	_expect(service.closed_session == "fixture", "closing invalidates this machine session")
 	machine.queue_free()
