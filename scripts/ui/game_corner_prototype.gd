@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 		var cell := int(tape_position)
 		var offset := floorf(fposmod(tape_position, 1.0) * REEL.SYMBOL_SPACING)
 		var reel := reels.get_child(index) as REEL
-		reel.scroll(cell % SYMBOLS.size(), (cell + 1) % SYMBOLS.size(), offset)
+		reel.scroll(cell, offset)
 
 
 func _open_machine() -> void:
@@ -224,14 +224,14 @@ func _machine_error(response: Dictionary, fallback: String) -> String:
 
 func _idle_message() -> String:
 	if token_balance >= live_stake:
-		return "Match three symbols to win."
+		return "Match three on the highlighted row."
 	if wallet_service != null:
 		return BUY_TOKENS
 	return OUT_OF_TOKENS
 
 
 func _show_payouts() -> void:
-	var rows := PackedStringArray(["Match three. Each spin costs %d." % live_stake])
+	var rows := PackedStringArray(["Match three on the middle row.", "Each spin costs %d tokens." % live_stake])
 	for index in SYMBOLS.size():
 		rows.append("%s   ·   %d tokens" % [SYMBOLS[index], live_payouts[index]])
 	rows.append("Jackpot chance: %d%% on every spin." % live_jackpot_chance)

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Show crisp reel symbols in a larger Game Corner window that scales to fit the screen.
+- Show three rows of symbols in the Game Corner and highlight the middle row that pays.
 
 - Find 13 more overworld items, including two hidden pickups, across the Safari Zone.
 

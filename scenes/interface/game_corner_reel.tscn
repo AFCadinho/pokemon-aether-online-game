@@ -31,7 +31,7 @@ corner_radius_bottom_right = 5
 Panel/styles/panel = SubResource("Frame")
 
 [node name="Reel" type="Panel"]
-custom_minimum_size = Vector2(74, 62)
+custom_minimum_size = Vector2(74, 120)
 size_flags_horizontal = 3
 mouse_filter = 1
 texture_filter = 1
@@ -60,16 +60,47 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 mouse_filter = 2
 
-[node name="Current" type="Sprite2D" parent="Window/Center"]
+[node name="Strip" type="Node2D" parent="Window/Center"]
 unique_name_in_owner = true
-visible = false
-scale = Vector2(2, 2)
+
+[node name="Incoming" type="Sprite2D" parent="Window/Center/Strip"]
+position = Vector2(0, -76)
+scale = Vector2(1.5, 1.5)
 texture = ExtResource("2")
 hframes = 5
 
-[node name="Incoming" type="Sprite2D" parent="Window/Center"]
-unique_name_in_owner = true
-visible = false
-scale = Vector2(2, 2)
+[node name="Above" type="Sprite2D" parent="Window/Center/Strip"]
+position = Vector2(0, -38)
+scale = Vector2(1.5, 1.5)
 texture = ExtResource("2")
 hframes = 5
+
+[node name="Current" type="Sprite2D" parent="Window/Center/Strip"]
+unique_name_in_owner = true
+position = Vector2(0, 0)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2")
+hframes = 5
+
+[node name="Below" type="Sprite2D" parent="Window/Center/Strip"]
+position = Vector2(0, 38)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2")
+hframes = 5
+
+[node name="UpperShade" type="ColorRect" parent="Window"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_bottom = -19.0
+mouse_filter = 2
+color = Color(0.055, 0.038, 0.08, 0.56)
+
+[node name="LowerShade" type="ColorRect" parent="Window"]
+layout_mode = 1
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 19.0
+mouse_filter = 2
+color = Color(0.055, 0.038, 0.08, 0.56)
