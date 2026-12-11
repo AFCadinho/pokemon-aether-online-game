@@ -1,6 +1,6 @@
 # Game Corner prototype balance
 
-A spin costs **2 casino tokens**. Three identical symbols pay the amounts below. Amounts are gross payouts, including the stake. A loss pays zero.
+A spin costs **2 casino tokens**. Three identical symbols pay the amounts below. The server settles the gross payout. The machine displays the net change after deducting the stake.
 
 | Match | Token payout | Net tokens |
 | --- | ---: | ---: |

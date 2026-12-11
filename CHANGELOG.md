@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Spin the Game Corner reels with one press and see the net token change when they stop.
+
 - Show three rows of symbols in the Game Corner and highlight the middle row that pays.
 
 - Find 13 more overworld items, including two hidden pickups, across the Safari Zone.
