@@ -1,7 +1,7 @@
 extends Panel
 
 const SYMBOL_SPACING := 42.0
-const SYMBOL_DISPLAY_HEIGHT := 40.0
+const SYMBOL_DISPLAY_HEIGHT := 41.0
 
 @export var lit_frame: StyleBox
 @export_range(1, 4) var symbol_step := 1

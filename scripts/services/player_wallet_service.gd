@@ -553,8 +553,11 @@ func open_casino_machine() -> Dictionary:
 	return await _casino_machine_request("open", {})
 
 
-func spin_casino_machine(session_id: String, sequence: int) -> Dictionary:
-	return await _casino_machine_request("spin", {"sessionId": session_id, "sequence": sequence})
+func spin_casino_machine(session_id: String, sequence: int, stake: int = 0) -> Dictionary:
+	var payload := {"sessionId": session_id, "sequence": sequence}
+	if stake > 0:
+		payload["stake"] = stake
+	return await _casino_machine_request("spin", payload)
 
 
 func close_casino_machine(session_id: String) -> void:

@@ -86,6 +86,22 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 text = "Payouts"
 
+[node name="StakeSelector" type="HBoxContainer" parent="Center/Cabinet/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Center/Cabinet/Content/StakeSelector"]
+layout_mode = 2
+text = "Stake"
+
+[node name="Choices" type="HBoxContainer" parent="Center/Cabinet/Content/StakeSelector"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
 [node name="ReelWindow" type="PanelContainer" parent="Center/Cabinet/Content"]
 layout_mode = 2
 theme_type_variation = &"ReelWell"
@@ -115,6 +131,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("Payline")
 
 [node name="StatusRow" type="HBoxContainer" parent="Center/Cabinet/Content"]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 theme_override_constants/separation = 10
 
@@ -128,6 +145,7 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="ResetHint" type="Label" parent="Center/Cabinet/Content/StatusRow/Odds"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.75, 0.80, 1)
 theme_override_font_sizes/font_size = 14

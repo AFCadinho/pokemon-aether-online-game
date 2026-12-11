@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Choose your Game Corner stake or spin immediately with the default wager of 2 Casino Tokens.
+
 - Meet Mira and Leo at the Pokémon and item counters in Celadon Prize Corner.
 
 - Play the shared Cerulean City theme in Fuchsia City.
