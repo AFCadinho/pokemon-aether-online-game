@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show Mewtwo’s animated 3D armor or its 2D front sprite in designated story battles.
+
 - Watch Celadon Red and Blue think between turns and see their trainer sprites when they call moves and switches.
 
 - Move the Celadon staff start action into the battle schedule panel.

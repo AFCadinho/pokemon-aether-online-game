@@ -4,6 +4,7 @@ signal battle_ended(result: Dictionary)
 signal damage_calc_prefetch_finished
 signal replay_closed
 
+const StoryArmor = preload("res://scripts/battle/battle_ui/story_mewtwo_armor.gd")
 const SPECTATOR_RENDER_SHUTDOWN_MAX_FRAMES := 120
 
 var replay_mode := false
@@ -7800,7 +7801,8 @@ func resume_trainer_battle_from_response(
 	if _should_show_team_preview(api_response):
 		await setup_trainer_battle_from_response(player_pokemon, trainer_data, api_response, Callable(), environment_id)
 		return battle_actions_ready
-	_prepare_battle_setup(BattleType.TRAINER, player_pokemon, null, environment_id)
+	_prepare_battle_setup(BattleType.TRAINER, player_pokemon, null, environment_id,
+		StoryArmor.enabled(api_response))
 	npc_trainer_display_name = setup_flow.get_trainer_name(trainer_data, "")
 	opponent_party_reveal_policy.reset(_trainer_team_preview_enabled(api_response))
 	battle_banter_presenter.configure(trainer_data)
@@ -7878,7 +7880,8 @@ func setup_trainer_battle_from_response(
 	is_training_ai: bool = false
 ) -> void:
 	var early_arena := has_meta("battle_entry_pending")
-	_prepare_battle_setup(BattleType.TRAINER, player_pokemon, null, environment_id)
+	_prepare_battle_setup(BattleType.TRAINER, player_pokemon, null, environment_id,
+		not is_training_ai and StoryArmor.enabled(api_response))
 	_prepare_initial_lead_summons()
 	training_ai_battle = is_training_ai
 	if training_ai_battle:
@@ -8397,7 +8400,8 @@ func _prepare_battle_setup(
 	type: BattleType,
 	player_pokemon: Pokemon,
 	enemy_pokemon: Pokemon,
-	environment_id: StringName = BATTLE_ENVIRONMENT_CATALOG.DEFAULT_ENVIRONMENT_ID
+	environment_id: StringName = BATTLE_ENVIRONMENT_CATALOG.DEFAULT_ENVIRONMENT_ID,
+	story_armor := false
 ) -> void:
 	if has_meta("battle_entry_pending"):
 		_finish_pending_entry()
@@ -8408,6 +8412,9 @@ func _prepare_battle_setup(
 			animation_router.model_presenter.set_actor_shown(index, true)
 	initial_lead_summon_pending.fill(false)
 	battle_type = type
+	enemy_sprite_box.story_mewtwo_armor = story_armor
+	if is_instance_valid(animation_router.model_presenter):
+		animation_router.model_presenter.story_mewtwo_armor = story_armor
 	enemy_hud_panel.level_hidden = false
 	display_data_presenter.opponent_levels_hidden = false
 	calc_panel.opponent_levels_hidden = false

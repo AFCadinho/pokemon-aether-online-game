@@ -2,14 +2,9 @@ extends SceneTree
 ## Offline story costume viewer. It never writes to the model pack or player data.
 
 const CATALOG := "res://data/model_pair_release_v16_catalog.json"
-const ARMOR := "res://tools/story_armor/mewtwo_armor.glb"
-const ACTIONS := ["idle", "physical_attack", "physical_attack_2", "special_attack", "damage"]
-const PARTS := ["head", "neck", "spine_01", "spine_02", "hips",
-	"left_arm_01", "left_arm_02", "right_arm_01", "right_arm_02",
-	"left_leg_01", "left_leg_02", "right_leg_01", "right_leg_02"]
-# The armor GLB uses Y up, the actor's skeleton uses negative Z up.
-const REST_FRAME := Transform3D(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP, Vector3.ZERO)
-
+const Armor = preload("res://scripts/battle/battle_ui/story_mewtwo_armor.gd")
+const ACTIONS := ["idle", "physical_attack", "physical_attack_2", "special_attack", "damage", "sleep", "faint_start", "faint_loop"]
+var actor: Node3D
 var rig: Skeleton3D
 var player: AnimationPlayer
 var armor: Node3D
@@ -26,7 +21,8 @@ func _run() -> void:
 		push_error("Pass the local v16 Mewtwo base PCK after --")
 		quit(1)
 		return
-	if not _fit():
+	armor = Armor.attach(actor)
+	if not armor:
 		push_error("Armor attachment check failed")
 		quit(1)
 		return
@@ -35,7 +31,7 @@ func _run() -> void:
 			push_error("Armor pose check failed")
 			quit(1)
 			return
-		print("Verified %d armor parts in %d poses" % [PARTS.size(), ACTIONS.size() * 9])
+		print("Verified %d armor parts in %d poses" % [Armor.PARTS.size(), ACTIONS.size() * 9])
 		quit()
 		return
 	root.title = "Mewtwo  |  Story armor     •     Drag to rotate     Scroll to zoom     1–5 poses     Space toggles armor"
@@ -63,39 +59,12 @@ func _load_actor(path: String) -> bool:
 		var scene := load(asset.pair_manifest.resource_root + "/models/normal.scn") as PackedScene
 		if not scene:
 			return false
-		var actor := scene.instantiate()
+		actor = scene.instantiate()
 		root.add_child(actor)
 		rig = actor.find_child("Skeleton3D", true, false) as Skeleton3D
 		player = actor.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		return rig != null and player != null and rig.find_bone("waist") >= 0 and rig.find_bone("tail_12") >= 0
 	return false
-
-func _fit() -> bool:
-	var document := GLTFDocument.new()
-	var state := GLTFState.new()
-	if document.append_from_file(ARMOR, state) != OK:
-		return false
-	armor = document.generate_scene(state) as Node3D
-	if not armor:
-		return false
-	root.add_child(armor)
-	if armor.get_child_count() != PARTS.size():
-		return false
-	for part: String in PARTS:
-		var plate := armor.get_node_or_null(part) as MeshInstance3D
-		var bone := rig.find_bone(part)
-		if bone < 0 or not plate or not plate.mesh:
-			push_error("Missing mesh or joint for " + part)
-			return false
-		# Keep attachments outside the actor, including its material response pass.
-		var mount := BoneAttachment3D.new()
-		armor.add_child(mount)
-		mount.use_external_skeleton = true
-		mount.external_skeleton = mount.get_path_to(rig)
-		mount.bone_name = part
-		plate.reparent(mount, false)
-		plate.transform = rig.get_bone_global_rest(bone).affine_inverse() * REST_FRAME
-	return true
 
 func _check_poses() -> bool:
 	for action: String in ACTIONS:
@@ -152,7 +121,7 @@ func _input_event(event: InputEvent) -> void:
 			quit()
 		elif event.keycode == KEY_SPACE:
 			armor.visible = not armor.visible
-		elif event.keycode >= KEY_1 and event.keycode <= KEY_5:
+		elif event.keycode >= KEY_1 and event.keycode <= KEY_8:
 			_play(event.keycode - KEY_1)
 
 func _process(_delta: float) -> bool:

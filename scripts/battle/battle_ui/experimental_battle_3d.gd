@@ -134,6 +134,9 @@ func _release_forest() -> void:
 var arena_id := "classic"
 var environment_id: StringName = &"grass"
 var battle_kind := "trainer"
+var story_mewtwo_armor := false
+var _story_armor: Node3D
+var _incompatible_armor_actor: Node3D
 var arena_root: Node3D
 var arena_problem := ""
 var ground_offsets := {}
@@ -2916,6 +2919,22 @@ func _update_camera(delta: float) -> void:
 		move_camera.apply(self)
 	move_atmosphere.apply(self)
 
+func _sync_story_armor() -> bool:
+	var needed: bool = story_mewtwo_armor and not double_mode and identities[1] == "mewtwo"
+	if is_instance_valid(_story_armor):
+		if needed and _story_armor.get_parent() == actors[1]:
+			return true
+		_story_armor.free()
+		_story_armor = null
+	if needed:
+		if is_instance_valid(_incompatible_armor_actor) and _incompatible_armor_actor == actors[1]:
+			return false
+		_story_armor = preload("res://scripts/battle/battle_ui/story_mewtwo_armor.gd").attach(actors[1])
+		if not _story_armor:
+			_incompatible_armor_actor = actors[1]
+			return false
+	return true
+
 func _process(delta: float) -> void:
 	_sync_render_size()
 	var settings := get_tree().root.get_node("SettingsManager")
@@ -3110,6 +3129,10 @@ func _process(delta: float) -> void:
 			actors[i].rotation.y = atan2(direction.x, direction.z) + deg_to_rad(float(placements[identities[i]].yaw_degrees)) + contact_yaws[i]
 		actors[i].position = _position(i) + actor_transition_offsets[i] + dodge_offsets[i] + contact_offsets[i]
 		actors[i].position.y += float(placements[identities[i]].lift) + motion_offsets[i] + hover_offsets[i]
+	if (story_mewtwo_armor or is_instance_valid(_story_armor)) and not _sync_story_armor():
+		reason = "Incompatible story armor rig"
+		_set_active(false)
+		return
 	_update_move_contacts()
 	_update_move_dodges()
 	_sync_substitute_models()
