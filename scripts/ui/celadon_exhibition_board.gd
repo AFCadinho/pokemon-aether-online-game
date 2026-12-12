@@ -1,6 +1,7 @@
 extends Control
 
 signal closed
+signal spectate_requested(round_id: String)
 
 const TEXT_ROOT := "world.celadon.exhibition."
 const TOKEN_ICON := preload("res://assets/items/icons/COINCASE.png")
@@ -13,6 +14,7 @@ const EDGE := Color("#263850")
 const PANEL_WIDTH := 900.0
 
 var status_label := Label.new()
+var watch_button := Button.new()
 var test_round_button := Button.new()
 var test_round_notice := Label.new()
 var stake_panel := VBoxContainer.new()
@@ -121,6 +123,11 @@ func _build_board() -> void:
 	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	status_actions.add_child(status_label)
+	watch_button.hide()
+	watch_button.custom_minimum_size.y = 48
+	watch_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	watch_button.pressed.connect(_watch_round)
+	status_actions.add_child(watch_button)
 	test_round_button.hide()
 	test_round_button.text = _t("test_round_start")
 	test_round_button.custom_minimum_size.y = 48
@@ -377,6 +384,7 @@ func _refresh() -> void:
 		lineup.hide()
 		stake_panel.hide()
 		stake_card.hide()
+		watch_button.hide()
 		test_round_button.hide()
 		test_round_notice.hide()
 		_update_stake_controls()
@@ -393,6 +401,9 @@ func _apply_board(response: Dictionary) -> void:
 	if not team_side.is_empty() and round_data.get("status") in ["starting", "running"]:
 		_close()
 		return
+	var round_status := str(round_data.get("status", ""))
+	watch_button.visible = team_side.is_empty() and round_status in ["preview", "starting", "running"]
+	watch_button.text = _t("watch_battle" if round_status == "running" else "watch_preview")
 	start_round_now = bool(response.get("canStartNow", false)) and round_data.get("status") == "preview"
 	test_round_button.visible = team_side.is_empty() and (start_round_now or bool(response.get("canStartTestRound", false)))
 	test_round_button.text = _t("test_round_start_now" if start_round_now else "test_round_start")
@@ -684,6 +695,13 @@ func _show_lineup(species_list: Array) -> void:
 		species_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_style_text(species_label, 20, INK)
 		entry.add_child(species_label)
+
+func _watch_round() -> void:
+	if finished or not watch_button.visible or lineup_id.is_empty():
+		return
+	spectate_requested.emit(lineup_id)
+	_close()
+
 
 func _close() -> void:
 	if not finished:

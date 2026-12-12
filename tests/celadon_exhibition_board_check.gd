@@ -36,6 +36,8 @@ func _run() -> void:
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.countdown", {"seconds": 20}),
 		"Preview should show the server countdown. Got " + board.status_label.text)
 	_check(not board.lineup.visible, "The attendant does not show teams.")
+	_check(board.watch_button.visible and board.watch_button.text == localization.text("world.celadon.exhibition.watch_preview"),
+		"The attendant can open both teams as soon as the round is published.")
 	_check(board.panel.custom_minimum_size.x == 900.0 and board.stake_button.custom_minimum_size.y >= 52.0,
 		"The betting panel and primary action should have a larger default size.")
 	_check(board.stake_side.get_popup().theme == board.theme,
@@ -91,6 +93,8 @@ func _run() -> void:
 	lineup["status"] = "running"
 	board._apply_board({"round": lineup, "serverNowMs": 120_000})
 	_check(not board.stake_panel.visible, "A running round keeps the stake window closed.")
+	_check(board.watch_button.text == localization.text("world.celadon.exhibition.watch_battle"),
+		"The attendant links to the same round while the battle is running.")
 	trainer._apply_board({"round": lineup, "serverNowMs": 120_000})
 	_check(trainer.finished and not trainer.visible, "A running round closes the team preview.")
 	trainer.request.free()
@@ -122,6 +126,7 @@ func _run() -> void:
 		"nextRound": {"battleTime": "12:00", "opensAtMs": 400_000, "tomorrow": true}})
 	_check(not board.lineup.visible and not board.stake_panel.visible,
 		"The cooldown does not show a lineup or let players stake.")
+	_check(not board.watch_button.visible, "A spectator cannot join a preview during the cooldown.")
 	var next_text := str(localization.text("world.celadon.exhibition.next_tomorrow", {"battle": "12:00"}))
 	var cooldown_text := str(localization.text("world.celadon.exhibition.preview_opens_in", {"minutes": 5, "seconds": 0}))
 	_check(board.status_label.text == next_text + "\n" + cooldown_text and board.settlement_label.visible,

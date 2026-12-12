@@ -80,6 +80,10 @@ var forest_pool: Node
 var user_camera_yaw := 0.0
 var user_camera_pitch := 0.0
 var user_camera_zoom := 1.0
+var spectator_broadcast := false
+var pre_broadcast_fov := 0.0
+var broadcast_zoom := 0.0
+var broadcast_pan := 0.0
 const OverviewCamera = preload("res://scripts/battle/battle_ui/overview_camera_3d.gd")
 var move_camera := preload("res://scripts/battle/battle_ui/move_camera_3d.gd").new()
 var move_atmosphere := preload("res://scripts/battle/battle_ui/draco_meteor_atmosphere_3d.gd").new()
@@ -2816,8 +2820,59 @@ func _default_camera_home() -> Vector3:
 	var target := ArenaCatalog.camera_target(arena_id)
 	return target + (home-target).rotated(Vector3.UP,SINGLE_CAMERA_YAW)
 
+func _update_broadcast_camera(delta: float, motion: bool) -> void:
+	var action_zoom := 0.0
+	var action_pan := 0.0
+	if motion:
+		for index in _slot_count():
+			if lifecycle[index] in ["send_out", "recall"] or current_actions[index] == "faint_start":
+				action_pan = -0.035 if index % 2 == 0 else 0.035
+				action_zoom = 0.05
+				break
+			if "attack" in current_actions[index]:
+				action_zoom = 0.07
+	var blend := 1.0 - exp(-delta * 6.0) if motion else 1.0
+	broadcast_zoom = lerpf(broadcast_zoom, action_zoom, blend)
+	broadcast_pan = lerpf(broadcast_pan, action_pan, blend)
+	var axis := _position(1) - _position(0)
+	axis.y = 0.0
+	var yaw := user_camera_yaw - camera_yaw_default()
+	var pitch := deg_to_rad(18.0) + user_camera_pitch - camera_pitch_default()
+	var back := axis.normalized().cross(Vector3.UP).rotated(Vector3.UP, yaw)
+	var offset := back.rotated(back.cross(Vector3.UP), clampf(pitch, 0.04, 1.4))
+	var points := OverviewCamera.resting_points(self)
+	var bounds := AABB(points[0], Vector3.ZERO)
+	for point in points:
+		bounds = bounds.expand(point)
+	var focus := bounds.get_center() + axis * broadcast_pan
+	var safe := OverviewCamera.safe_rect(self)
+	safe.position.x = 0.15
+	safe.size.x = 0.70
+	camera.fov = 43.0
+	var overview := OverviewCamera.fit(camera, points, focus, offset, safe)
+	var centers: Array[Vector3] = []
+	for index in _slot_count():
+		centers.append(_position(index) + Vector3.UP * 1.2)
+	var zoom := user_camera_zoom / camera_zoom_default()
+	camera.transform = OverviewCamera.zoom_overview(camera, overview, focus, zoom * (1.0 - broadcast_zoom), centers)
+
+
 func _update_camera(delta: float) -> void:
 	var settings := get_tree().root.get_node("SettingsManager")
+	var broadcast: bool = spectator_broadcast and settings.battle_presentation_mode == "3d" and not _preview_wants_3d()
+	if not broadcast and pre_broadcast_fov > 0.0:
+		camera.fov = pre_broadcast_fov
+		pre_broadcast_fov = 0.0
+		broadcast_zoom = 0.0
+		broadcast_pan = 0.0
+	if broadcast:
+		if pre_broadcast_fov == 0.0:
+			pre_broadcast_fov = camera.fov
+		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+		var motion: bool = settings.android_3d_move_camera if uses_android_camera() else settings.battle_3d_camera_motion
+		_update_broadcast_camera(delta, motion)
+		move_atmosphere.apply(self)
+		return
 	if settings.battle_presentation_mode == "2.5d":
 		move_atmosphere.suspend()
 		# A flat background cannot follow orbit/zoom or perspective depth changes.

@@ -88,7 +88,19 @@ func _ready() -> void:
 	_check(not battle.player_trainer_sprite.command_callout.visible, "left trainer callout is cleared when its owner changes")
 	_check(not battle.enemy_trainer_sprite.command_callout.visible, "right trainer callout is cleared when its owner changes")
 
+	var original_mode := SettingsManager.battle_presentation_mode
+	SettingsManager.battle_presentation_mode = "3d"
+	var stage: Node = battle.animation_router.model_presenter
+	battle._on_spectator_switch_sides_pressed()
+	_check(stage.spectator_broadcast and battle.action_flow.local_player_id == "p1", "second trainer returns to broadcast")
+	battle._on_spectator_switch_sides_pressed()
+	_check(not stage.spectator_broadcast and battle.action_flow.local_player_id == "p1", "first trainer keeps canonical sides")
+	battle._on_spectator_switch_sides_pressed()
+	_check(not stage.spectator_broadcast and battle.action_flow.local_player_id == "p2", "second trainer swaps sides")
+	SettingsManager.battle_presentation_mode = original_mode
+
 	await _check_celadon_presentation(battle)
+	await _check_celadon_preview(battle)
 
 	remove_child(battle)
 	battle.free()
@@ -121,6 +133,41 @@ func _check_celadon_presentation(battle: Node) -> void:
 	_check(
 		battle.current_action_panel.message_label.text == battle._get_spectator_status_message(),
 		"the thinking message is visible during the Celadon turn boundary"
+	)
+	battle.pvp_event_queue.current_event_batch_id = ""
+
+
+func _check_celadon_preview(battle: Node) -> void:
+	var live := _build_snapshot()
+	live["battleId"] = "celadon-test"
+	live["nextPhase"] = "turn_open"
+	live["state"] = {"turn": 1, "ended": false}
+	var preview := live.duplicate(true)
+	preview["eventSeq"] = -1
+	preview["phase"] = "team_preview"
+	preview["nextPhase"] = "team_preview"
+	for side: String in ["p1", "p2"]:
+		preview["requests"][side]["teamPreview"] = true
+		for pokemon: Dictionary in preview["requests"][side]["side"]["pokemon"]:
+			pokemon["active"] = false
+	_check(battle._apply_team_preview_battle_response(preview), "the Celadon preview applies without an active Pokémon")
+	battle._watch_celadon_team_preview.call_deferred()
+	await get_tree().process_frame
+	_check(
+		battle.team_preview_lead_selection_active
+		and battle.player_team_preview_layer.visible and battle.enemy_team_preview_layer.visible,
+		"both Celadon rosters are visible before the live battle"
+	)
+	_check(battle.spectator_leave_button.is_visible_in_tree(), "Celadon spectators can leave during preview")
+	battle.pvp_realtime_updates.append({"type": "pvp.render_batch", "response": live})
+	for frame: int in range(10):
+		if not battle.team_preview_lead_selection_active:
+			break
+		await get_tree().process_frame
+	_check(
+		not battle.team_preview_lead_selection_active
+		and not battle.player_team_preview_layer.visible and not battle.enemy_team_preview_layer.visible,
+		"the same Celadon scene leaves team preview when the live batch arrives"
 	)
 
 
