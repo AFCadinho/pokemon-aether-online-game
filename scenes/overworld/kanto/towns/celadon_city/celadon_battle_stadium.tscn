@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
 [ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="metadata"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/celadon_battle_stadium/celadon_battle_stadium.visual.tscn" id="visual"]
+[ext_resource type="Script" path="res://scripts/world/interactables/celadon_exhibition_screen.gd" id="exhibition_screen"]
 
 [sub_resource type="RectangleShape2D" id="stairs_shape"]
 size = Vector2(32, 32)
@@ -397,6 +398,13 @@ z_index = 5
 y_sort_enabled = true
 
 [node name="Players" type="Node2D" parent="Entities" unique_id=283164304]
+
+[node name="ExhibitionScreen" type="Node2D" parent="Entities"]
+position = Vector2(464, 144)
+script = ExtResource("exhibition_screen")
+interactable_id = "celadon_exhibition_screen"
+blocks_movement = false
+interaction_shape_size = Vector2(64, 96)
 
 [node name="Tiles" type="Node2D" parent="." unique_id=261621847]
 
