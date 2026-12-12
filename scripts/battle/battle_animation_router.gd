@@ -4,6 +4,7 @@ class_name BattleAnimationRouter
 
 const BattleRenderLayers := preload("res://scripts/battle/battle_render_layers.gd")
 const WebAudioBridge := preload("res://scripts/services/web_audio_bridge.gd")
+const ProceduralMove = preload("res://scripts/battle/animations/procedural_move_2d.gd")
 const MOVE_ANIMATION_CATALOG_PATH := "res://data/battle_move_animations.json"
 const EFFECT_ANIMATION_CATALOG_PATH := "res://data/battle_effect_animations.json"
 const TAKE_DAMAGE_SOUND_PATH := "res://assets/battles/animations/common/damage/normaldamage.ogg"
@@ -35,6 +36,9 @@ var playback_speed := 1.0:
 		playback_speed = value
 		if is_instance_valid(model_presenter):
 			model_presenter.playback_speed = value
+		for visual in active_animation_nodes:
+			if is_instance_valid(visual) and visual is ProceduralMove:
+				visual.speed = value
 		for node in active_audio_nodes:
 			if is_instance_valid(node):
 				node.speed = value * float(node.plan.get("speed_scale", 1.0))
@@ -354,6 +358,9 @@ func _play_animation_config(
 	if parent_node == null:
 		return
 
+	if config.get("template") == "procedural_2d":
+		await _play_procedural_move(parent_node, config, move_actor_ident, move_target_ident, animation_options)
+		return
 	if not _animation_assets_available(config):
 		return
 
@@ -435,6 +442,64 @@ func _play_animation_config(
 	_restore_move_actor_sprite_if_needed(config, move_actor_ident, hidden_actor_sprites)
 	active_actor_restore = Callable()
 	active_animation_nodes.clear()
+
+
+func _move_audio_enabled() -> bool:
+	return true
+
+
+func _play_procedural_move(parent: Node, config: Dictionary, actor: String, target: String, options: Dictionary) -> void:
+	var generation := render_generation
+	if _move_audio_enabled():
+		_request_animation_resources(config)
+		await _wait_for_animation_resources(parent, config)
+	if generation != render_generation or not is_instance_valid(parent) or not parent.is_inside_tree():
+		return
+
+	var visual := ProceduralMove.new()
+	active_animation_nodes = [visual]
+	var canvas := parent
+	var overlay := _create_animation_overlay(parent)
+	if overlay != null:
+		# Large waves and whole-field effects should pass behind the HP panels.
+		overlay.z_index = BattleRenderLayers.POKEMON + 1
+		parent.add_child(overlay)
+		canvas = overlay
+		active_animation_nodes.append(overlay)
+	else:
+		visual.z_index = BattleRenderLayers.MOVE_FOREGROUND
+	if config.recipe.get("gameplay_target") == "all":
+		visual.set_meta("coop_full_field_effect", true)
+	_fit_animation_to_parent(visual, canvas)
+	var actor_id := _get_player_id_from_ident(actor)
+	var target_id := _get_player_id_from_ident(target)
+	if target_id.is_empty():
+		target_id = "p2" if actor_id == "p1" else "p1"
+	var attachment := "mouth" if config.recipe.attachment == "mouth" else "center"
+	var start := _get_effect_target_anchor_in_parent(actor_id, canvas, attachment)
+	var end := _get_effect_target_anchor_in_parent(target_id, canvas)
+	var bounds := Rect2(Vector2.ZERO, Vector2(512, 384))
+	if canvas is Control:
+		bounds.position = _parent_position_to_animation_source(visual, Vector2.ZERO)
+		bounds.end = _parent_position_to_animation_source(visual, canvas.size)
+	visual.configure(config, _parent_position_to_animation_source(visual, start),
+		_parent_position_to_animation_source(visual, end), bounds, options)
+	visual.speed = playback_speed
+	canvas.add_child(visual)
+	if _move_audio_enabled():
+		var streams := {}
+		for cue: String in config.sound_paths:
+			var stream := _get_cached_sound_stream(config.sound_paths[cue])
+			if stream != null:
+				streams[cue] = stream
+		visual.attach_audio(config.plan, streams, SettingsManager.get_audio_output_bus(SettingsManager.BATTLE_SFX_BUS))
+	_play_move_target_dodge(target, options)
+	await _wait_for_animation_node(visual, canvas)
+	if generation != render_generation:
+		return
+	active_animation_nodes.clear()
+	if is_instance_valid(overlay):
+		overlay.queue_free()
 
 
 func _create_dark_pulse_underlay_if_needed(
@@ -599,10 +664,16 @@ func _get_move_animation_config(move_key: String) -> Dictionary:
 		return loaded_move_animation_configs[move_key] as Dictionary
 
 	_load_move_animation_catalog()
-	if not move_animation_configs.has(move_key):
-		return {}
-
-	var config: Dictionary = (move_animation_configs[move_key] as Dictionary).duplicate(true)
+	# Authored sheet effects always win. Resolve alternate gameplay IDs
+	# (including physical/special Z variants) before consulting shared profiles.
+	var key := move_key if move_animation_configs.has(move_key) else NativeMoveEffect.move_key(move_key)
+	var config: Dictionary
+	if move_animation_configs.has(key):
+		config = (move_animation_configs[key] as Dictionary).duplicate(true)
+	else:
+		config = ProceduralMove.config_for(key)
+		if config.is_empty():
+			return {}
 	loaded_move_animation_configs[move_key] = config
 	return config
 
@@ -933,6 +1004,9 @@ func _prepare_animation_sheet_texture(texture: Texture2D, config: Dictionary) ->
 
 
 func _prewarm_animation_assets(config: Dictionary) -> void:
+	if config.get("template") == "procedural_2d":
+		_request_animation_resources(config)
+		return
 	if not _animation_assets_available(config):
 		return
 

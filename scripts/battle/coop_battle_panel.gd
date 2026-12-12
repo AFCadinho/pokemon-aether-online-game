@@ -1997,8 +1997,10 @@ func _play_native_catalog_move(event: Dictionary, batch: Array) -> void:
 		if aliases.is_empty():
 			continue
 		_native_move_router.set("audible", target_index == 0)
-		await _native_move_router.call("play_move_animation", move_name, aliases["actor"], aliases["target"],
-			{"result": "miss" if misses.has(target) else "hit"})
+		var options := {"result": "miss" if misses.has(target) else "hit"}
+		if not _native_move_router.call("uses_realtime_3d"):
+			options["show_impact"] = target in plan.hits
+		await _native_move_router.call("play_move_animation", move_name, aliases["actor"], aliases["target"], options)
 	_native_move_router.set("audible", true)
 
 

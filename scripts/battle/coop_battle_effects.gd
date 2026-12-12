@@ -48,16 +48,20 @@ static func move_targets(event: Dictionary, batch: Array) -> Dictionary:
 	var primary := str(event.get("target", ""))
 	if targets.is_empty() and not primary.is_empty(): targets.append(primary)
 	var misses: Array = []
+	var hits: Array = []
 	for following: Dictionary in batch:
 		if int(following.get("seq", 0)) <= int(event.get("seq", 0)): continue
 		if following.get("kind") in ["move", "turn", "switch", "drag", "win", "tie"]: break
+		if following.get("kind") == "-damage":
+			var damaged := str(following.get("actor", ""))
+			if damaged in targets and damaged not in hits: hits.append(damaged)
 		if following.get("kind") == "-miss" and following.get("actor") == event.get("actor"):
 			var target := str(following.get("target", ""))
 			if not target.is_empty():
 				if not targets.has(target): targets.append(target)
 				if not misses.has(target): misses.append(target)
 	if targets.is_empty(): targets.append(str(event.get("actor", "")))
-	return {"targets": targets, "misses": misses}
+	return {"targets": targets, "misses": misses, "hits": hits}
 
 
 func play_move(event: Dictionary, batch: Array, cards: Dictionary) -> void:
@@ -67,7 +71,7 @@ func play_move(event: Dictionary, batch: Array, cards: Dictionary) -> void:
 	active_pairs = plan.targets.size()
 	for index in plan.targets.size():
 		var target := str(plan.targets[index])
-		_play_pair(event, target, plan.misses.has(target), cards, index == 0, epoch)
+		_play_pair(event, target, plan, cards, index == 0, epoch)
 	var tree := get_tree()
 	var deadline := Time.get_ticks_msec() + 3500
 	while epoch == generation and active_pairs > 0 and is_inside_tree():
@@ -77,14 +81,16 @@ func play_move(event: Dictionary, batch: Array, cards: Dictionary) -> void:
 		await tree.process_frame
 
 
-func _play_pair(event: Dictionary, target: String, missed: bool, cards: Dictionary, audible: bool, epoch: int) -> void:
+func _play_pair(event: Dictionary, target: String, plan: Dictionary, cards: Dictionary, audible: bool, epoch: int) -> void:
 	var actor := str(event.get("actor", ""))
+	var missed: bool = target in plan.misses
 	var router = bind_pair(actor, target, cards, audible)
 	if router != null:
 		var source_alias := "p2" if actor in ["p2", "p4"] else "p1"
 		var target_alias := source_alias if actor == target else "p1" if source_alias == "p2" else "p2"
 		if router.has_move_animation(str(event.get("move", ""))):
-			await router.play_move_animation(str(event.get("move", "")), source_alias, target_alias, {"result": "miss" if missed else "hit"})
+			await router.play_move_animation(str(event.get("move", "")), source_alias, target_alias,
+				{"result": "miss" if missed else "hit", "show_impact": target in plan.hits})
 		else:
 			if audible: await router.play_attack_tween_for_actor(source_alias)
 			if missed:

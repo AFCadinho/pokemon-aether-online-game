@@ -95,6 +95,10 @@ func _create_move_animation_node(config: Dictionary, resources: Dictionary = {},
 	return node
 
 
+func _move_audio_enabled() -> bool:
+	return audible
+
+
 func _play_one_shot_sound(sound_path: String) -> void:
 	if audible:
 		super._play_one_shot_sound(sound_path)
