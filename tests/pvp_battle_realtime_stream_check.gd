@@ -337,7 +337,8 @@ func _init() -> void:
 	)
 	_check_equal(
 		battle_source.contains("func _run_pvp_spectator_team_preview() -> Dictionary:") \
-			and battle_source.contains('current_action_panel.set_message(_t("battle.prompt.waiting_both_players"))') \
+			and battle_source.contains("current_action_panel.set_message(_get_spectator_status_message())") \
+			and battle_source.contains('return _t("battle.prompt.waiting_both_players")') \
 			and battle_source.contains("_seed_spectator_leads_from_team_preview_events(display_response)") \
 			and battle_source.contains("_build_spectator_lead_event_from_public_ident(player_id, public_ident)") \
 			and battle_source.contains('for ident_key in ["target", "actor", "pokemon", "sourceTarget", "fromIdent", "toIdent"]') \

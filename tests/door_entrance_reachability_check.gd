@@ -197,10 +197,6 @@ func _check_world_doors() -> void:
 				var bounds: Array = entry.bounds
 				threshold = Vector2(floor((bounds[0] + bounds[2] / 2.0) / 32.0) * 32 + 16,
 					floor((bounds[1] + bounds[3] - 1) / 32.0) * 32 + 16)
-			if path.ends_with("/celadon_condominiums_roof.tscn"):
-				# The raised facade has collision on the art's last row.
-				# Its reachable entrance is the next tile down.
-				threshold = Vector2(144, 496)
 			var double_door: bool = entry.get("kind", "") == "double"
 			if double_door:
 				threshold.x = snappedf(float(entry.bounds[0]) + float(entry.bounds[2]) / 2.0, 32.0)
