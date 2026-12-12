@@ -66,12 +66,14 @@ func _run() -> void:
 				assert(left.x < right.x and absf(left.y - right.y) < 0.01)
 				for point in Stage.OverviewCamera.resting_points(stage):
 					var screen: Vector2 = stage.camera.unproject_position(point) / Vector2(dimensions)
+					assert(screen.x >= 0.20 and screen.x <= 0.80, "Broadcast leaves room on both sides")
 					assert(Stage.OverviewCamera.safe_rect(stage).grow(0.001).has_point(screen))
 	assert(stage.camera.fov == 43.0)
+	assert(is_equal_approx(stage.camera.basis.z.y, sin(deg_to_rad(25.0))))
 	SettingsManager.battle_3d_camera_motion = true
 	stage.current_actions[0] = "special_attack"
 	stage._update_camera(0.5)
-	assert(stage.broadcast_zoom > 0.05 and stage.broadcast_zoom <= 0.07)
+	assert(stage.broadcast_zoom > 0.03 and stage.broadcast_zoom <= 0.04)
 	stage.current_actions[0] = "idle"
 	stage._update_camera(1.0)
 	assert(stage.broadcast_zoom < 0.001)

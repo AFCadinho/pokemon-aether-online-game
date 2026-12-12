@@ -35,14 +35,25 @@ func _ready() -> void:
 	for index in range(2, frames.size()):
 		var response: Dictionary = frames[index].duplicate(true)
 		response.pvpServerSeq = index
+		var final_frame := index == frames.size() - 1
+		var simulate_backlog := final_frame and "--delayed-final-batch" in OS.get_cmdline_user_args()
+		if simulate_backlog:
+			battle.pvp_event_queue.is_rendering = true
 		battle._on_pvp_realtime_battle_update({"type": "pvp.render_batch", "viewerRole": "spectator", "roomCode": battle.pvp_room_code,
 			"battleId": initial.battleId, "serverSeq": index, "response": response})
+		if final_frame:
+			# The live gateway sends both messages before the client finishes playback.
+			battle._on_pvp_realtime_battle_update({"type": "pvp.match_ended", "roomCode": battle.pvp_room_code, "reason": "ended", "winnerSide": ""})
+		if simulate_backlog:
+			await get_tree().create_timer(31.0).timeout
+			check(not battle.battle_finished and not battle.battle_result_overlay.visible, "Result waits beyond 30 seconds")
+			battle.pvp_event_queue.is_rendering = false
+			battle._drain_idle_pvp_realtime_updates()
 		for tick in range(1500):
 			await get_tree().create_timer(0.01).timeout
 			if battle.battle_finished or (not battle.pvp_event_queue.is_rendering and battle.pvp_event_queue.last_rendered_seq >= int(response.eventSeq)):
 				break
-		check(battle.pvp_event_queue.last_rendered_seq >= int(response.eventSeq) or battle.battle_finished, "Live events rendered through cursor %s" % response.eventSeq)
-	battle._on_pvp_realtime_battle_update({"type": "pvp.match_ended", "roomCode": battle.pvp_room_code, "reason": "ended", "winnerSide": ""})
+		check(battle.pvp_event_queue.last_rendered_seq >= int(response.eventSeq), "Live events rendered through cursor %s" % response.eventSeq)
 	for tick in range(300):
 		await get_tree().create_timer(0.01).timeout
 		if battle.battle_finished:

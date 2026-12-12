@@ -81,6 +81,7 @@ var user_camera_yaw := 0.0
 var user_camera_pitch := 0.0
 var user_camera_zoom := 1.0
 var spectator_broadcast := false
+const BROADCAST_DISTANCE_FACTOR := 1.22
 var pre_broadcast_fov := 0.0
 var broadcast_zoom := 0.0
 var broadcast_pan := 0.0
@@ -2828,17 +2829,17 @@ func _update_broadcast_camera(delta: float, motion: bool) -> void:
 		for index in _slot_count():
 			if lifecycle[index] in ["send_out", "recall"] or current_actions[index] == "faint_start":
 				action_pan = -0.035 if index % 2 == 0 else 0.035
-				action_zoom = 0.05
+				action_zoom = 0.03
 				break
 			if "attack" in current_actions[index]:
-				action_zoom = 0.07
+				action_zoom = 0.04
 	var blend := 1.0 - exp(-delta * 6.0) if motion else 1.0
 	broadcast_zoom = lerpf(broadcast_zoom, action_zoom, blend)
 	broadcast_pan = lerpf(broadcast_pan, action_pan, blend)
 	var axis := _position(1) - _position(0)
 	axis.y = 0.0
 	var yaw := user_camera_yaw - camera_yaw_default()
-	var pitch := deg_to_rad(18.0) + user_camera_pitch - camera_pitch_default()
+	var pitch := deg_to_rad(25.0) + user_camera_pitch - camera_pitch_default()
 	var back := axis.normalized().cross(Vector3.UP).rotated(Vector3.UP, yaw)
 	var offset := back.rotated(back.cross(Vector3.UP), clampf(pitch, 0.04, 1.4))
 	var points := OverviewCamera.resting_points(self)
@@ -2854,7 +2855,7 @@ func _update_broadcast_camera(delta: float, motion: bool) -> void:
 	var centers: Array[Vector3] = []
 	for index in _slot_count():
 		centers.append(_position(index) + Vector3.UP * 1.2)
-	var zoom := user_camera_zoom / camera_zoom_default()
+	var zoom := BROADCAST_DISTANCE_FACTOR * user_camera_zoom / camera_zoom_default()
 	camera.transform = OverviewCamera.zoom_overview(camera, overview, focus, zoom * (1.0 - broadcast_zoom), centers)
 
 

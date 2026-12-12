@@ -522,6 +522,7 @@ const OPPONENT_RESPONSE_HOLD_SECONDS := 0.0
 const CAPTURE_SUCCESS_RESULT_HOLD_SECONDS := 0.40
 const WILD_CAPTURE_CALLOUT_RESULT_HOLD_SECONDS := 0.85
 const BATTLE_END_RESULT_HOLD_SECONDS := 0.12
+const SPECTATOR_FAINT_HOLD_SECONDS := 0.6
 const DEBUG_PVP_REALTIME := false
 const DEBUG_PVP_FLOW_TRACE := false
 const DEBUG_BATTLE_HP_EVENTS := false
@@ -10718,6 +10719,15 @@ func _render_battle_events(
 				event_type,
 				_summarize_hp_event_for_order_debug(event_data),
 			])
+		if (
+			event_type == "win" and _is_celadon_exhibition_spectator()
+			and not suppress_presentation_waits and not suppress_terminal_win_presentation
+			and event_index > 0 and ordered_events[event_index - 1] is Dictionary
+			and ordered_events[event_index - 1].get("type") == "faint"
+		):
+			await get_tree().create_timer(SPECTATOR_FAINT_HOLD_SECONDS).timeout
+			if spectator_exit_in_progress or battle_finished:
+				return
 		if not (suppress_terminal_win_presentation and event_type == "win"):
 			await event_renderer.render_event(event_data, presentation, suppress_presentation_waits)
 		if is_instance_valid(mega_hud_panel):
@@ -15885,13 +15895,21 @@ func _finish_spectator_terminal_message(message: Dictionary) -> void:
 	if not _is_spectator_terminal_message(message):
 		return
 	if _spectator_terminal_waits_for_live_render():
-		# A terminal notification may share the last event cursor (for example a
-		# draw). Let queued live animations finish before showing the result.
-		# Nearby PvE battles use the same read-only realtime queue as AI Live.
-		var deadline := Time.get_ticks_msec() + 30000
-		while not battle_finished and Time.get_ticks_msec() < deadline and (pvp_event_queue.is_rendering or pvp_idle_realtime_drain_pending or not pvp_realtime_updates.is_empty()):
+		# The gateway sends match_ended immediately after the final batch.
+		# A slow viewer can still be several turns behind at that point.
+		while not battle_finished and not spectator_exit_in_progress and (
+			pvp_event_queue.is_rendering or pvp_idle_realtime_drain_pending
+			or not pvp_realtime_updates.is_empty()
+		):
+			if _should_drain_idle_pvp_realtime_updates():
+				await _drain_idle_pvp_realtime_updates()
+				continue
 			await get_tree().process_frame
-		if battle_finished:
+		# Give a deferred update one last chance. An unappliable stale frame
+		# must not block an animation-free ending such as a disconnect.
+		if not spectator_exit_in_progress and not pvp_realtime_deferred_updates.is_empty():
+			await _drain_idle_pvp_realtime_updates()
+		if battle_finished or spectator_exit_in_progress:
 			return
 	var message_type := str(message.get("type", "")).strip_edges().to_lower()
 	var end_reason := str(message.get(
