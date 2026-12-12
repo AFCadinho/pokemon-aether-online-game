@@ -10,6 +10,7 @@ var sprite_self_colors := {}
 
 const BattleSpriteRenderScale := preload("res://scripts/battle/battle_ui/battle_sprite_render_scale.gd")
 const AnimationWait := preload("res://scripts/battle/battle_animation_wait.gd")
+const StoryArmor := preload("res://scripts/battle/battle_ui/story_mewtwo_armor.gd")
 const DratiniHdPoc := preload("res://scripts/battle/battle_ui/dratini_hd_poc.gd")
 const ContentPacks := preload("res://scripts/services/content_pack_runtime.gd")
 const RenderedSpriteAssets := preload("res://scripts/battle/battle_ui/rendered_sprite_assets.gd")
@@ -108,6 +109,9 @@ var sprite_frames_anchors: Dictionary = {}
 var sprite_frames_frame_sizes: Dictionary = {}
 var sprite_frames_visual_bounds: Dictionary = {}
 var sprite_frames_cache: Dictionary = {}
+var story_mewtwo_armor := false
+var _showing_story_armor := false
+var _armored_front: SpriteFrames
 var current_single_species := ""
 var current_single_side := ""
 var current_single_is_shiny := false
@@ -260,6 +264,7 @@ func reset_battle_pose() -> void:
 	_update_stat_stage_panel_positions()
 
 func clear_pokemon() -> void:
+	_showing_story_armor = false
 	_restore_dratini_poc_platform()
 	if dratini_poc_shadow != null:
 		dratini_poc_shadow.visible = false
@@ -2031,11 +2036,25 @@ func set_double_pokemon_species(species_1: String, species_2: String, side: Stri
 		_upgrade_double_web_sprites.call_deferred(request_generation, species_1, shiny_1,
 			species_2, shiny_2, side)
 
+func _story_armor_frames() -> SpriteFrames:
+	if _armored_front:
+		return _armored_front
+	var texture := load(StoryArmor.FRONT) as Texture2D
+	var frames := _create_idle_sprite_frames(1.0)
+	frames.add_frame(IDLE_ANIMATION, texture)
+	_set_sprite_frames_render_scale(frames, 1.4)
+	_set_sprite_frames_auto_anchor(frames, texture.get_size())
+	_armored_front = frames
+	return frames
+
+
 func set_single_pokemon_species(species: String, side: String, is_shiny: bool = false) -> void:
 	set_battle_type(false)
+	var armored := story_mewtwo_armor and side == "front" and not is_shiny and species.to_lower() == "mewtwo"
 
 	if (
 		single_sprite.visible
+		and _showing_story_armor == armored
 		and current_single_species == species
 		and current_single_side == side
 		and current_single_is_shiny == is_shiny
@@ -2054,7 +2073,8 @@ func set_single_pokemon_species(species: String, side: String, is_shiny: bool = 
 
 	single_sprite.visible = false
 	_reset_sprite_pose(single_sprite)
-	var frames := _load_sprite_frames(species, side, is_shiny)
+	_showing_story_armor = armored
+	var frames := _story_armor_frames() if armored else _load_sprite_frames(species, side, is_shiny)
 	if frames == null:
 		current_single_species = ""
 		current_single_side = ""
@@ -2077,7 +2097,7 @@ func set_single_pokemon_species(species: String, side: String, is_shiny: bool = 
 	_position_stat_stage_panel(single_sprite, single_stat_stage_panel)
 	if substitute_active:
 		_sync_substitute_idle_pose()
-	if web_sprite_upgrades_allowed and not _has_dratini_poc_sprite():
+	if web_sprite_upgrades_allowed and not armored and not _has_dratini_poc_sprite():
 		_upgrade_single_web_sprite.call_deferred(request_generation, species, side, is_shiny)
 
 
@@ -2136,7 +2156,7 @@ func _apply_web_sprite_result_metadata(
 
 
 func _upgrade_single_web_sprite(generation: int, species: String, side: String, is_shiny: bool) -> void:
-	if _has_dratini_poc_sprite():
+	if _showing_story_armor or _has_dratini_poc_sprite():
 		return
 	var frames := await request_web_sprite_frames(species, side, is_shiny)
 	if (

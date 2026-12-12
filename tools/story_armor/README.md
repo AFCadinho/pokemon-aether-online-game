@@ -1,25 +1,50 @@
-# Mewtwo story armor preview
+# Mewtwo story armor
 
-The armor is an original 3D interpretation of the supplied front sprite. The
-back and side details are inferred. The GLB contains only rigid armor plates
-in the base actor's rest pose. Each mesh is named after its attachment bone.
-The local viewer mounts the hash-checked v16 base pack read-only and attaches
-the plates outside the actor. It does not register a form or change battles,
-trainer Pokémon, saves, the launcher, or the model catalog.
+The 13 rigid plates are a 3D interpretation of the supplied front sprite.
+Side and rear details are inferred. The plates follow the base Mewtwo rig
+and the visor has a local pulse. The 2D view uses the static front sprite.
 
-From the game workspace, use the assigned slot and an absolute path to the
-local v16 Mewtwo base PCK.
+## Story encounter
+
+To opt a scripted NPC into this effect, give its backend trainer definition
+a regular, non-shiny Mewtwo and the following options.
+
+```json
+{
+  "battleOptions": {
+    "teamPreview": false,
+    "storyMewtwoArmor": true
+  }
+}
+```
+
+The server returns the visual flag on initial entry and resume. It omits it
+for rematches and keeps it out of the simulator. The setting applies to
+every regular Mewtwo on the opponent's side of this single battle. Use a
+dedicated story NPC with one Mewtwo. Player Pokémon, stats, saves, moves
+and the model catalog stay unchanged. No existing encounter opts in.
+
+## Local review
+
+From the workspace, use an assigned slot and an absolute path to the v16
+Mewtwo base pack. The viewer checks the pack hash and mounts it read-only.
 
 ```sh
 ops/worktrees/slot-env "$SLOT" -- godot --path ".worktrees/$SLOT/frontend" \
   --script res://tools/story_armor/preview.gd -- "$MEWTWO_PCK"
 ```
 
-Drag horizontally to orbit, scroll to zoom, and press Space to toggle armor.
-Keys 1–5 select idle, physical attack, second physical attack, special attack,
-and damage. Escape exits.
+Drag to orbit, scroll to zoom, press Space to toggle armor and Escape to
+exit. Keys 1–8 select idle, two physical attacks, special attack, damage,
+sleep, faint start and faint loop. Add `--headless` before `--script` to
+compare each attachment with its animated joint in 72 poses. Inspect plate
+clearance visually.
 
-Add `--headless` before `--script` for the attachment check. It samples nine
-poses per action and compares each mount with its animated joint. This checks
-transform alignment, not clearance between plates. Review intersections
-visually before using this prototype in a story encounter.
+The battle fixture uses a local trainer response with Mewtwo on both sides.
+Omit both arguments after `--` for the 2D checks alone. The screenshot
+directory is optional and must already exist.
+
+```sh
+ops/worktrees/slot-env "$SLOT" -- godot --path ".worktrees/$SLOT/frontend" \
+  --script res://tests/story_mewtwo_armor_check.gd -- "$MEWTWO_PCK" "$SCREENSHOT_DIR"
+```

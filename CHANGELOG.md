@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show Mewtwo’s animated 3D armor or its 2D front sprite in designated story battles.
+
 - Watch 3D battles from the sidelines and cycle through both trainer viewpoints with Switch View.
 
 - Open both Celadon teams from the stadium attendant and stay in the same spectator view when the battle starts.
