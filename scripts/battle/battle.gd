@@ -8056,7 +8056,8 @@ func setup_pvp_battle_from_response(
 		# not the pre-event rewind used for an animated battle intro. Render the
 		# current snapshot directly even when the live bootstrap intentionally
 		# omits history, so initial summons and earlier events are never replayed.
-		if not _apply_spectator_late_join_snapshot(api_response):
+		var spectator_snapshot := spectator_latest_raw_response if is_team_preview_response else api_response
+		if not _apply_spectator_late_join_snapshot(spectator_snapshot):
 			return
 		_show_battle_controls_after_initial_events()
 		_set_battle_actions_ready(false)

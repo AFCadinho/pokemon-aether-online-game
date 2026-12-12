@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Watch live Hard vs. Hard exhibitions from the centre screen in the Celadon Battle Stadium.
+
 - Take the new left staircase in the Celadon Game Corner to the Battle Stadium.
 
 - Refresh the Celadon Battle Stadium interior with the latest Tiled artwork.

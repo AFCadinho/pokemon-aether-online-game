@@ -7523,5 +7523,7 @@
   "ui.skills.thieving.target.police_warning": "Prisão garantida",
   "story.kanto.fuchsia_gold_teeth.title": "Os Gold Teeth do guarda",
   "story.kanto.fuchsia_gold_teeth.summary": "Devolva os Gold Teeth ao guarda na casa alta de Fuchsia City. Recompensa: HM Strength.",
-  "story.kanto.fuchsia_gold_teeth.return": "Encontre os Gold Teeth do lado de fora da Casa Secreta, na Área 4 da Zona Safari, e leve-os ao guarda na casa alta de Fuchsia City."
+  "story.kanto.fuchsia_gold_teeth.return": "Encontre os Gold Teeth do lado de fora da Casa Secreta, na Área 4 da Zona Safari, e leve-os ao guarda na casa alta de Fuchsia City.",
+  "world.celadon.exhibition.screen": "Tela de Exibição",
+  "world.celadon.exhibition.unavailable": "Não há uma partida de exibição ao vivo no momento."
 }

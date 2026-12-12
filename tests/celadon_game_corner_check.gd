@@ -52,6 +52,9 @@ func _run() -> void:
 	_check(corner.has_node("Exits/ToRocketHideout"), "Rocket Hideout remains connected")
 	_check(LOADER.module_for_scene(SCENE_PATH) == LOADER.EXTENDED_MODULE_NAME, "Browser can load Game Corner")
 	_check(LOADER.module_for_scene(STADIUM_PATH) == LOADER.EXTENDED_MODULE_NAME, "Browser can load Battle Stadium")
+	var screen := stadium.get_node_or_null("Entities/ExhibitionScreen") as WorldInteractable
+	_check(screen != null and screen.interactable_id == "celadon_exhibition_screen" and not screen.blocks_movement,
+		"Stadium screen offers a read-only exhibition interaction")
 	var errors: Array[String] = VALIDATOR.new().validate(corner.get_node("Visual"), "res://generated/tiled_visuals/celadon_game_corner/celadon_game_corner.visual.tileset.tres")
 	_check(errors.is_empty(), "Imported atlas layout: " + str(errors))
 	errors = VALIDATOR.new().validate(stadium.get_node("Visual"), STADIUM_TILESET)
