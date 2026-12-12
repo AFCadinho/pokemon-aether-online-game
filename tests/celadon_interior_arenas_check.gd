@@ -1,10 +1,11 @@
 extends SceneTree
-## Actual map/NPC selection plus full camera orbit clearance of both indoor halls.
+## Actual map/NPC selection plus full camera orbit clearance of the indoor halls.
 const Arenas = preload("res://scripts/battle/arenas/arena_catalog.gd")
 const Profiles = preload("res://scripts/battle/battle_environment_catalog.gd")
 const Resolver = preload("res://scripts/battle/battle_environment_resolver.gd")
 const Renderer = preload("res://scripts/battle/battle_ui/experimental_battle_3d.gd")
 const MAPS := {
+	"celadon_battle_stadium": ["celadon_city/celadon_battle_stadium"],
 	"celadon_game_corner": ["celadon_city/game_corner"],
 	"celadon_gym": ["celadon_city/celadon_gym"],
 }
@@ -29,7 +30,12 @@ func _run() -> void:
 				assert(Arenas.resolve("auto", Resolver.resolve(context), kind) == id)
 				context.explicit_environment_id = "water"
 				assert(Resolver.resolve(context) == &"water", "Explicit override remains authoritative")
-			assert(Resolver.resolve({"map_id": map_id, "battle_kind": "pvp"}) == &"pvp_stadium")
+			var expected := &"celadon_battle_stadium" if id == "celadon_battle_stadium" else &"pvp_stadium"
+			for override in ["", "pvp_stadium"]:
+				var environment := Resolver.resolve({"map_id": map_id, "battle_kind": "pvp", "explicit_environment_id": override})
+				assert(environment == expected)
+				if id == "celadon_battle_stadium":
+					assert(Arenas.resolve("auto", environment, "pvp") == id)
 			for npc in map.find_children("*", "Node", true, false):
 				if npc.has_method("build_battle_trainer_metadata"):
 					if npc.has_method("_apply_npc_profile"):
@@ -44,7 +50,17 @@ func _run() -> void:
 		assert(arena.get_meta("source_map") == Arenas.definition(id).map_id)
 		assert(is_zero_approx(float(arena.get_meta("surface_height"))))
 		assert(arena.has_node("EnclosedHall") and not arena.has_node("OutdoorLighting"))
-		assert(arena.has_node("ErikaScreen/RainbowBadge") if id == "celadon_gym" else arena.has_node("SlotMachines"))
+		if id == "celadon_battle_stadium":
+			var audience := arena.get_node("EnclosedHall/StadiumAudience")
+			assert(audience.has_node("BackgroundCrowd") and audience.get_child_count() == 97)
+			var supporter = audience.get_node("Supporter0")
+			supporter.on_screen = true
+			supporter._process(0.5)
+			assert(supporter.animation_player.current_animation == "Wave")
+			supporter._process(4.0)
+			assert(supporter.animation_player.current_animation == "Idle_Neutral")
+		else:
+			assert(arena.has_node("ErikaScreen/RainbowBadge") if id == "celadon_gym" else arena.has_node("SlotMachines"))
 		var meshes: Array[MeshInstance3D] = []
 		_collect(arena, meshes)
 		assert(meshes.size() < 650, "Keep standalone arena passes modest")

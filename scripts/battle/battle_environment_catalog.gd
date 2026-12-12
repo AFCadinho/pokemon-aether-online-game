@@ -8,6 +8,7 @@ const CAVE_ENVIRONMENT_ID := &"cave"
 const PVP_STADIUM_ENVIRONMENT_ID := &"pvp_stadium"
 
 const PROFILES: Dictionary = {
+	&"celadon_battle_stadium": preload("res://resources/battle/environments/celadon_battle_stadium.tres"),
 	&"celadon_game_corner": preload("res://resources/battle/environments/celadon_game_corner.tres"),
 	&"vermilion_city_gym": preload("res://resources/battle/environments/vermilion_city_gym.tres"),
 	&"fuchsia_gym": preload("res://resources/battle/environments/fuchsia_gym.tres"),

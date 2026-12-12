@@ -20,6 +20,7 @@ func _run() -> void:
 	var player := Pokemon.new("Dragonite", 100)
 	var enemy := Pokemon.new("Roaring Moon", 100)
 	for example in [
+		[battle.BattleType.TRAINER, &"celadon_battle_stadium", "trainer", "celadon_battle_stadium"],
 		[battle.BattleType.TRAINER, &"celadon_game_corner", "trainer", "celadon_game_corner"],
 		[battle.BattleType.TRAINER, &"celadon_gym", "trainer", "celadon_gym"],
 		[battle.BattleType.WILD, &"celadon_game_corner", "wild", "celadon_game_corner"],
@@ -52,6 +53,9 @@ func _run() -> void:
 	battle._prepare_battle_setup(battle.BattleType.TRAINER, player, enemy, &"pvp_stadium")
 	assert(presenter.battle_kind == "pvp")
 	assert(presenter._requested_arena() == "stadium")
+	battle._prepare_battle_setup(battle.BattleType.TRAINER, player, enemy, &"celadon_battle_stadium")
+	assert(presenter.battle_kind == "pvp")
+	assert(presenter._requested_arena() == "celadon_battle_stadium")
 	assert(Arenas.resolve("auto", &"route_1", "wild") == "forest")
 	var model_catalog := OS.get_environment("POKEAETHER_ARENA_KIND_CATALOG")
 	if model_catalog != "":
