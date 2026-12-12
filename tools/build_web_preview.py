@@ -28,6 +28,7 @@ WEB_AUDIO_SOURCE_DIRS = (
     ROOT / "assets/music",
     ROOT / "assets/audio",
     ROOT / "assets/battles/animations",
+    ROOT / "assets/battles/moves_3d/audio_extensions",  # Shared with procedural 2D moves.
 )
 WEB_AUDIO_SUFFIXES = {".ogg", ".wav", ".mp3"}
 WEB_SHELL_ASSETS = (

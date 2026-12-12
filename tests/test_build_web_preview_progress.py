@@ -10,6 +10,8 @@ import unittest
 from tools.build_web_preview import (
     MAX_EXCEPTION_BYTES,
     MAX_INITIAL_BYTES,
+    ROOT,
+    copy_browser_audio,
     copy_web_shell_assets,
     initial_size_limit,
     parse_export_progress,
@@ -141,6 +143,19 @@ class BuildWebPreviewProgressTests(unittest.TestCase):
             self.assertEqual(json.loads(target.read_text()), [
                 'res://assets/audio/sfx/pokemon_cries/PIKACHU.ogg',
                 'res://assets/battles/animations/hit.wav'])
+
+    def test_browser_audio_covers_procedural_2d_moves(self):
+        recipes = json.loads((ROOT / 'data/battle_move_extensions_3d.json').read_text())['moves']
+        expected = {cue['path'] for recipe in recipes.values() for cue in recipe['audio']}
+        self.assertTrue(expected)
+        expected.add('res://assets/battles/animations/bubble/PRSFX- Bubble.wav')  # Bubble Beam
+        # Exercise real file discovery without duplicating the entire music library.
+        with tempfile.TemporaryDirectory() as directory, patch('tools.build_web_preview.shutil.copy2'):
+            output = Path(directory)
+            catalog = output / 'catalog.json'
+            write_browser_audio_catalog(copy_browser_audio(output), catalog)
+            missing = expected.difference(json.loads(catalog.read_text()))
+            self.assertEqual(len(missing), 0, f'Missing move sounds include {sorted(missing)[:3]}')
 
     def test_pack_guard_rejects_imported_and_raw_audio(self):
         with tempfile.TemporaryDirectory() as directory:

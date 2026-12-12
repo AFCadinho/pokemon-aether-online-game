@@ -6,6 +6,8 @@
 
 - Add 2D effects for all 708 remaining moves, including Surf, Fire Blast, Hydro Pump and Bubble Beam.
 
+- Restore missing sound effects for 707 new 2D move animations in browser battles.
+
 - Meet stadium spectators, a steward, and their Pokémon around the Celadon Battle Stadium stands.
 
 - Type a custom Casino Token stake at the Celadon Stadium attendant, from 2 tokens up to your balance.
