@@ -4,7 +4,7 @@ Open `scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn` through
 `silph_co_11f.tscn` or `silph_co_elevator.tscn`. The Tiled imports live under
 `generated/tiled_visuals/`. Each playable scene owns its editable
 `Tiles/Collision`, `Spawns` and `Exits`. Coordinates below are zero-based
-32 px tiles, measured from the top left. The static layers start empty.
+32 px tiles, measured from the top left. The provisional static layers can be repainted directly in Godot.
 
 ## Doors and stairs
 
@@ -26,7 +26,7 @@ the painted stairs.
 | 4F | 26,9 | 29,8 → 32,8 | 33,7 → 32,7 |
 | 5F | 24,9 | 33,8 → 31,8 | 29,7 → 31,7 |
 | 6F | 25,9 | 16,8 → 19,8 | 34,7 → 33,7 |
-| 7F | 30,9 | 36,8 → 35,8 | 26,7 → 28,7 |
+| 7F | 30,9 | 36,8 → 35,8 | 26,7 → 25,7 |
 | 8F | 29,9 | 20,8 → 23,8 | 36,7 → 35,7 |
 | 9F | 30,9 | 24,8 → 22,8 | 19,7 → 21,7 |
 | 10F | 19,8 | 7,7 → 10,7 | 11,6 → 10,6 |

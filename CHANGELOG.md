@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Block walls, scenery and map edges in Saffron City and Silph Co. while keeping stairs and warp panels accessible.
+
 - Give spectators four seconds after each turn's animations to follow the action in Celadon.
 
 - Explore all eleven floors of Silph Co. in Saffron City using the stairs, elevator and warp panels.

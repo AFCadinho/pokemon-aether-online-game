@@ -5771,7 +5771,9 @@
 			"locationGroupId": "kanto_saffron_city",
 			"locationGroupLabel": "Saffron City",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://b6o4fbr2olrkm"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 			"spawnPoints": {
 				"city_center": {
@@ -6463,7 +6465,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From6F",
 					"tile": {
-						"x": 28,
+						"x": 25,
 						"y": 7
 					}
 				},
@@ -12666,7 +12668,9 @@
 		"kanto_route_5_saffron_gate__to_saffron_city": {
 			"destination": {
 				"mapId": "kanto_saffron_city",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://b6o4fbr2olrkm"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
 					"x": 1520.0,
@@ -12742,7 +12746,9 @@
 		"kanto_route_6_saffron_gate__to_saffron_city": {
 			"destination": {
 				"mapId": "kanto_saffron_city",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://b6o4fbr2olrkm"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
 					"x": 1584.0,
@@ -12818,7 +12824,9 @@
 		"kanto_route_7_saffron_gate__to_saffron_city": {
 			"destination": {
 				"mapId": "kanto_saffron_city",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://b6o4fbr2olrkm"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
 					"x": 176.0,
@@ -12896,7 +12904,9 @@
 		"kanto_route_8_saffron_gate__to_saffron_city": {
 			"destination": {
 				"mapId": "kanto_saffron_city",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://b6o4fbr2olrkm"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
 					"x": 2848.0,
@@ -13514,7 +13524,9 @@
 		"kanto_silph_co_1f__to_saffron_city": {
 			"destination": {
 				"mapId": "kanto_saffron_city",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://b6o4fbr2olrkm"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
 					"x": 1520.0,
@@ -13979,7 +13991,7 @@
 				"mapSceneAliases": [],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
 				"position": {
-					"x": 912.0,
+					"x": 816.0,
 					"y": 240.0
 				},
 				"spawnMarker": "From6F"
