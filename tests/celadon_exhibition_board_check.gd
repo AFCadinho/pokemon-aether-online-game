@@ -69,6 +69,23 @@ func _run() -> void:
 	_check(board.watch_button.disabled, "Finished round should disable watching.")
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.winner", {"side": blue}),
 		"Finished round should display Blue as the winner. Got " + board.status_label.text)
+	lineup["roundId"] = "next"
+	lineup["status"] = "preview"
+	lineup.erase("myStake")
+	var receipt := {"roundId": "fixture", "settlement": {"outcome": "won", "payout": 11, "net": 5, "credited": 9}}
+	board._apply_board({"round": lineup, "lastSettlement": receipt, "wallet": {"casino_tokens": 13}})
+	var expected := str(localization.text("world.celadon.exhibition.stake_result_won", {"amount": 11, "net": "+5"}))
+	expected += "\n" + str(localization.text("world.celadon.exhibition.stake_credit_pending", {"amount": 2}))
+	_check(board.settlement_label.visible and board.settlement_label.text == expected and board.token_balance == 13,
+		"The latest payout should survive the next preview and show any pending credit.")
+	for result in [{"outcome": "lost", "payout": 0, "net": -6}, {"outcome": "refunded", "payout": 6, "net": 0}]:
+		result["credited"] = result.payout
+		receipt["settlement"] = result
+		board._apply_board({"round": lineup, "lastSettlement": receipt})
+		expected = str(localization.text("world.celadon.exhibition.stake_result_" + result.outcome,
+			{"amount": result.payout, "net": str(result.net)}))
+		_check(board.settlement_label.visible and board.settlement_label.text == expected,
+			"The settlement should display " + result.outcome + " with the net amount.")
 	board.request.free()
 	board.free()
 	print("CELADON_EXHIBITION_BOARD ", "FAIL" if failed else "PASS")

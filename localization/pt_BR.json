@@ -7550,5 +7550,9 @@
   "world.celadon.exhibition.stake_insufficient": "Você não tem Fichas do Cassino suficientes.",
   "world.celadon.exhibition.stake_stadium_required": "Vá ao estádio para apostar.",
   "world.celadon.exhibition.stake_unavailable": "As apostas no estádio estão indisponíveis.",
-  "world.celadon.exhibition.stake_failed": "Não foi possível fazer a aposta."
+  "world.celadon.exhibition.stake_failed": "Não foi possível fazer a aposta.",
+  "world.celadon.exhibition.stake_result_won": "Última aposta: pagamento de {amount} fichas · saldo líquido {net}.",
+  "world.celadon.exhibition.stake_result_lost": "Última aposta: perdeu · saldo líquido {net} fichas.",
+  "world.celadon.exhibition.stake_result_refunded": "Última aposta: {amount} fichas devolvidas · saldo líquido {net}.",
+  "world.celadon.exhibition.stake_credit_pending": "{amount} fichas serão creditadas quando houver espaço na carteira."
 }

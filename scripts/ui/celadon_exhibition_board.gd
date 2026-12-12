@@ -11,6 +11,7 @@ var stake_panel := VBoxContainer.new()
 var pool_label := Label.new()
 var stake_balance_label := Label.new()
 var stake_notice := Label.new()
+var settlement_label := Label.new()
 var stake_side := OptionButton.new()
 var stake_amount := OptionButton.new()
 var stake_button := Button.new()
@@ -70,6 +71,9 @@ func _build_board() -> void:
 	content.add_child(title)
 	status_label.text = _t("loading")
 	content.add_child(status_label)
+	settlement_label.hide()
+	settlement_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(settlement_label)
 
 	var lineup := HBoxContainer.new()
 	lineup.add_theme_constant_override("separation", 18)
@@ -178,6 +182,7 @@ func _apply_board(response: Dictionary) -> void:
 		if stake_amount.item_count > 0:
 			stake_amount.select(0)
 	_apply_stake_board(response)
+	_show_settlement(response.get("lastSettlement"))
 	match str(round_data.get("status", "")):
 		"preview":
 			_process(0.0)
@@ -198,6 +203,8 @@ func _apply_board(response: Dictionary) -> void:
 func _apply_stake_board(response: Dictionary) -> void:
 	stake_panel.visible = bool(response.get("stakesEnabled", false)) and not lineup_id.is_empty()
 	if not stake_panel.visible:
+		if response.has("wallet"):
+			_show_stake_wallet(response)
 		return
 	var available: Array = response.get("stakeOptions", [])
 	if available != stake_options:
@@ -229,8 +236,31 @@ func _show_pool(pool: Dictionary) -> void:
 
 func _show_stake_receipt() -> void:
 	pending_stake.clear()
+	if own_stake.has("settlement"):
+		stake_notice.text = ""
+		return
 	var side := _t("red" if own_stake.get("side") == "p1" else "blue")
 	stake_notice.text = _t("stake_receipt", {"amount": int(own_stake.get("amount", 0)), "side": side})
+
+
+func _show_settlement(receipt: Variant) -> void:
+	settlement_label.hide()
+	if not (receipt is Dictionary):
+		return
+	var settlement: Variant = receipt.get("settlement")
+	if not (settlement is Dictionary):
+		return
+	var outcome := str(settlement.get("outcome", ""))
+	if outcome not in ["won", "lost", "refunded"]:
+		return
+	var payout := int(settlement.get("payout", 0))
+	var net := int(settlement.get("net", 0))
+	var net_text := "+%d" % net if net > 0 else str(net)
+	settlement_label.text = _t("stake_result_" + outcome, {"amount": payout, "net": net_text})
+	var pending := payout - int(settlement.get("credited", 0))
+	if pending > 0:
+		settlement_label.text += "\n" + _t("stake_credit_pending", {"amount": pending})
+	settlement_label.show()
 
 
 func _update_stake_controls() -> void:

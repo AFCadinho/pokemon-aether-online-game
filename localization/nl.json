@@ -7550,5 +7550,9 @@
   "world.celadon.exhibition.stake_insufficient": "Je hebt niet genoeg Casino Tokens.",
   "world.celadon.exhibition.stake_stadium_required": "Ga naar het stadion om in te zetten.",
   "world.celadon.exhibition.stake_unavailable": "Inzetten in het stadion is niet beschikbaar.",
-  "world.celadon.exhibition.stake_failed": "De inzet kon niet worden geplaatst."
+  "world.celadon.exhibition.stake_failed": "De inzet kon niet worden geplaatst.",
+  "world.celadon.exhibition.stake_result_won": "Laatste inzet: uitbetaling {amount} tokens · netto {net}.",
+  "world.celadon.exhibition.stake_result_lost": "Laatste inzet: verloren · netto {net} tokens.",
+  "world.celadon.exhibition.stake_result_refunded": "Laatste inzet: {amount} tokens terug · netto {net}.",
+  "world.celadon.exhibition.stake_credit_pending": "Je krijgt nog {amount} tokens zodra er ruimte is in je wallet."
 }

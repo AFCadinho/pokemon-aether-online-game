@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Settle Celadon exhibition stakes and show the payout and net result on the stadium board.
+
 - Show Casino Token stakes and pool totals on the Celadon exhibition board when stakes are enabled.
 
 - Check the lineup, countdown and result for automatic Hard vs. Hard rounds at the Celadon Battle Stadium screen.
