@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Let Celadon spectators see the final faint before the winner appears, even when playback falls behind.
+
 - Give 3D spectators a wider, higher view of the field and gentler zoom during attacks and switches.
 
 - Add an exclusive overworld sprite for Armored Mewtwo in story scenes.
