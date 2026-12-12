@@ -84,7 +84,7 @@ func _run() -> void:
 			story_checkpoint_ids.append(str(story_checkpoint_select.get_item_metadata(index)))
 	_check("saffron_gate_closed" in story_checkpoint_ids, "trainer progress exposes the Saffron lockdown story checkpoint")
 	_check("oak_rock_tunnel_advice" in story_checkpoint_ids, "trainer progress exposes Oak's Rock Tunnel advice checkpoint")
-	_check(side_quest_select != null and side_quest_select.item_count == 10, "trainer progress exposes all side-quest controls")
+	_check(side_quest_select != null and side_quest_select.item_count == 13, "trainer progress exposes all side-quest controls")
 	var side_quest_ids: Array[String] = []
 	if side_quest_select != null:
 		for index in side_quest_select.item_count:
@@ -109,14 +109,14 @@ func _run() -> void:
 		"resetting Rock Smash refreshes removed training-rock nodes in the open map"
 	)
 	if story_chapter_select != null and story_checkpoint_select != null:
-		_check(story_chapter_select.item_count == 13, "story checkpoints use bounded chapters through the Rocket Hideout objective")
+		_check(story_chapter_select.item_count == 17, "story checkpoints cover all chapters through the reopening of Saffron")
 		var largest_chapter_size := 0
 		for chapter_index in story_chapter_select.item_count:
 			story_chapter_select.select(chapter_index)
 			popup.call("_on_story_chapter_selected", chapter_index)
 			largest_chapter_size = maxi(largest_chapter_size, story_checkpoint_select.item_count)
 		_check(largest_chapter_size <= 8, "no story chapter opens an unbounded checkpoint list")
-		for chapter_id in ["celadon", "game_corner", "pokemon_tower"]:
+		for chapter_id in ["celadon", "game_corner", "pokemon_tower", "pokemon_tower_return"]:
 			for chapter_index in story_chapter_select.item_count:
 				if str(story_chapter_select.get_item_metadata(chapter_index)) != chapter_id:
 					continue
@@ -128,7 +128,8 @@ func _run() -> void:
 				var expected_by_chapter := {
 					"celadon": ["rocket_route7", "rocket_celadon_battle", "rocket_celadon_escape", "celadon_mira_inquiry", "challenge_erika", "celadon_erika_inquiry"],
 					"game_corner": ["game_corner_guard", "game_corner_guard_escape", "rocket_hideout_boss", "rocket_hideout_plan", "rocket_hideout_scope", "rocket_hideout_return"],
-					"pokemon_tower": ["fuji_helper", "pokemon_tower_entry", "pokemon_tower_gary", "tower_marowak", "tower_marowak_farewell", "tower_rescue_fuji", "tower_fuji_thanks", "fuji_house_reward"],
+					"pokemon_tower": ["fuji_helper", "pokemon_tower_entry", "pokemon_tower_gary"],
+					"pokemon_tower_return": ["tower_marowak", "tower_marowak_farewell", "tower_rescue_fuji", "tower_fuji_thanks", "fuji_house_reward"],
 				}
 				var expected: Array = expected_by_chapter[chapter_id]
 				_check(actual == expected, "%s exposes every story phase in order" % chapter_id)

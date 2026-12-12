@@ -15,7 +15,10 @@ func _init() -> void:
 		"Battle cleanup supports keeping the overworld locked for blackout respawns"
 	)
 	_expect(
-		world_source.contains("_begin_blackout_respawn_transition()\n\tend_wild_battle(should_respawn_after_loss)"),
+		world_source.contains(
+			"if should_respawn_after_loss:\n\t\t_begin_blackout_respawn_transition()\n"
+				+ "\tbattle_results_pending = true\n\tend_wild_battle(should_respawn_after_loss)"
+		),
 		"Blackout locking starts before battle cleanup can resume autosaves"
 	)
 	_expect(
