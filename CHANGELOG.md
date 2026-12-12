@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Enlarge the Celadon Stadium attendant’s betting panel and give each exhibition trainer a color-coded team preview with Pokémon portraits.
+
 - Show the next Celadon battle and the countdown until betting reopens after a battle.
 
 - Block movement through the three Celadon Battle Stadium NPCs and load their names and sprites from the scene.
