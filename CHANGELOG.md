@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- See the next scheduled Celadon exhibition and when its ten-minute team preview opens.
+- See the next Celadon exhibition in game time and when its ten-minute team preview opens.
 
 - Settle Celadon exhibition stakes and show the payout and net result on the stadium board.
 
