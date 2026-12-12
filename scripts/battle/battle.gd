@@ -1224,6 +1224,8 @@ func _setup_side_condition_presentation() -> void:
 	)
 
 func _on_settings_changed() -> void:
+	if _is_spectator_battle():
+		_update_spectator_perspective_label()
 	_update_battle_status_panels()
 	_update_active_sprites("settings_sprite_refresh")
 	if team_preview_lead_selection_active:
@@ -7977,7 +7979,6 @@ func setup_pvp_battle_from_response(
 	pvp_viewer_role = "spectator" if str(api_response.get("viewerRole", "participant")).to_lower() == "spectator" else "participant"
 	pvp_room_code = str(api_response.get("roomCode", "")).strip_edges()
 	pvp_match_id = str(api_response.get("matchId", "")).strip_edges()
-	_remember_spectator_raw_response(api_response)
 	var local_player_id := str(api_response.get("playerId", "p1"))
 	if _is_spectator_battle():
 		local_player_id = "p1"
@@ -7998,6 +7999,7 @@ func setup_pvp_battle_from_response(
 					first_private_pokemon as Dictionary
 				)
 	_prepare_battle_setup(BattleType.TRAINER, player_pokemon, null, environment_id)
+	_remember_spectator_raw_response(api_response)
 	pvp_battle_purpose = battle_purpose
 	spectator_source_battle_kind = str(api_response.get("sourceBattleKind", "")).strip_edges().to_lower()
 	if _is_spectator_battle() and spectator_source_battle_kind in ["wild", "trainer"] and is_instance_valid(animation_router.model_presenter):
@@ -8207,6 +8209,16 @@ func _on_spectator_switch_sides_pressed() -> void:
 		current_action_panel.set_message(_t("battle.spectator.waiting_snapshot"))
 		return
 
+	# Broadcast and the first trainer share the same canonical team ordering.
+	if _uses_3d_spectator_camera():
+		var stage: Node = animation_router.model_presenter
+		stage.reset_user_camera()
+		if stage.spectator_broadcast:
+			stage.spectator_broadcast = false
+			_update_spectator_perspective_label()
+			return
+	if is_instance_valid(animation_router.model_presenter):
+		animation_router.model_presenter.spectator_broadcast = spectator_sides_swapped
 	spectator_sides_swapped = not spectator_sides_swapped
 	action_flow.set_local_player_id("p2" if spectator_sides_swapped else "p1")
 	var mapped_snapshot: Dictionary = action_flow.map_response_for_local_player(
@@ -8254,8 +8266,15 @@ func _remember_spectator_raw_response(response: Dictionary) -> void:
 		spectator_latest_raw_response = remembered
 
 
+func _uses_3d_spectator_camera() -> bool:
+	return SettingsManager.battle_presentation_mode == "3d" and is_instance_valid(animation_router.model_presenter)
+
+
 func _update_spectator_perspective_label() -> void:
 	if not _is_spectator_battle():
+		return
+	if _uses_3d_spectator_camera() and animation_router.model_presenter.spectator_broadcast:
+		spectator_perspective_label.text = _t("battle.spectator.broadcast")
 		return
 	spectator_perspective_label.text = _t("battle.spectator.perspective", {
 		"player": _get_player_display_name("p1"),
@@ -8475,6 +8494,8 @@ func _prepare_battle_setup(
 	training_ai_battle = false
 	pvp_local_canonical_roster.clear()
 	spectator_sides_swapped = false
+	if is_instance_valid(animation_router.model_presenter):
+		animation_router.model_presenter.spectator_broadcast = _is_spectator_battle() and not replay_mode
 	spectator_exit_in_progress = false
 	spectator_latest_raw_response.clear()
 	spectator_source_battle_kind = ""

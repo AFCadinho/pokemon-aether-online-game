@@ -4301,6 +4301,7 @@
   "battle.party.complete": "Gevecht voltooid",
   "battle.spectator.mode": "TOESCHOUWERSMODUS",
   "battle.spectator.perspective_preview": "Bekijken vanuit het perspectief van Admin",
+  "battle.spectator.broadcast": "Zijaanzicht",
   "battle.spectator.perspective": "Bekijken vanuit het perspectief van {player}",
   "battle.spectator.switch_view": "Perspectief wisselen",
   "battle.spectator.leave": "Gevecht verlaten",

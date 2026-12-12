@@ -4267,6 +4267,7 @@
   "battle.party.complete": "Batalha concluída",
   "battle.spectator.mode": "MODO ESPECTADOR",
   "battle.spectator.perspective_preview": "Visão pela perspectiva de Admin",
+  "battle.spectator.broadcast": "Visão de transmissão",
   "battle.spectator.perspective": "Visão pela perspectiva de {player}",
   "battle.spectator.switch_view": "Trocar Visão",
   "battle.spectator.leave": "Sair da Batalha",

@@ -4267,6 +4267,7 @@
   "battle.party.complete": "战斗完成",
   "battle.spectator.mode": "观众模式",
   "battle.spectator.perspective_preview": "从管理员角度查看",
+  "battle.spectator.broadcast": "转播视角",
   "battle.spectator.perspective": "从 {player} 的角度看",
   "battle.spectator.switch_view": "切换视图",
   "battle.spectator.leave": "离开战斗",
