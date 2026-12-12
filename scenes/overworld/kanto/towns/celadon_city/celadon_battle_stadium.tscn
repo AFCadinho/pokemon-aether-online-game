@@ -14,6 +14,12 @@
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_f_frames.tres" id="red_frames"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_m_frames.tres" id="blue_frames"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/mart_m_frames.tres" id="attendant_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/worker_frames.tres" id="steward_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="analyst_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/veteran_m_frames.tres" id="veteran_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/youngster_frames.tres" id="fan_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/school_kid_f_frames.tres" id="schoolkid_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="overworld_pokemon"]
 
 [sub_resource type="RectangleShape2D" id="stairs_shape"]
 size = Vector2(32, 32)
@@ -445,6 +451,76 @@ team_side = "p2"
 visible = false
 position = Vector2(0, 40)
 script = ExtResource("celadon_indicator")
+
+[node name="StewardHugo" parent="Entities/NPCs" instance=ExtResource("npc")]
+position = Vector2(272, 240)
+npc_id = "kanto_celadon_battle_stadium_steward_hugo"
+npc_definition_id = "trainer_class_worker"
+display_name = "Steward Hugo"
+facing_direction = Vector2(1, 0)
+npc_sprite_frames = ExtResource("steward_frames")
+
+[node name="AnalystRina" parent="Entities/NPCs" instance=ExtResource("npc")]
+position = Vector2(656, 240)
+npc_id = "kanto_celadon_battle_stadium_analyst_rina"
+npc_definition_id = "trainer_class_scientist_f"
+display_name = "Analyst Rina"
+npc_sprite_frames = ExtResource("analyst_frames")
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 4.2
+movement_speed_pixels = 32.0
+movement_wait_jitter_seconds = 1.4
+
+[node name="VeteranIvo" parent="Entities/NPCs" instance=ExtResource("npc")]
+position = Vector2(752, 336)
+npc_id = "kanto_celadon_battle_stadium_veteran_ivo"
+npc_definition_id = "trainer_class_veteran"
+display_name = "Veteran Ivo"
+npc_sprite_frames = ExtResource("veteran_frames")
+
+[node name="FanMilo" parent="Entities/NPCs" instance=ExtResource("npc")]
+position = Vector2(336, 336)
+npc_id = "kanto_celadon_battle_stadium_fan_milo"
+npc_definition_id = "trainer_class_youngster"
+display_name = "Fan Milo"
+facing_direction = Vector2(-1, 0)
+npc_sprite_frames = ExtResource("fan_frames")
+
+[node name="SchoolkidEsmee" parent="Entities/NPCs" instance=ExtResource("npc")]
+position = Vector2(592, 752)
+npc_id = "kanto_celadon_battle_stadium_schoolkid_esme"
+npc_definition_id = "trainer_class_school_kid_f"
+display_name = "Schoolkid Esmée"
+facing_direction = Vector2(1, 0)
+npc_sprite_frames = ExtResource("schoolkid_frames")
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Growlithe" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(240, 336)
+overworld_pokemon_id = "kanto_celadon_battle_stadium_growlithe"
+species_id = "growlithe"
+level = 19
+display_name = "Growlithe"
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 2.4
+movement_speed_pixels = 40.0
+movement_wait_jitter_seconds = 1.0
+
+[node name="Machop" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(720, 752)
+overworld_pokemon_id = "kanto_celadon_battle_stadium_machop"
+species_id = "machop"
+level = 21
+display_name = "Machop"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 3.2
+movement_speed_pixels = 34.0
+movement_wait_jitter_seconds = 1.1
 
 [node name="Tiles" type="Node2D" parent="." unique_id=261621847]
 
