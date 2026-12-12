@@ -88,6 +88,17 @@ func _ready() -> void:
 	_check(not battle.player_trainer_sprite.command_callout.visible, "left trainer callout is cleared when its owner changes")
 	_check(not battle.enemy_trainer_sprite.command_callout.visible, "right trainer callout is cleared when its owner changes")
 
+	var original_mode := SettingsManager.battle_presentation_mode
+	SettingsManager.battle_presentation_mode = "3d"
+	var stage: Node = battle.animation_router.model_presenter
+	battle._on_spectator_switch_sides_pressed()
+	_check(stage.spectator_broadcast and battle.action_flow.local_player_id == "p1", "second trainer returns to broadcast")
+	battle._on_spectator_switch_sides_pressed()
+	_check(not stage.spectator_broadcast and battle.action_flow.local_player_id == "p1", "first trainer keeps canonical sides")
+	battle._on_spectator_switch_sides_pressed()
+	_check(not stage.spectator_broadcast and battle.action_flow.local_player_id == "p2", "second trainer swaps sides")
+	SettingsManager.battle_presentation_mode = original_mode
+
 	await _check_celadon_presentation(battle)
 	await _check_celadon_preview(battle)
 

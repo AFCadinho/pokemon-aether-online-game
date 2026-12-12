@@ -47,6 +47,37 @@ func _run() -> void:
 	assert(stage.camera.transform.is_equal_approx(overview))
 	# FOV and projection remain available unchanged to the cinematic controller.
 	assert(stage.camera.fov == 48.0 and stage.camera.h_offset == 0.0 and stage.camera.v_offset == 0.0)
+	stage.spectator_broadcast = true
+	stage.reset_user_camera()
+	stage.double_mode = false
+	stage.current_actions[0] = "idle"
+	for arena in ["celadon_battle_stadium", "route_25_water"]:
+		stage.arena_id = arena
+		for dimensions in [Vector2i(1280, 720), Vector2i(360, 780)]:
+			viewport.size = dimensions
+			for model_size in [1.0, 5.0]:
+				stage.visual_bounds.fixture.idle = {
+					"min": [-model_size / 2, 0, -model_size / 2],
+					"size": [model_size, model_size * 1.25, model_size],
+				}
+				stage._update_camera(0.0)
+				var left: Vector2 = stage.camera.unproject_position(stage._position(0))
+				var right: Vector2 = stage.camera.unproject_position(stage._position(1))
+				assert(left.x < right.x and absf(left.y - right.y) < 0.01)
+				for point in Stage.OverviewCamera.resting_points(stage):
+					var screen: Vector2 = stage.camera.unproject_position(point) / Vector2(dimensions)
+					assert(Stage.OverviewCamera.safe_rect(stage).grow(0.001).has_point(screen))
+	assert(stage.camera.fov == 43.0)
+	SettingsManager.battle_3d_camera_motion = true
+	stage.current_actions[0] = "special_attack"
+	stage._update_camera(0.5)
+	assert(stage.broadcast_zoom > 0.05 and stage.broadcast_zoom <= 0.07)
+	stage.current_actions[0] = "idle"
+	stage._update_camera(1.0)
+	assert(stage.broadcast_zoom < 0.001)
+	stage.spectator_broadcast = false
+	stage._update_camera(0.0)
+	assert(stage.camera.fov == 48.0)
 	# Responsive prompt height constrains the frame even while controls hide.
 	var wrapper := Control.new()
 	add_child(wrapper)

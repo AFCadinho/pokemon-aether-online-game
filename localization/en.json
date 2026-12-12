@@ -4301,6 +4301,7 @@
   "battle.party.complete": "Battle complete",
   "battle.spectator.mode": "SPECTATOR MODE",
   "battle.spectator.perspective_preview": "Viewing from Admin's perspective",
+  "battle.spectator.broadcast": "Broadcast view",
   "battle.spectator.perspective": "Viewing from {player}'s perspective",
   "battle.spectator.switch_view": "Switch View",
   "battle.spectator.leave": "Leave Battle",

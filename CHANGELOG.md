@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Watch 3D battles from the sidelines and cycle through both trainer viewpoints with Switch View.
+
 - Open both Celadon teams from the stadium attendant and stay in the same spectator view when the battle starts.
 
 - Watch Celadon Red and Blue think between turns and see their trainer sprites when they call moves and switches.
