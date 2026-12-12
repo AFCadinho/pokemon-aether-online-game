@@ -8026,9 +8026,14 @@ func setup_pvp_battle_from_response(
 			return
 		if not _is_spectator_battle():
 			_set_pvp_party_hud_display_override()
+		var is_celadon_preview := _is_celadon_exhibition_spectator()
 		_connect_pvp_realtime(local_player_id, str(api_response.get("battleId", "")), api_response)
 		_prepare_team_preview_entry()
 		await _notify_pvp_entry_ready(entry_ready_callback)
+		if is_celadon_preview:
+			# The world entry must finish while the spectator is free to leave the preview.
+			_watch_celadon_team_preview.call_deferred()
+			return
 		if _is_spectator_battle():
 			lead_response = await _run_pvp_spectator_team_preview()
 		else:
@@ -8057,11 +8062,7 @@ func setup_pvp_battle_from_response(
 		# current snapshot directly even when the live bootstrap intentionally
 		# omits history, so initial summons and earlier events are never replayed.
 		var spectator_snapshot := spectator_latest_raw_response if is_team_preview_response else api_response
-		if not _apply_spectator_late_join_snapshot(spectator_snapshot):
-			return
-		_show_battle_controls_after_initial_events()
-		_set_battle_actions_ready(false)
-		_enter_spectator_controls()
+		_show_spectator_battle_from_snapshot(spectator_snapshot)
 		return
 	var player_species := _get_original_active_player_species(_get_active_display_species("p1"))
 	var opponent_species := _get_active_display_species("p2")
@@ -8087,6 +8088,22 @@ func setup_pvp_battle_from_response(
 	_set_battle_actions_ready(not _is_spectator_battle())
 	if _is_spectator_battle():
 		_enter_spectator_controls()
+
+
+func _watch_celadon_team_preview() -> void:
+	if spectator_exit_in_progress or battle_finished:
+		return
+	var live_response := await _run_pvp_spectator_team_preview()
+	if not live_response.is_empty() and not spectator_exit_in_progress and not battle_finished:
+		_show_spectator_battle_from_snapshot(spectator_latest_raw_response)
+
+
+func _show_spectator_battle_from_snapshot(response: Dictionary) -> void:
+	if not _apply_spectator_late_join_snapshot(response):
+		return
+	_show_battle_controls_after_initial_events()
+	_set_battle_actions_ready(false)
+	_enter_spectator_controls()
 
 
 func _apply_spectator_late_join_snapshot(response: Dictionary) -> bool:
@@ -8172,6 +8189,8 @@ func _enter_spectator_controls() -> void:
 
 func _get_spectator_status_message() -> String:
 	if team_preview_lead_selection_active:
+		if _is_celadon_exhibition_spectator():
+			return _t("battle.spectator.celadon_waiting_start")
 		return _t("battle.prompt.waiting_both_players")
 	if _is_celadon_exhibition_spectator():
 		return _t("battle.spectator.celadon_thinking")
@@ -9494,9 +9513,8 @@ func _run_pvp_spectator_team_preview() -> Dictionary:
 	player_party_grid.visible = true
 	opponent_party_grid.visible = true
 	_enter_spectator_controls()
-	current_action_panel.set_message(_t("battle.prompt.waiting_both_players"))
 
-	while team_preview_lead_selection_active and not battle_finished:
+	while team_preview_lead_selection_active and not battle_finished and not spectator_exit_in_progress:
 		var message: Dictionary = await _wait_for_next_pvp_realtime_update(0.25)
 		if message.is_empty():
 			continue
