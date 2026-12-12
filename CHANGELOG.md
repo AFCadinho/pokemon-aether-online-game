@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Watch Celadon Red and Blue think between turns and see their trainer sprites when they call moves and switches.
+
 - Move the Celadon staff start action into the battle schedule panel.
 
 - Add 2D effects for all 708 remaining moves, including Surf, Fire Blast, Hydro Pump and Bubble Beam.

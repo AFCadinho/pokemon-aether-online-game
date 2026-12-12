@@ -8173,6 +8173,8 @@ func _enter_spectator_controls() -> void:
 func _get_spectator_status_message() -> String:
 	if team_preview_lead_selection_active:
 		return _t("battle.prompt.waiting_both_players")
+	if _is_celadon_exhibition_spectator():
+		return _t("battle.spectator.celadon_thinking")
 	return _t("battle.spectator.waiting_players")
 
 
@@ -8595,8 +8597,9 @@ func _show_response_player_trainer(
 	if trainer_sprite == null or not (player_data_value is Dictionary):
 		return
 	var player_data := player_data_value as Dictionary
-	if str(player_data.get("battleSpriteId", "")) == "showdown_acetrainer_gen6":
-		_show_npc_trainer(trainer_sprite, {"_battle_sprite_id": "showdown_acetrainer_gen6"}, facing_direction)
+	var battle_sprite_id := str(player_data.get("battleSpriteId", ""))
+	if battle_sprite_id in ["showdown_acetrainer_gen6", "showdown_acetrainerf_gen6"]:
+		_show_npc_trainer(trainer_sprite, {"_battle_sprite_id": battle_sprite_id}, facing_direction)
 		return
 	var appearance_state := _get_battle_player_appearance(player_data)
 	if appearance_state.is_empty():
@@ -10621,6 +10624,12 @@ func _render_battle_events(
 			_update_stat_stage_panels()
 			if source != "initial_battle_events" and not _is_pvp_battle():
 				await _present_battle_banter_cues(battle_banter_presenter.take_cues_for_event(event_data))
+			if not suppress_presentation_waits and _is_celadon_exhibition_spectator():
+				# Keep a thinking beat after the previous animations, even when the next batch has arrived.
+				current_action_panel.set_message(_t("battle.spectator.celadon_thinking"))
+				await get_tree().create_timer(2.0).timeout
+				if spectator_exit_in_progress or battle_finished:
+					return
 			_mark_pvp_render_event_completed(event_index + 1)
 			continue
 
@@ -13146,6 +13155,9 @@ func _is_training_room_battle() -> bool:
 
 func _is_spectator_battle() -> bool:
 	return _is_pvp_battle() and pvp_viewer_role == "spectator"
+
+func _is_celadon_exhibition_spectator() -> bool:
+	return _is_spectator_battle() and pvp_match_id.begins_with("ai:celadon-")
 
 func _is_nearby_trainer_spectator() -> bool:
 	return _is_spectator_battle() and spectator_source_battle_kind == "trainer"

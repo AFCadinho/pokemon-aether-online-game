@@ -4270,6 +4270,7 @@
   "battle.spectator.perspective": "Visão pela perspectiva de {player}",
   "battle.spectator.switch_view": "Trocar Visão",
   "battle.spectator.leave": "Sair da Batalha",
+  "battle.spectator.celadon_thinking": "Os treinadores estão pensando…",
   "battle.spectator.finish_animation": "Aguarde a animação atual terminar antes de trocar de lado.",
   "battle.spectator.waiting_snapshot": "Aguardando uma captura de espectador antes de trocar de lado.",
   "battle.result.victory": "Vitória",

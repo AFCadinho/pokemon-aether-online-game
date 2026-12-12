@@ -4270,6 +4270,7 @@
   "battle.spectator.perspective": "从 {player} 的角度看",
   "battle.spectator.switch_view": "切换视图",
   "battle.spectator.leave": "离开战斗",
+  "battle.spectator.celadon_thinking": "训练家正在思考…",
   "battle.spectator.finish_animation": "在切换边之前完成当前动画。",
   "battle.spectator.waiting_snapshot": "在换边之前等待观众快照。",
   "battle.result.victory": "胜利",
