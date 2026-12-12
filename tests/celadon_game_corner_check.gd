@@ -53,6 +53,7 @@ func _run() -> void:
 	_check(LOADER.module_for_scene(SCENE_PATH) == LOADER.EXTENDED_MODULE_NAME, "Browser can load Game Corner")
 	_check(LOADER.module_for_scene(STADIUM_PATH) == LOADER.EXTENDED_MODULE_NAME, "Browser can load Battle Stadium")
 	await _check_stadium_npcs(stadium)
+	_check_stadium_population(stadium)
 	var errors: Array[String] = VALIDATOR.new().validate(corner.get_node("Visual"), "res://generated/tiled_visuals/celadon_game_corner/celadon_game_corner.visual.tileset.tres")
 	_check(errors.is_empty(), "Imported atlas layout: " + str(errors))
 	errors = VALIDATOR.new().validate(stadium.get_node("Visual"), STADIUM_TILESET)
@@ -106,6 +107,25 @@ func _check_stadium_npcs(stadium: Node) -> void:
 		"The battle indicators disappear at the end of the round.")
 	_check(not red_indicator.try_spectate_at_screen_position(screen_position, "test"),
 		"An ended battle cannot be selected.")
+
+
+func _check_stadium_population(stadium: Node) -> void:
+	var visitor_count := 0
+	for visitor: BaseNPC in stadium.get_node("Entities/NPCs").get_children():
+		if not visitor.npc_id.begins_with("kanto_celadon_battle_stadium_"):
+			continue
+		visitor_count += 1
+		_check(visitor.mugshot != null and visitor.dialogue_portrait_visible, str(visitor.name) + " has a dialogue portrait.")
+		_check(visitor.sprite.sprite_frames.has_animation(&"idle_down"), str(visitor.name) + " has an overworld sprite.")
+	_check(visitor_count == 5, "The stadium has five ambient visitors.")
+	var species: Array[String] = []
+	for pokemon: BaseNPC in stadium.get_node("Entities/Pokemon").get_children():
+		species.append(str(pokemon.get("species_id")))
+		_check(pokemon.mugshot != null and pokemon.mugshot != PokemonAssets.load_unknown_icon(),
+			str(pokemon.name) + " has a species portrait.")
+		_check(pokemon.sprite.sprite_frames.has_animation(&"walk_right"),
+			str(pokemon.name) + " has directional movement frames.")
+	_check(species.has("growlithe") and species.has("machop"), "Growlithe and Machop are present in the stadium.")
 
 
 func _check_casino_seats(corner: Node) -> void:
