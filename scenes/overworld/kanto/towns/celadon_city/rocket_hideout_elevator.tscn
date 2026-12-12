@@ -2,10 +2,10 @@
 
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="7_ma1ct"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
-[ext_resource type="Script" path="res://scripts/world/rocket_hideout_elevator.gd" id="map"]
+[ext_resource type="Script" path="res://scripts/world/elevator_cabin.gd" id="map"]
 [ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="mask"]
-[ext_resource type="Script" uid="uid://5un458vcvarg" path="res://scripts/world/interactables/rocket_hideout_lift.gd" id="panel"]
-[ext_resource type="Script" path="res://scripts/world/rocket_elevator_ride_exit.gd" id="ride"]
+[ext_resource type="Script" path="res://scripts/world/interactables/elevator_panel.gd" id="panel"]
+[ext_resource type="Script" path="res://scripts/world/elevator_ride_exit.gd" id="ride"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/rocket_hideout_elevator/rocket_hideout_elevator.visual.tscn" id="visual"]
 
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]

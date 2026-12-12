@@ -489,6 +489,7 @@ const CHECK_SCRIPTS: Array[String] = [
 	"res://tests/celadon_gym_trainers_check.gd",
 	"res://tests/rocket_hideout_check.gd",
 	"res://tests/rocket_hideout_lift_check.gd",
+	"res://tests/silph_co_check.gd",
 	"res://tests/rocket_hideout_b1f_gate_check.gd",
 	"res://tests/rocket_hideout_drops_gate_check.gd",
 	"res://tests/wild_pokemon_map_popup_check.gd",

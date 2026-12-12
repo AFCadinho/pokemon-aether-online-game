@@ -1,0 +1,135 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/silph_co_4f/assets/silph_co_4f.visual.tileset.compact_source_1_0.texture.res" id="1_cxpch"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/silph_co_4f/assets/silph_co_4f.visual.tileset.compact_source_2049_0.texture.res" id="2_bp7wi"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/silph_co_4f/assets/silph_co_4f.visual.tileset.compact_source_3073_0.texture.res" id="3_ogj65"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/silph_co_4f/assets/silph_co_4f.visual.tileset.compact_source_4097_0.texture.res" id="4_qvqcd"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/silph_co_4f/assets/silph_co_4f.visual.tileset.compact_source_5865_0.texture.res" id="5_f73hf"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/silph_co_4f/assets/silph_co_4f.visual.tileset.compact_source_19216_0.texture.res" id="6_wqytc"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_l51s7"]
+texture = ExtResource("1_cxpch")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_t0tig"]
+texture = ExtResource("2_bp7wi")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jhhuv"]
+texture = ExtResource("3_ogj65")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vqn35"]
+texture = ExtResource("4_qvqcd")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5s2tw"]
+texture = ExtResource("5_f73hf")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_agrir"]
+texture = ExtResource("6_wqytc")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_l51s7")
+sources/1 = SubResource("TileSetAtlasSource_t0tig")
+sources/2 = SubResource("TileSetAtlasSource_jhhuv")
+sources/3 = SubResource("TileSetAtlasSource_vqn35")
+sources/4 = SubResource("TileSetAtlasSource_5s2tw")
+sources/5 = SubResource("TileSetAtlasSource_agrir")
+metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/interior/silph_co/Silph Co 4F.tmx"
+metadata/tiled_compact_atlas_version = 1

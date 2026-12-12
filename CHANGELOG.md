@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explore all eleven floors of Silph Co. in Saffron City using the stairs, elevator and warp panels.
+
 - Let Celadon spectators see the final faint before the winner appears, even when playback falls behind.
 
 - Give 3D spectators a wider, higher view of the field and gentler zoom during attacks and switches.

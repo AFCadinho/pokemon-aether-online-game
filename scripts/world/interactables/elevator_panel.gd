@@ -4,28 +4,29 @@ signal floor_selected(index: int)
 
 const CONFIRMATION := preload("res://scenes/interface/aether_confirmation_dialog.tscn")
 
+@export var title_key := "ui.rocket_hideout.lift.title"
 @export var destination_floors := PackedStringArray(["B1F", "B2F", "B4F"])
 @export var destination_exits: Array[NodePath] = []
 var current_floor := ""
 var _menu_layer: CanvasLayer
-var _input_owner := StringName("rocket_elevator_panel_%s" % get_instance_id())
+var _input_owner := StringName("elevator_panel_%s" % get_instance_id())
 
 
 func _ready() -> void:
-	display_name = LocalizationManager.text("ui.rocket_hideout.lift.title")
+	display_name = LocalizationManager.text(title_key)
 	super._ready()
 
 
 func interact_with_player(player: Node2D) -> void:
 	if current_floor not in destination_floors or destination_floors.size() != destination_exits.size():
-		push_error("Rocket Hideout lift has incomplete destinations.")
+		push_error("Elevator has incomplete destinations.")
 		return
 	var selected := await _show_floor_selection()
 	if selected < 0 or selected >= destination_exits.size() or not is_instance_valid(player):
 		return
 	var exit_node := get_node_or_null(destination_exits[selected])
 	if exit_node == null or not exit_node.has_method("_on_body_entered"):
-		push_error("Rocket Hideout lift destination is missing its authorized MapExit.")
+		push_error("Elevator destination is missing its authorized MapExit.")
 		return
 	# Finish WorldInteractable's interaction and release its input lock before
 	# MapExit starts the usual server-authorized map replacement.
@@ -34,7 +35,7 @@ func interact_with_player(player: Node2D) -> void:
 
 func _show_floor_selection() -> int:
 	var layer := CanvasLayer.new()
-	layer.name = "RocketHideoutLiftMenu"
+	layer.name = "ElevatorMenu"
 	layer.layer = 120
 	_menu_layer = layer
 	get_tree().current_scene.add_child(layer)
@@ -56,7 +57,7 @@ func _show_floor_selection() -> int:
 	dialog.add_custom_control(choice)
 	dialog.style_option_button(choice)
 	dialog.configure(
-		LocalizationManager.text("ui.rocket_hideout.lift.title"),
+		LocalizationManager.text(title_key),
 		LocalizationManager.text("ui.rocket_hideout.lift.prompt") + "\n" + LocalizationManager.text("ui.rocket_hideout.lift.current_floor", {"floor": current_floor}),
 		LocalizationManager.text("common.continue"),
 		LocalizationManager.text("common.cancel")
