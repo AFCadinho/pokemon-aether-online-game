@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="1_pokemon"]
+[ext_resource type="Texture2D" path="res://assets/npcs/story/armored_mewtwo.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_front"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_armor"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_front")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="ArmoredMewtwo" instance=ExtResource("1_pokemon")]
+species_id = "mewtwo"
+auto_resolve_home_icon = false
+auto_resolve_follower_sprite = false
+display_name = "Armored Mewtwo"
+npc_sprite_frames = SubResource("SpriteFrames_armor")
+mugshot = SubResource("AtlasTexture_front")
+
+[node name="AnimatedSprite2D" parent="Look" index="0"]
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_armor")
