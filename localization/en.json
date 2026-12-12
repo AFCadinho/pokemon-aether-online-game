@@ -4304,6 +4304,7 @@
   "battle.spectator.perspective": "Viewing from {player}'s perspective",
   "battle.spectator.switch_view": "Switch View",
   "battle.spectator.leave": "Leave Battle",
+  "battle.spectator.celadon_thinking": "The trainers are thinking…",
   "battle.spectator.finish_animation": "Finish the current animation before switching sides.",
   "battle.spectator.waiting_snapshot": "Waiting for a spectator snapshot before switching sides.",
   "battle.result.victory": "Victory",

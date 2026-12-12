@@ -88,10 +88,40 @@ func _ready() -> void:
 	_check(not battle.player_trainer_sprite.command_callout.visible, "left trainer callout is cleared when its owner changes")
 	_check(not battle.enemy_trainer_sprite.command_callout.visible, "right trainer callout is cleared when its owner changes")
 
+	await _check_celadon_presentation(battle)
+
 	remove_child(battle)
 	battle.free()
 	await get_tree().process_frame
 	get_tree().quit(1 if failed else 0)
+
+
+func _check_celadon_presentation(battle: Node) -> void:
+	battle.pvp_match_id = "ai:celadon-test"
+	var red_id := "showdown_acetrainerf_gen6"
+	var blue_id := "showdown_acetrainer_gen6"
+	var players := {"p1": {"battleSpriteId": red_id}, "p2": {"battleSpriteId": blue_id}}
+	var display: Dictionary = battle.action_flow.map_response_for_local_player({"players": players})
+	battle._show_pvp_trainers(display)
+	_check(
+		battle.player_trainer_sprite.catalog_sprite.texture == TrainerPortraitCatalog.get_texture(blue_id)
+		and battle.enemy_trainer_sprite.catalog_sprite.texture == TrainerPortraitCatalog.get_texture(red_id),
+		"both Celadon NPC sprites follow the swapped spectator perspective"
+	)
+	for side: String in ["p1", "p2"]:
+		var callout: Dictionary = battle._show_trainer_command({
+			"kind": "move", "player_id": side, "pokemon": "Pikachu", "move": "Tackle",
+		})
+		_check(bool(callout.get("shown", false)), "Celadon trainer %s can show a move callout" % side)
+
+	battle.pvp_event_queue.current_event_batch_id = "celadon-test:1"
+	var started := Time.get_ticks_msec()
+	await battle._render_battle_events([{"type": "turn", "turn": 2}], true, "celadon-test")
+	_check(Time.get_ticks_msec() - started >= 1800, "Celadon holds the turn even when its events are already buffered")
+	_check(
+		battle.current_action_panel.message_label.text == battle._get_spectator_status_message(),
+		"the thinking message is visible during the Celadon turn boundary"
+	)
 
 
 func _build_snapshot() -> Dictionary:
