@@ -67,7 +67,7 @@ func _run() -> void:
 	world.player.teleport_within_current_map(Vector2(112,176), Vector2.UP)
 	var panel := world.cabin.get_node("Entities/Interactables/Panel")
 	_check(panel.destination_floors == PackedStringArray(["B1F", "B2F", "B4F"]), "The saved cabin retains all three floor labels")
-	var default_panel: Node = load("res://scripts/world/interactables/rocket_hideout_lift.gd").new()
+	var default_panel: Node = load("res://scripts/world/interactables/elevator_panel.gd").new()
 	_check(default_panel.destination_floors == panel.destination_floors, "The panel defaults retain the floor labels after an editor property reset")
 	default_panel.free()
 	var atlas_errors: Array[String] = load("res://addons/tiled_tmx_importer/importer/tmx_atlas_layout_validator.gd").new().validate(world.cabin.get_node("Visual"), "res://generated/tiled_visuals/rocket_hideout_elevator/rocket_hideout_elevator.visual.tileset.tres")
@@ -101,11 +101,11 @@ func _run() -> void:
 		else:
 			panel._start_manual_interaction(world.player)
 		await process_frame
-		_check(world.get_node_or_null("RocketHideoutLiftMenu") != null, "Physical input opens the panel at its painted position")
-		if world.get_node_or_null("RocketHideoutLiftMenu") == null:
+		_check(world.get_node_or_null("ElevatorMenu") != null, "Physical input opens the panel at its painted position")
+		if world.get_node_or_null("ElevatorMenu") == null:
 			quit(1)
 			return
-		var dialog := world.get_node("RocketHideoutLiftMenu").get_child(0) as AetherConfirmationDialog
+		var dialog := world.get_node("ElevatorMenu").get_child(0) as AetherConfirmationDialog
 		var choices := dialog.find_child("Floors",true,false) as OptionButton
 		_check(choices.item_count == 3, "The shared cabin offers all served floors")
 		for index in choices.item_count:
@@ -137,7 +137,7 @@ func _run() -> void:
 	panel._start_manual_interaction(world.player)
 	await process_frame
 	game.acquire_overworld_input_lock(&"elevator_test_other")
-	var dialog := world.get_node("RocketHideoutLiftMenu").get_child(0) as AetherConfirmationDialog
+	var dialog := world.get_node("ElevatorMenu").get_child(0) as AetherConfirmationDialog
 	dialog.canceled.emit()
 	await process_frame
 	_check(game.overworld_input_lock_owners.has(&"elevator_test_other"), "Closing the panel retains another system's lock")
@@ -159,7 +159,7 @@ func _run() -> void:
 	world.remove_child(world.cabin)
 	world.cabin.queue_free()
 	await process_frame
-	_check(not game.is_overworld_input_locked() and world.get_node_or_null("RocketHideoutLiftMenu") == null, "Removing the cabin closes its menu and releases panel input")
+	_check(not game.is_overworld_input_locked() and world.get_node_or_null("ElevatorMenu") == null, "Removing the cabin closes its menu and releases panel input")
 	var interrupted: Node = load(CABIN).instantiate()
 	world.add_child(interrupted)
 	interrupted.play_departure()
@@ -183,7 +183,7 @@ func _run() -> void:
 func _select(world: Node, panel: Node, index: int) -> void:
 	panel._start_manual_interaction(world.player)
 	await process_frame
-	var dialog := world.get_node("RocketHideoutLiftMenu").get_child(0) as AetherConfirmationDialog
+	var dialog := world.get_node("ElevatorMenu").get_child(0) as AetherConfirmationDialog
 	var choices := dialog.find_child("Floors",true,false) as OptionButton
 	choices.select(index)
 	dialog.confirmed.emit()

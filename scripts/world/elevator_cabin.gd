@@ -1,28 +1,31 @@
 extends "res://scripts/world/map_metadata.gd"
 
-const AREA := "kanto_rocket_hideout_elevator"
-const FLOORS := ["b1f", "b2f", "b4f"]
+@export var door_half_width := 16.0
 var current_floor := ""
 var _ride: Tween
-var _ride_owner := StringName("rocket_elevator_ride_%s" % get_instance_id())
+var _ride_owner := StringName("elevator_ride_%s" % get_instance_id())
 
 
-func configure_rocket_elevator_instance(instance_map_id: String) -> void:
+func configure_elevator_instance(instance_map_id: String) -> void:
+	var area := map_id.get_slice(":", 0)
+	var panel := $Entities/Interactables/Panel
 	var parts := instance_map_id.split(":")
 	current_floor = ""
-	if parts.size() == 3 and parts[0] == AREA and parts[1].is_valid_int() and int(parts[1]) > 0 and parts[2] in FLOORS:
+	if (parts.size() == 3 and parts[0] == area and parts[1].is_valid_int()
+			and int(parts[1]) > 0 and parts[2].to_upper() in panel.destination_floors):
 		map_id = instance_map_id
 		current_floor = parts[2]
-	$Entities/Interactables/Panel.current_floor = current_floor.to_upper()
-	for floor: String in FLOORS:
-		var shape := get_node("Exits/To" + floor.to_upper() + "/CollisionShape2D") as CollisionShape2D
-		shape.set_deferred("disabled", floor != current_floor)
+	panel.current_floor = current_floor.to_upper()
+	for floor: String in panel.destination_floors:
+		var shape := get_node("Exits/To" + floor + "/CollisionShape2D") as CollisionShape2D
+		shape.set_deferred("disabled", floor != panel.current_floor)
 	_refresh_exit_hints()
 
 
 func _refresh_exit_hints() -> void:
-	for floor: String in FLOORS:
-		get_node("Exits/To" + floor.to_upper() + "/DoorTransitionHint").visible = floor == current_floor and not $Doors.visible
+	var panel := $Entities/Interactables/Panel
+	for floor: String in panel.destination_floors:
+		get_node("Exits/To" + floor + "/DoorTransitionHint").visible = floor == panel.current_floor and not $Doors.visible
 
 
 func play_departure() -> void:
@@ -41,8 +44,8 @@ func finish_ride() -> void:
 	if _ride != null and _ride.is_valid():
 		_ride.kill()
 	$Visual.position = Vector2.ZERO
-	$Doors/Left.position.x = -16.0
-	$Doors/Right.position.x = 16.0
+	$Doors/Left.position.x = -door_half_width
+	$Doors/Right.position.x = door_half_width
 	$Doors.hide()
 	_refresh_exit_hints()
 	GameState.release_overworld_input_lock(_ride_owner)

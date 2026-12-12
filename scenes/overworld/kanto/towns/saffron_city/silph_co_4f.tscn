@@ -1,0 +1,189 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="map"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="exit"]
+[ext_resource type="Script" path="res://scripts/world/floor_visibility_mask.gd" id="mask"]
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/silph_co_4f/silph_co_4f.visual.tscn" id="visual"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision_texture"]
+
+[sub_resource type="RectangleShape2D" id="trigger_2x2"]
+size = Vector2(62, 62)
+
+[sub_resource type="RectangleShape2D" id="trigger_2x1"]
+size = Vector2(62, 30)
+
+[sub_resource type="RectangleShape2D" id="trigger_3x1"]
+size = Vector2(94, 30)
+
+[sub_resource type="RectangleShape2D" id="trigger_1x1"]
+size = Vector2(30, 30)
+
+[sub_resource type="TileSetAtlasSource" id="collision_atlas"]
+texture = ExtResource("collision_texture")
+texture_region_size = Vector2i(32, 32)
+1:1/0 = 0
+
+[sub_resource type="TileSet" id="collision_tiles"]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("collision_atlas")
+
+[node name="SilphCo4F" type="Node2D"]
+script = ExtResource("map")
+map_id = "kanto_silph_co_4f"
+map_region_name = "Kanto"
+map_display_name = "Silph Co. 4F"
+world_access_group_id = "kanto_silph_co"
+world_access_group_label = "Silph Co."
+world_access_area_type = "interior"
+location_id = "kanto.silph_co.4f"
+location_name = "Silph Co. 4F"
+region_id = "kanto"
+lighting_profile = "indoor"
+weather_profile = "disabled"
+
+[node name="Visual" parent="." instance=ExtResource("visual")]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="From3F" type="Marker2D" parent="Spawns"]
+position = Vector2(1040, 240)
+
+[node name="From5F" type="Marker2D" parent="Spawns"]
+position = Vector2(1040, 272)
+
+[node name="FromLift" type="Marker2D" parent="Spawns"]
+position = Vector2(848, 336)
+
+[node name="FromPad01" type="Marker2D" parent="Spawns"]
+position = Vector2(656, 432)
+
+[node name="FromPad02" type="Marker2D" parent="Spawns"]
+position = Vector2(656, 784)
+
+[node name="FromPad03" type="Marker2D" parent="Spawns"]
+position = Vector2(112, 976)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="To3F" type="Area2D" parent="Exits"]
+position = Vector2(1088, 256)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn"
+target_spawn_name = "From4F"
+transition_id = "kanto_silph_co_4f__to_3f"
+transition_facing_direction = "left"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/To3F"]
+shape = SubResource("trigger_2x2")
+
+[node name="DoorTransitionHint" parent="Exits/To3F" instance=ExtResource("hint")]
+position = Vector2(-48, -16)
+flow_direction = "right"
+
+[node name="To5F" type="Area2D" parent="Exits"]
+position = Vector2(960, 272)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn"
+target_spawn_name = "From4F"
+transition_id = "kanto_silph_co_4f__to_5f"
+transition_facing_direction = "right"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/To5F"]
+shape = SubResource("trigger_2x1")
+
+[node name="DoorTransitionHint" parent="Exits/To5F" instance=ExtResource("hint")]
+position = Vector2(80, 0)
+flow_direction = "left"
+
+[node name="ToElevator" type="Area2D" parent="Exits"]
+position = Vector2(848, 304)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/silph_co_elevator.tscn"
+target_spawn_name = "FromFloor"
+transition_id = "kanto_silph_co_4f__to_elevator"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToElevator"]
+shape = SubResource("trigger_3x1")
+
+[node name="DoorTransitionHint" parent="Exits/ToElevator" instance=ExtResource("hint")]
+position = Vector2(0, 32)
+flow_direction = "up"
+
+[node name="Pad01" type="Area2D" parent="Exits"]
+position = Vector2(656, 400)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn"
+target_spawn_name = "FromPad01"
+transition_id = "kanto_silph_co_4f__pad_01"
+transition_facing_direction = "down"
+metadata/pao_transition_hint_hidden = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Pad01"]
+shape = SubResource("trigger_1x1")
+
+[node name="Pad02" type="Area2D" parent="Exits"]
+position = Vector2(656, 752)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn"
+target_spawn_name = "FromPad01"
+transition_id = "kanto_silph_co_4f__pad_02"
+transition_facing_direction = "down"
+metadata/pao_transition_hint_hidden = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Pad02"]
+shape = SubResource("trigger_1x1")
+
+[node name="Pad03" type="Area2D" parent="Exits"]
+position = Vector2(112, 944)
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn"
+target_spawn_name = "FromPad03"
+transition_id = "kanto_silph_co_4f__pad_03"
+transition_facing_direction = "down"
+metadata/pao_transition_hint_hidden = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Pad03"]
+shape = SubResource("trigger_1x1")
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="FloorVisibilityMask" type="Node2D" parent="."]
+z_index = 4096
+z_as_relative = false
+script = ExtResource("mask")
+floor_regions = {
+&"ground_floor": Rect2(0, 0, 1280, 1024)
+}
+follow_player_floor = false
+
+[node name="Top" type="Polygon2D" parent="FloorVisibilityMask"]
+
+[node name="Bottom" type="Polygon2D" parent="FloorVisibilityMask"]
+
+[node name="Left" type="Polygon2D" parent="FloorVisibilityMask"]
+
+[node name="Right" type="Polygon2D" parent="FloorVisibilityMask"]
+
+[node name="Tiles" type="Node2D" parent="."]
+visible = false
+
+[node name="Collision" type="TileMapLayer" parent="Tiles"]
+visible = false
+z_index = 4096
+tile_set = SubResource("collision_tiles")
+
+[connection signal="body_entered" from="Exits/To3F" to="Exits/To3F" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/To5F" to="Exits/To5F" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToElevator" to="Exits/ToElevator" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/Pad01" to="Exits/Pad01" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/Pad02" to="Exits/Pad02" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/Pad03" to="Exits/Pad03" method="_on_body_entered"]

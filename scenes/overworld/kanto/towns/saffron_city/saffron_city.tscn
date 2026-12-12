@@ -9,6 +9,11 @@
 
 [ext_resource type="Script" path="res://scripts/world/map_door_set.gd" id="90_map_doors"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
+
+[sub_resource type="RectangleShape2D" id="trigger_2x1"]
+size = Vector2(62, 30)
+
 [sub_resource type="RectangleShape2D" id="shape_gate"]
 size = Vector2(96, 16)
 
@@ -55,7 +60,25 @@ position = Vector2(2848, 1248)
 [node name="CityCenter" type="Marker2D" parent="Spawns"]
 position = Vector2(1520, 1744)
 
+[node name="FromSilphCo" type="Marker2D" parent="Spawns"]
+position = Vector2(1520, 1680)
+
 [node name="Exits" type="Node2D" parent="."]
+
+[node name="ToSilphCo" type="Area2D" parent="Exits"]
+position = Vector2(1536, 1616)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn"
+target_spawn_name = "FromSaffronCity"
+transition_id = "kanto_saffron_city__to_silph_co"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToSilphCo"]
+shape = SubResource("trigger_2x1")
+
+[node name="DoorTransitionHint" parent="Exits/ToSilphCo" instance=ExtResource("hint")]
+position = Vector2(0, 32)
+flow_direction = "up"
 
 [node name="ToRoute5Gate" type="Area2D" parent="Exits"]
 position = Vector2(1520, 144)
@@ -140,6 +163,7 @@ visible = false
 tile_map_data = PackedByteArray("AAAAACMAAAABAAEAAAAAACQAAAABAAEAAAAAACUAAAABAAEAAAAAACYAAAABAAEAAAAAACcAAAABAAEAAAAAACgAAAABAAEAAAAAACkAAAABAAEAAAAAACoAAAABAAEAAAAAACsAAAABAAEAAAABACMAAAABAAEAAAABACQAAAABAAEAAAABACUAAAABAAEAAAABACYAAAABAAEAAAABACcAAAABAAEAAAABACgAAAABAAEAAAABACkAAAABAAEAAAABACoAAAABAAEAAAABACsAAAABAAEAAAACACMAAAABAAEAAAACACQAAAABAAEAAAACACUAAAABAAEAAAACACYAAAABAAEAAAACACcAAAABAAEAAAACACgAAAABAAEAAAACACkAAAABAAEAAAACACoAAAABAAEAAAACACsAAAABAAEAAAADACMAAAABAAEAAAADACQAAAABAAEAAAADACUAAAABAAEAAAADACYAAAABAAEAAAADACcAAAABAAEAAAADACgAAAABAAEAAAADACkAAAABAAEAAAADACoAAAABAAEAAAADACsAAAABAAEAAAAEACMAAAABAAEAAAAEACQAAAABAAEAAAAEACUAAAABAAEAAAAEACYAAAABAAEAAAAEACkAAAABAAEAAAAEACoAAAABAAEAAAAEACsAAAABAAEAAAAFACMAAAABAAEAAAAFACQAAAABAAEAAAAFACkAAAABAAEAAAAFACoAAAABAAEAAAAGACsAAAABAAEAAAA=")
 tile_set = SubResource("west_gate_collision_tiles")
 
+[connection signal="body_entered" from="Exits/ToSilphCo" to="Exits/ToSilphCo" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToRoute5Gate" to="Exits/ToRoute5Gate" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToRoute6Gate" to="Exits/ToRoute6Gate" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToRoute8Gate" to="Exits/ToRoute8Gate" method="_on_body_entered"]

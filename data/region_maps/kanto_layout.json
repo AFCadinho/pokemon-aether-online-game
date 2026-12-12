@@ -218,13 +218,17 @@
         },
         {
           "label": "Saffron City Gym"
+        },
+        {
+          "label": "Silph Co."
         }
       ],
       "planned": true,
       "needsReview": false,
       "hitSize": 60,
       "locationGroupIds": [
-        "kanto_saffron_city"
+        "kanto_saffron_city",
+        "kanto_silph_co"
       ]
     },
     "kanto_map_point_10": {

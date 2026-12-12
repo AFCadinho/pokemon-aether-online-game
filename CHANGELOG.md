@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explore all eleven floors of Silph Co. in Saffron City using the stairs, elevator and warp panels.
+
 - Add an exclusive overworld sprite for Armored Mewtwo in story scenes.
 
 - In designated story battles, Mewtwo’s armor shatters in a psychic shock wave when its HP falls below half.
