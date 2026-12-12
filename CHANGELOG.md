@@ -2,13 +2,15 @@
 
 ## Unreleased
 
+- Show the next Celadon battle and the countdown until betting reopens after a battle.
+
 - Block movement through the three Celadon Battle Stadium NPCs and load their names and sprites from the scene.
 
 - Place Celadon Stadium stakes with the attendant, inspect each contestant’s team, and select their battle indicators to spectate.
 
 - Start a Celadon test exhibition from the stadium screen with Game Master access on configured servers.
 
-- See the next Celadon exhibition in game time and when its ten-minute team preview opens.
+- See the next Celadon exhibition in game time and when its preview opens.
 
 - Settle Celadon exhibition stakes and show the payout and net result on the stadium board.
 

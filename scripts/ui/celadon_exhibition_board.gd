@@ -19,6 +19,7 @@ var request := HTTPRequest.new()
 var lineup := VBoxContainer.new()
 var team_side := ""
 var round_data := {}
+var upcoming_round := {}
 var lineup_id := ""
 var server_clock_offset_ms := 0
 var request_pending := false
@@ -131,15 +132,23 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if not round_data.is_empty() and round_data.get("status") == "preview":
 		var seconds := maxi(0, ceili(float(_milliseconds_until_start()) / 1000.0))
-		if seconds >= 60:
+		if seconds >= 3600:
+			status_label.text = _t("countdown_hours", {
+				"hours": floori(seconds / 3600.0), "minutes": floori((seconds % 3600) / 60.0),
+			})
+		elif seconds >= 60:
 			status_label.text = _t("countdown_minutes", {"minutes": floori(seconds / 60.0), "seconds": seconds % 60})
 		else:
 			status_label.text = _t("countdown", {"seconds": seconds}) if seconds > 0 else _t("starting")
+		if seconds > 0 and upcoming_round.get("startsAtMs") == round_data.get("startsAtMs"):
+			status_label.text = _next_battle_text() + "\n" + status_label.text
 		if seconds == 0:
 			stake_panel.hide()
 			_update_stake_controls()
 			if lineup.visible:
 				_close()
+	if round_data.is_empty() and upcoming_round.has("opensAtMs"):
+		_show_upcoming()
 	if stake_panel.visible:
 		_update_stake_controls()
 
@@ -162,6 +171,7 @@ func _refresh() -> void:
 		return
 	if not bool(response.get("success", false)):
 		round_data = {}
+		upcoming_round = {}
 		status_label.text = _t("refresh_failed")
 		lineup.hide()
 		stake_panel.hide()
@@ -175,6 +185,8 @@ func _refresh() -> void:
 func _apply_board(response: Dictionary) -> void:
 	var value: Variant = response.get("round")
 	round_data = value if value is Dictionary else {}
+	var schedule: Variant = response.get("nextRound")
+	upcoming_round = schedule if schedule is Dictionary else {}
 	server_clock_offset_ms = int(response.get("serverNowMs", 0)) - Time.get_ticks_msec()
 	if not team_side.is_empty() and round_data.get("status") in ["starting", "running"]:
 		_close()
@@ -211,12 +223,23 @@ func _apply_board(response: Dictionary) -> void:
 		"aborted":
 			status_label.text = _t("aborted")
 		_:
-			var schedule: Variant = response.get("nextRound")
-			if schedule is Dictionary:
-				var day := "tomorrow" if bool(schedule.get("tomorrow", false)) else "today"
-				status_label.text = _t("next_" + day, {"battle": schedule.get("battleTime"), "preview": schedule.get("previewTime")})
-			else:
-				status_label.text = _t("unavailable")
+			_show_upcoming()
+
+
+func _next_battle_text() -> String:
+	var day := "tomorrow" if bool(upcoming_round.get("tomorrow", false)) else "today"
+	return _t("next_" + day, {"battle": upcoming_round.get("battleTime")})
+
+
+func _show_upcoming() -> void:
+	if upcoming_round.is_empty():
+		status_label.text = _t("unavailable")
+		return
+	status_label.text = _next_battle_text()
+	var remaining_ms := int(upcoming_round.get("opensAtMs", 0)) - (Time.get_ticks_msec() + server_clock_offset_ms)
+	var seconds := ceili(remaining_ms / 1000.0)
+	if seconds > 0:
+		status_label.text += "\n" + _t("preview_opens_in", {"minutes": floori(seconds / 60.0), "seconds": seconds % 60})
 
 
 func _apply_stake_board(response: Dictionary) -> void:
