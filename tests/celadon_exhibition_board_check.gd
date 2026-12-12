@@ -43,7 +43,7 @@ func _run() -> void:
 	var trainer: Control = board_script.new()
 	trainer.team_side = "p1"
 	trainer._build_board()
-	trainer._apply_board({"round": lineup, "serverNowMs": 100_000, "stakesEnabled": true, "canStartTestRound": true})
+	trainer._apply_board({"round": lineup, "serverNowMs": 100_000, "stakesEnabled": true, "canStartTestRound": true, "canStartNow": true})
 	_check(trainer.lineup.visible and trainer.lineup.get_child_count() == 1,
 		"The Red contestant should show only one lineup.")
 	var species_label := trainer.lineup.get_child(0).get_child(0).get_child(1) as Label
@@ -134,6 +134,13 @@ func _run() -> void:
 	board._apply_board({"round": lineup, "serverNowMs": 100_000, "canStartTestRound": true})
 	_check(board.test_round_button.visible and board.test_round_button.disabled,
 		"An active preview prevents a second manual round.")
+	board._apply_board({"round": lineup, "serverNowMs": 100_000, "canStartNow": true})
+	_check(board.test_round_button.visible and not board.test_round_button.disabled and board.start_round_now,
+		"Authorized staff can start the current scheduled preview immediately.")
+	_check(board.test_round_button.text == localization.text("world.celadon.exhibition.test_round_start_now"),
+		"The action should say it starts the battle immediately.")
+	board._apply_board({"round": lineup, "serverNowMs": 700_000, "canStartNow": true})
+	_check(board.test_round_button.disabled, "The already scheduled cutoff disables the early start action.")
 	board._apply_board({"round": null})
 	_check(not board.test_round_button.visible, "Removing server authorization should hide the test-round action.")
 	board.size = Vector2(440, 500)

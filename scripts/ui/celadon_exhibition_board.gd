@@ -46,6 +46,7 @@ var upcoming_round := {}
 var lineup_id := ""
 var server_clock_offset_ms := 0
 var request_pending := false
+var start_round_now := false
 var finished := false
 var stake_options: Array = []
 var pending_stake := {}
@@ -313,6 +314,8 @@ func _process(_delta: float) -> void:
 		if seconds > 0 and upcoming_round.get("startsAtMs") == round_data.get("startsAtMs"):
 			status_label.text = _next_battle_text() + "\n" + status_label.text
 		if seconds == 0:
+			if start_round_now:
+				test_round_button.disabled = true
 			stake_panel.hide()
 			stake_card.hide()
 			_update_stake_controls()
@@ -363,8 +366,13 @@ func _apply_board(response: Dictionary) -> void:
 	if not team_side.is_empty() and round_data.get("status") in ["starting", "running"]:
 		_close()
 		return
-	test_round_button.visible = team_side.is_empty() and bool(response.get("canStartTestRound", false))
-	test_round_button.disabled = round_data.get("status") in ["preview", "starting", "running"]
+	start_round_now = bool(response.get("canStartNow", false)) and round_data.get("status") == "preview"
+	test_round_button.visible = team_side.is_empty() and (start_round_now or bool(response.get("canStartTestRound", false)))
+	test_round_button.text = _t("test_round_start_now" if start_round_now else "test_round_start")
+	test_round_button.disabled = (
+		_milliseconds_until_start() <= 0 if start_round_now
+		else round_data.get("status") in ["preview", "starting", "running"]
+	)
 	if not test_round_button.visible or test_round_button.disabled:
 		test_round_notice.hide()
 	lineup.visible = not team_side.is_empty() and round_data.get("status") == "preview"
@@ -557,9 +565,10 @@ func _start_test_round() -> void:
 	test_round_notice.hide()
 	_update_stake_controls()
 	var account_session := str(AuthService.session_token)
-	var response := await BattleApiClient.send_post_request(
-		request, "/game/casino/exhibition/test-round", {}, account_session
-	)
+	var path := "/game/casino/exhibition/test-round"
+	if start_round_now:
+		path = "/game/casino/exhibition/%s/start-now" % lineup_id.uri_encode()
+	var response := await BattleApiClient.send_post_request(request, path, {}, account_session)
 	request_pending = false
 	if finished:
 		return

@@ -7541,6 +7541,7 @@
   "world.celadon.exhibition.next_tomorrow": "Next battle tomorrow at {battle} (game time).",
   "world.celadon.exhibition.preview_opens_in": "Preview opens in {minutes}m {seconds}s.",
   "world.celadon.exhibition.test_round_start": "Start test round",
+  "world.celadon.exhibition.test_round_start_now": "Start battle now",
   "world.celadon.exhibition.test_round_busy": "A stadium round is active or due soon.",
   "world.celadon.exhibition.test_round_failed": "Could not start a test round.",
   "world.celadon.exhibition.starting": "Starting the battle…",
