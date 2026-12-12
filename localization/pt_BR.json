@@ -7541,6 +7541,7 @@
   "world.celadon.exhibition.next_tomorrow": "Próxima batalha amanhã às {battle} (horário do jogo).",
   "world.celadon.exhibition.preview_opens_in": "A prévia abre em {minutes}m {seconds}s.",
   "world.celadon.exhibition.test_round_start": "Iniciar rodada de teste",
+  "world.celadon.exhibition.test_round_start_now": "Iniciar batalha agora",
   "world.celadon.exhibition.test_round_busy": "Uma rodada está em andamento ou começará em breve.",
   "world.celadon.exhibition.test_round_failed": "Não foi possível iniciar a rodada de teste.",
   "world.celadon.exhibition.starting": "Iniciando a batalha…",

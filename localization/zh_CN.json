@@ -7541,6 +7541,7 @@
   "world.celadon.exhibition.next_tomorrow": "下一场对战明天 {battle} 开始（游戏时间）。",
   "world.celadon.exhibition.preview_opens_in": "预览将在 {minutes} 分 {seconds} 秒后开放。",
   "world.celadon.exhibition.test_round_start": "开始测试轮",
+  "world.celadon.exhibition.test_round_start_now": "立即开始对战",
   "world.celadon.exhibition.test_round_busy": "竞技场对战正在进行或即将开始。",
   "world.celadon.exhibition.test_round_failed": "无法开始测试轮。",
   "world.celadon.exhibition.starting": "比赛即将开始…",
