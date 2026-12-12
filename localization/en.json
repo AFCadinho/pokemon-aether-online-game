@@ -7525,5 +7525,17 @@
   "story.kanto.fuchsia_gold_teeth.summary": "Return the Warden’s Gold Teeth to him in Fuchsia City’s tall house. Reward: HM Strength.",
   "story.kanto.fuchsia_gold_teeth.return": "Find the Gold Teeth outside the Secret House in Safari Zone 4 and bring them to the Warden in Fuchsia City’s tall house.",
   "world.celadon.exhibition.screen": "Exhibition Screen",
-  "world.celadon.exhibition.unavailable": "There is no live exhibition to watch right now."
+  "world.celadon.exhibition.unavailable": "There is no live exhibition to watch right now.",
+  "world.celadon.exhibition.loading": "Loading exhibition…",
+  "world.celadon.exhibition.red": "Red",
+  "world.celadon.exhibition.blue": "Blue",
+  "world.celadon.exhibition.close": "Close",
+  "world.celadon.exhibition.watch": "Watch live",
+  "world.celadon.exhibition.refresh_failed": "Exhibition status is temporarily unavailable.",
+  "world.celadon.exhibition.countdown": "Battle starts in {seconds}s",
+  "world.celadon.exhibition.starting": "Starting the battle…",
+  "world.celadon.exhibition.live": "Battle in progress",
+  "world.celadon.exhibition.draw": "The battle ended in a draw.",
+  "world.celadon.exhibition.winner": "{side} won the battle.",
+  "world.celadon.exhibition.aborted": "The battle was called off."
 }

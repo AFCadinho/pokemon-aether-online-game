@@ -7525,5 +7525,17 @@
   "story.kanto.fuchsia_gold_teeth.summary": "Breng de Gold Teeth terug naar de bewaker in het tall house in Fuchsia City. Beloning: HM Strength.",
   "story.kanto.fuchsia_gold_teeth.return": "Zoek de Gold Teeth buiten bij het Secret House in Safari Zone 4 en breng ze naar de Warden in het tall house in Fuchsia City.",
   "world.celadon.exhibition.screen": "Wedstrijdscherm",
-  "world.celadon.exhibition.unavailable": "Er is momenteel geen livewedstrijd om te bekijken."
+  "world.celadon.exhibition.unavailable": "Er is momenteel geen livewedstrijd om te bekijken.",
+  "world.celadon.exhibition.loading": "Wedstrijd laden…",
+  "world.celadon.exhibition.red": "Rood",
+  "world.celadon.exhibition.blue": "Blauw",
+  "world.celadon.exhibition.close": "Sluiten",
+  "world.celadon.exhibition.watch": "Live kijken",
+  "world.celadon.exhibition.refresh_failed": "De wedstrijdstatus is tijdelijk niet beschikbaar.",
+  "world.celadon.exhibition.countdown": "De wedstrijd begint over {seconds} s",
+  "world.celadon.exhibition.starting": "De wedstrijd wordt gestart…",
+  "world.celadon.exhibition.live": "Wedstrijd bezig",
+  "world.celadon.exhibition.draw": "De wedstrijd eindigde in een gelijkspel.",
+  "world.celadon.exhibition.winner": "{side} won de wedstrijd.",
+  "world.celadon.exhibition.aborted": "De wedstrijd is afgebroken."
 }

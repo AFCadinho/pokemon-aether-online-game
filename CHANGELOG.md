@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Check the lineup, countdown and result for automatic Hard vs. Hard rounds at the Celadon Battle Stadium screen.
+
 - Watch live Hard vs. Hard exhibitions from the centre screen in the Celadon Battle Stadium.
 
 - Take the new left staircase in the Celadon Game Corner to the Battle Stadium.

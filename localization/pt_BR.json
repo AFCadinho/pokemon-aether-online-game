@@ -7525,5 +7525,17 @@
   "story.kanto.fuchsia_gold_teeth.summary": "Devolva os Gold Teeth ao guarda na casa alta de Fuchsia City. Recompensa: HM Strength.",
   "story.kanto.fuchsia_gold_teeth.return": "Encontre os Gold Teeth do lado de fora da Casa Secreta, na Área 4 da Zona Safari, e leve-os ao guarda na casa alta de Fuchsia City.",
   "world.celadon.exhibition.screen": "Tela de Exibição",
-  "world.celadon.exhibition.unavailable": "Não há uma partida de exibição ao vivo no momento."
+  "world.celadon.exhibition.unavailable": "Não há uma partida de exibição ao vivo no momento.",
+  "world.celadon.exhibition.loading": "Carregando exibição…",
+  "world.celadon.exhibition.red": "Vermelho",
+  "world.celadon.exhibition.blue": "Azul",
+  "world.celadon.exhibition.close": "Fechar",
+  "world.celadon.exhibition.watch": "Assistir ao vivo",
+  "world.celadon.exhibition.refresh_failed": "O status da exibição está temporariamente indisponível.",
+  "world.celadon.exhibition.countdown": "A batalha começa em {seconds}s",
+  "world.celadon.exhibition.starting": "Iniciando a batalha…",
+  "world.celadon.exhibition.live": "Batalha em andamento",
+  "world.celadon.exhibition.draw": "A batalha terminou empatada.",
+  "world.celadon.exhibition.winner": "{side} venceu a batalha.",
+  "world.celadon.exhibition.aborted": "A batalha foi cancelada."
 }
