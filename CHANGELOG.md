@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Move the Celadon staff start action into the battle schedule panel.
+
 - Add 2D effects for all 708 remaining moves, including Surf, Fire Blast, Hydro Pump and Bubble Beam.
 
 - Meet stadium spectators, a steward, and their Pokémon around the Celadon Battle Stadium stands.

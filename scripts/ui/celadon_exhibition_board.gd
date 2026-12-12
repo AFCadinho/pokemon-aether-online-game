@@ -34,6 +34,7 @@ var frame := VBoxContainer.new()
 var location := Label.new()
 var title := Label.new()
 var status_card: PanelContainer
+var status_actions := BoxContainer.new()
 var compact_layout := false
 var stake_options_row := BoxContainer.new()
 var body_scroll := ScrollContainer.new()
@@ -110,9 +111,27 @@ func _build_board() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
 	body_scroll.add_child(body)
+	var status_content := VBoxContainer.new()
+	status_content.add_theme_constant_override("separation", 10)
+	status_card = _add_section(body, status_content, Color("#19283e"), accent.darkened(0.53))
+	status_actions.add_theme_constant_override("separation", 14)
+	status_content.add_child(status_actions)
 	status_label.text = _t("loading")
 	_style_text(status_label, 22, INK)
-	status_card = _add_section(body, status_label, Color("#19283e"), accent.darkened(0.53))
+	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	status_actions.add_child(status_label)
+	test_round_button.hide()
+	test_round_button.text = _t("test_round_start")
+	test_round_button.custom_minimum_size.y = 48
+	test_round_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	test_round_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	test_round_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	test_round_button.pressed.connect(_start_test_round)
+	status_actions.add_child(test_round_button)
+	_style_text(test_round_notice, 19, MUTED)
+	test_round_notice.hide()
+	status_content.add_child(test_round_notice)
 	_style_text(settlement_label, 20, accent)
 	settlement_card = _add_section(body, settlement_label, Color("#1b2939"), EDGE)
 	settlement_card.hide()
@@ -123,18 +142,8 @@ func _build_board() -> void:
 	body.add_child(lineup)
 	_build_stakes(body)
 
-	_style_text(test_round_notice, 19, MUTED)
-	test_round_notice.hide()
-	body.add_child(test_round_notice)
 	frame.add_child(footer)
 	footer.alignment = BoxContainer.ALIGNMENT_END
-	footer.add_theme_constant_override("separation", 12)
-	test_round_button.hide()
-	test_round_button.text = _t("test_round_start")
-	test_round_button.custom_minimum_size.y = 48
-	test_round_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	test_round_button.pressed.connect(_start_test_round)
-	footer.add_child(test_round_button)
 	var close_button := Button.new()
 	close_button.text = _t("close")
 	close_button.custom_minimum_size = Vector2(132, 48)
@@ -152,6 +161,7 @@ func _resize_board() -> void:
 	var width := minf(PANEL_WIDTH, maxf(280.0, size.x - 48.0)) if size.x > 0 else PANEL_WIDTH
 	panel.custom_minimum_size.x = width
 	lineup.columns = 3 if width >= 660 else 2
+	status_actions.vertical = width < 620
 	stake_options_row.vertical = width < 500
 	footer.vertical = width < 400
 	var compact := width < 500
