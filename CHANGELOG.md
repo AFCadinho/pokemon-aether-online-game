@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Start a Celadon test exhibition from the stadium screen with Game Master access on configured servers.
+
 - See the next Celadon exhibition in game time and when its ten-minute team preview opens.
 
 - Settle Celadon exhibition stakes and show the payout and net result on the stadium board.
