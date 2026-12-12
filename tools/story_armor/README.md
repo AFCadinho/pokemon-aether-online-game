@@ -24,6 +24,20 @@ every regular Mewtwo on the opponent's side of this single battle. Use a
 dedicated story NPC with one Mewtwo. Player Pokémon, stats, saves, moves
 and the model catalog stay unchanged. No existing encounter opts in.
 
+## Armor break
+
+The first damage event leaving Mewtwo alive below half HP releases the armor.
+An exact half or a direct knockout skips the effect. Each hit uses its own HP
+snapshot. A later heal or switch does not restore the armor. On reconnect
+the current team and retained damage history determine the appearance
+without replaying the animation. Use the standard Mewtwo name for the NPC
+so historical event targets match the opponent.
+
+The effect is cosmetic. With animations off, fast reconciliation or an
+active Substitute, the appearance changes immediately. The 3D camera
+moves only when move camera motion is enabled. The 2D and 3D effects
+share the same reveal timing and respect battle playback speed.
+
 ## Local review
 
 From the workspace, use an assigned slot and an absolute path to the v16

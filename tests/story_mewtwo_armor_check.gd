@@ -6,6 +6,8 @@ var battle
 var stage
 var player
 var output := ""
+var breaks := 0
+var max_pieces := 0
 
 class OfflineSprites extends "res://scripts/services/web_pokemon_sprite_service.gd":
 	var front_requests := 0
@@ -90,6 +92,7 @@ func _run() -> void:
 	var settings = root.get_node("SettingsManager")
 	settings._manual_model_catalog_this_session = true
 	settings.battle_presentation_mode = "2d"
+	settings.battle_animations = true
 	settings.battle_3d_camera_motion = false
 	settings.battle_3d_arena = "auto"
 	settings.battle_ui_layout = "immersive"
@@ -100,6 +103,7 @@ func _run() -> void:
 	var host = load("res://scenes/battle/battle_screen_host.tscn").instantiate()
 	root.add_child(host)
 	host.mount(battle)
+	battle.child_entered_tree.connect(_watch_break)
 	_use_offline_previews(battle)
 	await process_frame
 	await _resume(true)
@@ -112,6 +116,9 @@ func _run() -> void:
 	assert(sprites.front_requests == attempts)
 	await _capture("story-2d")
 	box.web_sprite_upgrades_allowed = false
+	await _check_release("2d")
+	await _check_resume()
+	await _resume(true)
 	for entry in [["Mewtwo", "back", false], ["Mewtwo", "front", true], ["Ditto", "front", false]]:
 		box.set_single_pokemon_species(entry[0], entry[1], entry[2])
 		assert(not box._showing_story_armor)
@@ -185,6 +192,12 @@ func _check_stage(path: String, settings: Node) -> void:
 		stage.players[1].seek(stage.players[1].current_animation_length * 0.4, true)
 		await _capture(action)
 		await stage.wait_action("p2")
+	settings.battle_3d_camera_motion = true
+	await _check_release("3d")
+	assert(max_pieces == 13)
+	assert(not is_instance_valid(stage._story_armor))
+	assert(not is_instance_valid(stage.armor_break_effect))
+	settings.battle_3d_camera_motion = false
 	await _resume(false)
 	await process_frame
 	await process_frame
@@ -198,3 +211,69 @@ func _check_stage(path: String, settings: Node) -> void:
 	await process_frame
 	assert(not is_instance_valid(stage._story_armor))
 	print("PASS story armor 3D, lighting, attacks, substitute and cleanup")
+
+func _watch_break(node: Node) -> void:
+	if node.get_script() != preload("res://scripts/battle/battle_ui/story_armor_break.gd"):
+		return
+	breaks += 1
+	while is_instance_valid(node) and not node.released:
+		await process_frame
+	if is_instance_valid(node):
+		max_pieces = maxi(max_pieces, node.fragments.size())
+
+func _hit(hp: int, target := "p2a: Mewtwo") -> Dictionary:
+	return {"type": "damage", "target": target, "previousHp": 200, "maxHp": 200, "hp": hp,
+		"previousCondition": "200/200", "condition": "%d/200" % hp}
+
+func _check_release(mode: String) -> void:
+	var box = battle.enemy_sprite_box
+	var before := breaks
+	await battle._render_battle_events([_hit(100)], false, "test", true)
+	assert(box._showing_story_armor and breaks == before)
+	var hit := _hit(99)
+	hit.previousHp = 100
+	hit.previousCondition = "100/200"
+	await battle._render_battle_events([hit], false, "test")
+	await process_frame
+	await process_frame
+	assert(not box._showing_story_armor and not box.story_mewtwo_armor)
+	assert(box.single_sprite.sprite_frames.get_frame_texture("idle", 0).resource_path != Armor.FRONT)
+	assert(breaks == before + 1)
+	assert(battle.battle_state.get_active_pokemon_current_hp("p2") == 99)
+	await _capture("released-" + mode)
+	var heal := _hit(170)
+	heal.type = "heal"
+	await battle._render_battle_events([heal, _hit(55)], false, "test", true)
+	assert(not box._showing_story_armor and breaks == before + 1)
+	print("PASS one story armor break below half HP in ", mode)
+
+func _check_resume() -> void:
+	var before := breaks
+	var snapshot := _snapshot(true)
+	snapshot.events = [_hit(10, "p1a: Mewtwo"), _hit(20, "p2a: Ditto"), _hit(0), _hit(100)]
+	var helper := BattleHpEventHelper.new()
+	assert(not Armor.broken_on_resume(snapshot, [], helper))
+	snapshot.events.append(_hit(99))
+	assert(await battle.resume_trainer_battle_from_response(player, {}, snapshot, &"rocket_hideout"))
+	assert(not battle.enemy_sprite_box._showing_story_armor)
+	snapshot.events = []
+	snapshot.requests.p2.side.pokemon[0].condition = "80/200"
+	snapshot.requests.p2.side.pokemon[0].hp = 80
+	assert(await battle.resume_trainer_battle_from_response(player, {}, snapshot, &"rocket_hideout"))
+	assert(not battle.enemy_sprite_box._showing_story_armor)
+	await _resume(true)
+	await battle._render_battle_events([_hit(88)], false, "test", true)
+	assert(not battle.enemy_sprite_box._showing_story_armor and breaks == before)
+	await _resume(true)
+	var settings := root.get_node("SettingsManager")
+	settings.battle_animations = false
+	await battle._render_battle_events([_hit(55)], false, "test")
+	assert(not battle.enemy_sprite_box._showing_story_armor and breaks == before)
+	settings.battle_animations = true
+	await _resume(true)
+	await battle._render_battle_events([_hit(60, "p1a: Mewtwo")], false, "test", true)
+	assert(battle.enemy_sprite_box._showing_story_armor and breaks == before)
+	await _resume(false)
+	await battle._render_battle_events([_hit(55)], false, "test")
+	assert(not battle.enemy_sprite_box._showing_story_armor and breaks == before)
+	print("PASS story armor resume, animation settings and ordinary battle isolation")

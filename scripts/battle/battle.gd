@@ -4,6 +4,7 @@ signal battle_ended(result: Dictionary)
 signal damage_calc_prefetch_finished
 signal replay_closed
 
+const ArmorBreak = preload("res://scripts/battle/battle_ui/story_armor_break.gd")
 const StoryArmor = preload("res://scripts/battle/battle_ui/story_mewtwo_armor.gd")
 const SPECTATOR_RENDER_SHUTDOWN_MAX_FRAMES := 120
 
@@ -7824,6 +7825,10 @@ func resume_trainer_battle_from_response(
 	# already seen. Restore their log and opponent-party visibility separately.
 	_restore_battle_log_from_history_response(api_response)
 	_restore_trainer_opponent_reveals_from_history(api_response)
+	if enemy_sprite_box.story_mewtwo_armor and StoryArmor.broken_on_resume(
+		api_response, battle_state.get_player_team("p2"), hp_event_helper
+	):
+		_set_story_armor(false)
 	var selected := _get_player_save_pokemon_for_battle_display_data(battle_state.get_active_player_pokemon("p1"))
 	if selected != null:
 		active_player_pokemon = selected
@@ -8450,9 +8455,7 @@ func _prepare_battle_setup(
 			animation_router.model_presenter.set_actor_shown(index, true)
 	initial_lead_summon_pending.fill(false)
 	battle_type = type
-	enemy_sprite_box.story_mewtwo_armor = story_armor
-	if is_instance_valid(animation_router.model_presenter):
-		animation_router.model_presenter.story_mewtwo_armor = story_armor
+	_set_story_armor(story_armor)
 	enemy_hud_panel.level_hidden = false
 	display_data_presenter.opponent_levels_hidden = false
 	calc_panel.opponent_levels_hidden = false
@@ -10494,6 +10497,30 @@ func _warn_if_pvp_species_change_outside_batch(sprite_box: Node, species: String
 	push_warning("PvP sprite species changed outside active render batch. %s" % details)
 	_log_pvp_realtime("PvP sprite species changed outside active render batch", details)
 
+func _set_story_armor(enabled: bool) -> void:
+	enemy_sprite_box.story_mewtwo_armor = enabled
+	if is_instance_valid(animation_router.model_presenter):
+		animation_router.model_presenter.story_mewtwo_armor = enabled
+
+
+func _drop_story_armor() -> void:
+	_set_story_armor(false)
+	if enemy_sprite_box._showing_story_armor:
+		enemy_sprite_box.set_single_pokemon_species("Mewtwo", "front", false)
+
+
+func _break_story_armor(skip: bool) -> void:
+	if skip or not SettingsManager.battle_animations or enemy_sprite_box.substitute_active:
+		_drop_story_armor()
+		return
+	await animation_router.finish_3d_impact_damage()
+	var effect := ArmorBreak.new()
+	add_child(effect)
+	await effect.play(enemy_sprite_box, animation_router.model_presenter, _drop_story_armor,
+		animation_router.playback_speed)
+	effect.queue_free()
+
+
 func _render_battle_events(
 	events: Array,
 	render_turn_headers := true,
@@ -10724,6 +10751,8 @@ func _render_battle_events(
 		if event_type == "damage" or event_type == "heal" or event_type == "faint":
 			_debug_battle_presentation_order("apply_event_conditions.before type=%s" % event_type)
 			battle_state.apply_event_conditions([event_data])
+			if enemy_sprite_box._showing_story_armor and StoryArmor.breaks_on(event_data, hp_event_helper, true):
+				await _break_story_armor(suppress_presentation_waits)
 			_debug_battle_presentation_order("apply_event_conditions.after p1=%s p2=%s" % [
 				JSON.stringify(_summarize_team_for_order_debug(_get_display_team_data("p1"))),
 				JSON.stringify(_summarize_team_for_order_debug(_get_display_team_data("p2"))),

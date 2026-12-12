@@ -2044,6 +2044,8 @@ func _story_armor_frames() -> SpriteFrames:
 	frames.add_frame(IDLE_ANIMATION, texture)
 	_set_sprite_frames_render_scale(frames, 1.4)
 	_set_sprite_frames_auto_anchor(frames, texture.get_size())
+	# Match the feet of the regular front pose. Its tail points the other way.
+	_set_sprite_frames_anchor(frames, Vector2(129, 85), texture.get_size())
 	_armored_front = frames
 	return frames
 
