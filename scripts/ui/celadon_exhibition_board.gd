@@ -7,6 +7,8 @@ const SIDES := ["p1", "p2"]
 
 var status_label := Label.new()
 var watch_button := Button.new()
+var test_round_button := Button.new()
+var test_round_notice := Label.new()
 var stake_panel := VBoxContainer.new()
 var pool_label := Label.new()
 var stake_balance_label := Label.new()
@@ -93,6 +95,14 @@ func _build_board() -> void:
 		teams[side] = roster
 
 	_build_stakes(content)
+	test_round_button.hide()
+	test_round_button.text = _t("test_round_start")
+	test_round_button.custom_minimum_size.y = 36
+	test_round_button.pressed.connect(_start_test_round)
+	content.add_child(test_round_button)
+	test_round_notice.hide()
+	test_round_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(test_round_notice)
 
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
@@ -167,6 +177,8 @@ func _refresh() -> void:
 		round_data = {}
 		status_label.text = _t("refresh_failed")
 		watch_button.disabled = true
+		test_round_button.hide()
+		test_round_notice.hide()
 		_update_stake_controls()
 		return
 	_apply_board(response)
@@ -177,6 +189,10 @@ func _apply_board(response: Dictionary) -> void:
 	round_data = value if value is Dictionary else {}
 	server_clock_offset_ms = int(response.get("serverNowMs", 0)) - Time.get_ticks_msec()
 	watch_button.disabled = round_data.get("status") != "running"
+	test_round_button.visible = bool(response.get("canStartTestRound", false))
+	test_round_button.disabled = round_data.get("status") in ["preview", "starting", "running"]
+	if not test_round_button.visible or test_round_button.disabled:
+		test_round_notice.hide()
 	lineup.visible = not round_data.is_empty()
 	var round_id := str(round_data.get("roundId", ""))
 	if round_id != lineup_id:
@@ -325,6 +341,30 @@ func _submit_stake() -> void:
 		else:
 			stake_notice.text = _t("stake_retry_notice")
 	_update_stake_controls()
+
+
+func _start_test_round() -> void:
+	if finished or request_pending or not test_round_button.visible or test_round_button.disabled:
+		return
+	request_pending = true
+	test_round_button.disabled = true
+	test_round_notice.hide()
+	_update_stake_controls()
+	var account_session := str(AuthService.session_token)
+	var response := await BattleApiClient.send_post_request(
+		request, "/game/casino/exhibition/test-round", {}, account_session
+	)
+	request_pending = false
+	if finished:
+		return
+	if account_session != str(AuthService.session_token):
+		_close(false)
+		return
+	if not bool(response.get("success", false)):
+		var key := "test_round_busy" if BackendErrorLocalizationService.error_code(response) == "celadon_manual_busy" else "test_round_failed"
+		test_round_notice.text = _t(key)
+		test_round_notice.show()
+	await _refresh()
 
 
 func _stake_error(response: Dictionary) -> String:

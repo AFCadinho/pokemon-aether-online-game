@@ -32,6 +32,7 @@ func _run() -> void:
 	board._apply_board({"round": lineup, "serverNowMs": 100_000})
 	var localization := root.get_node("LocalizationManager")
 	_check(not board.stake_panel.visible, "The board should hide stakes while they are disabled.")
+	_check(not board.test_round_button.visible, "The test-round action should require server authorization.")
 	_check(board.watch_button.disabled, "Preview should disable watching.")
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.countdown", {"seconds": 20}),
 		"Preview should show the server countdown. Got " + board.status_label.text)
@@ -97,6 +98,14 @@ func _run() -> void:
 	board._apply_board({"round": lineup, "serverNowMs": 100_000})
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.countdown_minutes",
 		{"minutes": 10, "seconds": 0}), "The preview should count down in minutes and seconds.")
+	board._apply_board({"round": null, "canStartTestRound": true})
+	_check(board.test_round_button.visible and not board.test_round_button.disabled,
+		"Authorized staff can manually start a round while the stadium is idle.")
+	board._apply_board({"round": lineup, "serverNowMs": 100_000, "canStartTestRound": true})
+	_check(board.test_round_button.visible and board.test_round_button.disabled,
+		"An active preview prevents a second manual round.")
+	board._apply_board({"round": null})
+	_check(not board.test_round_button.visible, "Removing server authorization should hide the test-round action.")
 	board.request.free()
 	board.free()
 	print("CELADON_EXHIBITION_BOARD ", "FAIL" if failed else "PASS")
