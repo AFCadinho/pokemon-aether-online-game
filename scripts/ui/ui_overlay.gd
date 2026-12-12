@@ -51967,7 +51967,13 @@ func start_aether_clash_pvp_spectate(room_code: String) -> bool:
 	return started
 
 
-func start_celadon_exhibition_spectate() -> bool:
+func open_celadon_exhibition_board() -> String:
+	var board := preload("res://scripts/ui/celadon_exhibition_board.gd").new()
+	add_child(board)
+	return await board.closed
+
+
+func start_celadon_exhibition_spectate(round_id: String) -> bool:
 	var world := get_tree().get_first_node_in_group("world")
 	if world == null or bool(world.get("is_in_battle")) or pvp_battle_starting:
 		return false
@@ -51977,7 +51983,12 @@ func start_celadon_exhibition_spectate() -> bool:
 	request.queue_free()
 	if not is_instance_valid(world) or GameState.current_map != stadium or bool(world.get("is_in_battle")) or pvp_battle_starting:
 		return false
-	if not bool(response.get("success", false)) or response.get("viewerRole") != "spectator" +		or not str(response.get("matchId", "")).begins_with("ai:celadon-") +		or not _spectator_response_has_public_teams(response):
+	if (
+		not bool(response.get("success", false))
+		or response.get("viewerRole") != "spectator"
+		or str(response.get("matchId", "")) != "ai:celadon-" + round_id
+		or not _spectator_response_has_public_teams(response)
+	):
 		return false
 	await _start_pvp_battle_from_response(response)
 	return is_instance_valid(world) and bool(world.get("is_in_battle"))
