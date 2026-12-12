@@ -7550,5 +7550,9 @@
   "world.celadon.exhibition.stake_insufficient": "你的赌场代币不足。",
   "world.celadon.exhibition.stake_stadium_required": "请前往对战场下注。",
   "world.celadon.exhibition.stake_unavailable": "目前无法在对战场下注。",
-  "world.celadon.exhibition.stake_failed": "无法完成下注。"
+  "world.celadon.exhibition.stake_failed": "无法完成下注。",
+  "world.celadon.exhibition.stake_result_won": "上次下注：派彩 {amount} 枚代币 · 净收益 {net}。",
+  "world.celadon.exhibition.stake_result_lost": "上次下注：落败 · 净收益 {net} 枚代币。",
+  "world.celadon.exhibition.stake_result_refunded": "上次下注：退回 {amount} 枚代币 · 净收益 {net}。",
+  "world.celadon.exhibition.stake_credit_pending": "钱包有空间后，将补发 {amount} 枚代币。"
 }

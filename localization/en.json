@@ -7550,5 +7550,9 @@
   "world.celadon.exhibition.stake_insufficient": "You do not have enough Casino Tokens.",
   "world.celadon.exhibition.stake_stadium_required": "Visit the stadium to place a stake.",
   "world.celadon.exhibition.stake_unavailable": "Stadium stakes are unavailable.",
-  "world.celadon.exhibition.stake_failed": "The stake could not be placed."
+  "world.celadon.exhibition.stake_failed": "The stake could not be placed.",
+  "world.celadon.exhibition.stake_result_won": "Last stake: payout {amount} tokens · net {net}.",
+  "world.celadon.exhibition.stake_result_lost": "Last stake: lost · net {net} tokens.",
+  "world.celadon.exhibition.stake_result_refunded": "Last stake: {amount} tokens refunded · net {net}.",
+  "world.celadon.exhibition.stake_credit_pending": "{amount} tokens will be credited when your wallet has room."
 }
