@@ -15,9 +15,12 @@ const WATER_ENCOUNTER_TYPES := {
 
 
 static func resolve(context: Dictionary) -> StringName:
-	# Every battle aboard the S.S. Anne uses the ship, including PvP and
-	# encounters carrying a generic server-provided environment override.
+	# These venues also host battles with a generic PvP environment.
 	match str(context.get("map_id", "")).strip_edges():
+		# Exhibition spectators enter through PvP with a generic stadium override.
+		"kanto_celadon_battle_stadium":
+			if str(context.get("explicit_environment_id", "")) in ["", "pvp_stadium"]:
+				return &"celadon_battle_stadium"
 		"kanto_ss_anne_b1f", "kanto_ss_anne_1f", "kanto_ss_anne_2f", "kanto_ss_anne_3f":
 			return &"ss_anne"
 
