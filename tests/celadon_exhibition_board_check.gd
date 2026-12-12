@@ -150,13 +150,16 @@ func _run() -> void:
 		"Authorized staff can start the current scheduled preview immediately.")
 	_check(board.test_round_button.text == localization.text("world.celadon.exhibition.test_round_start_now"),
 		"The action should say it starts the battle immediately.")
+	_check(board.test_round_button.get_parent() == board.status_label.get_parent()
+		and board.test_round_button.get_parent() != board.footer,
+		"The action belongs next to battle timing, outside the footer and betting controls.")
 	board._apply_board({"round": lineup, "serverNowMs": 700_000, "canStartNow": true})
 	_check(board.test_round_button.disabled, "The already scheduled cutoff disables the early start action.")
 	board._apply_board({"round": null})
 	_check(not board.test_round_button.visible, "Removing server authorization should hide the test-round action.")
 	board.size = Vector2(440, 500)
 	board._resize_board()
-	_check(board.panel.custom_minimum_size.x <= 392.0 and board.lineup.columns == 2 and board.stake_options_row.vertical,
+	_check(board.panel.custom_minimum_size.x <= 392.0 and board.lineup.columns == 2 and board.stake_options_row.vertical and board.status_actions.vertical,
 		"A narrow viewport should stack the fields and reduce the roster grid to two columns.")
 	board.request.free()
 	board.free()
