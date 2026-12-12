@@ -17637,9 +17637,20 @@ func _is_pokemon_data_usable_for_lead(pokemon_data: Dictionary) -> bool:
 
 	return true
 
-func _update_active_sprites(context := "sprite_refresh") -> void:
-	_update_active_sprite_box("p1", player_sprite_box, "back", context)
-	_update_active_sprite_box("p2", enemy_sprite_box, "front", context)
+func _update_active_sprites(context := "sprite_refresh", pending_events: Array = []) -> void:
+	# A turn snapshot can already contain the final model. Keep each evolving
+	# actor in place even when other events play before its Mega event.
+	var held := {}
+	if SettingsManager.battle_animations and animation_router.uses_realtime_3d():
+		for event in pending_events:
+			if event is Dictionary and event.get("type") == "mega":
+				var target := str(event.get("target", ""))
+				if animation_router.model_presenter.handles(target):
+					held[_get_player_id_from_ident(target)] = true
+	if not held.has("p1"):
+		_update_active_sprite_box("p1", player_sprite_box, "back", context)
+	if not held.has("p2"):
+		_update_active_sprite_box("p2", enemy_sprite_box, "front", context)
 	_update_stat_stage_panels()
 
 func _update_active_sprite_box(
@@ -17715,7 +17726,7 @@ func _update_battle_presentation_before_event_render(events: Array) -> void:
 	])
 	if not _events_have_switch_like_event(events):
 		_update_battle_status_panels()
-		_update_active_sprites()
+		_update_active_sprites("sprite_refresh", events)
 		_update_move_slots()
 		_update_vs_panel_names()
 		_update_mechanic_button_states()

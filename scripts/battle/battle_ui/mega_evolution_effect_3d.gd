@@ -9,7 +9,9 @@ const CHARGE_SOUND := "res://assets/battles/animations/common/megaevolution/PRSF
 const REVEAL_SOUND := "res://assets/battles/animations/common/megaevolution/PRSFX- Mega Evolution2.wav"
 const CHARGE_SECONDS := 1.35
 const TOTAL_SECONDS := CHARGE_SECONDS + 181.0 / 60.0 + 0.35
+const FADE_END := 2.75
 
+var duration := FADE_END
 var elapsed := 0.0
 var speed := 1.0
 var revealed := false
@@ -101,7 +103,7 @@ func _process(delta: float) -> void:
 		revealed = true
 		reveal_audio.play()
 		reveal_requested.emit()
-	if elapsed >= TOTAL_SECONDS:
+	if elapsed >= duration:
 		done = true
 		set_process(false)
 		finished.emit()
@@ -109,7 +111,7 @@ func _process(delta: float) -> void:
 
 func _update_visuals() -> void:
 	var charge := clampf(elapsed / CHARGE_SECONDS, 0.0, 1.0)
-	var fade := clampf((2.75 - elapsed) / 0.6, 0.0, 1.0)
+	var fade := clampf((FADE_END - elapsed) / 0.6, 0.0, 1.0)
 	var strength := minf(charge * 2.6, 1.0) * fade if elapsed > 0.0 else 0.0
 	for index in sparkles.size():
 		var sparkle := sparkles[index]

@@ -1799,7 +1799,9 @@ func _animate_event(event: Dictionary, batch: Array = []) -> void:
 				_set_native_status(str(event.get("actor", "")), "")
 			"-mega", "-primal":
 				if SettingsManager.battle_animations:
-					await _play_native_mechanic_effect(str(event.get("actor", "")), "mega_evolution")
+					# The preceding public detailschange identifies the exact X/Y form.
+					var form := str(_presented_pokemon_names.get(controller, "")) if event.kind == "-mega" else ""
+					await _play_native_mechanic_effect(controller, "mega_evolution", form)
 			"-zpower":
 				if SettingsManager.battle_animations:
 					await _play_native_mechanic_effect(str(event.get("actor", "")), "z_power")
@@ -2026,9 +2028,23 @@ func _play_native_stat_change(controller: String, amount: int) -> void:
 	await _native_move_router.call("play_stat_change_presentation_for_target", aliases["target"], amount)
 
 
-func _play_native_mechanic_effect(controller: String, effect_key: String) -> void:
+func _play_native_mechanic_effect(controller: String, effect_key: String, form := "") -> void:
 	if _native_move_router == null or controller not in SLOTS:
 		return
+	var model := _model_presenter()
+	if form.to_lower().contains("-mega") and model != null and model.handles(controller):
+		var index: int = model.actor_index(controller)
+		var shiny: bool = model.combatants[index].shiny
+		var epoch := _epoch
+		var prepared: bool = await model.prepare_mega_form(controller, form, shiny)
+		if epoch != _epoch or _native_move_router == null:
+			return
+		if prepared:
+			var reveal := func():
+				if epoch == _epoch and is_instance_valid(model):
+					model.set_combatant(index, form, shiny)
+			await _native_move_router.call("play_effect_animation", effect_key, controller, reveal)
+			return
 	var sprite := _native_sprite(controller)
 	if sprite == null:
 		return

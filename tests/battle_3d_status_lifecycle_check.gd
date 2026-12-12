@@ -51,6 +51,7 @@ func _run() -> void:
 	_sleep_camera()
 	await _substitute()
 	await _mega()
+	await _coop_mega()
 	_audio()
 	router.cancel_render()
 	router.release_threaded_resource_requests()
@@ -156,37 +157,70 @@ func _play_mega(reveal: Callable) -> void:
 
 func _mega() -> void:
 	for shiny in [false,true]:
-		var key := Registry.key("garchomp-mega-z",shiny)
+		var species := "Garchomp-Mega-Z" if shiny else "Charizard-Mega-Y"
+		var base := "garchomp" if shiny else "charizard"
+		var key := Registry.key(species,shiny)
 		assert(Registry.supports(key))
-		stage.catalog_entries[key] = {}
+		stage.catalog_entries[key] = {"species":key}
 		stage.packed[key] = PackedScene.new()
 		stage.placements[key] = {"calibrated":true}
-		assert(await stage.prepare_mega_form("p1","Garchomp-Mega-Z",shiny))
-		assert(stage.staged_mega_species[0] == key)
+		stage.identities[0] = Registry.key(base,shiny)
+		stage.set_combatant(0,base,shiny)
+		stage.actors[0].visible = true
+		if not shiny:
+			# A same-frame snapshot already queued the Y form before the event.
+			stage.set_combatant(0,species,shiny)
+			assert(not stage.actors[0].visible)
+		assert(await stage.prepare_mega_form("p1",species,shiny))
+		assert(stage.handles("p1") and stage.actors[0].visible and stage.staged_mega_species[0] == key)
 		done = false
 		_play_mega(func():
 			reveals += 1
-			assert(stage.common_effects.size() == 1)
-			var effect: Node = stage.common_effects[0]
-			assert(effect.elapsed >= effect.duration * 0.55 and effect.elapsed < effect.duration)
-			# Simulate the announced form replacing the original actor at reveal.
+			var effect: Node = stage.mega_effects[0]
+			assert(effect.revealed and effect.flash.visible)
+			stage.set_combatant(0,species,shiny)
 			stage.identities[0] = key
-			stage.combatants[0] = {"species":"garchomp-mega-z","shiny":shiny}
+			stage.actors[0].visible = true
 		)
-		while not done: await get_tree().process_frame
-		assert(stage.active and stage.identities[0] == key)
-		stage.identities[0] = "pikachu"
-		stage.combatants[0] = {"species":"pikachu","shiny":false}
-		router.cancel_render()
+		var effect: Node = stage.mega_effects[0]
+		effect.set_process(false)
+		effect._process(1.34)
+		assert(not effect.revealed and stage.actors[0].visible and stage.combatants[0].species == base)
+		effect._process(0.02)
+		assert(stage.identities[0] == key and not done)
+		effect._process(1.4)
+		assert(done and stage.mega_effects[0] == null)
 		await get_tree().process_frame
 	assert(reveals == 2)
+	stage.identities[0] = "charizard"
+	stage.set_combatant(0,"charizard")
+	assert(await stage.prepare_mega_form("p1","Charizard-Mega-Y",false))
 	done = false
 	_play_mega(func(): reveals += 1)
-	while stage.common_effects.is_empty() and not done: await get_tree().process_frame
+	assert(is_instance_valid(stage.mega_effects[0]))
 	router.cancel_render()
-	while not done: await get_tree().process_frame
-	assert(reveals == 2, "Cancellation before the reveal beat must not transform a stale actor")
+	assert(done and reveals == 2, "Cancellation before the reveal beat must not transform a stale actor")
+	stage.identities[0] = "pikachu"
+	stage.set_combatant(0,"pikachu")
 	assert(not Registry.supports("moltres-unreviewed-test-form"), "An unreviewed form must never substitute ordinary Moltres art")
+
+func _coop_mega() -> void:
+	var panel = load("res://scripts/battle/coop_battle_panel.gd").new()
+	panel._native_mode = true
+	panel.embedded_hosts = {"model_presenter":stage}
+	panel._native_move_router = load("res://scripts/battle/coop_native_animation_router.gd").new()
+	panel._native_move_router.model_presenter = stage
+	stage.identities[2] = "charizard"
+	stage.set_combatant(2,"charizard")
+	panel._remember_pokemon_name("p3","Charizard-Mega-Y, L50")
+	panel._animate_event({"kind":"-mega","actor":"p3","species":"Charizardite Y"})
+	var effect: Node = stage.mega_effects[2]
+	assert(is_instance_valid(effect) and stage.combatants[2].species == "charizard")
+	effect._process(1.36)
+	assert(stage.combatants[2].species == "charizard-mega-y" and stage.combatants[0].species == "pikachu")
+	effect._process(1.4)
+	panel.free()
+	await get_tree().process_frame
 
 func _audio() -> void:
 	var item: Node = stage.create_common_effect("use_item","p1")

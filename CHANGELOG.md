@@ -4,6 +4,8 @@
 
 - Add a staff action at the Celadon betting attendant to start the current exhibition immediately when test controls are enabled.
 
+- Show the full 3D Mega Evolution effect for all supported Mega forms and keep the original Pokémon visible until the reveal.
+
 - Enlarge the Celadon Stadium attendant’s betting panel and give each exhibition trainer a color-coded team preview with Pokémon portraits.
 
 - Watch Celadon exhibitions in a dedicated 3D arena with cheering supporters and red and teal stands.

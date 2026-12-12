@@ -1708,7 +1708,16 @@ func start_move_action(ident: String, move: String) -> void:
 func prepare_mega_form(ident: String, species: String, shiny: bool, timeout_ms := 5000) -> bool:
 	var index := actor_index(ident)
 	var key := ReviewedModels.key(species, shiny)
-	if index < 0 or not handles(ident) or not ReviewedModels.supports(key):
+	if index < 0 or not active or not ReviewedModels.supports(key):
+		return false
+	# A snapshot refresh can queue this very form before the event in the
+	# same frame. Keep the existing actor until the reveal takes ownership.
+	if not handles(ident) and _combatant_key(index) == key and is_instance_valid(actors[index]):
+		var previous: String = identities[index]
+		if key in preload("res://scripts/battle/battle_ui/model_form_dependencies.gd").anticipated(previous):
+			set_combatant(index, previous.trim_suffix("@shiny"), shiny)
+			actors[index].visible = actor_shown[index]
+	if not handles(ident):
 		return false
 	var generation: int = action_generation[index]
 	staged_mega_species[index] = key
@@ -1732,11 +1741,11 @@ func play_mega_evolution(ident: String, reveal: Callable) -> bool:
 	var index := actor_index(ident)
 	if index < 0 or not handles(ident) or staged_mega_species[index].is_empty() or not packed.has(staged_mega_species[index]) or not reveal.is_valid():
 		return false
-	if staged_mega_species[index].trim_suffix("@shiny") != "dragonite-mega":
-		return false # Other reviewed forms use the generic staged reveal in the router.
 	var effect := MegaEvolutionEffect.new()
 	world.add_child(effect)
-	effect.position = actors[index].position
+	var bounds := _effect_bounds(index)
+	effect.position = bounds.position
+	effect.scale = Vector3.ONE * clampf(maxf(bounds.height / 2.7, bounds.radius / 1.55), 0.65, 1.6)
 	mega_effects[index] = effect
 	var target_key: String = staged_mega_species[index]
 	effect.reveal_requested.connect(func():
@@ -1763,6 +1772,7 @@ func _start_mega_appeal_after_swap(index: int, expected_key: String, effect: Nod
 	var player: AnimationPlayer = players[index]
 	if not player.has_animation("mega_appeal"):
 		return
+	effect.duration = MegaEvolutionEffect.TOTAL_SECONDS
 	var clip := player.get_animation("mega_appeal")
 	clip.length = 181.0 / 60.0
 	clip.loop_mode = Animation.LOOP_NONE
