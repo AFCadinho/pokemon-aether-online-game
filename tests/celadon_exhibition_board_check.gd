@@ -31,13 +31,34 @@ func _run() -> void:
 	}
 	board._apply_board({"round": lineup, "serverNowMs": 100_000})
 	var localization := root.get_node("LocalizationManager")
+	_check(not board.stake_panel.visible, "The board should hide stakes while they are disabled.")
 	_check(board.watch_button.disabled, "Preview should disable watching.")
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.countdown", {"seconds": 20}),
 		"Preview should show the server countdown. Got " + board.status_label.text)
 	_check(board.teams.p1.get_child_count() == 1 and board.teams.p2.get_child_count() == 1, "Both lineups should render.")
+	lineup["pool"] = {"p1": 8, "p2": 14}
+	var stake_board := {"round": lineup, "serverNowMs": 100_000, "stakesEnabled": true,
+		"stakeOptions": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20], "wallet": {"casino_tokens": 10}}
+	board._apply_board(stake_board)
+	_check(board.stake_panel.visible and board.stake_button.disabled, "Stakes require an explicit choice of side.")
+	board.stake_side.select(1)
+	board.stake_amount.select(2)
+	board._update_stake_controls()
+	_check(not board.stake_button.disabled and board.stake_amount.get_selected_id() == 6, "An affordable stake should be selectable.")
+	_check(board.pool_label.text == localization.text("world.celadon.exhibition.stake_pool", {"red": 8, "blue": 14}),
+		"The board should show the held tokens on both sides.")
 	board.server_clock_offset_ms += 21_000
 	board._process(0.0)
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.starting"), "Expired preview should show starting.")
+	_check(board.stake_button.disabled, "The cutoff should stop new stakes even before the phase changes.")
+	board.pending_stake = {"roundId": lineup.roundId, "side": "p1", "amount": 6}
+	board._update_stake_controls()
+	_check(not board.stake_button.disabled and board.stake_side.disabled, "An uncertain stake can only be retried as submitted.")
+	lineup["myStake"] = {"roundId": lineup.roundId, "side": "p1", "amount": 6}
+	stake_board["wallet"] = {"casino_tokens": 4}
+	board._apply_board(stake_board)
+	_check(board.pending_stake.is_empty() and board.stake_button.disabled and board.token_balance == 4,
+		"A recovered receipt should lock the stake and update the token balance.")
 	lineup["status"] = "running"
 	board._apply_board({"round": lineup, "serverNowMs": 120_000})
 	_check(not board.watch_button.disabled, "Running round should allow watching.")

@@ -7537,5 +7537,18 @@
   "world.celadon.exhibition.live": "Battle in progress",
   "world.celadon.exhibition.draw": "The battle ended in a draw.",
   "world.celadon.exhibition.winner": "{side} won the battle.",
-  "world.celadon.exhibition.aborted": "The battle was called off."
+  "world.celadon.exhibition.aborted": "The battle was called off.",
+  "world.celadon.exhibition.stake_choose_side": "Choose a side",
+  "world.celadon.exhibition.stake_place": "Place stake",
+  "world.celadon.exhibition.stake_retry": "Retry stake",
+  "world.celadon.exhibition.stake_retry_notice": "Confirmation was interrupted. Retry to check the same stake.",
+  "world.celadon.exhibition.stake_balance": "Your balance: {amount} Casino Tokens",
+  "world.celadon.exhibition.stake_pool": "Tokens staked · Red {red} / Blue {blue}",
+  "world.celadon.exhibition.stake_receipt": "You staked {amount} tokens on {side}.",
+  "world.celadon.exhibition.stake_closed": "Stakes are closed for this round.",
+  "world.celadon.exhibition.stake_already_placed": "You already placed a stake for this round.",
+  "world.celadon.exhibition.stake_insufficient": "You do not have enough Casino Tokens.",
+  "world.celadon.exhibition.stake_stadium_required": "Visit the stadium to place a stake.",
+  "world.celadon.exhibition.stake_unavailable": "Stadium stakes are unavailable.",
+  "world.celadon.exhibition.stake_failed": "The stake could not be placed."
 }

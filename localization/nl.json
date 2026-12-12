@@ -7537,5 +7537,18 @@
   "world.celadon.exhibition.live": "Wedstrijd bezig",
   "world.celadon.exhibition.draw": "De wedstrijd eindigde in een gelijkspel.",
   "world.celadon.exhibition.winner": "{side} won de wedstrijd.",
-  "world.celadon.exhibition.aborted": "De wedstrijd is afgebroken."
+  "world.celadon.exhibition.aborted": "De wedstrijd is afgebroken.",
+  "world.celadon.exhibition.stake_choose_side": "Kies een kant",
+  "world.celadon.exhibition.stake_place": "Inzet plaatsen",
+  "world.celadon.exhibition.stake_retry": "Inzet opnieuw controleren",
+  "world.celadon.exhibition.stake_retry_notice": "De bevestiging is onderbroken. Probeer dezelfde inzet opnieuw.",
+  "world.celadon.exhibition.stake_balance": "Je saldo: {amount} Casino Tokens",
+  "world.celadon.exhibition.stake_pool": "Ingezet · Rood {red} / Blauw {blue}",
+  "world.celadon.exhibition.stake_receipt": "Je hebt {amount} tokens ingezet op {side}.",
+  "world.celadon.exhibition.stake_closed": "De inzetronde is gesloten.",
+  "world.celadon.exhibition.stake_already_placed": "Je hebt al ingezet voor deze ronde.",
+  "world.celadon.exhibition.stake_insufficient": "Je hebt niet genoeg Casino Tokens.",
+  "world.celadon.exhibition.stake_stadium_required": "Ga naar het stadion om in te zetten.",
+  "world.celadon.exhibition.stake_unavailable": "Inzetten in het stadion is niet beschikbaar.",
+  "world.celadon.exhibition.stake_failed": "De inzet kon niet worden geplaatst."
 }
