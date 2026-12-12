@@ -23,7 +23,8 @@ var stake_notice := Label.new()
 var settlement_label := Label.new()
 var settlement_card: PanelContainer
 var stake_side := OptionButton.new()
-var stake_amount := OptionButton.new()
+var stake_amount := LineEdit.new()
+var stake_amount_hint := Label.new()
 var stake_button := Button.new()
 var request := HTTPRequest.new()
 var lineup := GridContainer.new()
@@ -48,7 +49,9 @@ var server_clock_offset_ms := 0
 var request_pending := false
 var start_round_now := false
 var finished := false
-var stake_options: Array = []
+var minimum_stake := 2
+var maximum_stake := 0
+var legacy_stake_options: Array = []
 var pending_stake := {}
 var own_stake := {}
 var token_balance := 0
@@ -202,7 +205,17 @@ func _build_stakes(content: VBoxContainer) -> void:
 	stake_side.add_item(_t("red"))
 	stake_side.add_item(_t("blue"))
 	_build_stake_field(_t("stake_side_label"), stake_side)
-	_build_stake_field(_t("stake_amount_label"), stake_amount)
+	stake_side.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	stake_side.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	stake_side.item_selected.connect(func(_index: int) -> void: _update_stake_controls())
+	stake_side.get_popup().theme = theme
+
+	stake_amount.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	stake_amount.text_changed.connect(func(_text: String) -> void: _update_stake_controls())
+	var amount_field := _build_stake_field(_t("stake_amount_label"), stake_amount)
+	_style_text(stake_amount_hint, 17, Color.WHITE)
+	stake_amount_hint.hide()
+	amount_field.add_child(stake_amount_hint)
 
 	stake_button.text = _t("stake_place")
 	stake_button.custom_minimum_size.y = 55
@@ -220,7 +233,7 @@ func _build_stakes(content: VBoxContainer) -> void:
 	stake_panel.add_child(stake_notice)
 
 
-func _build_stake_field(caption: String, choice: OptionButton) -> void:
+func _build_stake_field(caption: String, control: Control) -> VBoxContainer:
 	var field := VBoxContainer.new()
 	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	field.add_theme_constant_override("separation", 5)
@@ -229,12 +242,9 @@ func _build_stake_field(caption: String, choice: OptionButton) -> void:
 	label.text = caption
 	_style_text(label, 18, MUTED)
 	field.add_child(label)
-	choice.custom_minimum_size.y = 53
-	choice.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	choice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	choice.item_selected.connect(func(_index: int) -> void: _update_stake_controls())
-	field.add_child(choice)
-	choice.get_popup().theme = theme
+	control.custom_minimum_size.y = 53
+	field.add_child(control)
+	return field
 
 
 func _style_text(label: Label, font_size: int, color: Color) -> void:
@@ -265,6 +275,13 @@ func _board_theme() -> Theme:
 		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			board_theme.set_color(state, kind, INK)
 		board_theme.set_color("font_disabled_color", kind, Color("#8191a9"))
+	board_theme.set_stylebox("normal", "LineEdit", _surface(Color("#202f46"), EDGE.lightened(0.06), 10, 14))
+	board_theme.set_stylebox("focus", "LineEdit", _surface(Color.TRANSPARENT, accent, 10))
+	board_theme.set_stylebox("read_only", "LineEdit", _surface(Color("#172435"), EDGE, 10, 14))
+	board_theme.set_color("font_color", "LineEdit", INK)
+	board_theme.set_color("font_placeholder_color", "LineEdit", MUTED)
+	board_theme.set_color("font_uneditable_color", "LineEdit", MUTED)
+	board_theme.set_color("caret_color", "LineEdit", accent)
 	board_theme.set_constant("arrow_margin", "OptionButton", 14)
 	board_theme.set_stylebox("panel", "PopupMenu", _surface(Color("#18283d"), accent.darkened(0.47), 12, 8))
 	board_theme.set_stylebox("hover", "PopupMenu", _surface(Color("#304968"), Color.TRANSPARENT, 7))
@@ -384,8 +401,7 @@ func _apply_board(response: Dictionary) -> void:
 		pending_stake.clear()
 		_set_stake_notice("")
 		stake_side.select(0)
-		if stake_amount.item_count > 0:
-			stake_amount.select(0)
+		stake_amount.clear()
 	if team_side.is_empty():
 		_apply_stake_board(response)
 		_show_settlement(response.get("lastSettlement"))
@@ -432,12 +448,14 @@ func _apply_stake_board(response: Dictionary) -> void:
 		if response.has("wallet"):
 			_show_stake_wallet(response)
 		return
-	var available: Array = response.get("stakeOptions", [])
-	if available != stake_options:
-		stake_options = available.duplicate()
-		stake_amount.clear()
-		for amount: Variant in stake_options:
-			stake_amount.add_item(str(amount), int(amount))
+	var limits: Dictionary = response.get("stakeLimits", {})
+	legacy_stake_options = response.get("stakeOptions", []) if limits.is_empty() else []
+	if legacy_stake_options.is_empty():
+		minimum_stake = int(limits.get("min", 2))
+		maximum_stake = int(limits.get("max", 0))
+	else:
+		minimum_stake = int(legacy_stake_options.front())
+		maximum_stake = int(legacy_stake_options.back())
 	var receipt: Variant = round_data.get("myStake")
 	own_stake = receipt if receipt is Dictionary else {}
 	_show_stake_wallet(response)
@@ -475,7 +493,12 @@ func _show_stake_receipt() -> void:
 	if own_stake.has("settlement"):
 		_set_stake_notice("")
 		return
-	var side := _t("red" if own_stake.get("side") == "p1" else "blue")
+	var is_red: bool = own_stake.get("side") == "p1"
+	stake_side.select(1 if is_red else 2)
+	var amount_text := str(int(own_stake.get("amount", 0)))
+	if amount_text != stake_amount.text:
+		stake_amount.text = amount_text
+	var side := _t("red" if is_red else "blue")
 	_set_stake_notice(_t("stake_receipt", {"amount": int(own_stake.get("amount", 0)), "side": side}))
 
 
@@ -501,15 +524,44 @@ func _show_settlement(receipt: Variant) -> void:
 	settlement_card.show()
 
 
+func _entered_stake_amount() -> int:
+	var value := stake_amount.text.strip_edges()
+	if value.length() > 10 or not value.is_valid_int() or value.begins_with("+") or value.begins_with("-"):
+		return -1
+	return value.to_int()
+
+
+func _stake_amount_issue(amount: int) -> String:
+	if token_balance < minimum_stake or amount > token_balance:
+		return "stake_insufficient"
+	if amount < 0:
+		return "stake_whole_number"
+	if amount < minimum_stake:
+		return "stake_minimum"
+	if amount > maximum_stake or (not legacy_stake_options.is_empty() and amount not in legacy_stake_options):
+		return "stake_amount_invalid"
+	return ""
+
+
 func _update_stake_controls() -> void:
-	var can_choose: bool = (
-		stake_panel.visible and not request_pending and pending_stake.is_empty() and own_stake.is_empty()
+	var can_edit: bool = (
+		stake_panel.visible and pending_stake.is_empty() and own_stake.is_empty()
 		and round_data.get("status") == "preview" and _milliseconds_until_start() > 0
 	)
-	stake_side.disabled = not can_choose
-	stake_amount.disabled = not can_choose
-	var selected_amount := stake_amount.get_selected_id()
-	var can_stake := can_choose and stake_side.selected > 0 and selected_amount > 0 and selected_amount <= token_balance
+	stake_side.disabled = not can_edit
+	stake_amount.editable = can_edit
+	var amount := _entered_stake_amount()
+	var issue := _stake_amount_issue(amount)
+	if stake_amount.text.strip_edges().is_empty() and token_balance >= minimum_stake:
+		issue = ""
+	stake_amount_hint.visible = can_edit
+	if can_edit:
+		var range_values := {"min": minimum_stake, "max": mini(token_balance, maximum_stake)}
+		var hint := _t("stake_amount_range", range_values) if issue.is_empty() else _t(issue, range_values)
+		if hint != stake_amount_hint.text:
+			stake_amount_hint.text = hint
+		stake_amount_hint.modulate = MUTED if issue.is_empty() else RED
+	var can_stake := can_edit and not request_pending and stake_side.selected > 0 and amount >= minimum_stake and issue.is_empty()
 	var can_retry := (
 		stake_panel.visible and _milliseconds_until_start() > 0
 		and not pending_stake.is_empty() and not request_pending
@@ -524,7 +576,7 @@ func _submit_stake() -> void:
 		return
 	if pending_stake.is_empty():
 		pending_stake = {"roundId": lineup_id, "side": "p1" if stake_side.selected == 1 else "p2",
-			"amount": stake_amount.get_selected_id()}
+			"amount": _entered_stake_amount()}
 	request_pending = true
 	_update_stake_controls()
 	var path := "/game/casino/exhibition/%s/stake" % str(pending_stake.roundId).uri_encode()

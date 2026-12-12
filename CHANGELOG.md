@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Type a custom Casino Token stake at the Celadon Stadium attendant, from 2 tokens up to your balance.
+
 - Add a staff action at the Celadon betting attendant to start the current exhibition immediately when test controls are enabled.
 
 - Enlarge the Celadon Stadium attendant’s betting panel and give each exhibition trainer a color-coded team preview with Pokémon portraits.

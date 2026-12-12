@@ -53,13 +53,24 @@ func _run() -> void:
 		"Team preview excludes betting and staff actions.")
 	lineup["pool"] = {"p1": 8, "p2": 14}
 	var stake_board := {"round": lineup, "serverNowMs": 100_000, "stakesEnabled": true,
-		"stakeOptions": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20], "wallet": {"casino_tokens": 10}}
+		"stakeLimits": {"min": 2, "max": 2_147_483_647}, "wallet": {"casino_tokens": 10}}
 	board._apply_board(stake_board)
 	_check(board.stake_panel.visible and board.stake_button.disabled, "Stakes require an explicit choice of side.")
 	board.stake_side.select(1)
-	board.stake_amount.select(2)
+	for value: String in ["", "1", "3.5", "11", "99999999999"]:
+		board.stake_amount.text = value
+		board._update_stake_controls()
+		_check(board.stake_button.disabled, "The amount field must reject " + value)
+	board.stake_amount.text = "7"
 	board._update_stake_controls()
-	_check(not board.stake_button.disabled and board.stake_amount.get_selected_id() == 6, "An affordable stake should be selectable.")
+	_check(not board.stake_button.disabled and board._entered_stake_amount() == 7, "Odd whole amounts can be entered.")
+	board._apply_board(stake_board)
+	_check(board.stake_amount.text == "7", "Polling should preserve the typed stake.")
+	stake_board["wallet"] = {"casino_tokens": 105}
+	board._apply_board(stake_board)
+	board.stake_amount.text = "105"
+	board._update_stake_controls()
+	_check(not board.stake_button.disabled and board._entered_stake_amount() == 105, "The full wallet balance can be staked.")
 	_check(board.pool_label.text == localization.text("world.celadon.exhibition.stake_pool", {"red": 8, "blue": 14}),
 		"The board should show the held tokens on both sides.")
 	_check(board.pool_meter.visible and is_equal_approx(board.pool_meter.value, 8.0 / 22.0),
@@ -75,7 +86,7 @@ func _run() -> void:
 	lineup["myStake"] = {"roundId": lineup.roundId, "side": "p1", "amount": 6}
 	stake_board["wallet"] = {"casino_tokens": 4}
 	board._apply_board(stake_board)
-	_check(board.pending_stake.is_empty() and board.stake_button.disabled and board.token_balance == 4,
+	_check(board.pending_stake.is_empty() and board.stake_button.disabled and board.token_balance == 4 and board.stake_amount.text == "6",
 		"A recovered receipt should lock the stake and update the token balance.")
 	lineup["status"] = "running"
 	board._apply_board({"round": lineup, "serverNowMs": 120_000})
@@ -119,7 +130,7 @@ func _run() -> void:
 	board._process(0.0)
 	_check(board.status_label.text == next_text, "The cooldown countdown disappears at the reopening deadline.")
 	lineup["startsAtMs"] = 7_300_000
-	board._apply_board({"round": lineup, "serverNowMs": 100_000, "stakesEnabled": true, "stakeOptions": [2],
+	board._apply_board({"round": lineup, "serverNowMs": 100_000, "stakesEnabled": true, "stakeLimits": {"min": 2, "max": 2_147_483_647},
 		"nextRound": {"startsAtMs": 7_300_000, "battleTime": "12:00", "tomorrow": true}})
 	var hours_text := str(localization.text("world.celadon.exhibition.countdown_hours", {"hours": 2, "minutes": 0}))
 	_check(board.stake_panel.visible and board.status_label.text == next_text + "\n" + hours_text,
