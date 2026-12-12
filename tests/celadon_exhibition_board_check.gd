@@ -36,13 +36,17 @@ func _run() -> void:
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.countdown", {"seconds": 20}),
 		"Preview should show the server countdown. Got " + board.status_label.text)
 	_check(not board.lineup.visible, "The attendant does not show teams.")
+	_check(board.panel.custom_minimum_size.x == 900.0 and board.stake_button.custom_minimum_size.y >= 52.0,
+		"The betting panel and primary action should have a larger default size.")
+	_check(board.stake_side.get_popup().theme == board.theme,
+		"Drop-down menus should use the stadium theme.")
 	var trainer: Control = board_script.new()
 	trainer.team_side = "p1"
 	trainer._build_board()
 	trainer._apply_board({"round": lineup, "serverNowMs": 100_000, "stakesEnabled": true, "canStartTestRound": true})
 	_check(trainer.lineup.visible and trainer.lineup.get_child_count() == 1,
 		"The Red contestant should show only one lineup.")
-	var species_label := trainer.lineup.get_child(0).get_child(1) as Label
+	var species_label := trainer.lineup.get_child(0).get_child(0).get_child(1) as Label
 	_check(species_label.text == root.get_node("ContentLocalization").display_name("species", "Pikachu", "Pikachu"),
 		"The Red contestant should show the Red team.")
 	_check(not trainer.stake_panel.visible and not trainer.test_round_button.visible,
@@ -58,6 +62,8 @@ func _run() -> void:
 	_check(not board.stake_button.disabled and board.stake_amount.get_selected_id() == 6, "An affordable stake should be selectable.")
 	_check(board.pool_label.text == localization.text("world.celadon.exhibition.stake_pool", {"red": 8, "blue": 14}),
 		"The board should show the held tokens on both sides.")
+	_check(board.pool_meter.visible and is_equal_approx(board.pool_meter.value, 8.0 / 22.0),
+		"The visual pool should represent the two sides' shares.")
 	board.server_clock_offset_ms += 21_000
 	board._process(0.0)
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.starting"), "Expired preview should show starting.")
@@ -130,6 +136,10 @@ func _run() -> void:
 		"An active preview prevents a second manual round.")
 	board._apply_board({"round": null})
 	_check(not board.test_round_button.visible, "Removing server authorization should hide the test-round action.")
+	board.size = Vector2(440, 500)
+	board._resize_board()
+	_check(board.panel.custom_minimum_size.x <= 392.0 and board.lineup.columns == 2 and board.stake_options_row.vertical,
+		"A narrow viewport should stack the fields and reduce the roster grid to two columns.")
 	board.request.free()
 	board.free()
 	print("CELADON_EXHIBITION_BOARD ", "FAIL" if failed else "PASS")

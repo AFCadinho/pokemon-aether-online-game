@@ -3,20 +3,43 @@ extends Control
 signal closed
 
 const TEXT_ROOT := "world.celadon.exhibition."
+const TOKEN_ICON := preload("res://assets/items/icons/COINCASE.png")
+const GOLD := Color("#f0c77c")
+const RED := Color("#fa8e96")
+const BLUE := Color("#95bbff")
+const INK := Color("#eef3fb")
+const MUTED := Color("#aebbd0")
+const EDGE := Color("#263850")
+const PANEL_WIDTH := 900.0
 
 var status_label := Label.new()
 var test_round_button := Button.new()
 var test_round_notice := Label.new()
 var stake_panel := VBoxContainer.new()
+var stake_card: PanelContainer
 var pool_label := Label.new()
 var stake_balance_label := Label.new()
 var stake_notice := Label.new()
 var settlement_label := Label.new()
+var settlement_card: PanelContainer
 var stake_side := OptionButton.new()
 var stake_amount := OptionButton.new()
 var stake_button := Button.new()
 var request := HTTPRequest.new()
-var lineup := VBoxContainer.new()
+var lineup := GridContainer.new()
+var pool_meter := ProgressBar.new()
+var panel := PanelContainer.new()
+var frame := VBoxContainer.new()
+var location := Label.new()
+var title := Label.new()
+var status_card: PanelContainer
+var compact_layout := false
+var stake_options_row := BoxContainer.new()
+var body_scroll := ScrollContainer.new()
+var body := VBoxContainer.new()
+var header := VBoxContainer.new()
+var footer := BoxContainer.new()
+var accent := GOLD
 var team_side := ""
 var round_data := {}
 var upcoming_round := {}
@@ -43,84 +66,231 @@ func _ready() -> void:
 
 
 func _build_board() -> void:
+	accent = RED if team_side == "p1" else (BLUE if team_side == "p2" else GOLD)
+	theme = _board_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var shade := ColorRect.new()
-	shade.color = Color("#070c18ae")
+	shade.color = Color("#050a15c9")
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var centered := CenterContainer.new()
 	add_child(centered)
 	centered.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
 	centered.add_child(panel)
-	var surface := StyleBoxFlat.new()
-	surface.bg_color = Color("#152138")
-	surface.border_color = Color("#526680")
-	surface.set_border_width_all(1)
-	surface.set_corner_radius_all(10)
-	for side: int in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		surface.set_content_margin(side, 16)
+	var surface := _surface(Color("#111b2b"), accent.darkened(0.48), 22, 24)
+	surface.shadow_color = Color("#020611bb")
+	surface.shadow_size = 16
+	surface.shadow_offset = Vector2(0, 9)
 	panel.add_theme_stylebox_override("panel", surface)
 
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 10)
-	panel.add_child(content)
-	var title := Label.new()
+	frame.add_theme_constant_override("separation", 18)
+	panel.add_child(frame)
+	frame.add_child(header)
+	header.add_theme_constant_override("separation", 4)
+	location.text = _t("stadium")
+	_style_text(location, 18, accent)
+	header.add_child(location)
 	title.text = _t("stake_attendant") if team_side.is_empty() else ("Celadon Red" if team_side == "p1" else "Celadon Blue")
-	title.add_theme_font_size_override("font_size", 22)
-	content.add_child(title)
+	_style_text(title, 36, INK)
+	var heading_font := FontVariation.new()
+	heading_font.base_font = get_theme_default_font()
+	heading_font.variation_embolden = 0.55
+	title.add_theme_font_override("font", heading_font)
+	header.add_child(title)
+
+	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body_scroll.follow_focus = true
+	frame.add_child(body_scroll)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 14)
+	body_scroll.add_child(body)
 	status_label.text = _t("loading")
-	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(status_label)
-	settlement_label.hide()
-	settlement_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(settlement_label)
+	_style_text(status_label, 22, INK)
+	status_card = _add_section(body, status_label, Color("#19283e"), accent.darkened(0.53))
+	_style_text(settlement_label, 20, accent)
+	settlement_card = _add_section(body, settlement_label, Color("#1b2939"), EDGE)
+	settlement_card.hide()
 
 	lineup.hide()
-	lineup.custom_minimum_size.x = 140
-	content.add_child(lineup)
+	lineup.add_theme_constant_override("h_separation", 12)
+	lineup.add_theme_constant_override("v_separation", 12)
+	body.add_child(lineup)
+	_build_stakes(body)
 
-	_build_stakes(content)
+	_style_text(test_round_notice, 19, MUTED)
+	test_round_notice.hide()
+	body.add_child(test_round_notice)
+	frame.add_child(footer)
+	footer.alignment = BoxContainer.ALIGNMENT_END
+	footer.add_theme_constant_override("separation", 12)
 	test_round_button.hide()
 	test_round_button.text = _t("test_round_start")
-	test_round_button.custom_minimum_size.y = 36
+	test_round_button.custom_minimum_size.y = 48
+	test_round_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	test_round_button.pressed.connect(_start_test_round)
-	content.add_child(test_round_button)
-	test_round_notice.hide()
-	test_round_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(test_round_notice)
-
-	var buttons := HBoxContainer.new()
-	buttons.alignment = BoxContainer.ALIGNMENT_END
-	content.add_child(buttons)
+	footer.add_child(test_round_button)
 	var close_button := Button.new()
 	close_button.text = _t("close")
-	close_button.custom_minimum_size.y = 36
+	close_button.custom_minimum_size = Vector2(132, 48)
+	close_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	close_button.pressed.connect(_close)
-	buttons.add_child(close_button)
+	footer.add_child(close_button)
+
+	resized.connect(_resize_board)
+	body.minimum_size_changed.connect(_resize_board)
+	footer.minimum_size_changed.connect(_resize_board)
+	_resize_board()
+
+
+func _resize_board() -> void:
+	var width := minf(PANEL_WIDTH, maxf(280.0, size.x - 48.0)) if size.x > 0 else PANEL_WIDTH
+	panel.custom_minimum_size.x = width
+	lineup.columns = 3 if width >= 660 else 2
+	stake_options_row.vertical = width < 500
+	footer.vertical = width < 400
+	var compact := width < 500
+	if compact != compact_layout:
+		compact_layout = compact
+		location.add_theme_font_size_override("font_size", 14 if compact else 18)
+		title.add_theme_font_size_override("font_size", 27 if compact else 36)
+		status_label.add_theme_font_size_override("font_size", 18 if compact else 22)
+		frame.add_theme_constant_override("separation", 12 if compact else 18)
+		_set_inset(panel.get_theme_stylebox("panel") as StyleBoxFlat, 16 if compact else 24)
+		_set_inset(status_card.get_theme_stylebox("panel") as StyleBoxFlat, 10 if compact else 16)
+	var margins := 104.0 if compact else 130.0
+	var outer_height := header.get_combined_minimum_size().y + footer.get_combined_minimum_size().y + margins
+	body_scroll.custom_minimum_size.y = minf(body.get_combined_minimum_size().y, maxf(96.0, size.y - outer_height)) if size.y > 0 else body.get_combined_minimum_size().y
 
 
 func _build_stakes(content: VBoxContainer) -> void:
+	stake_panel.add_theme_constant_override("separation", 14)
+	stake_card = _add_section(content, stake_panel, Color("#152237"), EDGE)
 	stake_panel.hide()
-	content.add_child(stake_panel)
+	stake_card.hide()
+	var balance_row := HBoxContainer.new()
+	balance_row.add_theme_constant_override("separation", 10)
+	var coin := TextureRect.new()
+	coin.texture = TOKEN_ICON
+	coin.custom_minimum_size = Vector2(34, 34)
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coin.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	balance_row.add_child(coin)
+	_style_text(stake_balance_label, 22, GOLD)
+	stake_balance_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stake_balance_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	balance_row.add_child(stake_balance_label)
+	stake_panel.add_child(balance_row)
+
+	_style_text(pool_label, 19, MUTED)
 	stake_panel.add_child(pool_label)
-	stake_panel.add_child(stake_balance_label)
-	var options := HBoxContainer.new()
-	stake_panel.add_child(options)
+	pool_meter.show_percentage = false
+	pool_meter.max_value = 1.0
+	pool_meter.step = 0.0
+	pool_meter.custom_minimum_size.y = 9
+	pool_meter.add_theme_stylebox_override("background", _surface(BLUE.darkened(0.15), Color.TRANSPARENT, 4))
+	pool_meter.add_theme_stylebox_override("fill", _surface(RED, Color.TRANSPARENT, 4))
+	pool_meter.hide()
+	stake_panel.add_child(pool_meter)
+
+	stake_options_row.add_theme_constant_override("separation", 12)
+	stake_panel.add_child(stake_options_row)
 	stake_side.add_item(_t("stake_choose_side"))
 	stake_side.add_item(_t("red"))
 	stake_side.add_item(_t("blue"))
-	stake_side.item_selected.connect(func(_index: int) -> void: _update_stake_controls())
-	stake_amount.item_selected.connect(func(_index: int) -> void: _update_stake_controls())
-	for control: Control in [stake_side, stake_amount, stake_button]:
-		control.custom_minimum_size.y = 36
-		options.add_child(control)
+	_build_stake_field(_t("stake_side_label"), stake_side)
+	_build_stake_field(_t("stake_amount_label"), stake_amount)
+
 	stake_button.text = _t("stake_place")
+	stake_button.custom_minimum_size.y = 55
+	stake_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	stake_button.pressed.connect(_submit_stake)
+	for state: String in ["normal", "hover", "pressed"]:
+		var color := GOLD.lightened(0.14) if state == "hover" else (GOLD.darkened(0.13) if state == "pressed" else GOLD)
+		stake_button.add_theme_stylebox_override(state, _surface(color, color, 10, 14))
+		var font_color_key := "font_color" if state == "normal" else "font_" + state + "_color"
+		stake_button.add_theme_color_override(font_color_key, Color("#21190e"))
+	stake_button.add_theme_color_override("font_focus_color", Color("#21190e"))
+	stake_panel.add_child(stake_button)
+	_style_text(stake_notice, 19, MUTED)
+	stake_notice.hide()
 	stake_panel.add_child(stake_notice)
-	stake_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _build_stake_field(caption: String, choice: OptionButton) -> void:
+	var field := VBoxContainer.new()
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.add_theme_constant_override("separation", 5)
+	stake_options_row.add_child(field)
+	var label := Label.new()
+	label.text = caption
+	_style_text(label, 18, MUTED)
+	field.add_child(label)
+	choice.custom_minimum_size.y = 53
+	choice.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	choice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	choice.item_selected.connect(func(_index: int) -> void: _update_stake_controls())
+	field.add_child(choice)
+	choice.get_popup().theme = theme
+
+
+func _style_text(label: Label, font_size: int, color: Color) -> void:
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _add_section(parent: Container, child: Control, background: Color, border: Color) -> PanelContainer:
+	var section := PanelContainer.new()
+	section.add_theme_stylebox_override("panel", _surface(background, border, 13, 16))
+	parent.add_child(section)
+	section.add_child(child)
+	return section
+
+
+func _board_theme() -> Theme:
+	var board_theme := Theme.new()
+	board_theme.default_font_size = 20
+	for kind: String in ["Button", "OptionButton"]:
+		board_theme.set_stylebox("normal", kind, _surface(Color("#202f46"), EDGE.lightened(0.06), 10, 14))
+		board_theme.set_stylebox("hover", kind, _surface(Color("#2a405d"), accent.darkened(0.32), 10, 14))
+		board_theme.set_stylebox("pressed", kind, _surface(Color("#172639"), accent.darkened(0.30), 10, 14))
+		board_theme.set_stylebox("disabled", kind, _surface(Color("#172435"), EDGE, 10, 14))
+		var focus := _surface(Color.TRANSPARENT, accent, 10)
+		focus.set_border_width_all(2)
+		board_theme.set_stylebox("focus", kind, focus)
+		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			board_theme.set_color(state, kind, INK)
+		board_theme.set_color("font_disabled_color", kind, Color("#8191a9"))
+	board_theme.set_constant("arrow_margin", "OptionButton", 14)
+	board_theme.set_stylebox("panel", "PopupMenu", _surface(Color("#18283d"), accent.darkened(0.47), 12, 8))
+	board_theme.set_stylebox("hover", "PopupMenu", _surface(Color("#304968"), Color.TRANSPARENT, 7))
+	board_theme.set_color("font_color", "PopupMenu", INK)
+	board_theme.set_color("font_hover_color", "PopupMenu", Color.WHITE)
+	board_theme.set_color("font_disabled_color", "PopupMenu", MUTED)
+	board_theme.set_constant("v_separation", "PopupMenu", 14)
+	board_theme.set_stylebox("scroll", "VScrollBar", _surface(Color("#18283d"), Color.TRANSPARENT, 4, 4))
+	board_theme.set_stylebox("grabber", "VScrollBar", _surface(Color("#49657f"), Color.TRANSPARENT, 4, 4))
+	board_theme.set_stylebox("grabber_highlight", "VScrollBar", _surface(accent.darkened(0.4), Color.TRANSPARENT, 4, 4))
+	board_theme.set_stylebox("grabber_pressed", "VScrollBar", _surface(accent.darkened(0.3), Color.TRANSPARENT, 4, 4))
+	return board_theme
+
+
+func _surface(background: Color, border: Color, radius: int, inset := 0) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = background
+	style.border_color = border
+	style.set_border_width_all(0 if border == Color.TRANSPARENT else 1)
+	style.set_corner_radius_all(radius)
+	_set_inset(style, inset)
+	return style
+
+
+func _set_inset(style: StyleBoxFlat, inset: int) -> void:
+	for side: int in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		style.set_content_margin(side, inset)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -144,6 +314,7 @@ func _process(_delta: float) -> void:
 			status_label.text = _next_battle_text() + "\n" + status_label.text
 		if seconds == 0:
 			stake_panel.hide()
+			stake_card.hide()
 			_update_stake_controls()
 			if lineup.visible:
 				_close()
@@ -175,6 +346,7 @@ func _refresh() -> void:
 		status_label.text = _t("refresh_failed")
 		lineup.hide()
 		stake_panel.hide()
+		stake_card.hide()
 		test_round_button.hide()
 		test_round_notice.hide()
 		_update_stake_controls()
@@ -202,7 +374,7 @@ func _apply_board(response: Dictionary) -> void:
 		if not team_side.is_empty():
 			_show_lineup(round_data.get("teams", {}).get(team_side, []))
 		pending_stake.clear()
-		stake_notice.text = ""
+		_set_stake_notice("")
 		stake_side.select(0)
 		if stake_amount.item_count > 0:
 			stake_amount.select(0)
@@ -247,6 +419,7 @@ func _apply_stake_board(response: Dictionary) -> void:
 		bool(response.get("stakesEnabled", false))
 		and round_data.get("status") == "preview" and _milliseconds_until_start() > 0
 	)
+	stake_card.visible = stake_panel.visible
 	if not stake_panel.visible:
 		if response.has("wallet"):
 			_show_stake_wallet(response)
@@ -276,20 +449,31 @@ func _show_stake_wallet(response: Dictionary) -> void:
 
 
 func _show_pool(pool: Dictionary) -> void:
-	pool_label.text = _t("stake_pool", {"red": int(pool.get("p1", 0)), "blue": int(pool.get("p2", 0))})
+	var red_tokens := int(pool.get("p1", 0))
+	var blue_tokens := int(pool.get("p2", 0))
+	pool_label.text = _t("stake_pool", {"red": red_tokens, "blue": blue_tokens})
+	pool_meter.visible = red_tokens + blue_tokens > 0
+	if pool_meter.visible:
+		pool_meter.value = float(red_tokens) / (red_tokens + blue_tokens)
+
+
+func _set_stake_notice(message: String) -> void:
+	stake_notice.text = message
+	stake_notice.visible = not message.is_empty()
 
 
 func _show_stake_receipt() -> void:
 	pending_stake.clear()
 	if own_stake.has("settlement"):
-		stake_notice.text = ""
+		_set_stake_notice("")
 		return
 	var side := _t("red" if own_stake.get("side") == "p1" else "blue")
-	stake_notice.text = _t("stake_receipt", {"amount": int(own_stake.get("amount", 0)), "side": side})
+	_set_stake_notice(_t("stake_receipt", {"amount": int(own_stake.get("amount", 0)), "side": side}))
 
 
 func _show_settlement(receipt: Variant) -> void:
 	settlement_label.hide()
+	settlement_card.hide()
 	if not (receipt is Dictionary):
 		return
 	var settlement: Variant = receipt.get("settlement")
@@ -306,6 +490,7 @@ func _show_settlement(receipt: Variant) -> void:
 	if pending > 0:
 		settlement_label.text += "\n" + _t("stake_credit_pending", {"amount": pending})
 	settlement_label.show()
+	settlement_card.show()
 
 
 func _update_stake_controls() -> void:
@@ -358,9 +543,9 @@ func _submit_stake() -> void:
 		var status := int(response.get("status", 0))
 		if status >= 400 and status < 500 and status != 429:
 			pending_stake.clear()
-			stake_notice.text = _stake_error(response)
+			_set_stake_notice(_stake_error(response))
 		else:
-			stake_notice.text = _t("stake_retry_notice")
+			_set_stake_notice(_t("stake_retry_notice"))
 	_update_stake_controls()
 
 
@@ -410,18 +595,24 @@ func _show_lineup(species_list: Array) -> void:
 		child.queue_free()
 	for value: Variant in species_list:
 		var species := str(value)
-		var line := HBoxContainer.new()
-		lineup.add_child(line)
-		var icon := TextureRect.new()
-		icon.custom_minimum_size = Vector2(26, 26)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.texture = PokemonAssets.load_party_icon(species)
-		line.add_child(icon)
+		var entry := VBoxContainer.new()
+		entry.add_theme_constant_override("separation", 8)
+		var card := _add_section(lineup, entry, Color("#19283c").lerp(accent, 0.10), accent.darkened(0.57))
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var art := TextureRect.new()
+		art.custom_minimum_size.y = 104
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.texture = PokemonAssets.load_home_sprite(species)
+		if art.texture == null:
+			art.texture = PokemonAssets.load_party_icon(species)
+		entry.add_child(art)
 		var species_label := Label.new()
 		species_label.text = ContentLocalization.display_name("species", species, species)
-		line.add_child(species_label)
-
+		species_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_style_text(species_label, 20, INK)
+		entry.add_child(species_label)
 
 func _close() -> void:
 	if not finished:
