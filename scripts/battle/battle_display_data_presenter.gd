@@ -97,7 +97,9 @@ func get_active_display_species(player_id: String) -> String:
 		return persisted_mega_species
 
 	var active_battle_form_species := battle_state.resolve_active_mega_species(player_id)
-	if active_battle_form_species != "":
+	# A stone or canMegaEvoSpecies only offers a Mega form. The event or
+	# public snapshot above determines when it actually appears.
+	if active_battle_form_species.to_lower().ends_with("-primal"):
 		return active_battle_form_species
 
 	if player_id == "p2":

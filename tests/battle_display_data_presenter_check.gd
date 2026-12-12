@@ -22,6 +22,7 @@ func _run_checks() -> void:
 	_check_opponent_default_name_follows_public_mega_form()
 	_check_opponent_default_name_follows_snapshot_mega_form()
 	_check_opponent_custom_nickname_survives_public_mega_form()
+	_check_mega_offer_keeps_base_form()
 	_check_known_trainer_team_keeps_public_mega_form()
 	_check_training_ai_public_mega_event_updates_all_opponent_display_data()
 	_check_training_ai_mega_event_uses_canonical_slot_after_form_ident_changes()
@@ -243,6 +244,24 @@ func _check_opponent_custom_nickname_survives_public_mega_form() -> void:
 	)
 
 
+func _check_mega_offer_keeps_base_form() -> void:
+	var state = BattleStateScript.new()
+	state.load_from_api_response({
+		"battleId": "charizard-mega-offer",
+		"requests": {"p1": {
+			"active": [{"canMegaEvo": true, "canMegaEvoSpecies": "Charizard-Mega-Y"}],
+			"side": {"pokemon": [{"ident": "p1a: Charizard", "species": "Charizard",
+				"item": "charizarditey", "active": true}]},
+		}},
+	}, false)
+	var presenter = BattleDisplayDataPresenterScript.new()
+	presenter.setup(state)
+	_check_equal(presenter.get_active_display_species("p1"), "Charizard", "Mega offer retains the base model")
+	state.apply_event_conditions([{"type": "mega", "target": "p1a: Charizard",
+		"species": "Charizard", "item": "Charizardite Y"}])
+	_check_equal(presenter.get_active_display_species("p1"), "Charizard-Mega-Y", "Mega event reveals the Y form")
+
+
 func _check_known_trainer_team_keeps_public_mega_form() -> void:
 	var state = BattleStateScript.new()
 	state.load_from_api_response({
@@ -262,6 +281,9 @@ func _check_known_trainer_team_keeps_public_mega_form() -> void:
 			},
 		},
 	}, false)
+	var before = BattleDisplayDataPresenterScript.new()
+	before.setup(state)
+	_check_equal(before.get_active_display_species("p2"), "Sableye", "Held stone alone keeps the base form")
 	state.apply_event_conditions([{
 		"type": "mega",
 		"target": "p2a: Sableye",
