@@ -52,9 +52,7 @@ func _run() -> void:
 	_check(corner.has_node("Exits/ToRocketHideout"), "Rocket Hideout remains connected")
 	_check(LOADER.module_for_scene(SCENE_PATH) == LOADER.EXTENDED_MODULE_NAME, "Browser can load Game Corner")
 	_check(LOADER.module_for_scene(STADIUM_PATH) == LOADER.EXTENDED_MODULE_NAME, "Browser can load Battle Stadium")
-	var screen := stadium.get_node_or_null("Entities/ExhibitionScreen") as WorldInteractable
-	_check(screen != null and screen.interactable_id == "celadon_exhibition_screen" and not screen.blocks_movement,
-		"Stadium screen offers a read-only exhibition interaction")
+	await _check_stadium_npcs(stadium)
 	var errors: Array[String] = VALIDATOR.new().validate(corner.get_node("Visual"), "res://generated/tiled_visuals/celadon_game_corner/celadon_game_corner.visual.tileset.tres")
 	_check(errors.is_empty(), "Imported atlas layout: " + str(errors))
 	errors = VALIDATOR.new().validate(stadium.get_node("Visual"), STADIUM_TILESET)
@@ -64,6 +62,45 @@ func _run() -> void:
 	stadium.free()
 	print("CELADON_GAME_CORNER ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+
+func _check_stadium_npcs(stadium: Node) -> void:
+	root.add_child(stadium)
+	await process_frame
+	var attendant := stadium.get_node("Entities/StakeAttendant")
+	var red := stadium.get_node("Entities/CeladonRed") as BaseNPC
+	var blue := stadium.get_node("Entities/CeladonBlue") as BaseNPC
+	var exhibition := stadium.get_node("Entities/Exhibition")
+	var red_indicator := red.get_node("BattleIndicator")
+	var blue_indicator := blue.get_node("BattleIndicator")
+	_check(attendant.team_side.is_empty() and red.get("team_side") == "p1" and blue.get("team_side") == "p2",
+		"The attendant and two contestant NPCs have separate roles.")
+	_check(red.facing_direction == Vector2.RIGHT and blue.facing_direction == Vector2.LEFT,
+		"The two contestants face each other.")
+	var round_data := {"roundId": "fixture-round", "status": "preview", "startsAtMs": 60_000}
+	var presence := {"success": true, "serverNowMs": 10_000, "round": round_data}
+	exhibition._apply_presence(presence)
+	_check(exhibition.contestants_can_talk() and not red_indicator.visible and not blue_indicator.visible,
+		"The contestants can show their teams during preview.")
+	round_data.status = "starting"
+	exhibition._apply_presence(presence)
+	_check(not exhibition.contestants_can_talk() and not red_indicator.visible and not blue_indicator.visible,
+		"Team interactions stop when dispatch starts.")
+	round_data.status = "running"
+	exhibition._apply_presence(presence)
+	_check(not exhibition.contestants_can_talk() and red_indicator.visible and blue_indicator.visible,
+		"Both contestants show the live indicator while their teams are locked.")
+	var spectated: Array[String] = []
+	red_indicator.exhibition_spectate_requested.connect(func(id: String) -> void: spectated.append(id))
+	var screen_position: Vector2 = red_indicator.get_canvas_transform() * red_indicator.get_click_world_position()
+	_check(red_indicator.try_spectate_at_screen_position(screen_position, "test") and spectated == ["fixture-round"],
+		"Clicking the live indicator requests the official exhibition round.")
+	round_data.status = "finished"
+	exhibition._apply_presence(presence)
+	_check(exhibition.contestants_can_talk() and not red_indicator.visible and not blue_indicator.visible,
+		"The battle indicators disappear at the end of the round.")
+	_check(not red_indicator.try_spectate_at_screen_position(screen_position, "test"),
+		"An ended battle cannot be selected.")
 
 
 func _check_casino_seats(corner: Node) -> void:

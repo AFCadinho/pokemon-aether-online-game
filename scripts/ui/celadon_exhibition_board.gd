@@ -1,12 +1,10 @@
 extends Control
 
-signal closed(watch_round_id: String)
+signal closed
 
 const TEXT_ROOT := "world.celadon.exhibition."
-const SIDES := ["p1", "p2"]
 
 var status_label := Label.new()
-var watch_button := Button.new()
 var test_round_button := Button.new()
 var test_round_notice := Label.new()
 var stake_panel := VBoxContainer.new()
@@ -18,8 +16,8 @@ var stake_side := OptionButton.new()
 var stake_amount := OptionButton.new()
 var stake_button := Button.new()
 var request := HTTPRequest.new()
-var lineup := HBoxContainer.new()
-var teams := {}
+var lineup := VBoxContainer.new()
+var team_side := ""
 var round_data := {}
 var lineup_id := ""
 var server_clock_offset_ms := 0
@@ -69,7 +67,7 @@ func _build_board() -> void:
 	content.add_theme_constant_override("separation", 10)
 	panel.add_child(content)
 	var title := Label.new()
-	title.text = _t("screen")
+	title.text = _t("stake_attendant") if team_side.is_empty() else ("Celadon Red" if team_side == "p1" else "Celadon Blue")
 	title.add_theme_font_size_override("font_size", 22)
 	content.add_child(title)
 	status_label.text = _t("loading")
@@ -80,19 +78,8 @@ func _build_board() -> void:
 	content.add_child(settlement_label)
 
 	lineup.hide()
-	lineup.add_theme_constant_override("separation", 18)
+	lineup.custom_minimum_size.x = 140
 	content.add_child(lineup)
-	for side: String in SIDES:
-		var column := VBoxContainer.new()
-		column.custom_minimum_size.x = 140
-		lineup.add_child(column)
-		var heading := Label.new()
-		heading.text = _t("red" if side == "p1" else "blue")
-		heading.modulate = Color("#ffa0a7") if side == "p1" else Color("#98d5ff")
-		column.add_child(heading)
-		var roster := VBoxContainer.new()
-		column.add_child(roster)
-		teams[side] = roster
 
 	_build_stakes(content)
 	test_round_button.hide()
@@ -110,13 +97,8 @@ func _build_board() -> void:
 	var close_button := Button.new()
 	close_button.text = _t("close")
 	close_button.custom_minimum_size.y = 36
-	close_button.pressed.connect(_close.bind(false))
+	close_button.pressed.connect(_close)
 	buttons.add_child(close_button)
-	watch_button.text = _t("watch")
-	watch_button.custom_minimum_size.y = 36
-	watch_button.disabled = true
-	watch_button.pressed.connect(_close.bind(true))
-	buttons.add_child(watch_button)
 
 
 func _build_stakes(content: VBoxContainer) -> void:
@@ -143,7 +125,7 @@ func _build_stakes(content: VBoxContainer) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not finished and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_close(false)
+		_close()
 
 
 func _process(_delta: float) -> void:
@@ -153,6 +135,11 @@ func _process(_delta: float) -> void:
 			status_label.text = _t("countdown_minutes", {"minutes": floori(seconds / 60.0), "seconds": seconds % 60})
 		else:
 			status_label.text = _t("countdown", {"seconds": seconds}) if seconds > 0 else _t("starting")
+		if seconds == 0:
+			stake_panel.hide()
+			_update_stake_controls()
+			if lineup.visible:
+				_close()
 	if stake_panel.visible:
 		_update_stake_controls()
 
@@ -171,12 +158,13 @@ func _refresh() -> void:
 	if finished:
 		return
 	if account_session != str(AuthService.session_token):
-		_close(false)
+		_close()
 		return
 	if not bool(response.get("success", false)):
 		round_data = {}
 		status_label.text = _t("refresh_failed")
-		watch_button.disabled = true
+		lineup.hide()
+		stake_panel.hide()
 		test_round_button.hide()
 		test_round_notice.hide()
 		_update_stake_controls()
@@ -188,23 +176,27 @@ func _apply_board(response: Dictionary) -> void:
 	var value: Variant = response.get("round")
 	round_data = value if value is Dictionary else {}
 	server_clock_offset_ms = int(response.get("serverNowMs", 0)) - Time.get_ticks_msec()
-	watch_button.disabled = round_data.get("status") != "running"
-	test_round_button.visible = bool(response.get("canStartTestRound", false))
+	if not team_side.is_empty() and round_data.get("status") in ["starting", "running"]:
+		_close()
+		return
+	test_round_button.visible = team_side.is_empty() and bool(response.get("canStartTestRound", false))
 	test_round_button.disabled = round_data.get("status") in ["preview", "starting", "running"]
 	if not test_round_button.visible or test_round_button.disabled:
 		test_round_notice.hide()
-	lineup.visible = not round_data.is_empty()
+	lineup.visible = not team_side.is_empty() and round_data.get("status") == "preview"
 	var round_id := str(round_data.get("roundId", ""))
 	if round_id != lineup_id:
 		lineup_id = round_id
-		_show_lineups(round_data.get("teams", {}))
+		if not team_side.is_empty():
+			_show_lineup(round_data.get("teams", {}).get(team_side, []))
 		pending_stake.clear()
 		stake_notice.text = ""
 		stake_side.select(0)
 		if stake_amount.item_count > 0:
 			stake_amount.select(0)
-	_apply_stake_board(response)
-	_show_settlement(response.get("lastSettlement"))
+	if team_side.is_empty():
+		_apply_stake_board(response)
+		_show_settlement(response.get("lastSettlement"))
 	match str(round_data.get("status", "")):
 		"preview":
 			_process(0.0)
@@ -228,7 +220,10 @@ func _apply_board(response: Dictionary) -> void:
 
 
 func _apply_stake_board(response: Dictionary) -> void:
-	stake_panel.visible = bool(response.get("stakesEnabled", false)) and not lineup_id.is_empty()
+	stake_panel.visible = (
+		bool(response.get("stakesEnabled", false))
+		and round_data.get("status") == "preview" and _milliseconds_until_start() > 0
+	)
 	if not stake_panel.visible:
 		if response.has("wallet"):
 			_show_stake_wallet(response)
@@ -299,7 +294,10 @@ func _update_stake_controls() -> void:
 	stake_amount.disabled = not can_choose
 	var selected_amount := stake_amount.get_selected_id()
 	var can_stake := can_choose and stake_side.selected > 0 and selected_amount > 0 and selected_amount <= token_balance
-	var can_retry := not pending_stake.is_empty() and not request_pending
+	var can_retry := (
+		stake_panel.visible and _milliseconds_until_start() > 0
+		and not pending_stake.is_empty() and not request_pending
+	)
 	stake_button.disabled = not (can_stake or can_retry)
 	stake_button.text = _t("stake_retry") if not pending_stake.is_empty() else _t("stake_place")
 
@@ -321,7 +319,7 @@ func _submit_stake() -> void:
 	if finished:
 		return
 	if account_session != str(AuthService.session_token):
-		_close(false)
+		_close()
 		return
 	var receipt: Variant = response.get("stake")
 	if (
@@ -358,7 +356,7 @@ func _start_test_round() -> void:
 	if finished:
 		return
 	if account_session != str(AuthService.session_token):
-		_close(false)
+		_close()
 		return
 	if not bool(response.get("success", false)):
 		var key := "test_round_busy" if BackendErrorLocalizationService.error_code(response) == "celadon_manual_busy" else "test_round_failed"
@@ -383,31 +381,30 @@ func _stake_error(response: Dictionary) -> String:
 			return _t("stake_failed")
 
 
-func _show_lineups(rosters: Dictionary) -> void:
-	for side: String in SIDES:
-		var roster: VBoxContainer = teams[side]
-		for child: Node in roster.get_children():
-			child.queue_free()
-		for value: Variant in rosters.get(side, []):
-			var species := str(value)
-			var line := HBoxContainer.new()
-			roster.add_child(line)
-			var icon := TextureRect.new()
-			icon.custom_minimum_size = Vector2(26, 26)
-			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			icon.texture = PokemonAssets.load_party_icon(species)
-			line.add_child(icon)
-			var species_label := Label.new()
-			species_label.text = ContentLocalization.display_name("species", species, species)
-			line.add_child(species_label)
+func _show_lineup(species_list: Array) -> void:
+	for child: Node in lineup.get_children():
+		lineup.remove_child(child)
+		child.queue_free()
+	for value: Variant in species_list:
+		var species := str(value)
+		var line := HBoxContainer.new()
+		lineup.add_child(line)
+		var icon := TextureRect.new()
+		icon.custom_minimum_size = Vector2(26, 26)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture = PokemonAssets.load_party_icon(species)
+		line.add_child(icon)
+		var species_label := Label.new()
+		species_label.text = ContentLocalization.display_name("species", species, species)
+		line.add_child(species_label)
 
 
-func _close(watch: bool) -> void:
+func _close() -> void:
 	if not finished:
 		finished = true
 		hide()
-		closed.emit(lineup_id if watch else "")
+		closed.emit()
 		queue_free()
 
 

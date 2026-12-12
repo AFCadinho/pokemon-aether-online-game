@@ -20,7 +20,7 @@ var anchor_position := DEFAULT_ANCHOR_POSITION
 
 
 func _ready() -> void:
-	add_to_group("nearby_pve_battle_indicators")
+	add_to_group("world_battle_spectate_indicators")
 	z_as_relative = false
 	z_index = RenderingServer.CANVAS_ITEM_Z_MAX
 	glow_sprite = Sprite2D.new()

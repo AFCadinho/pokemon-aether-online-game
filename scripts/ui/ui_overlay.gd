@@ -51967,10 +51967,11 @@ func start_aether_clash_pvp_spectate(room_code: String) -> bool:
 	return started
 
 
-func open_celadon_exhibition_board() -> String:
+func open_celadon_exhibition_board(team_side: String) -> void:
 	var board := preload("res://scripts/ui/celadon_exhibition_board.gd").new()
+	board.team_side = team_side
 	add_child(board)
-	return await board.closed
+	await board.closed
 
 
 func start_celadon_exhibition_spectate(round_id: String) -> bool:
