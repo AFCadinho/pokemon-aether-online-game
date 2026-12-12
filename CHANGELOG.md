@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give 3D spectators a wider, higher view of the field and gentler zoom during attacks and switches.
+
 - Add an exclusive overworld sprite for Armored Mewtwo in story scenes.
 
 - In designated story battles, Mewtwo’s armor shatters in a psychic shock wave when its HP falls below half.
