@@ -4,13 +4,18 @@ extends DialogueNPC
 ## Empty for the attendant. The two contestants use the exhibition's team sides.
 @export var team_side := ""
 
-@onready var exhibition := get_node_or_null("../Exhibition")
+@onready var exhibition := get_node_or_null("../../Exhibition")
 var resting_direction := Vector2.DOWN
 
 
 func _ready() -> void:
 	resting_direction = facing_direction
 	super._ready()
+
+
+func _get_npc_metadata_id() -> String:
+	# The scene defines these NPCs, and the exhibition API supplies their round data.
+	return ""
 
 
 func _prefetches_dialogue_metadata_on_approach() -> bool:

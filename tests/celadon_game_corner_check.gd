@@ -67,9 +67,9 @@ func _run() -> void:
 func _check_stadium_npcs(stadium: Node) -> void:
 	root.add_child(stadium)
 	await process_frame
-	var attendant := stadium.get_node("Entities/StakeAttendant")
-	var red := stadium.get_node("Entities/CeladonRed") as BaseNPC
-	var blue := stadium.get_node("Entities/CeladonBlue") as BaseNPC
+	var attendant := stadium.get_node("Entities/NPCs/StakeAttendant")
+	var red := stadium.get_node("Entities/NPCs/CeladonRed") as BaseNPC
+	var blue := stadium.get_node("Entities/NPCs/CeladonBlue") as BaseNPC
 	var exhibition := stadium.get_node("Entities/Exhibition")
 	var red_indicator := red.get_node("BattleIndicator")
 	var blue_indicator := blue.get_node("BattleIndicator")
@@ -77,6 +77,11 @@ func _check_stadium_npcs(stadium: Node) -> void:
 		"The attendant and two contestant NPCs have separate roles.")
 	_check(red.facing_direction == Vector2.RIGHT and blue.facing_direction == Vector2.LEFT,
 		"The two contestants face each other.")
+	for npc: BaseNPC in [attendant, red, blue]:
+		_check(MapCharacterBlocking.is_position_blocked_by_character(stadium, npc.get_feet_position()),
+			"The player movement check blocks the tile occupied by " + str(npc.name) + ".")
+		_check(npc._get_npc_metadata_id().is_empty(), str(npc.name) + " uses its scene and exhibition data.")
+		_check(npc.get("exhibition") == exhibition, str(npc.name) + " can reach the round controller.")
 	var round_data := {"roundId": "fixture-round", "status": "preview", "startsAtMs": 60_000}
 	var presence := {"success": true, "serverNowMs": 10_000, "round": round_data}
 	exhibition._apply_presence(presence)

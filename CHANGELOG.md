@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Block movement through the three Celadon Battle Stadium NPCs and load their names and sprites from the scene.
+
 - Place Celadon Stadium stakes with the attendant, inspect each contestant’s team, and select their battle indicators to spectate.
 
 - Start a Celadon test exhibition from the stadium screen with Game Master access on configured servers.
