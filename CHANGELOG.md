@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give spectators four seconds after each turn's animations to follow the action in Celadon.
+
 - Explore all eleven floors of Silph Co. in Saffron City using the stairs, elevator and warp panels.
 
 - Let Celadon spectators see the final faint before the winner appears, even when playback falls behind.

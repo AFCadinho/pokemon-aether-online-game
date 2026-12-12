@@ -129,7 +129,7 @@ func _check_celadon_presentation(battle: Node) -> void:
 	battle.pvp_event_queue.current_event_batch_id = "celadon-test:1"
 	var started := Time.get_ticks_msec()
 	await battle._render_battle_events([{"type": "turn", "turn": 2}], true, "celadon-test")
-	_check(Time.get_ticks_msec() - started >= 1800, "Celadon holds the turn even when its events are already buffered")
+	_check(Time.get_ticks_msec() - started >= 3800, "Celadon pauses for four seconds even when the next turn is buffered")
 	_check(
 		battle.current_action_panel.message_label.text == battle._get_spectator_status_message(),
 		"the thinking message is visible during the Celadon turn boundary"
