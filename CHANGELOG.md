@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Place Celadon Stadium stakes with the attendant, inspect each contestant’s team, and select their battle indicators to spectate.
+
 - Start a Celadon test exhibition from the stadium screen with Game Master access on configured servers.
 
 - See the next Celadon exhibition in game time and when its ten-minute team preview opens.

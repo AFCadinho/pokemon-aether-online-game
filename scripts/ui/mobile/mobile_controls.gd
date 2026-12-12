@@ -128,7 +128,7 @@ func _try_nearby_battle_spectate(event: InputEvent) -> bool:
 		return false
 	if _is_pointer_over_visible_ui(screen_position):
 		return false
-	for indicator in get_tree().get_nodes_in_group("nearby_pve_battle_indicators"):
+	for indicator in get_tree().get_nodes_in_group("world_battle_spectate_indicators"):
 		if indicator.get_viewport() != get_viewport():
 			continue
 		if bool(indicator.call("try_spectate_at_screen_position", screen_position, "mobile_controls")):

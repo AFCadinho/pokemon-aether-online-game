@@ -33,10 +33,20 @@ func _run() -> void:
 	var localization := root.get_node("LocalizationManager")
 	_check(not board.stake_panel.visible, "The board should hide stakes while they are disabled.")
 	_check(not board.test_round_button.visible, "The test-round action should require server authorization.")
-	_check(board.watch_button.disabled, "Preview should disable watching.")
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.countdown", {"seconds": 20}),
 		"Preview should show the server countdown. Got " + board.status_label.text)
-	_check(board.teams.p1.get_child_count() == 1 and board.teams.p2.get_child_count() == 1, "Both lineups should render.")
+	_check(not board.lineup.visible, "The attendant does not show teams.")
+	var trainer: Control = board_script.new()
+	trainer.team_side = "p1"
+	trainer._build_board()
+	trainer._apply_board({"round": lineup, "serverNowMs": 100_000, "stakesEnabled": true, "canStartTestRound": true})
+	_check(trainer.lineup.visible and trainer.lineup.get_child_count() == 1,
+		"The Red contestant should show only one lineup.")
+	var species_label := trainer.lineup.get_child(0).get_child(1) as Label
+	_check(species_label.text == root.get_node("ContentLocalization").display_name("species", "Pikachu", "Pikachu"),
+		"The Red contestant should show the Red team.")
+	_check(not trainer.stake_panel.visible and not trainer.test_round_button.visible,
+		"Team preview excludes betting and staff actions.")
 	lineup["pool"] = {"p1": 8, "p2": 14}
 	var stake_board := {"round": lineup, "serverNowMs": 100_000, "stakesEnabled": true,
 		"stakeOptions": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20], "wallet": {"casino_tokens": 10}}
@@ -51,10 +61,11 @@ func _run() -> void:
 	board.server_clock_offset_ms += 21_000
 	board._process(0.0)
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.starting"), "Expired preview should show starting.")
-	_check(board.stake_button.disabled, "The cutoff should stop new stakes even before the phase changes.")
+	_check(board.stake_button.disabled and not board.stake_panel.visible,
+		"The cutoff should stop new stakes even before the phase changes.")
 	board.pending_stake = {"roundId": lineup.roundId, "side": "p1", "amount": 6}
 	board._update_stake_controls()
-	_check(not board.stake_button.disabled and board.stake_side.disabled, "An uncertain stake can only be retried as submitted.")
+	_check(board.stake_button.disabled, "There is no stake submission after the cutoff.")
 	lineup["myStake"] = {"roundId": lineup.roundId, "side": "p1", "amount": 6}
 	stake_board["wallet"] = {"casino_tokens": 4}
 	board._apply_board(stake_board)
@@ -62,12 +73,15 @@ func _run() -> void:
 		"A recovered receipt should lock the stake and update the token balance.")
 	lineup["status"] = "running"
 	board._apply_board({"round": lineup, "serverNowMs": 120_000})
-	_check(not board.watch_button.disabled, "Running round should allow watching.")
+	_check(not board.stake_panel.visible, "A running round keeps the stake window closed.")
+	trainer._apply_board({"round": lineup, "serverNowMs": 120_000})
+	_check(trainer.finished and not trainer.visible, "A running round closes the team preview.")
+	trainer.request.free()
+	trainer.free()
 	lineup["status"] = "finished"
 	lineup["winner"] = "p2"
 	board._apply_board({"round": lineup, "serverNowMs": 121_000})
 	var blue := str(localization.text("world.celadon.exhibition.blue"))
-	_check(board.watch_button.disabled, "Finished round should disable watching.")
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.winner", {"side": blue}),
 		"Finished round should display Blue as the winner. Got " + board.status_label.text)
 	lineup["roundId"] = "next"
@@ -89,7 +103,7 @@ func _run() -> void:
 			"The settlement should display " + result.outcome + " with the net amount.")
 	board._apply_board({"round": null, "stakesEnabled": true, "lastSettlement": receipt,
 		"nextRound": {"battleTime": "12:00", "previewTime": "11:50", "tomorrow": true}})
-	_check(not board.lineup.visible and not board.stake_panel.visible and board.watch_button.disabled,
+	_check(not board.lineup.visible and not board.stake_panel.visible,
 		"Between rounds, the schedule should not show a lineup, stake controls, or live battle.")
 	_check(board.status_label.text == localization.text("world.celadon.exhibition.next_tomorrow",
 		{"battle": "12:00", "preview": "11:50"}) and board.settlement_label.visible,

@@ -6,7 +6,14 @@
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
 [ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="metadata"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/celadon_battle_stadium/celadon_battle_stadium.visual.tscn" id="visual"]
-[ext_resource type="Script" path="res://scripts/world/interactables/celadon_exhibition_screen.gd" id="exhibition_screen"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="npc"]
+[ext_resource type="Script" path="res://scripts/world/npcs/celadon_exhibition_npc.gd" id="exhibition_npc"]
+[ext_resource type="Script" path="res://scripts/world/celadon_stadium_exhibition.gd" id="exhibition"]
+[ext_resource type="PackedScene" path="res://scenes/world/aether_clash_battle_indicator.tscn" id="battle_indicator"]
+[ext_resource type="Script" path="res://scripts/world/celadon_battle_indicator.gd" id="celadon_indicator"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_f_frames.tres" id="red_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_m_frames.tres" id="blue_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/mart_m_frames.tres" id="attendant_frames"]
 
 [sub_resource type="RectangleShape2D" id="stairs_shape"]
 size = Vector2(32, 32)
@@ -399,12 +406,43 @@ y_sort_enabled = true
 
 [node name="Players" type="Node2D" parent="Entities" unique_id=283164304]
 
-[node name="ExhibitionScreen" type="Node2D" parent="Entities"]
-position = Vector2(464, 144)
-script = ExtResource("exhibition_screen")
-interactable_id = "celadon_exhibition_screen"
-blocks_movement = false
-interaction_shape_size = Vector2(64, 96)
+[node name="Exhibition" type="Node2D" parent="Entities"]
+script = ExtResource("exhibition")
+
+[node name="StakeAttendant" parent="Entities" instance=ExtResource("npc")]
+position = Vector2(464, 304)
+script = ExtResource("exhibition_npc")
+npc_id = "celadon_stadium_stake_attendant"
+localized_display_name_key = "world.celadon.exhibition.stake_attendant"
+npc_sprite_frames = ExtResource("attendant_frames")
+
+[node name="CeladonRed" parent="Entities" instance=ExtResource("npc")]
+position = Vector2(208, 528)
+script = ExtResource("exhibition_npc")
+npc_id = "celadon_stadium_red"
+display_name = "Celadon Red"
+npc_sprite_frames = ExtResource("red_frames")
+facing_direction = Vector2(1, 0)
+team_side = "p1"
+
+[node name="BattleIndicator" parent="Entities/CeladonRed" instance=ExtResource("battle_indicator")]
+visible = false
+position = Vector2(0, 40)
+script = ExtResource("celadon_indicator")
+
+[node name="CeladonBlue" parent="Entities" instance=ExtResource("npc")]
+position = Vector2(752, 528)
+script = ExtResource("exhibition_npc")
+npc_id = "celadon_stadium_blue"
+display_name = "Celadon Blue"
+npc_sprite_frames = ExtResource("blue_frames")
+facing_direction = Vector2(-1, 0)
+team_side = "p2"
+
+[node name="BattleIndicator" parent="Entities/CeladonBlue" instance=ExtResource("battle_indicator")]
+visible = false
+position = Vector2(0, 40)
+script = ExtResource("celadon_indicator")
 
 [node name="Tiles" type="Node2D" parent="." unique_id=261621847]
 
