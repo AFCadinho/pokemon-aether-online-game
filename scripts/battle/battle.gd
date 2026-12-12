@@ -523,6 +523,7 @@ const CAPTURE_SUCCESS_RESULT_HOLD_SECONDS := 0.40
 const WILD_CAPTURE_CALLOUT_RESULT_HOLD_SECONDS := 0.85
 const BATTLE_END_RESULT_HOLD_SECONDS := 0.12
 const SPECTATOR_FAINT_HOLD_SECONDS := 0.6
+const CELADON_THINKING_SECONDS := 4.0
 const DEBUG_PVP_REALTIME := false
 const DEBUG_PVP_FLOW_TRACE := false
 const DEBUG_BATTLE_HP_EVENTS := false
@@ -10701,7 +10702,7 @@ func _render_battle_events(
 			if not suppress_presentation_waits and _is_celadon_exhibition_spectator():
 				# Keep a thinking beat after the previous animations, even when the next batch has arrived.
 				current_action_panel.set_message(_t("battle.spectator.celadon_thinking"))
-				await get_tree().create_timer(2.0).timeout
+				await get_tree().create_timer(CELADON_THINKING_SECONDS).timeout
 				if spectator_exit_in_progress or battle_finished:
 					return
 			_mark_pvp_render_event_completed(event_index + 1)
