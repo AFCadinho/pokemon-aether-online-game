@@ -22,6 +22,7 @@ func _run() -> void:
 	_check_overworld_pokemon_script()
 	_check_overworld_pokemon_scene()
 	_check_runtime_home_mugshot()
+	_check_armored_mewtwo()
 	_check_pokemon_blocking_container()
 	_check_route_1_example_placement()
 	_check_town_placements()
@@ -92,6 +93,39 @@ func _check_runtime_home_mugshot() -> void:
 		"OverworldPokemon refreshes its HOME icon from authoritative species metadata"
 	)
 	pokemon.free()
+
+
+func _check_armored_mewtwo() -> void:
+	var scene := load("res://scenes/world/story/armored_mewtwo.tscn") as PackedScene
+	var actor = scene.instantiate()
+	root.add_child(actor)
+	actor._apply_overworld_pokemon_metadata({"speciesId": "mewtwo"})
+	var sheet := load("res://assets/npcs/story/armored_mewtwo.png") as Texture2D
+	var sprite: AnimatedSprite2D = actor.sprite
+	var frames := sprite.sprite_frames
+	_check_true(sheet.get_size() == Vector2(256, 256), "Armored Mewtwo keeps the original 4x4 sheet")
+	_check_true(actor.mugshot is AtlasTexture and actor.mugshot.atlas == sheet,
+		"Story portrait survives a metadata refresh")
+	var directions := [Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2.UP]
+	var names := ["down", "left", "right", "up"]
+	for row in 4:
+		actor._set_idle_frame(directions[row])
+		var idle := frames.get_frame_texture(sprite.animation, 0) as AtlasTexture
+		_check_true(sprite.animation == "idle_" + names[row] and not sprite.is_playing()
+			and idle.atlas == sheet and idle.region == Rect2(0, row * 64, 64, 64),
+			"Armored Mewtwo faces %s when idle" % names[row])
+		actor._play_walk_animation(directions[row])
+		_check_true(sprite.animation == "walk_" + names[row] and sprite.is_playing()
+			and frames.get_frame_count(sprite.animation) == 4 and frames.get_animation_loop(sprite.animation),
+			"Armored Mewtwo loops four frames walking %s" % names[row])
+		for column in 4:
+			var frame := frames.get_frame_texture(sprite.animation, column) as AtlasTexture
+			_check_true(frame.atlas == sheet and frame.region == Rect2(column * 64, row * 64, 64, 64),
+				"Armored Mewtwo uses the original cell %d,%d" % [column, row])
+	var regular := FollowerSpriteService.get_sprite_frames("mewtwo", false)
+	var front := regular.get_frame_texture("idle_down", 0) as AtlasTexture
+	_check_true(front.atlas != sheet, "The player follower keeps its ordinary Mewtwo sprite")
+	actor.free()
 
 
 func _check_pokemon_blocking_container() -> void:
