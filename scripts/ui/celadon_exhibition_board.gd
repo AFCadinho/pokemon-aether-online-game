@@ -7,6 +7,13 @@ const SIDES := ["p1", "p2"]
 
 var status_label := Label.new()
 var watch_button := Button.new()
+var stake_panel := VBoxContainer.new()
+var pool_label := Label.new()
+var stake_balance_label := Label.new()
+var stake_notice := Label.new()
+var stake_side := OptionButton.new()
+var stake_amount := OptionButton.new()
+var stake_button := Button.new()
 var request := HTTPRequest.new()
 var teams := {}
 var round_data := {}
@@ -14,6 +21,10 @@ var lineup_id := ""
 var server_clock_offset_ms := 0
 var request_pending := false
 var finished := false
+var stake_options: Array = []
+var pending_stake := {}
+var own_stake := {}
+var token_balance := 0
 
 
 func _ready() -> void:
@@ -75,6 +86,8 @@ func _build_board() -> void:
 		column.add_child(roster)
 		teams[side] = roster
 
+	_build_stakes(content)
+
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	content.add_child(buttons)
@@ -89,6 +102,28 @@ func _build_board() -> void:
 	watch_button.pressed.connect(_close.bind(true))
 	buttons.add_child(watch_button)
 
+
+func _build_stakes(content: VBoxContainer) -> void:
+	stake_panel.hide()
+	content.add_child(stake_panel)
+	stake_panel.add_child(pool_label)
+	stake_panel.add_child(stake_balance_label)
+	var options := HBoxContainer.new()
+	stake_panel.add_child(options)
+	stake_side.add_item(_t("stake_choose_side"))
+	stake_side.add_item(_t("red"))
+	stake_side.add_item(_t("blue"))
+	stake_side.item_selected.connect(func(_index: int) -> void: _update_stake_controls())
+	stake_amount.item_selected.connect(func(_index: int) -> void: _update_stake_controls())
+	for control: Control in [stake_side, stake_amount, stake_button]:
+		control.custom_minimum_size.y = 36
+		options.add_child(control)
+	stake_button.text = _t("stake_place")
+	stake_button.pressed.connect(_submit_stake)
+	stake_panel.add_child(stake_notice)
+	stake_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not finished and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -97,23 +132,33 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	if not round_data.is_empty() and round_data.get("status") == "preview":
-		var now := Time.get_ticks_msec() + server_clock_offset_ms
-		var seconds := maxi(0, ceili(float(int(round_data.get("startsAtMs", 0)) - now) / 1000.0))
+		var seconds := maxi(0, ceili(float(_milliseconds_until_start()) / 1000.0))
 		status_label.text = _t("countdown", {"seconds": seconds}) if seconds > 0 else _t("starting")
+	if stake_panel.visible:
+		_update_stake_controls()
+
+
+func _milliseconds_until_start() -> int:
+	return int(round_data.get("startsAtMs", 0)) - (Time.get_ticks_msec() + server_clock_offset_ms)
 
 
 func _refresh() -> void:
 	if finished or request_pending:
 		return
 	request_pending = true
+	var account_session := str(AuthService.session_token)
 	var response := await BattleApiClient.send_get_request(request, "/game/casino/exhibition")
 	request_pending = false
 	if finished:
+		return
+	if account_session != str(AuthService.session_token):
+		_close(false)
 		return
 	if not bool(response.get("success", false)):
 		round_data = {}
 		status_label.text = _t("refresh_failed")
 		watch_button.disabled = true
+		_update_stake_controls()
 		return
 	_apply_board(response)
 
@@ -127,6 +172,12 @@ func _apply_board(response: Dictionary) -> void:
 	if round_id != lineup_id:
 		lineup_id = round_id
 		_show_lineups(round_data.get("teams", {}))
+		pending_stake.clear()
+		stake_notice.text = ""
+		stake_side.select(0)
+		if stake_amount.item_count > 0:
+			stake_amount.select(0)
+	_apply_stake_board(response)
 	match str(round_data.get("status", "")):
 		"preview":
 			_process(0.0)
@@ -142,6 +193,113 @@ func _apply_board(response: Dictionary) -> void:
 			status_label.text = _t("aborted")
 		_:
 			status_label.text = _t("unavailable")
+
+
+func _apply_stake_board(response: Dictionary) -> void:
+	stake_panel.visible = bool(response.get("stakesEnabled", false)) and not lineup_id.is_empty()
+	if not stake_panel.visible:
+		return
+	var available: Array = response.get("stakeOptions", [])
+	if available != stake_options:
+		stake_options = available.duplicate()
+		stake_amount.clear()
+		for amount: Variant in stake_options:
+			stake_amount.add_item(str(amount), int(amount))
+	var receipt: Variant = round_data.get("myStake")
+	own_stake = receipt if receipt is Dictionary else {}
+	_show_stake_wallet(response)
+	_show_pool(round_data.get("pool", {}))
+	if not own_stake.is_empty():
+		_show_stake_receipt()
+	_update_stake_controls()
+
+
+func _show_stake_wallet(response: Dictionary) -> void:
+	var wallet: Dictionary = response.get("wallet", {})
+	if wallet.has("casino_tokens"):
+		token_balance = int(wallet["casino_tokens"])
+		if PlayerSave.casino_tokens != token_balance:
+			PlayerWalletService.apply_wallet_result({"success": true, "wallet": {"casino_tokens": token_balance}})
+	stake_balance_label.text = _t("stake_balance", {"amount": token_balance})
+
+
+func _show_pool(pool: Dictionary) -> void:
+	pool_label.text = _t("stake_pool", {"red": int(pool.get("p1", 0)), "blue": int(pool.get("p2", 0))})
+
+
+func _show_stake_receipt() -> void:
+	pending_stake.clear()
+	var side := _t("red" if own_stake.get("side") == "p1" else "blue")
+	stake_notice.text = _t("stake_receipt", {"amount": int(own_stake.get("amount", 0)), "side": side})
+
+
+func _update_stake_controls() -> void:
+	var can_choose: bool = (
+		stake_panel.visible and not request_pending and pending_stake.is_empty() and own_stake.is_empty()
+		and round_data.get("status") == "preview" and _milliseconds_until_start() > 0
+	)
+	stake_side.disabled = not can_choose
+	stake_amount.disabled = not can_choose
+	var selected_amount := stake_amount.get_selected_id()
+	var can_stake := can_choose and stake_side.selected > 0 and selected_amount > 0 and selected_amount <= token_balance
+	var can_retry := not pending_stake.is_empty() and not request_pending
+	stake_button.disabled = not (can_stake or can_retry)
+	stake_button.text = _t("stake_retry") if not pending_stake.is_empty() else _t("stake_place")
+
+
+func _submit_stake() -> void:
+	_update_stake_controls()
+	if finished or request_pending or stake_button.disabled:
+		return
+	if pending_stake.is_empty():
+		pending_stake = {"roundId": lineup_id, "side": "p1" if stake_side.selected == 1 else "p2",
+			"amount": stake_amount.get_selected_id()}
+	request_pending = true
+	_update_stake_controls()
+	var path := "/game/casino/exhibition/%s/stake" % str(pending_stake.roundId).uri_encode()
+	var payload := {"side": pending_stake.side, "amount": pending_stake.amount}
+	var account_session := str(AuthService.session_token)
+	var response := await BattleApiClient.send_post_request(request, path, payload, account_session)
+	request_pending = false
+	if finished:
+		return
+	if account_session != str(AuthService.session_token):
+		_close(false)
+		return
+	var receipt: Variant = response.get("stake")
+	if (
+		bool(response.get("success", false)) and receipt is Dictionary
+		and receipt.get("roundId") == pending_stake.roundId and receipt.get("side") == pending_stake.side
+		and int(receipt.get("amount", 0)) == int(pending_stake.amount)
+	):
+		own_stake = receipt
+		_show_stake_wallet(response)
+		_show_pool(response.get("pool", {}))
+		_show_stake_receipt()
+	else:
+		var status := int(response.get("status", 0))
+		if status >= 400 and status < 500 and status != 429:
+			pending_stake.clear()
+			stake_notice.text = _stake_error(response)
+		else:
+			stake_notice.text = _t("stake_retry_notice")
+	_update_stake_controls()
+
+
+func _stake_error(response: Dictionary) -> String:
+	match BackendErrorLocalizationService.error_code(response):
+		"celadon_stakes_closed":
+			return _t("stake_closed")
+		"celadon_stake_exists":
+			return _t("stake_already_placed")
+		"casino_insufficient_tokens":
+			return _t("stake_insufficient")
+		"celadon_stadium_required":
+			return _t("stake_stadium_required")
+		"celadon_stakes_unavailable":
+			return _t("stake_unavailable")
+		_:
+			return _t("stake_failed")
 
 
 func _show_lineups(rosters: Dictionary) -> void:

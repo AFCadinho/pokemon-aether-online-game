@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show Casino Token stakes and pool totals on the Celadon exhibition board when stakes are enabled.
+
 - Check the lineup, countdown and result for automatic Hard vs. Hard rounds at the Celadon Battle Stadium screen.
 
 - Watch live Hard vs. Hard exhibitions from the centre screen in the Celadon Battle Stadium.

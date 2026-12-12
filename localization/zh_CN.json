@@ -7537,5 +7537,18 @@
   "world.celadon.exhibition.live": "比赛进行中",
   "world.celadon.exhibition.draw": "本场比赛以平局结束。",
   "world.celadon.exhibition.winner": "{side}获胜。",
-  "world.celadon.exhibition.aborted": "本场比赛已中止。"
+  "world.celadon.exhibition.aborted": "本场比赛已中止。",
+  "world.celadon.exhibition.stake_choose_side": "选择一方",
+  "world.celadon.exhibition.stake_place": "下注",
+  "world.celadon.exhibition.stake_retry": "重试下注",
+  "world.celadon.exhibition.stake_retry_notice": "确认过程已中断。请重试以查询同一笔下注。",
+  "world.celadon.exhibition.stake_balance": "你的余额：{amount} 枚赌场代币",
+  "world.celadon.exhibition.stake_pool": "已下注代币 · 红方 {red} / 蓝方 {blue}",
+  "world.celadon.exhibition.stake_receipt": "你已在{side}下注 {amount} 枚代币。",
+  "world.celadon.exhibition.stake_closed": "本轮下注已截止。",
+  "world.celadon.exhibition.stake_already_placed": "你已在本轮下注。",
+  "world.celadon.exhibition.stake_insufficient": "你的赌场代币不足。",
+  "world.celadon.exhibition.stake_stadium_required": "请前往对战场下注。",
+  "world.celadon.exhibition.stake_unavailable": "目前无法在对战场下注。",
+  "world.celadon.exhibition.stake_failed": "无法完成下注。"
 }

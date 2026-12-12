@@ -7537,5 +7537,18 @@
   "world.celadon.exhibition.live": "Batalha em andamento",
   "world.celadon.exhibition.draw": "A batalha terminou empatada.",
   "world.celadon.exhibition.winner": "{side} venceu a batalha.",
-  "world.celadon.exhibition.aborted": "A batalha foi cancelada."
+  "world.celadon.exhibition.aborted": "A batalha foi cancelada.",
+  "world.celadon.exhibition.stake_choose_side": "Escolha um lado",
+  "world.celadon.exhibition.stake_place": "Fazer aposta",
+  "world.celadon.exhibition.stake_retry": "Tentar novamente",
+  "world.celadon.exhibition.stake_retry_notice": "A confirmação foi interrompida. Tente consultar a mesma aposta novamente.",
+  "world.celadon.exhibition.stake_balance": "Seu saldo: {amount} Fichas do Cassino",
+  "world.celadon.exhibition.stake_pool": "Fichas apostadas · Vermelho {red} / Azul {blue}",
+  "world.celadon.exhibition.stake_receipt": "Você apostou {amount} fichas em {side}.",
+  "world.celadon.exhibition.stake_closed": "As apostas desta rodada foram encerradas.",
+  "world.celadon.exhibition.stake_already_placed": "Você já apostou nesta rodada.",
+  "world.celadon.exhibition.stake_insufficient": "Você não tem Fichas do Cassino suficientes.",
+  "world.celadon.exhibition.stake_stadium_required": "Vá ao estádio para apostar.",
+  "world.celadon.exhibition.stake_unavailable": "As apostas no estádio estão indisponíveis.",
+  "world.celadon.exhibition.stake_failed": "Não foi possível fazer a aposta."
 }
