@@ -21,7 +21,10 @@ func _run() -> void:
 	for file in DirAccess.get_files_at(directory):
 		if not file.ends_with(".tscn"): continue
 		var scene: Node = load(directory + file).instantiate()
-		_check(scene.get_node("Entities/NPCs/GateNPC").separate_passage_dialogue, file + " separates conversation from access denial")
+		# Talking to the west Saffron guard can hand over the quest tea.
+		var separates_dialogue := file != "route_7_saffron_gate.tscn"
+		_check(scene.get_node("Entities/NPCs/GateNPC").separate_passage_dialogue == separates_dialogue,
+			file + " uses its configured conversation and access denial behavior")
 		count += 1
 		scene.free()
 	_check(count == 12, "all twelve transition buildings audited")
