@@ -30,6 +30,36 @@
 			"scenePath": "res://scenes/overworld/aether_clash/aether_clash_lobby.tscn",
 			"trainerId": ""
 		},
+		"celadon_stadium_blue": {
+			"mapId": "kanto_celadon_battle_stadium",
+			"position": {
+				"x": 752.0,
+				"y": 528.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
+			"trainerId": ""
+		},
+		"celadon_stadium_red": {
+			"mapId": "kanto_celadon_battle_stadium",
+			"position": {
+				"x": 208.0,
+				"y": 528.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
+			"trainerId": ""
+		},
+		"celadon_stadium_stake_attendant": {
+			"mapId": "kanto_celadon_battle_stadium",
+			"position": {
+				"x": 464.0,
+				"y": 304.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
+			"trainerId": ""
+		},
 		"guild_base_directory_attendant": {
 			"mapId": "guild_base_elevator",
 			"position": {
@@ -120,6 +150,16 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_city.tscn",
 			"trainerId": ""
 		},
+		"interaction:kanto_celadon_tea_for_the_guard": {
+			"mapId": "kanto_celadon_condominiums_1f",
+			"position": {
+				"x": 208.0,
+				"y": 368.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_1f.tscn",
+			"trainerId": ""
+		},
 		"interaction:kanto_cerulean_gym_closed": {
 			"mapId": "kanto_cerulean_city",
 			"position": {
@@ -128,6 +168,16 @@
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/cerulean_city/cerulean_city.tscn",
+			"trainerId": ""
+		},
+		"interaction:kanto_fuchsia_koga_dojo_referral": {
+			"mapId": "kanto_fuchsia_gym",
+			"position": {
+				"x": 464.0,
+				"y": 528.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/fuchsia_city/fuchsia_gym.tscn",
 			"trainerId": ""
 		},
 		"interaction:kanto_game_corner_guard_confrontation": {
@@ -370,6 +420,26 @@
 			"scenePath": "res://scenes/overworld/kanto/routes/kanto_route_7.tscn",
 			"trainerId": ""
 		},
+		"interaction:kanto_route_7_saffron_tea_handover": {
+			"mapId": "kanto_route_7_saffron_gate",
+			"position": {
+				"x": 496.0,
+				"y": 208.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/transition_buildings/route_7_saffron_gate.tscn",
+			"trainerId": ""
+		},
+		"interaction:kanto_route_7_saffron_tea_request": {
+			"mapId": "kanto_route_7_saffron_gate",
+			"position": {
+				"x": 496.0,
+				"y": 208.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/transition_buildings/route_7_saffron_gate.tscn",
+			"trainerId": ""
+		},
 		"interaction:kanto_route_8_saffron_gate_closed": {
 			"mapId": "kanto_route_8_saffron_gate",
 			"position": {
@@ -540,6 +610,56 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/cerulean_city/cerulean_gym.tscn",
 			"trainerId": "kanto_alpha_gym_misty"
 		},
+		"kanto_celadon_battle_stadium_analyst_rina": {
+			"mapId": "kanto_celadon_battle_stadium",
+			"position": {
+				"x": 656.0,
+				"y": 240.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
+			"trainerId": ""
+		},
+		"kanto_celadon_battle_stadium_fan_milo": {
+			"mapId": "kanto_celadon_battle_stadium",
+			"position": {
+				"x": 336.0,
+				"y": 336.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
+			"trainerId": ""
+		},
+		"kanto_celadon_battle_stadium_schoolkid_esme": {
+			"mapId": "kanto_celadon_battle_stadium",
+			"position": {
+				"x": 592.0,
+				"y": 752.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
+			"trainerId": ""
+		},
+		"kanto_celadon_battle_stadium_steward_hugo": {
+			"mapId": "kanto_celadon_battle_stadium",
+			"position": {
+				"x": 272.0,
+				"y": 240.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
+			"trainerId": ""
+		},
+		"kanto_celadon_battle_stadium_veteran_ivo": {
+			"mapId": "kanto_celadon_battle_stadium",
+			"position": {
+				"x": 752.0,
+				"y": 336.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
+			"trainerId": ""
+		},
 		"kanto_celadon_city_bridge_worker": {
 			"mapId": "kanto_celadon_city",
 			"position": {
@@ -668,6 +788,76 @@
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_celadon_condominiums_editor_lotte": {
+			"mapId": "kanto_celadon_condominiums_2f",
+			"position": {
+				"x": 112.0,
+				"y": 400.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_2f.tscn",
+			"trainerId": ""
+		},
+		"kanto_celadon_condominiums_gardener_iris": {
+			"mapId": "kanto_celadon_condominiums_roof",
+			"position": {
+				"x": 400.0,
+				"y": 368.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_roof.tscn",
+			"trainerId": ""
+		},
+		"kanto_celadon_condominiums_illustrator_lina": {
+			"mapId": "kanto_celadon_condominiums_3f",
+			"position": {
+				"x": 112.0,
+				"y": 496.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_3f.tscn",
+			"trainerId": ""
+		},
+		"kanto_celadon_condominiums_programmer_ivo": {
+			"mapId": "kanto_celadon_condominiums_3f",
+			"position": {
+				"x": 272.0,
+				"y": 528.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_3f.tscn",
+			"trainerId": ""
+		},
+		"kanto_celadon_condominiums_resident_bram": {
+			"mapId": "kanto_celadon_condominiums_1f",
+			"position": {
+				"x": 592.0,
+				"y": 656.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_1f.tscn",
+			"trainerId": ""
+		},
+		"kanto_celadon_condominiums_tea_host": {
+			"mapId": "kanto_celadon_condominiums_1f",
+			"position": {
+				"x": 208.0,
+				"y": 368.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_1f.tscn",
+			"trainerId": ""
+		},
+		"kanto_celadon_condominiums_tutor_daan": {
+			"mapId": "kanto_celadon_condominiums_roof_room",
+			"position": {
+				"x": 144.0,
+				"y": 176.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_roof_room.tscn",
 			"trainerId": ""
 		},
 		"kanto_celadon_department_store_assistant_noor": {
@@ -1278,6 +1468,16 @@
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/fuchsia_city/tall_house.tscn",
+			"trainerId": ""
+		},
+		"kanto_fuchsia_safari_ticket_vendor": {
+			"mapId": "kanto_fuchsia_safari_zone_gate",
+			"position": {
+				"x": 240.0,
+				"y": 528.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/transition_buildings/safari_zone_gate.tscn",
 			"trainerId": ""
 		},
 		"kanto_fuchsia_safari_zone_gate_attendant": {
@@ -4488,6 +4688,16 @@
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_4.tscn",
+			"trainerId": ""
+		},
+		"kanto_safari_4_ranger_elias": {
+			"mapId": "kanto_safari_4_secret_house",
+			"position": {
+				"x": 240.0,
+				"y": 272.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_4_secret_house.tscn",
 			"trainerId": ""
 		},
 		"kanto_ss_anne_captain": {

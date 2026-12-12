@@ -835,7 +835,9 @@
 			"locationGroupId": "kanto_celadon_city",
 			"locationGroupLabel": "Celadon City",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://drlyb2tp2x8ay"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_roof.tscn",
 			"spawnPoints": {
 				"from_main_stairs_down": {
@@ -865,7 +867,7 @@
 					"spawnMarker": "FromRoofRoomEntrance",
 					"tile": {
 						"x": 4,
-						"y": 16
+						"y": 15
 					}
 				}
 			},
@@ -878,7 +880,9 @@
 			"locationGroupId": "kanto_celadon_city",
 			"locationGroupLabel": "Celadon City",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://wixv3gcyiw06"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_roof_room.tscn",
 			"spawnPoints": {
 				"from_roof_exit": {
@@ -887,8 +891,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromRoofExit",
 					"tile": {
-						"x": 6,
-						"y": 9
+						"x": 7,
+						"y": 10
 					}
 				}
 			},
@@ -8711,7 +8715,9 @@
 		"kanto_celadon_condominiums_3f__main_stairs_up": {
 			"destination": {
 				"mapId": "kanto_celadon_condominiums_roof",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://drlyb2tp2x8ay"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_roof.tscn",
 				"position": {
 					"x": 432.0,
@@ -8741,7 +8747,9 @@
 		"kanto_celadon_condominiums_3f__rear_stairs_up": {
 			"destination": {
 				"mapId": "kanto_celadon_condominiums_roof",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://drlyb2tp2x8ay"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_roof.tscn",
 				"position": {
 					"x": 208.0,
@@ -8787,11 +8795,13 @@
 		"kanto_celadon_condominiums_roof__roof_room_entrance": {
 			"destination": {
 				"mapId": "kanto_celadon_condominiums_roof_room",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://wixv3gcyiw06"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_roof_room.tscn",
 				"position": {
-					"x": 208.0,
-					"y": 304.0
+					"x": 240.0,
+					"y": 336.0
 				},
 				"spawnMarker": "FromRoofExit"
 			},
@@ -8801,11 +8811,13 @@
 		"kanto_celadon_condominiums_roof_room__roof_exit": {
 			"destination": {
 				"mapId": "kanto_celadon_condominiums_roof",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://drlyb2tp2x8ay"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/celadon_city/celadon_condominiums_roof.tscn",
 				"position": {
 					"x": 144.0,
-					"y": 528.0
+					"y": 496.0
 				},
 				"spawnMarker": "FromRoofRoomEntrance"
 			},
