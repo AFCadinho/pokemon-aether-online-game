@@ -2,10 +2,10 @@ extends Node2D
 
 const PRESENCE_PATH := "/game/casino/exhibition/presence"
 
-@onready var red := $"../CeladonRed"
-@onready var blue := $"../CeladonBlue"
-@onready var red_indicator := $"../CeladonRed/BattleIndicator"
-@onready var blue_indicator := $"../CeladonBlue/BattleIndicator"
+@onready var red := $"../NPCs/CeladonRed"
+@onready var blue := $"../NPCs/CeladonBlue"
+@onready var red_indicator := $"../NPCs/CeladonRed/BattleIndicator"
+@onready var blue_indicator := $"../NPCs/CeladonBlue/BattleIndicator"
 @onready var request := HTTPRequest.new()
 
 var round_id := ""

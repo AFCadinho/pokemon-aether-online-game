@@ -409,14 +409,16 @@ y_sort_enabled = true
 [node name="Exhibition" type="Node2D" parent="Entities"]
 script = ExtResource("exhibition")
 
-[node name="StakeAttendant" parent="Entities" instance=ExtResource("npc")]
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="StakeAttendant" parent="Entities/NPCs" instance=ExtResource("npc")]
 position = Vector2(464, 304)
 script = ExtResource("exhibition_npc")
 npc_id = "celadon_stadium_stake_attendant"
 localized_display_name_key = "world.celadon.exhibition.stake_attendant"
 npc_sprite_frames = ExtResource("attendant_frames")
 
-[node name="CeladonRed" parent="Entities" instance=ExtResource("npc")]
+[node name="CeladonRed" parent="Entities/NPCs" instance=ExtResource("npc")]
 position = Vector2(208, 528)
 script = ExtResource("exhibition_npc")
 npc_id = "celadon_stadium_red"
@@ -425,12 +427,12 @@ npc_sprite_frames = ExtResource("red_frames")
 facing_direction = Vector2(1, 0)
 team_side = "p1"
 
-[node name="BattleIndicator" parent="Entities/CeladonRed" instance=ExtResource("battle_indicator")]
+[node name="BattleIndicator" parent="Entities/NPCs/CeladonRed" instance=ExtResource("battle_indicator")]
 visible = false
 position = Vector2(0, 40)
 script = ExtResource("celadon_indicator")
 
-[node name="CeladonBlue" parent="Entities" instance=ExtResource("npc")]
+[node name="CeladonBlue" parent="Entities/NPCs" instance=ExtResource("npc")]
 position = Vector2(752, 528)
 script = ExtResource("exhibition_npc")
 npc_id = "celadon_stadium_blue"
@@ -439,7 +441,7 @@ npc_sprite_frames = ExtResource("blue_frames")
 facing_direction = Vector2(-1, 0)
 team_side = "p2"
 
-[node name="BattleIndicator" parent="Entities/CeladonBlue" instance=ExtResource("battle_indicator")]
+[node name="BattleIndicator" parent="Entities/NPCs/CeladonBlue" instance=ExtResource("battle_indicator")]
 visible = false
 position = Vector2(0, 40)
 script = ExtResource("celadon_indicator")
