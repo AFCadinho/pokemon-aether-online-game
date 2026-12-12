@@ -16,6 +16,7 @@ var stake_side := OptionButton.new()
 var stake_amount := OptionButton.new()
 var stake_button := Button.new()
 var request := HTTPRequest.new()
+var lineup := HBoxContainer.new()
 var teams := {}
 var round_data := {}
 var lineup_id := ""
@@ -70,12 +71,13 @@ func _build_board() -> void:
 	title.add_theme_font_size_override("font_size", 22)
 	content.add_child(title)
 	status_label.text = _t("loading")
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(status_label)
 	settlement_label.hide()
 	settlement_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(settlement_label)
 
-	var lineup := HBoxContainer.new()
+	lineup.hide()
 	lineup.add_theme_constant_override("separation", 18)
 	content.add_child(lineup)
 	for side: String in SIDES:
@@ -137,7 +139,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if not round_data.is_empty() and round_data.get("status") == "preview":
 		var seconds := maxi(0, ceili(float(_milliseconds_until_start()) / 1000.0))
-		status_label.text = _t("countdown", {"seconds": seconds}) if seconds > 0 else _t("starting")
+		if seconds >= 60:
+			status_label.text = _t("countdown_minutes", {"minutes": floori(seconds / 60.0), "seconds": seconds % 60})
+		else:
+			status_label.text = _t("countdown", {"seconds": seconds}) if seconds > 0 else _t("starting")
 	if stake_panel.visible:
 		_update_stake_controls()
 
@@ -172,6 +177,7 @@ func _apply_board(response: Dictionary) -> void:
 	round_data = value if value is Dictionary else {}
 	server_clock_offset_ms = int(response.get("serverNowMs", 0)) - Time.get_ticks_msec()
 	watch_button.disabled = round_data.get("status") != "running"
+	lineup.visible = not round_data.is_empty()
 	var round_id := str(round_data.get("roundId", ""))
 	if round_id != lineup_id:
 		lineup_id = round_id
@@ -197,7 +203,12 @@ func _apply_board(response: Dictionary) -> void:
 		"aborted":
 			status_label.text = _t("aborted")
 		_:
-			status_label.text = _t("unavailable")
+			var schedule: Variant = response.get("nextRound")
+			if schedule is Dictionary:
+				var day := "tomorrow" if bool(schedule.get("tomorrow", false)) else "today"
+				status_label.text = _t("next_" + day, {"battle": schedule.get("battleTime"), "preview": schedule.get("previewTime")})
+			else:
+				status_label.text = _t("unavailable")
 
 
 func _apply_stake_board(response: Dictionary) -> void:

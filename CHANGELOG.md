@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- See the next scheduled Celadon exhibition and when its ten-minute team preview opens.
+
 - Settle Celadon exhibition stakes and show the payout and net result on the stadium board.
 
 - Show Casino Token stakes and pool totals on the Celadon exhibition board when stakes are enabled.

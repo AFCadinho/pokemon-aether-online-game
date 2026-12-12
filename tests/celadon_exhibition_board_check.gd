@@ -86,6 +86,17 @@ func _run() -> void:
 			{"amount": result.payout, "net": str(result.net)}))
 		_check(board.settlement_label.visible and board.settlement_label.text == expected,
 			"The settlement should display " + result.outcome + " with the net amount.")
+	board._apply_board({"round": null, "stakesEnabled": true, "lastSettlement": receipt,
+		"nextRound": {"battleTime": "12:00", "previewTime": "11:50", "tomorrow": true}})
+	_check(not board.lineup.visible and not board.stake_panel.visible and board.watch_button.disabled,
+		"Between rounds, the schedule should not show a lineup, stake controls, or live battle.")
+	_check(board.status_label.text == localization.text("world.celadon.exhibition.next_tomorrow",
+		{"battle": "12:00", "preview": "11:50"}) and board.settlement_label.visible,
+		"The schedule and most recent stake result should remain visible between rounds.")
+	lineup["startsAtMs"] = 700_000
+	board._apply_board({"round": lineup, "serverNowMs": 100_000})
+	_check(board.status_label.text == localization.text("world.celadon.exhibition.countdown_minutes",
+		{"minutes": 10, "seconds": 0}), "The preview should count down in minutes and seconds.")
 	board.request.free()
 	board.free()
 	print("CELADON_EXHIBITION_BOARD ", "FAIL" if failed else "PASS")
