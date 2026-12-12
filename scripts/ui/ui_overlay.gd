@@ -51970,8 +51970,14 @@ func start_aether_clash_pvp_spectate(room_code: String) -> bool:
 func open_celadon_exhibition_board(team_side: String) -> void:
 	var board := preload("res://scripts/ui/celadon_exhibition_board.gd").new()
 	board.team_side = team_side
+	board.spectate_requested.connect(_watch_celadon_from_board, CONNECT_DEFERRED)
 	add_child(board)
 	await board.closed
+
+
+func _watch_celadon_from_board(round_id: String) -> void:
+	if not await start_celadon_exhibition_spectate(round_id):
+		add_system_message(LocalizationManager.text("world.celadon.exhibition.unavailable"))
 
 
 func start_celadon_exhibition_spectate(round_id: String) -> bool:
@@ -51980,7 +51986,9 @@ func start_celadon_exhibition_spectate(round_id: String) -> bool:
 		return false
 	var stadium: Node = GameState.current_map
 	var request := _create_pvp_request_node()
-	var response := await BattleApiClient.send_get_request(request, "/battle/celadon/exhibition/spectate")
+	var response := await BattleApiClient.send_get_request(
+		request, "/battle/celadon/exhibition/spectate?roundId=" + round_id.uri_encode()
+	)
 	request.queue_free()
 	if not is_instance_valid(world) or GameState.current_map != stadium or bool(world.get("is_in_battle")) or pvp_battle_starting:
 		return false
