@@ -140,6 +140,7 @@ var environment_id: StringName = &"grass"
 var battle_kind := "trainer"
 var story_mewtwo_armor := false
 var _story_armor: Node3D
+var armor_break_effect: Node2D
 var _incompatible_armor_actor: Node3D
 var arena_root: Node3D
 var arena_problem := ""
@@ -2972,6 +2973,8 @@ func _update_camera(delta: float) -> void:
 	var move_camera_enabled: bool = settings.android_3d_move_camera if uses_android_camera() else settings.battle_3d_camera_motion
 	if move_camera_enabled and active:
 		move_camera.apply(self)
+		if is_instance_valid(armor_break_effect):
+			armor_break_effect.focus_camera(camera)
 	move_atmosphere.apply(self)
 
 func _sync_story_armor() -> bool:

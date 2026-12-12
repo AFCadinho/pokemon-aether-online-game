@@ -50,3 +50,34 @@ static func _pulse_visor(helmet: MeshInstance3D) -> void:
 		var pulse := helmet.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 		pulse.tween_property(glow, "emission_energy_multiplier", 1.45, 1.2)
 		pulse.tween_property(glow, "emission_energy_multiplier", 0.65, 1.2)
+
+# Use the HP of this particular hit. The end-of-turn snapshot may already
+# include a subsequent hit, faint, switch or heal.
+static func below_half(snapshot: Dictionary) -> bool:
+	var hp := int(snapshot.get("hp", 0))
+	return hp > 0 and hp * 2 < int(snapshot.get("max_hp", 0))
+
+static func breaks_on(event: Dictionary, helper: BattleHpEventHelper, active := false) -> bool:
+	if event.get("type") != "damage":
+		return false
+	var target := str(event.get("target", "")).strip_edges().to_lower()
+	var side := target.get_slice(":", 0)
+	if side not in ["p2", "p2a"]:
+		return false
+	var name := target.get_slice(":", 1).strip_edges()
+	if name != "mewtwo" and not (name.is_empty() and active):
+		return false
+	return below_half(helper.get_event_hp_snapshot(event, false))
+
+static func broken_on_resume(response: Dictionary, team: Array, helper: BattleHpEventHelper) -> bool:
+	for member: Variant in team:
+		if member is Dictionary and str(member.get("species", "")).to_lower() == "mewtwo" and not member.get("shiny", false):
+			if below_half(helper.get_event_hp_snapshot(member, false)):
+				return true
+	# Recover a previous break even if Recover has since raised HP.
+	var events: Variant = response.get("events")
+	if events is Array:
+		for event: Variant in events:
+			if event is Dictionary and breaks_on(event, helper):
+				return true
+	return false
