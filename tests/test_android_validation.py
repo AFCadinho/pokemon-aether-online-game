@@ -1,0 +1,157 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from tools.performance.android_validation import REFERENCE, analyze, compare, frames, interface_metrics, review_reasons, soak
+from tools.run_android_validation import CASES, run_case
+
+
+def window(seconds, fps=30):
+    count = seconds * fps
+    return dict(frameCount=count, durationMs=seconds * 1000, over50MsFrames=0,
+                over100MsFrames=0, maxFrameMs=34, histogram=[0, 0, 0, 0, count, 0, 0, 0, 0, 0])
+
+
+def fixture():
+    rows = [dict(map=("cerulean_city", "pewter_city")[i % 2], field=window(45), battle=window(15),
+                 elapsed_ms=(i + 1) * 60000, orphans=0, nodes=100, static_bytes=1048576, texture_bytes=524288,
+                 map_ready_ms=420, battle_ready_ms=75) for i in range(30)]
+    samples = [dict(seconds=i * 30 + 10, pssKiB=480 * 1024) for i in range(60)]
+    return dict(platform="Android", renderer="mobile", profile="performance", limit=30, avatars=25,
+                workload="2d_replay_v1", cycles=rows, failed=False), samples
+
+
+class AndroidValidationTests(unittest.TestCase):
+    @patch("tools.run_android_validation.time.sleep")
+    def test_session_rejects_restart_even_if_log_says_complete(self, _sleep):
+        pids = iter([b"111", b"222"])
+
+        def adb(*args, **kwargs):
+            if args[:2] == ("shell", "pidof"):
+                return next(pids)
+            if args[:3] == ("shell", "dumpsys", "window"):
+                return b"mCurrentFocus: example.validation"
+            if args[0] == "logcat":
+                return b"SESSION_LIVE BATTLE_ENTRY_WEB_QA_COMPLETE"
+            return b""
+
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(RuntimeError, "restarted"):
+            run_case(adb, "example.validation", "session", Path(folder), 30)
+
+    def test_engine_error_precedes_completion_marker(self):
+        def adb(*args, **kwargs):
+            if args[:2] == ("shell", "pidof"):
+                return b"111"
+            if args[0] == "logcat":
+                return b"SCRIPT ERROR: assertion failed\nBATTLE_ENTRY_WEB_QA_COMPLETE"
+            return b""
+
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(RuntimeError, "engine error"):
+            run_case(adb, "example.validation", "memory", Path(folder), 30)
+
+    def test_reference_and_case_list(self):
+        reference = json.loads(REFERENCE.read_text())
+        self.assertEqual(set(reference["before"]), set(reference["optimized"]))
+        self.assertTrue(set(reference["optimized"]) < set(reference["validation"]))
+        self.assertAlmostEqual(reference["before"]["walking_100_batch_median_ms"], 112.135)
+        self.assertAlmostEqual(reference["optimized"]["walking_100_batch_median_ms"], 28.936)
+        self.assertEqual(len(set(CASES.values())), len(CASES))
+        for test in CASES.values():
+            self.assertTrue(Path(__file__).with_name(test + ".gd").exists())
+
+    def test_relative_and_absolute_noise_floors(self):
+        baseline = dict(small_ms=0.1, load_ms=10, texture_mib=100, other_mib=30)
+        current = dict(small_ms=0.2, load_ms=13, texture_mib=111, other_mib=37)
+        result = compare(current, baseline)
+        self.assertEqual(result["repeat"], ["load_ms", "texture_mib"])
+        self.assertEqual(result["changePct"]["load_ms"], 30)
+
+    def test_changed_cohorts_are_not_compared(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for case in ["memory", "crowd", "stalls"]:
+                path = Path(folder) / case
+                path.mkdir()
+                (path / "result.json").write_text('{"cohort":"different"}')
+            with self.assertRaisesRegex(ValueError, "cohorts"):
+                analyze(Path(folder), json.loads(REFERENCE.read_text()), False)
+
+    def test_soak_keeps_pss_peak_and_counts_stalls(self):
+        data, samples = fixture()
+        samples[4]["pssKiB"] = 500 * 1024
+        field = data["cycles"][3]["field"]
+        field["histogram"][4] -= 2
+        field["histogram"][6:8] = [1, 1]
+        field.update(over50MsFrames=2, over100MsFrames=1, maxFrameMs=220)
+        result = soak(data, samples)
+        self.assertFalse(result["pssBelow500"])
+        self.assertEqual(result["pssMedianMiB"], 480)
+        self.assertEqual(result["field"]["frames"], 40500)
+        self.assertEqual(result["field"]["over50"], 2)
+        self.assertEqual(result["field"]["over100"], 1)
+        self.assertEqual(result["field"]["p95UpperMs"], 34)
+        self.assertEqual(result["battle"]["fps"], 30)
+
+    def test_incomplete_or_accelerated_data_cannot_pass(self):
+        for change in ["missing", "short", "accelerated", "shell", "wrong_map", "missing_pss", "gap", "bad_histogram", "failed"]:
+            data, samples = fixture()
+            match change:
+                case "missing":
+                    data["cycles"].pop()
+                case "short":
+                    data["cycles"][0]["field"]["durationMs"] = 400
+                case "accelerated":
+                    data["cycles"][3]["elapsed_ms"] -= 50
+                case "shell":
+                    del data["workload"]
+                case "wrong_map":
+                    data["cycles"][0]["map"] = "pewter_city"
+                case "missing_pss":
+                    samples.clear()
+                case "gap":
+                    samples.pop(5)
+                case "bad_histogram":
+                    data["cycles"][2]["battle"]["histogram"][4] = 0
+                case "failed":
+                    data["failed"] = True
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                soak(data, samples)
+
+    def test_comparison_uses_current_fps_reference_and_detects_growth(self):
+        data, samples = fixture()
+        result = {"validation": {"repeat": []}, "optimized": {"repeat": ["bag_total_ms"]},
+                  "soak": soak(data, samples)}
+        self.assertEqual(review_reasons(result), [])
+        data["cycles"][-1].update(static_bytes=10485760, orphans=1)
+        for sample in samples[-10:]:
+            sample["pssKiB"] += 40 * 1024
+        result["soak"] = soak(data, samples)
+        self.assertEqual(review_reasons(result),
+                         ["pssPeakMiB", "pssLateDeltaMiB", "postCleanupOrphansMax", "postCleanupStaticDeltaMiB"])
+        self.assertEqual(review_reasons({"incomparable": "different hardware"}), ["incomparable"])
+
+    def test_interface_first_and_reopen(self):
+        data = dict.fromkeys(["pc", "pokedex", "bag", "settings"], [5000, 1000, 2000])
+        data.update(failures=0, hud_us=77000)
+        result = interface_metrics(data)
+        self.assertEqual(result["pc_open_ms"], 5)
+        self.assertEqual(result["pc_reopen_ms"], 1.5)
+        data["bag"] = []
+        with self.assertRaises(ValueError):
+            interface_metrics(data)
+
+    def test_unavailable_gpu_is_not_reported_as_zero(self):
+        field = window(20)
+        field.update(viewportGpuMs={}, viewportCpuMs={"count": 40, "median": .2, "p95": .4})
+        result = frames([{"field": field}], "field")
+        self.assertNotIn("viewportGpuMs", result["viewport"])
+        self.assertEqual(result["viewport"]["viewportCpuMs"]["samples"], 40)
+
+    def test_weighted_fps_does_not_average_windows(self):
+        combined = frames([{"field": window(10, 30)}, {"field": window(20, 15)}], "field")
+        self.assertEqual(combined["fps"], 20)
+
+
+if __name__ == "__main__":
+    unittest.main()

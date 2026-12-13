@@ -6,7 +6,7 @@ const SAMPLE := 96
 var report := {}
 var art: Array[String] = []
 var service: Node
-var archive := ZIPReader.new()
+var archive := preload("res://tests/fixtures/android_benchmark_sheets.gd").new()
 
 func _init() -> void:
 	_run.call_deferred()
@@ -35,7 +35,7 @@ func _snapshot(label: String) -> void:
 func _sample_ids() -> Array[String]:
 	var ids: Array[String] = []
 	if OS.has_feature("android"):
-		if archive.open("res://scripts/battle_entry_qa_generated/sheets.zip") != OK:
+		if archive.open_fixture() != OK:
 			return []
 		for file in archive.get_files():
 			if file.ends_with("/sheet.png"):
@@ -148,7 +148,7 @@ func _run() -> void:
 			await _snapshot("sheets_%d" % times.size())
 		await process_frame
 	if OS.has_feature("android"):
-		archive.close()
+		archive.close_fixture()
 	report.sheet_build = _summary(times)
 	var output := FileAccess.open("user://android-memory-details.json", FileAccess.WRITE)
 	output.store_string(JSON.stringify(report, "  "))

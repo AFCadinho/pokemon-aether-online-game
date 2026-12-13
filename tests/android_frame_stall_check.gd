@@ -23,6 +23,11 @@ func _init() -> void:
 func _run() -> void:
 	root.get_node("SettingsManager").battle_presentation_mode = "2d"
 	report = {"platform": OS.get_name(), "renderer": RenderingServer.get_current_rendering_method()}
+	if FileAccess.file_exists("user://validation-fps.txt"):
+		var limit := int(FileAccess.get_file_as_string("user://validation-fps.txt"))
+		if limit in [30, 60]:
+			Engine.max_fps = limit
+	report.fps_limit = Engine.max_fps
 	var world: Node = load("res://scripts/world/world.gd").new()
 	await process_frame
 	for city in ["cerulean_city", "pewter_city"]:
@@ -65,6 +70,8 @@ func _run() -> void:
 	await _bag()
 	await _commits()
 	await _sprites()
+	if Engine.max_fps != report.fps_limit:
+		failed = true
 	var output := FileAccess.open("user://android-stalls-details.json", FileAccess.WRITE)
 	output.store_string(JSON.stringify(report, "  "))
 	output.close()
@@ -167,10 +174,10 @@ func _sprites() -> void:
 	var service := LocalSprites.new()
 	root.add_child(service)
 	service.memory_budget_bytes = service.ANDROID_CACHE_BYTES
-	var archive := ZIPReader.new()
+	var archive := preload("res://tests/fixtures/android_benchmark_sheets.gd").new()
 	var ids: Array[String] = []
 	if OS.has_feature("android"):
-		if archive.open("res://scripts/battle_entry_qa_generated/sheets.zip") == OK:
+		if archive.open_fixture() == OK:
 			for file in archive.get_files():
 				if file.ends_with("/sheet.png"):
 					ids.append(file.get_base_dir())
@@ -191,7 +198,7 @@ func _sprites() -> void:
 			var path: String = id + "/" + file
 			service.files["local/" + path] = archive.read_file(path) if OS.has_feature("android") else FileAccess.get_file_as_bytes(FRONT + path)
 	if OS.has_feature("android"):
-		archive.close()
+		archive.close_fixture()
 	report.cohort = ",".join(selected).sha256_text()
 	var peaks := []
 	var totals := []

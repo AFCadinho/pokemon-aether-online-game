@@ -1,0 +1,188 @@
+extends SceneTree
+## Wall-clock offline stress test. No login, network, NPCs or live combat.
+const Stats := preload("res://scripts/services/android_performance_window.gd")
+const CITIES := ["cerulean_city", "pewter_city"]
+const COUNT := 25
+var game: Node
+var world: Node
+var city: Node
+var failed := false
+var previous := 0
+var viewport: RID
+var cpu: Array[float] = []
+var gpu: Array[float] = []
+
+func _init() -> void:
+	if OS.get_name() != "Android":
+		ProjectSettings.set_setting("_custom_features", "android")
+	_run.call_deferred()
+
+func _run() -> void:
+	game = root.get_node("GameState")
+	var settings := root.get_node("SettingsManager")
+	var saved := FileAccess.get_file_as_string(settings.SETTINGS_PATH)
+	settings.battle_presentation_mode = "2d"
+	settings.set_android_profile("performance")
+	settings.set_android_fps_limit(30)
+	var quick := OS.get_name() != "Android" and "--quick" in OS.get_cmdline_user_args()
+	var seconds := 4 if quick else 60
+	var report := {"platform": OS.get_name(), "renderer": RenderingServer.get_current_rendering_method(),
+		"gpu": RenderingServer.get_video_adapter_name(), "cycles": [], "avatars": COUNT,
+		"limit": Engine.max_fps, "profile": settings.active_android_profile}
+	report.workload = "2d_replay_v1"
+	viewport = root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport, true)
+	if OS.get_name() == "Android":
+		var sprites := root.get_node("WebPokemonSpriteService")
+		for pair in [["eevee", "front"], ["pikachu", "back"]]:
+			var result: Dictionary = await sprites.load_frames(pair[0], pair[1])
+			if result.get("frames") == null:
+				push_error("Missing replay actor " + str(pair))
+				failed = true
+				break
+	var start := Time.get_ticks_usec()
+	for index in (2 if quick else 30):
+		if failed:
+			break
+		var name: String = CITIES[index % 2]
+		var row := await _cycle(name, seconds)
+		row.elapsed_ms = (Time.get_ticks_usec() - start) / 1000.0
+		report.cycles.append(row)
+		print("FIELD_CYCLE ", index + 1, " ", JSON.stringify(row))
+	RenderingServer.viewport_set_measure_render_time(viewport, false)
+	var file := FileAccess.open(settings.SETTINGS_PATH, FileAccess.WRITE)
+	file.store_string(saved)
+	file.close()
+	settings.load_settings()
+	report.failed = failed
+	file = FileAccess.open("user://android-soak-details.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(report))
+	file.close()
+	quit(1 if failed else 0)
+
+func _cycle(map_name: String, seconds: int) -> Dictionary:
+	var start := Time.get_ticks_usec()
+	world = load("res://scripts/world/world.gd").new()
+	city = load("res://scenes/overworld/kanto/towns/%s/%s.tscn" % [map_name, map_name]).instantiate()
+	city.encounter_area_id = ""
+	for child in city.get_children():
+		if child.name not in ["CeruleanCityVisual", "PewterCity", "MountainDepthZones", "Tiles"]:
+			child.free()
+	var entities := Node2D.new()
+	entities.name = "Entities"
+	city.add_child(entities)
+	var players := Node2D.new()
+	players.name = "Players"
+	entities.add_child(players)
+	world.player = CharacterBody2D.new()
+	players.add_child(world.player)
+	game.current_map = city
+	root.add_child(city)
+	var camera := Camera2D.new()
+	camera.zoom = Vector2(1.5, 1.5)
+	camera.position = Vector2(640, 480)
+	city.add_child(camera)
+	var queue: Node = world.remote_player_visual_queue
+	world._apply_remote_player_states(_states(0))
+	while not queue.pending.is_empty():
+		queue.drain()
+		await process_frame
+	await process_frame
+	var field := Stats.new()
+	var combat := Stats.new()
+	var ready := Time.get_ticks_usec()
+	if seconds >= 60:
+		print("FIELD_READY ", Time.get_ticks_msec())
+	var next_move := ready
+	var step := 1
+	previous = ready
+	while Time.get_ticks_usec() - ready < seconds * 750000:
+		var now := Time.get_ticks_usec()
+		camera.position.x = 640.0 + 55.0 * sin((now - ready) / 1500000.0)
+		if now >= next_move and queue.pending.is_empty():
+			world._apply_remote_player_states(_states(step), false)
+			step = -step
+			next_move = now + 500000
+		queue.drain()
+		await process_frame
+		_record(field)
+	if world.remote_player_avatars.size() != COUNT:
+		failed = true
+	var field_result := _summary(field)
+	city.hide()
+	camera.enabled = false
+	var canvas := CanvasLayer.new()
+	root.add_child(canvas)
+	var mount := Time.get_ticks_usec()
+	var battle: Node = load("res://scenes/battle/battle.tscn").instantiate()
+	canvas.add_child(battle)
+	await process_frame
+	if not battle.setup_battle_replay(preload("res://tests/fixtures/validation_replay.gd").recording()):
+		failed = true
+	var attached := Time.get_ticks_usec()
+	previous = attached
+	while not failed and Time.get_ticks_usec() - attached < seconds * 250000:
+		var controls: Node = battle.replay_controls
+		if not controls.playing and not controls.busy:
+			controls._toggle()
+		await process_frame
+		_record(combat)
+	var old_city: WeakRef = weakref(city)
+	var old_battle: WeakRef = weakref(battle)
+	game.current_map = null
+	await battle.stop_battle_replay()
+	canvas.free()
+	city.free()
+	world.free()
+	await process_frame
+	await process_frame
+	if old_city.get_ref() != null or old_battle.get_ref() != null:
+		failed = true
+	return {"map": map_name, "map_ready_ms": (ready - start) / 1000.0,
+		"battle_ready_ms": (attached - mount) / 1000.0, "field": field_result, "battle": _summary(combat),
+		"orphans": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
+		"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		"static_bytes": Performance.get_monitor(Performance.MEMORY_STATIC),
+		"texture_bytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)}
+
+func _record(stats: Stats) -> void:
+	var now := Time.get_ticks_usec()
+	stats.record(now - previous, 30)
+	previous = now
+	if stats.count % 15 == 0:
+		var c := RenderingServer.viewport_get_measured_render_time_cpu(viewport)
+		var g := RenderingServer.viewport_get_measured_render_time_gpu(viewport)
+		if c > 0 and is_finite(c):
+			cpu.append(c)
+		if g > 0 and is_finite(g):
+			gpu.append(g)
+
+func _summary(stats: Stats) -> Dictionary:
+	var result := stats.summary()
+	result.viewportCpuMs = _timing(cpu)
+	result.viewportGpuMs = _timing(gpu)
+	return result
+
+func _timing(samples: Array[float]) -> Dictionary:
+	if samples.is_empty():
+		return {}
+	samples.sort()
+	var result := {"count": samples.size(), "median": samples[samples.size() >> 1],
+		"p95": samples[ceili(samples.size() * 0.95) - 1]}
+	samples.clear()
+	return result
+
+func _states(step: int) -> Array:
+	var states := []
+	for i in COUNT:
+		var x := 384 + (i % 5) * 112 + (32 if step > 0 else 0)
+		var y := 304 + floori(i / 5.0) * 80
+		var target := {"x": x, "y": y}
+		var movement := {"isMoving": step != 0}
+		if step != 0:
+			movement.merge({"startPosition": {"x": x - step * 32, "y": y},
+				"targetPosition": target, "duration": 0.22})
+		states.append({"userId": i + 1, "mapId": city.map_id, "username": "Trainer%d" % i,
+			"displayName": "Trainer%d" % i, "roles": [], "appearance": {"body": "Red"},
+			"position": target, "movement": movement, "facingDirection": "right" if step > 0 else "left"})
+	return states

@@ -87,6 +87,16 @@ func _run() -> void:
 	localization.set_locale(previous_locale)
 	menu.hide()
 	await _measure()
+	if OS.get_name() == "Android" or "--capture-profiles" in OS.get_cmdline_user_args():
+		menu.show()
+		for profile in Policy.CHOICES.slice(2):
+			_choose(profile)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := "user://android-profiles-%s.png" % profile
+			_check(root.get_texture().get_image().save_png(path) == OK, "Capture " + profile)
+		menu.hide()
+		await _capture_field()
 	_check(report.profiles.size() == 4, "All profiles completed")
 	_check(settings.battle_presentation_mode == "2d" and settings.weather_effects and settings.terrain_effects, "Player presentation choices preserved")
 	menu.free()
@@ -197,3 +207,35 @@ func _measure() -> void:
 	weather.free()
 	sprites.free()
 	await process_frame
+
+func _capture_field() -> void:
+	# Keep readbacks separate from timings. Only mount scenery, no map scripts.
+	var city: Node2D = load("res://generated/tiled_visuals/pewter_city/pewter_city.visual.tscn").instantiate()
+	root.add_child(city)
+	var camera := Camera2D.new()
+	camera.position = Vector2(640, 480)
+	camera.zoom = Vector2(1.5, 1.5)
+	city.add_child(camera)
+	var weather: Node = load("res://scenes/world/weather/overworld_weather_controller.tscn").instantiate()
+	weather.transition_duration = 0.0
+	root.add_child(weather)
+	weather.set_server_weather("rain")
+	var light: Node = load("res://scenes/world/lighting/night_light.tscn").instantiate()
+	light.position = Vector2(390, 510)
+	city.add_child(light)
+	var avatar_script = load("res://scripts/world/remote_player_avatar.gd")
+	for i in 3:
+		var avatar: Node = avatar_script.new()
+		city.add_child(avatar)
+		avatar.apply_state({"userId": i + 1, "username": "Trainer%d" % (i + 1),
+			"appearance": {"body": "Red"}, "position": {"x": 528 + i * 112, "y": 576}})
+	await process_frame
+	light.set_night_intensity(1.0)
+	for profile in Policy.CHOICES.slice(2):
+		_choose(profile)
+		await create_timer(1.0).timeout
+		await RenderingServer.frame_post_draw
+		var path := "user://android-profiles-field-%s.png" % profile
+		_check(root.get_texture().get_image().save_png(path) == OK, "Field capture " + profile)
+	weather.free()
+	city.free()

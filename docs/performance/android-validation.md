@@ -1,0 +1,129 @@
+# Android-prestaties controleren voor een volgende release
+
+Voer deze gerichte proef uit bij wijzigingen aan kaarten, avatars, sprites,
+gevechten of grafische instellingen. Herhaal hem ook op de kandidaatbuild.
+Bewaar de uitvoer lokaal in een **nieuwe** map per run. Leg alleen samengevatte
+waarden, de broncommit, de opstelling en bekende afwijkingen vast in Git.
+De [eerste vergelijking](android-validation-2026-12-14.md) beschrijft de uitkomst en de beperkingen.
+
+## Offline proef
+
+Werk vanuit de gamewerkruimte in het toegewezen slot. Onderstaande opdrachten
+gebruiken slot-b als voorbeeld. Vereist zijn de projectversie van Godot met
+exporttemplates, Android SDK, JDK en de lokale sprites van de werkruimte.
+Gebruik een eigen, lege Android 13-emulator met twee x86_64-kernen, 2 GiB RAM,
+1280 × 720, Vulkan en de GPU van de host. Controleer de naam vóór installatie.
+Gebruik voor een ander slot ook het bijbehorende pakket, poortnummer en AVD.
+
+De export maakt een afzonderlijke debug-APK zonder internettoegang. Alleen
+deze APK bevat een ingebouwde gevechtsherhaling, een vaste selectie sprites
+en een lijst toegestane scenario's. De runner weigert fysieke apparaten,
+andere AVD-namen en reeds gebruikte uitvoermappen. Elk scenario start in een
+nieuw proces. De runner stopt alleen het testpakket. Houd de emulator vrij
+voor de test, zonder nieuwe exports of andere zware taken op dezelfde host.
+
+```sh
+set -e
+slot=slot-b
+base=".worktrees/$slot/frontend"
+run="$base/.tmp/android-validation/$(date +%Y%m%d-%H%M%S)"
+serial=emulator-5592
+avd=MemoryBudget33
+ops/worktrees/slot-env "$slot" -- python3 "$base/tools/export_battle_entry_web_qa.py" \
+  --suite android-validation --platform android --android-renderer mobile \
+  --architecture x86_64 --emulator-frame-pacing-off --java /usr/lib/jvm/default \
+  --sdk "$HOME/Android/Sdk" --output "$run/export"
+adb -s "$serial" emu avd name | tr -d '\r' | grep -Fx "$avd"
+adb -s "$serial" install --no-incremental -r "$run/export/android-validation.apk"
+run_android_cases() {
+  ops/worktrees/slot-env "$slot" -- python3 "$base/tools/run_android_validation.py" \
+    --serial "$serial" --avd "$avd" "$@"
+}
+run_android_cases --output "$run/host" memory crowd stalls profiles interface advice model-memory session
+run_android_cases --output "$run/control60" --stalls-fps 60 stalls
+run_android_cases --output "$run/host" soak
+python3 "$base/tools/performance/android_validation.py" "$run/host" --soak --strict > "$run/comparison.json"
+```
+
+De laatste opdracht geeft code 0 bij een volledige meting zonder signalen,
+1 bij ongeldige invoer en 2 bij een aandachtspunt. Bij 2 staat het rapport
+al op schijf. Zonder `--soak` volstaan memory, crowd, stalls, profiles,
+interface en advice als snelle controle. Zonder `--strict` blijven de signalen in de
+JSON zichtbaar. Voer de unittests uit met
+`python3 -m unittest discover -s tests -p test_android_validation.py` vanuit
+de frontend van het slot.
+
+Voor arena's en effecten herstart je de eigen AVD met `-gpu swiftshader`
+en dezelfde overige opties. Controleer de naam, installeer dezelfde APK
+opnieuw indien nodig en voer in dezelfde shell de volgende opdracht uit.
+
+```sh
+run_android_cases --output "$run/software" arena-quality move-budget
+```
+
+Vergelijk de aantallen objecten en de schermafbeeldingen van grot, zee en
+stadion op Low en Ultra. De effectenproef doorloopt tien aanvallen tweemaal
+per kwaliteit. SwiftShader meet geen snelheid van een mobiele GPU. Houd
+deze resultaten apart van de 2D-reeks. Bekijk in `host/profiles` ook de
+vier menu's en de vier stadsbeelden bij regen. Controleer tekst, zichtbare
+spelers, naamplaatjes, terreindetails, licht en weer bij dezelfde uitsnede.
+Controleer bij `session` dat de app na Home met dezelfde proces-ID hervat.
+
+## Interpretatie
+
+- `tools/performance/android_reference.json` bevat de historische voor- en
+  nametingen per deelproef en een referentie bij 30 FPS uit fase 9.
+  Controleer buiten de tool ook CPU, systeemimage, resolutie, Godot-versie,
+  energiebeheer en belasting van de host. Nieuwe hardware krijgt een eigen
+  gecontroleerde referentie via `--reference`. Houd de oude waarden intact.
+- De runner bewaart per scenario de details en het proceslog. Vergelijk bij
+  afwijkingen de intervallen van de tas en de zes spritereeksen ook op
+  60 FPS. Werk dat verdeeld is over frames duurt bij 30 FPS langer.
+  De langste blokkade en de tijd tot het laatste item meten verschillende
+  aspecten van de gebruikerservaring.
+- De vergelijker signaleert een stijging van meer dan 25% én 2 ms voor
+  tijden en meer dan 10% én 8 MiB voor textures en procesgeheugen. Herhaal een uitschieter
+  nog tweemaal onder dezelfde omstandigheden. Onderzoek een herhaald signaal
+  voor integratie. Vervang de referentie alleen na beoordeling van de oorzaak.
+- De duurproef draait dertig rondes van 45 seconden met 25 bewegende
+  avatars en 15 seconden 2D-replay. Wissels en opruimen komen daar bovenop.
+  `FIELD_READY` geeft milliseconden sinds de engine start inclusief voorbereiding.
+  De camera beweegt over de stadskaart. NPC's, login en serververkeer ontbreken.
+  Het begrensde histogram meet tussen engineframes. De p95 is de bovengrens
+  van een klasse. Viewportmetingen bemonsteren elk vijftiende frame en
+  rapporteren de mediaan van de rondemedianen en van de p95's per ronde.
+  Ze omvatten alleen het renderen van de viewport.
+- Herbekijk gemiddelde FPS onder 29,5, p95 boven de 34 ms-klasse, een
+  PSS-steekproef vanaf 500 MiB, meer dan 32 MiB toename tussen de mediaan
+  van monsters 11–20 en de laatste tien, achtergebleven nodes of meer dan
+  8 MiB groei in statisch of texturegeheugen na opruimen van ronde 2 tot 30.
+  Dit zijn lokale signaleringsgrenzen. Inspecteer ook de reeks per kaart en
+  de haperingen boven 50 en 100 ms. PSS wordt ongeveer elke 30 seconden
+  bemonsterd en kan kortere pieken missen. Tel GPU-textures, PSS en swap
+  niet bij elkaar op.
+
+## Praktijkproef met vrijwilligers
+
+Na afzonderlijke toestemming voor werving en distributie kan een vrijwilliger
+met een 3–4 GB-toestel deze route volgen op een goedgekeurde testversie.
+Gebruik de gewone app met een testaccount op de afgesproken testomgeving.
+De offline diagnose-APK blijft op de emulator. Laat diagnostiek vrijwillig.
+
+1. Noteer build, toestelmodel, RAM-klasse, Android-versie, accustand en of de
+   lader aangesloten is. Begin met een afgekoeld toestel. Kies Performance,
+   2D en 30 FPS. Controleer het advies en de opgeslagen keuzes na herstart.
+2. Meet vanaf het aantikken tot de speler kan lopen. Noteer eerste start,
+   volgende start en eventuele downloads apart. Loop minimaal tien minuten
+   door een drukke stad en wissel ten minste tien keer van kaart.
+3. Speel tien minuten opeenvolgende 2D-gevechten. Let op haperingen bij de
+   eerste aanval, wissels en terugkeer naar de wereld. Open in de laatste
+   tien minuten PC, Pokédex, tas en instellingen telkens drie keer. Ga
+   driemaal naar Home en terug, ook tijdens een gevecht.
+4. Noteer per onderdeel FPS aan het begin en einde als die beschikbaar zijn,
+   merkbare pauzes, warmtewaarschuwingen, afgebroken sessies, accustand en
+   eventuele herstarts. Stop bij een warmtewaarschuwing. 3D is optioneel.
+   Controleer bij een apart begeleid toestel met toestemming het proces-PSS.
+5. Deel alleen samengevatte waarden zonder spelersnaam, chat, apparaat-ID,
+   accountinfo of ruwe logs. Vergelijk dezelfde route per apparaat en build.
+   Pas na deze proef kan de speelbaarheid op echte goedkope toestellen worden
+   beoordeeld. Een vrijwilliger hoeft geen extra meetsoftware te installeren.
