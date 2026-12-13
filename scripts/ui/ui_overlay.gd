@@ -28382,7 +28382,7 @@ func _set_pokemon_summary_sprite(pokemon: Pokemon, allow_3d: bool = true) -> voi
 			var zoom := stage.find_child("PreviewZoomButton", true, false) as Button
 			if zoom != null:
 				zoom.show()
-				preview.set_zoom(2.0 if zoom.button_pressed else 1.0)
+				preview.bind_zoom_button(zoom)
 			return
 	if preview != null:
 		preview._clear_actor()
@@ -38943,8 +38943,10 @@ func _add_preview_zoom_button(
 	button.toggled.connect(func(zoomed: bool) -> void:
 		var factor := 2.0 if zoomed else 1.0
 		var model_preview := parent.get_node_or_null("SummaryModelPreview")
-		if model_preview == null:
-			model_preview = parent.get_node_or_null("PokedexModelPreview")
+		if model_preview != null and model_preview.visible:
+			model_preview.set_zoom(factor)
+			return
+		model_preview = parent.get_node_or_null("PokedexModelPreview")
 		if model_preview != null and model_preview.visible:
 			model_preview.set_zoom(factor)
 		var center := Vector2(viewport.size) * Vector2(0.5, center_y)

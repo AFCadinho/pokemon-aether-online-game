@@ -96,8 +96,9 @@ var coop_target_highlight_actor: Node3D
 var coop_target_original_overlays: Dictionary = {}
 var coop_target_outline_material: ShaderMaterial
 const SINGLE_CAMERA_YAW := -35.0 * PI / 180.0
-const USER_CAMERA_ZOOM_MIN := 0.30
-const USER_CAMERA_ZOOM_MAX := 1.60
+const OrbitInput = preload("res://scripts/ui/orbit_camera_input.gd")
+const USER_CAMERA_ZOOM_MIN := OrbitInput.ZOOM_LIMITS.x
+const USER_CAMERA_ZOOM_MAX := OrbitInput.ZOOM_LIMITS.y
 const USER_CAMERA_ZOOM_DEFAULT := 0.70
 const USER_CAMERA_YAW_DEFAULT := -0.164250014305115
 const USER_CAMERA_PITCH_DEFAULT := -0.0156436738967895
