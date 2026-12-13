@@ -2,6 +2,7 @@ extends RefCounted
 
 class_name ItemIconResolver
 
+const SkinCatalog = preload("res://scripts/services/pokemon_skin_catalog.gd")
 const ICON_ROOT := "res://assets/items/icons/"
 const REGIONAL_EVOLUTION_STONE_ICONS := {
 	"alola-stone": ICON_ROOT + "ALOLASTONE.svg",
@@ -23,6 +24,14 @@ static func load_icon(
 	cosmetic_gender: String = "male"
 ) -> Texture2D:
 	var canonical_id := _canonical_item_id(item_id)
+	var skin := SkinCatalog.skin_for_item(canonical_id)
+	if not skin.is_empty():
+		var sheet := _load_texture(SkinCatalog.SKINS[skin].sheet)
+		if sheet != null:
+			var icon := AtlasTexture.new()
+			icon.atlas = sheet
+			icon.region = Rect2(0, 0, 64, 64)
+			return icon
 	if canonical_id == "encounter-guard":
 		return _load_texture(ICON_ROOT + "ENCOUNTERGUARD.svg")
 	if REGIONAL_EVOLUTION_STONE_ICONS.has(canonical_id):

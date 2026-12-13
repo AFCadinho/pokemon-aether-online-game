@@ -398,6 +398,7 @@ const POKEMON_SUMMARY_CONTENT_PANEL_WIDTH := 320.0
 const POKEMON_SUMMARY_CONTENT_PANEL_HEIGHT := 295.0
 const POKEMON_SUMMARY_CONTENT_STACK_HEIGHT := 281.0
 const POKEMON_SUMMARY_TAB_COLUMN_WIDTH := 64.0
+const SKIN_CATALOG = preload("res://scripts/services/pokemon_skin_catalog.gd")
 const SUMMARY_SKINS_TAB = preload("res://scripts/ui/summary_skins_tab.gd")
 const SUMMARY_SKIN_SESSION = preload("res://scripts/ui/summary_skin_session.gd")
 const POKEMON_SUMMARY_ACCENT := Color("#62d7ff")
@@ -1342,6 +1343,8 @@ var bag_detail_use_button: Button
 var bag_detail_hotbar_button: Button
 var bag_selected_item: Dictionary = {}
 var active_bag_category := "all"
+var bag_cosmetic_filters: HFlowContainer
+var bag_cosmetic_tab := "all"
 var bag_mount_filter_bar: HFlowContainer
 var bag_mount_tab_buttons: Dictionary = {}
 var bag_mount_tradeability_select: OptionButton
@@ -1841,6 +1844,10 @@ func _notification(what: int) -> void:
 
 
 func _ready() -> void:
+	summary_skin_session.submit = PlayerPartyStateService.set_pokemon_skin
+	InventoryService.inventory_changed.connect(summary_skin_session.set_inventory)
+	if InventoryService.has_current_inventory():
+		summary_skin_session.set_inventory(InventoryService.cached_inventory_items)
 	var startup_started := Time.get_ticks_usec()
 	add_to_group("ui_overlay")
 	layer = UI_OVERLAY_BASE_LAYER
@@ -22501,12 +22508,10 @@ func _add_pokemon_summary_tab_buttons(tab_column: HBoxContainer, card_key: Strin
 	tab_column.add_child(iv_tab)
 	tab_column.add_child(ev_tab)
 	tab_column.add_child(moves_tab)
-	# Test ownership belongs to this overlay. Keep it out of release clients.
-	if OS.is_debug_build():
-		tab_column.add_child(_create_pokemon_summary_tab_button("skins", "ui.pokemon_summary.tab.skins", SUMMARY_SKINS_TAB.ACCENT, card_key))
-		for button: Button in tab_column.get_children():
-			button.custom_minimum_size.x = 40
-			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tab_column.add_child(_create_pokemon_summary_tab_button("skins", "ui.pokemon_summary.tab.skins", SUMMARY_SKINS_TAB.ACCENT, card_key))
+	for button: Button in tab_column.get_children():
+		button.custom_minimum_size.x = 40
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func _setup_pokemon_summary_ev_allocate_popup() -> void:
 	pokemon_summary_ev_allocate_popup = PanelContainer.new()
@@ -22979,6 +22984,7 @@ func _setup_bag_popup() -> void:
 	inventory_header.add_child(inventory_hint)
 
 	_setup_bag_mount_filters(inventory_layout)
+	_setup_bag_cosmetic_filters(inventory_layout)
 
 	var item_scroll := ScrollContainer.new()
 	item_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -24947,6 +24953,7 @@ func _refresh_bag_items() -> void:
 		search_text = bag_search_input.text.strip_edges().to_lower()
 
 	_refresh_bag_mount_filters(search_text)
+	_refresh_bag_cosmetic_filters()
 
 	if bag_inventory_loading:
 		bag_selected_item = {}
@@ -24976,6 +24983,10 @@ func _refresh_bag_items() -> void:
 			continue
 		if active_bag_category == "mounts" and not BAG_MOUNT_FILTER.matches(item, bag_mount_tab, bag_mount_tradeability):
 			continue
+		if active_bag_category == "cosmetics" and bag_cosmetic_tab != "all":
+			var is_skin := str(item.get("useAction", "")) == "equip_pokemon_skin"
+			if is_skin != (bag_cosmetic_tab == "skins"):
+				continue
 		visible_items.append(item)
 
 	if active_bag_category == "mounts":
@@ -25056,6 +25067,8 @@ func _create_bag_item_slot(item: Dictionary) -> Control:
 		else "ui.bag.item_tooltip",
 		{"item": item_name},
 	)
+	if item.get("useAction") == "equip_pokemon_skin":
+		slot.tooltip_text = item_name + "\n" + str(item.get("shortDesc", ""))
 	if _is_mega_stone_bag_item(item):
 		slot.tooltip_text += "\n%s" % _mega_stone_provenance_label(item)
 	slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -25338,6 +25351,8 @@ func _bag_item_detail_description(item: Dictionary) -> String:
 			return LocalizationManager.text("ui.bag.description.default")
 
 func _bag_item_can_use_from_bag(item: Dictionary) -> bool:
+	if item.get("useAction") == "equip_pokemon_skin":
+		return not SKIN_CATALOG.skin_for_item(str(item.get("id", ""))).is_empty()
 	var item_id := _normalize_item_id(str(item.get("id", "")))
 	if item_id == "escape-rope-action":
 		return true
@@ -25352,6 +25367,8 @@ func _bag_item_can_use_from_bag(item: Dictionary) -> bool:
 	return FieldMoveService.is_direct_field_move(field_move_id) or _is_pokemon_usable_item_id(item_id)
 
 func _bag_item_can_assign_to_hotbar(item: Dictionary) -> bool:
+	if item.get("useAction") == "equip_pokemon_skin":
+		return false
 	var item_id := _normalize_item_id(str(item.get("id", "")))
 	if item_id == "escape-rope-action":
 		return true
@@ -25363,6 +25380,8 @@ func _bag_item_can_assign_to_hotbar(item: Dictionary) -> bool:
 	return FieldMoveService.is_direct_field_move(field_move_id) or _is_pokemon_usable_item_id(item_id)
 
 func _bag_item_use_action_label(item: Dictionary) -> String:
+	if item.get("useAction") == "equip_pokemon_skin":
+		return LocalizationManager.text("ui.bag.cosmetics.preview")
 	if str(item.get("useAction", "")) == "donate_guild_room_template":
 		return LocalizationManager.text("ui.guild_design.at_manager")
 	if str(item.get("useAction", "")) == "open_pokemon_prize_box":
@@ -25712,6 +25731,10 @@ func _open_pokemon_prize_box(item_id: String) -> void:
 
 
 func _on_bag_item_selected(item: Dictionary) -> void:
+	if item.get("useAction") == "equip_pokemon_skin":
+		if _bag_item_can_use_from_bag(item):
+			_show_bag_item_use_popup(item)
+		return
 	var item_id := _normalize_item_id(str(item.get("id", "")))
 	if item_id == "":
 		return
@@ -26100,6 +26123,11 @@ func _show_bag_item_use_popup(item: Dictionary) -> void:
 	var item_name := str(item.get("name", _item_name_from_id(item_id)))
 	var quantity: int = max(int(item.get("quantity", 1)), 1)
 	bag_item_use_title_label.text = LocalizationManager.text("ui.bag.use.named_title", {"item": item_name})
+	var is_skin: bool = item.get("useAction") == "equip_pokemon_skin"
+	bag_item_use_quantity_spinbox.get_parent().visible = not is_skin
+	bag_item_use_confirm_button.visible = not is_skin
+	if is_skin:
+		bag_item_use_title_label.text = LocalizationManager.text("ui.bag.cosmetics.preview")
 	bag_item_use_item_label.text = "%s x%s" % [item_name, quantity]
 	var gameplay: Dictionary = _staff_dictionary_from_variant(item.get("gameplay", {}))
 	bag_item_use_quantity_spinbox.max_value = 1 if str(gameplay.get("quantityPolicy", "")) == "single" else min(quantity, 99)
@@ -26132,10 +26160,13 @@ func _refresh_bag_item_use_party_list() -> void:
 		bag_item_use_party_list.add_child(_create_bag_empty_state(LocalizationManager.text("ui.bag.use.party_empty")))
 		return
 
+	var skin := SKIN_CATALOG.skin_for_item(str(bag_item_use_pending_item.get("id", "")))
 	var shown_pokemon_count := 0
 	for slot_index in range(PlayerSave.party.size()):
 		var pokemon: Pokemon = PlayerSave.party[slot_index]
 		if pokemon == null:
+			continue
+		if not skin.is_empty() and not _skin_target_eligible(pokemon, skin):
 			continue
 		bag_item_use_party_list.add_child(_create_bag_item_use_pokemon_button(pokemon, slot_index))
 		shown_pokemon_count += 1
@@ -26230,9 +26261,20 @@ func _on_bag_evolution_time_changed() -> void:
 		_refresh_bag_item_use_selected_preview()
 
 
+func _skin_target_eligible(pokemon: Pokemon, skin: String) -> bool:
+	return pokemon.owned_pokemon_id > 0 and not pokemon.borrowed and not pokemon.rental_active \
+		and SKIN_CATALOG.compatible(pokemon.species, skin)
+
+
 func _bag_item_use_preview_for_pokemon(pokemon: Pokemon, item_id: String, requested_quantity: int) -> Dictionary:
 	if pokemon == null:
 		return {}
+	var skin := SKIN_CATALOG.skin_for_item(item_id)
+	if not skin.is_empty():
+		return {
+			"label": LocalizationManager.text("ui.bag.cosmetics.preview"),
+			"canApply": _skin_target_eligible(pokemon, skin),
+		}
 	var machine_move_id := _bag_machine_move_id(item_id)
 	if machine_move_id != "":
 		if _pokemon_knows_move_id(pokemon, machine_move_id):
@@ -26521,6 +26563,18 @@ func _on_bag_item_use_pokemon_selected(slot_index: int) -> void:
 		return
 
 	var item_id := _normalize_item_id(str(bag_item_use_pending_item.get("id", "")))
+	var skin := SKIN_CATALOG.skin_for_item(item_id)
+	if not skin.is_empty():
+		if not _skin_target_eligible(pokemon, skin):
+			return
+		_hide_bag_item_use_popup()
+		_show_pokemon_summary(slot_index)
+		var key := _get_pokemon_summary_card_key(pokemon, slot_index)
+		_on_pokemon_summary_tab_selected("skins", key)
+		var tab := pokemon_summary_content_stack.get_node_or_null("SummarySkins") as SUMMARY_SKINS_TAB
+		if tab != null:
+			tab.select_skin(skin)
+		return
 	if not _is_pokemon_usable_item_id(item_id):
 		_set_bag_item_use_status(LocalizationManager.text("ui.bag.use.unsupported_item"), true)
 		return
@@ -26982,6 +27036,10 @@ func _load_bag_inventory() -> void:
 	if bool(inventory_result.get("success", false)):
 		bag_inventory_items = _normalize_bag_inventory_items(inventory_result.get("items", []))
 		bag_inventory_loaded = true
+	elif InventoryService.has_current_inventory():
+		# A mutation may have superseded the in-flight inventory read.
+		bag_inventory_items = _normalize_bag_inventory_items(InventoryService.cached_inventory_items)
+		bag_inventory_loaded = true
 	else:
 		bag_inventory_items = []
 		bag_inventory_loaded = true
@@ -27232,6 +27290,35 @@ func _hide_bag_popup() -> void:
 		bag_item_use_pending_item = {}
 	if bag_button.has_focus():
 		bag_button.release_focus()
+
+func _setup_bag_cosmetic_filters(inventory_layout: VBoxContainer) -> void:
+	bag_cosmetic_filters = HFlowContainer.new()
+	bag_cosmetic_filters.name = "BagCosmeticFilters"
+	bag_cosmetic_filters.visible = false
+	inventory_layout.add_child(bag_cosmetic_filters)
+	for tab_id: String in ["all", "trainer", "skins"]:
+		var button := Button.new()
+		button.name = tab_id
+		button.custom_minimum_size.y = 32
+		button.add_theme_font_size_override("font_size", 12)
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.pressed.connect(_on_bag_cosmetic_tab_selected.bind(tab_id))
+		bag_cosmetic_filters.add_child(button)
+
+
+func _refresh_bag_cosmetic_filters() -> void:
+	if bag_cosmetic_filters == null:
+		return
+	bag_cosmetic_filters.visible = active_bag_category == "cosmetics"
+	for button: Button in bag_cosmetic_filters.get_children():
+		button.text = LocalizationManager.text("ui.bag.cosmetics." + str(button.name))
+		_apply_bag_category_button_style(button, button.name == bag_cosmetic_tab)
+
+
+func _on_bag_cosmetic_tab_selected(tab_id: String) -> void:
+	bag_cosmetic_tab = tab_id
+	_refresh_bag_items()
+
 
 func _setup_bag_mount_filters(inventory_layout: VBoxContainer) -> void:
 	bag_mount_tab = BAG_MOUNT_FILTER.normalize_tab(SettingsManager.bag_mount_tab)
@@ -28067,6 +28154,10 @@ func _get_active_pokemon_summary_pokemon() -> Pokemon:
 
 
 func _can_change_pokemon_nickname() -> bool:
+	return _can_modify_summary_pokemon()
+
+
+func _can_modify_summary_pokemon() -> bool:
 	if _is_pokemon_summary_readonly() or _is_world_battle_active() or _trade_workspace_is_visible():
 		return false
 	var pokemon := _get_active_pokemon_summary_pokemon()
@@ -28780,18 +28871,52 @@ func _render_pokemon_summary_content(pokemon: Pokemon) -> void:
 			pokemon_summary_content_stack.add_child(tab)
 			tab.setup(summary_skin_session, pokemon, _summary_skin_id(pokemon))
 			tab.preview_changed.connect(_on_summary_skin_selected.bind(pokemon_summary_active_card_key))
+			tab.change_requested.connect(_on_summary_skin_requested.bind(pokemon_summary_active_card_key))
+			tab.action.visible = not _is_pokemon_summary_readonly()
+			if AuthService.is_authenticated() and not InventoryService.has_current_inventory():
+				InventoryService.ensure_inventory_loaded()
 		_:
 			_render_pokemon_summary_general(pokemon)
 
 func _summary_skin_id(pokemon: Pokemon) -> String:
-	if not OS.is_debug_build() or _is_pokemon_summary_readonly():
-		return ""
 	var equipped := summary_skin_session.equipped(pokemon)
 	if pokemon_summary_active_tab != "skins":
 		return equipped
 	var context: Dictionary = pokemon_summary_open_cards.get(pokemon_summary_active_card_key, {})
 	var selected := str(context.get("skin_selection", equipped))
-	return selected if selected.is_empty() or SUMMARY_SKIN_SESSION.Catalog.compatible(pokemon.species, selected) else equipped
+	return selected if selected.is_empty() or SKIN_CATALOG.compatible(pokemon.species, selected) else equipped
+
+
+func _on_summary_skin_requested(id: String, card_key: String) -> void:
+	if not _apply_pokemon_summary_card_context(card_key) or pokemon_summary_active_tab != "skins":
+		return
+	var pokemon := _get_active_pokemon_summary_pokemon()
+	if pokemon == null or not summary_skin_session.can_change(pokemon, id):
+		return
+	if not _can_modify_summary_pokemon():
+		_add_chat_message(LocalizationManager.text("ui.pokemon_summary.skins.busy"))
+		return
+	var token := AuthService.session_token
+	var item_id: String = "" if id.is_empty() else SKIN_CATALOG.SKINS[id].item_id
+	summary_skin_session.pending = true
+	summary_skin_session.changed.emit()
+	var result: Dictionary = await summary_skin_session.submit.call(pokemon.owned_pokemon_id, item_id, pokemon.skin_item_id)
+	summary_skin_session.pending = false
+	summary_skin_session.changed.emit()
+	if token != AuthService.session_token:
+		return
+	if not result.get("success", false):
+		_add_chat_message(LocalizationManager.text("ui.pokemon_summary.skins.failed"))
+		if AuthService.is_authenticated():
+			_load_bag_inventory()
+			PlayerPartyStateService.refresh_party()
+		return
+	if pokemon_summary_open_cards.has(card_key):
+		pokemon_summary_open_cards[card_key].erase("skin_selection")
+	bag_inventory_items = _normalize_bag_inventory_items(result.inventory)
+	bag_inventory_loaded = true
+	_refresh_bag_items()
+	_refresh_open_pokemon_summary_cards()
 
 
 func _on_summary_skin_selected(id: String, card_key: String) -> void:
@@ -44682,6 +44807,9 @@ func _release_selected_pc_pokemon() -> void:
 		return
 
 	_clear_pc_release_selection()
+	# Releasing a Pokémon can return its skin or Band to the Bag.
+	if InventoryService.has_current_inventory():
+		_load_bag_inventory()
 	_add_chat_message(LocalizationManager.text("ui.storage.release.success"))
 	_refresh_party()
 	await _refresh_pc_state(_pc_search_query() != "")

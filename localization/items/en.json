@@ -1,4 +1,19 @@
 {
+  "skin-charizard-clone": {
+    "name": "Clone Charizard Skin",
+    "shortDesc": "Clone Collection. Equip on Charizard or remove to return it to your Bag.",
+    "flavorText": "Clone Collection. Equip on Charizard or remove to return it to your Bag."
+  },
+  "skin-blastoise-clone": {
+    "name": "Clone Blastoise Skin",
+    "shortDesc": "Clone Collection. Equip on Blastoise or remove to return it to your Bag.",
+    "flavorText": "Clone Collection. Equip on Blastoise or remove to return it to your Bag."
+  },
+  "skin-venusaur-clone": {
+    "name": "Clone Venusaur Skin",
+    "shortDesc": "Clone Collection. Equip on Venusaur or remove to return it to your Bag.",
+    "flavorText": "Clone Collection. Equip on Venusaur or remove to return it to your Bag."
+  },
   "safari-ticket-hour": {
     "name": "Safari Ticket (1 Hour)",
     "shortDesc": "A ticket for 1 hour in the Safari Zone.",

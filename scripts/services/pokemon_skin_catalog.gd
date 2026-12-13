@@ -23,6 +23,14 @@ const SKINS := {
 }
 
 
+static func skin_for_item(item_id: String) -> String:
+	if item_id.begins_with("skin-"):
+		for id: String in SKINS:
+			if SKINS[id].item_id == item_id:
+				return id
+	return ""
+
+
 static func compatible(species: String, skin_id: String) -> bool:
 	return SKINS.has(skin_id) and SKINS[skin_id].species == species.strip_edges().to_lower()
 

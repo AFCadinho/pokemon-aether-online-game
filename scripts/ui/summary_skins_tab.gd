@@ -7,6 +7,7 @@ const MUTED := Color("#a5b8d2")
 const PREFIX := "ui.pokemon_summary.skins."
 
 signal preview_changed(skin_id: String)
+signal change_requested(skin_id: String)
 
 var session: Session
 var pokemon: Pokemon
@@ -28,10 +29,6 @@ func setup(state: Session, subject: Pokemon, selection: String) -> void:
 	var header := HBoxContainer.new()
 	add_child(header)
 	header.add_child(_label("collection" if not skins.is_empty() else "original", ACCENT))
-	var test := _label("test", MUTED)
-	test.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	test.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	header.add_child(test)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -46,7 +43,7 @@ func setup(state: Session, subject: Pokemon, selection: String) -> void:
 	if skins.is_empty():
 		list.add_child(_label("empty", MUTED))
 	if not skins.is_empty():
-		add_child(_label("temporary", MUTED))
+		add_child(_label("hint", MUTED))
 	add_child(_label("directions", MUTED))
 	walkers.name = "Walkers"
 	walkers.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -108,7 +105,7 @@ func _add_choice(list: VBoxContainer, id: String, key: String) -> void:
 	button.custom_minimum_size.y = 38
 	button.add_theme_font_size_override("font_size", 13)
 	button.add_theme_stylebox_override("hover", _style(Color("#152b3c"), ACCENT))
-	button.pressed.connect(_select.bind(id))
+	button.pressed.connect(select_skin.bind(id))
 	var status := _label("equipped", MUTED)
 	status.name = "Status"
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -132,13 +129,17 @@ func _refresh_status() -> void:
 			ACCENT if active else Color("#29384b")))
 		var key := "equipped" if id == equipped else "owned" if session.available(id) else "locked"
 		status.text = LocalizationManager.text(PREFIX + key) if id != "" or equipped == "" else ""
+		if key == "owned":
+			status.text += " ×%d" % session.quantities[id]
 		status.add_theme_color_override("font_color", ACCENT if id == equipped else MUTED)
 	var key := "equip"
 	if selected.is_empty() or selected == equipped:
 		key = "remove" if not equipped.is_empty() else "equipped"
 	elif not session.available(selected):
-		key = "in_use"
-	action.disabled = key not in ["equip", "remove"]
+		key = "locked"
+	if session.pending:
+		key = "pending"
+	action.disabled = not session.can_change(pokemon, "" if key == "remove" else selected)
 	action.text = LocalizationManager.text(PREFIX + key)
 
 
@@ -163,8 +164,8 @@ func _refresh_followers() -> void:
 		sprite.play("walk_" + direction)
 
 
-func _select(id: String) -> void:
-	if id == selected:
+func select_skin(id: String) -> void:
+	if id == selected or not rows.has(id):
 		return
 	selected = id
 	_refresh_status()
@@ -176,5 +177,4 @@ func _on_action() -> void:
 	if action.disabled:
 		return
 	var target := "" if selected == session.equipped(pokemon) else selected
-	if session.equip(pokemon, target):
-		_select(target)
+	change_requested.emit(target)

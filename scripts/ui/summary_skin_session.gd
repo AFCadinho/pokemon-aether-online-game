@@ -1,41 +1,37 @@
 extends RefCounted
-## Local Summary prototype only. No inventory requests or writes to Pokémon data.
+## Shared inventory and pending request across all open Summary cards.
 const Catalog = preload("res://scripts/services/pokemon_skin_catalog.gd")
 
 signal changed
 
-# One test copy of each item per overlay. Card selections are not equipment.
-var _wearers: Dictionary[String, String] = {}
+var submit: Callable
+var pending := false
+var quantities: Dictionary[String, int] = {}
 
 
-static func owner_key(pokemon: Pokemon) -> String:
-	if pokemon.owned_pokemon_id > 0:
-		return "owned:%d" % pokemon.owned_pokemon_id
-	if not pokemon.instance_id.is_empty():
-		return "instance:" + pokemon.instance_id
-	return "local:%d" % pokemon.get_instance_id()
+func set_inventory(items: Array) -> void:
+	quantities.clear()
+	for item: Dictionary in items:
+		if bool(item.get("borrowed", false)):
+			continue
+		var id := Catalog.skin_for_item(str(item.get("itemId", "")))
+		if not id.is_empty():
+			quantities[id] = maxi(0, int(item.get("quantity", 0)))
+	changed.emit()
 
 
 func equipped(pokemon: Pokemon) -> String:
-	var key := owner_key(pokemon)
-	for id: String in _wearers:
-		if _wearers[id] == key and Catalog.compatible(pokemon.species, id):
-			return id
-	return ""
+	var id := Catalog.skin_for_item(pokemon.skin_item_id)
+	return id if Catalog.compatible(pokemon.species, id) else ""
 
 
 func available(id: String) -> bool:
-	return Catalog.SKINS.has(id) and not _wearers.has(id)
+	return quantities.get(id, 0) > 0
 
 
-func equip(pokemon: Pokemon, id: String) -> bool:
-	if not id.is_empty() and (not Catalog.compatible(pokemon.species, id) or not available(id)):
+func can_change(pokemon: Pokemon, id: String) -> bool:
+	if pending or pokemon.owned_pokemon_id <= 0 or pokemon.borrowed or pokemon.rental_active:
 		return false
-	var previous := equipped(pokemon)
-	if previous == id:
-		return false
-	_wearers.erase(previous)
-	if not id.is_empty():
-		_wearers[id] = owner_key(pokemon)
-	changed.emit()
-	return true
+	if id.is_empty():
+		return not pokemon.skin_item_id.is_empty()
+	return Catalog.compatible(pokemon.species, id) and available(id) and id != equipped(pokemon)

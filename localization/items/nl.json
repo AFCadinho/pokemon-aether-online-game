@@ -1,4 +1,19 @@
 {
+  "skin-charizard-clone": {
+    "name": "Clone Charizard-skin",
+    "shortDesc": "Clone-collectie. Geef deze skin aan Charizard. Bij verwijderen komt hij terug in je tas.",
+    "flavorText": "Clone-collectie. Geef deze skin aan Charizard. Bij verwijderen komt hij terug in je tas."
+  },
+  "skin-blastoise-clone": {
+    "name": "Clone Blastoise-skin",
+    "shortDesc": "Clone-collectie. Geef deze skin aan Blastoise. Bij verwijderen komt hij terug in je tas.",
+    "flavorText": "Clone-collectie. Geef deze skin aan Blastoise. Bij verwijderen komt hij terug in je tas."
+  },
+  "skin-venusaur-clone": {
+    "name": "Clone Venusaur-skin",
+    "shortDesc": "Clone-collectie. Geef deze skin aan Venusaur. Bij verwijderen komt hij terug in je tas.",
+    "flavorText": "Clone-collectie. Geef deze skin aan Venusaur. Bij verwijderen komt hij terug in je tas."
+  },
   "safari-ticket-hour": {
     "name": "Safariticket (1 uur)",
     "shortDesc": "Een ticket voor 1 uur in de Safari Zone.",
