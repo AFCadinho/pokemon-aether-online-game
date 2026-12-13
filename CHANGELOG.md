@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preview Clone skins and walking animations on party Summary cards in local debug builds.
+
 - Keep flying Pokémon like Charizard in view throughout their idle animation on 3D summary cards.
 
 - Block walls, scenery and map edges in Saffron City and Silph Co. while keeping stairs and warp panels accessible.
