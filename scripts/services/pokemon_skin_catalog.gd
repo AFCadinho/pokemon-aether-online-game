@@ -77,11 +77,10 @@ static func follower_frames(pokemon: Pokemon, skin_id: String) -> SpriteFrames:
 		if _frames.has(key):
 			return _frames[key]
 		var spec: Dictionary = SKINS[skin_id]
-		if ResourceLoader.exists(spec.sheet):
-			var texture := load(spec.sheet) as Texture2D
-			if texture != null and pokemon.shiny:
-				texture = spec.model.shiny_follower(texture, spec.species)
-			if texture != null and texture.get_size() == Vector2(256, 256):
-				_frames[key] = FollowerSpriteService._build_sprite_frames(texture, pokemon.species, pokemon.shiny)
-				return _frames[key]
+		var texture := FollowerSpriteService.load_sheet(spec.sheet)
+		if texture != null and pokemon.shiny:
+			texture = spec.model.shiny_follower(texture, spec.species)
+		if texture != null and texture.get_size() == Vector2(256, 256):
+			_frames[key] = FollowerSpriteService._build_sprite_frames(texture, pokemon.species, pokemon.shiny)
+			return _frames[key]
 	return FollowerSpriteService.get_sprite_frames(pokemon.species, pokemon.shiny)

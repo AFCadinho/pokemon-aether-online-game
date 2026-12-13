@@ -117,10 +117,9 @@ static func _load_texture_for_species(species: String, shiny: bool) -> Texture2D
 	for directory: String in directories:
 		for candidate: String in candidates:
 			var file_path: String = "%s/%s.png" % [directory, candidate]
-			if not _file_exists(file_path):
-				continue
-
-			return _load_texture(file_path)
+			var texture := load_sheet(file_path)
+			if texture != null:
+				return texture
 
 	return null
 
@@ -176,30 +175,20 @@ static func _make_frame_texture(texture: Texture2D, frame_size: Vector2i, column
 	frame_texture.region = Rect2(Vector2(column * frame_size.x, row * frame_size.y), frame_size)
 	return frame_texture
 
-static func _load_texture(file_path: String) -> Texture2D:
-	if file_path.begins_with("res://"):
+## Exported games use imported textures. A local checkout may have a new PNG
+## before the editor has had a chance to import it.
+static func load_sheet(file_path: String) -> Texture2D:
+	if file_path.begins_with("res://") and ResourceLoader.exists(file_path):
 		var imported_texture := ResourceLoader.load(file_path) as Texture2D
 		if imported_texture != null:
 			return imported_texture
 
-	var image := Image.new()
-	var error: int = image.load(_to_global_path(file_path))
-	if error != OK:
+	if not FileAccess.file_exists(file_path):
 		return null
-
+	var image := Image.new()
+	if image.load_png_from_buffer(FileAccess.get_file_as_bytes(file_path)) != OK:
+		return null
 	return ImageTexture.create_from_image(image)
-
-static func _file_exists(file_path: String) -> bool:
-	if file_path.begins_with("res://") and ResourceLoader.exists(file_path):
-		return true
-
-	return FileAccess.file_exists(_to_global_path(file_path))
-
-static func _to_global_path(file_path: String) -> String:
-	if file_path.begins_with("user://"):
-		return ProjectSettings.globalize_path(file_path)
-
-	return file_path
 
 static func _get_species_file_candidates(species: String) -> Array[String]:
 	var normalized_key: String = _normalize_species_key(species)

@@ -102,7 +102,10 @@ func _check_followers() -> void:
 	var follower = player.pokemon_follower
 	for species: String in ["charizard", "blastoise", "venusaur"]:
 		var id := "skin-" + species + "-clone"
-		var payload := {"species": species.capitalize(), "speciesId": species, "shiny": true}
+		var payload := {"species": species.capitalize(), "speciesId": species, "shiny": false}
+		save.replace_party_from_state([payload])
+		var unskinned: SpriteFrames = follower.sprite.sprite_frames
+		payload.shiny = true
 		save.replace_party_from_state([payload])
 		var base: SpriteFrames = follower.sprite.sprite_frames
 		remote._apply_follower_state(world._get_current_follower_presence_state())
@@ -120,7 +123,10 @@ func _check_followers() -> void:
 		save.replace_party_from_state([payload])
 		var normal: SpriteFrames = follower.sprite.sprite_frames
 		_check(normal != dressed, "Normal and shiny have separate frames")
-		_check_sheet(species, base, dressed, normal)
+		_check(normal != unskinned, "Normal follower shows Clone markings on " + species)
+		var icon := ItemIconResolver.load_icon(id) as AtlasTexture
+		_check(icon != null and icon.region == Rect2(0, 0, 64, 64), "Clone icon on " + species)
+		_check_sheet(species, base, dressed, normal, unskinned)
 		payload.shiny = true
 		save.replace_party_from_state([payload])
 		_check(follower.sprite.sprite_frames == dressed, "Shiny cache reused")
@@ -135,17 +141,33 @@ func _check_followers() -> void:
 	remote.free()
 
 
-func _check_sheet(species: String, base: SpriteFrames, dressed: SpriteFrames, normal: SpriteFrames) -> void:
+func _check_sheet(species: String, base: SpriteFrames, dressed: SpriteFrames, normal: SpriteFrames, unskinned: SpriteFrames) -> void:
 	var shiny: Image = base.get_frame_texture("walk_down", 0).atlas.get_image()
 	var clone: Image = dressed.get_frame_texture("walk_down", 0).atlas.get_image()
 	var regular: Image = normal.get_frame_texture("walk_down", 0).atlas.get_image()
-	var original: Image = load("res://assets/followers/%s.png" % species.to_upper()).get_image()
+	var original: Image = unskinned.get_frame_texture("walk_down", 0).atlas.get_image()
+	# An absolute path exercises the raw PNG reader even in an imported slot.
+	var path := ProjectSettings.globalize_path("res://assets/pokemon_skins/%s-clone.png" % species)
+	var raw := FollowerSpriteService.load_sheet(path)
+	if raw == null or raw.get_size() != Vector2(regular.get_size()):
+		_check(false, "Raw Clone sheet unavailable for " + species)
+		return
+	var png := raw.get_image()
 	var marked_frames := {}
 	for y in range(0, 256, 2):
 		for x in range(0, 256, 2):
-			var ink := regular.get_pixel(x, y) != original.get_pixel(x, y)
-			var changed := clone.get_pixel(x, y) != shiny.get_pixel(x, y)
-			if ink != changed or clone.get_pixel(x, y).a != shiny.get_pixel(x, y).a:
+			var source := original.get_pixel(x, y)
+			var variant := shiny.get_pixel(x, y)
+			var marked := regular.get_pixel(x, y)
+			var result := clone.get_pixel(x, y)
+			# Godot can bleed neighbouring colours into fully transparent pixels on import.
+			var raw_pixel := png.get_pixel(x, y)
+			if raw_pixel.a != marked.a or (marked.a > 0 and raw_pixel != marked):
+				_check(false, "Raw and imported Clone sprites must match for " + species)
+				return
+			var ink := source.a > 0 and marked != source
+			var changed := variant.a > 0 and result != variant
+			if ink != changed or marked.a != source.a or result.a != variant.a:
 				_check(false, "Only the Clone markings may change on shiny " + species)
 				return
 			if changed:
