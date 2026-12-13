@@ -2990,6 +2990,7 @@ func _on_settings_changed() -> void:
 		_prefetch_current_map_desktop_arena.call_deferred()
 	if preload("res://scripts/battle/battle_ui/model_platform.gd").supported() and last_desktop_presentation_mode != SettingsManager.battle_presentation_mode:
 		last_desktop_presentation_mode = SettingsManager.battle_presentation_mode
+		preload("res://scripts/battle/battle_ui/experimental_battle_3d.gd").sync_move_art(last_desktop_presentation_mode)
 		_schedule_current_map_web_sprite_prefetch()
 	if OS.has_feature("web"):
 		_schedule_current_map_web_sprite_prefetch()

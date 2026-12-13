@@ -4,6 +4,8 @@
 
 - Block walls, scenery and map edges in Saffron City and Silph Co. while keeping stairs and warp panels accessible.
 
+- Reduce memory use in 2D battles by loading 3D attack art only for model battles and limiting the Android sprite cache.
+
 - Give spectators four seconds after each turn's animations to follow the action in Celadon.
 
 - Explore all eleven floors of Silph Co. in Saffron City using the stairs, elevator and warp panels.
