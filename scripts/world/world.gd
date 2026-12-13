@@ -3068,7 +3068,8 @@ func _order_remote_players_container() -> void:
 
 	# Equal z_index falls back to scene tree order. Keep remote players before
 	# the local player so your own character wins exact overlap ties.
-	remote_parent.move_child(remote_players_container, player.get_index())
+	if remote_players_container.get_index() > player.get_index():
+		remote_parent.move_child(remote_players_container, player.get_index())
 
 
 func _connect_world_presence_signals() -> void:
@@ -3165,7 +3166,11 @@ func _apply_remote_player_visual_state(player_state: Dictionary) -> void:
 
 
 func _apply_remote_player_visual_states(player_states: Array, prune_missing := true) -> void:
-	_ensure_remote_players_container()
+	# A queued batch arrives here once per player. Existing avatars already
+	# receive visibility changes via settings/creator hooks. Avoid an O(n)
+	# interaction sweep (and a sibling reorder) for every movement packet.
+	if not is_instance_valid(remote_players_container) or remote_players_container.get_parent() != _get_remote_players_parent():
+		_ensure_remote_players_container()
 
 	var seen_user_ids := {}
 	var current_map_id := _get_map_id(GameState.current_map)

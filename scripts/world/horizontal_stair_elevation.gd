@@ -12,6 +12,22 @@ const ELEVATION_NONE := 0
 const ELEVATION_UP := -1
 const ELEVATION_DOWN := 1
 const DEFAULT_VISUAL_HEIGHT := 8.0
+const MARKER_CACHE := &"_horizontal_stair_layers"
+
+
+# All avatars on the map share the same layer lookup, including missing layers.
+# Cache only the topology. Edits to the markers themselves must apply immediately.
+static func _marker_layers(map_root: Node) -> Array:
+	if map_root.is_inside_tree() and map_root.has_meta(MARKER_CACHE):
+		return map_root.get_meta(MARKER_CACHE)
+	var layers := [
+		MapLayerResolverScript.find_tilemap_layer(map_root, UP_LEFT_LAYER_NAMES),
+		MapLayerResolverScript.find_tilemap_layer(map_root, UP_RIGHT_LAYER_NAMES),
+	]
+	if map_root.is_inside_tree():
+		map_root.set_meta(MARKER_CACHE, layers)
+		map_root.get_tree().tree_changed.connect(map_root.remove_meta.bind(MARKER_CACHE), CONNECT_ONE_SHOT)
+	return layers
 
 
 static func elevation_for_stair_exit(
@@ -25,14 +41,9 @@ static func elevation_for_stair_exit(
 	if movement_direction != Vector2.LEFT and movement_direction != Vector2.RIGHT:
 		return ELEVATION_NONE
 
-	var up_left_layer := MapLayerResolverScript.find_tilemap_layer(
-		map_root,
-		UP_LEFT_LAYER_NAMES
-	)
-	var up_right_layer := MapLayerResolverScript.find_tilemap_layer(
-		map_root,
-		UP_RIGHT_LAYER_NAMES
-	)
+	var layers := _marker_layers(map_root)
+	var up_left_layer: TileMapLayer = layers[0]
+	var up_right_layer: TileMapLayer = layers[1]
 	var starts_on_up_left := _tilemap_has_tile_at(up_left_layer, stair_world_position)
 	var starts_on_up_right := _tilemap_has_tile_at(up_right_layer, stair_world_position)
 	if not starts_on_up_left and not starts_on_up_right:
