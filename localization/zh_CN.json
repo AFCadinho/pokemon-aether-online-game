@@ -3254,6 +3254,7 @@
   "ui.trade.error.not_ready_for_update": "交易发生变化，尚未准备好更新报价。",
   "ui.trade.error.pokemon_reserved": "该宝可梦已被保留用于交易。",
   "ui.trade.error.pokemon_holding_item": "在提供该宝可梦之前移除持有的物品。",
+  "backend.error.pokemon_skin_equipped": "请先在宝可梦摘要 → 皮肤中卸下皮肤。",
   "ui.trade.error.pokemon_not_tradable": "该宝可梦无法交易。",
   "ui.trade.error.pokemon_not_owned": "该宝可梦不再由您的帐户持有。",
   "ui.trade.error.pokemon_moved": "那只宝可梦移动了。让你的聚会焕然一新。",

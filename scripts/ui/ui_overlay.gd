@@ -23702,6 +23702,7 @@ func _setup_aether_exchange_popup() -> void:
 		return
 	root_control.add_child(aether_exchange_popup)
 	aether_exchange_popup.closed.connect(_hide_aether_exchange)
+	aether_exchange_popup.inventory_reloaded.connect(refresh_bag_from_inventory)
 	aether_exchange_popup.wallet_changed.connect(_on_aether_exchange_wallet_changed)
 	aether_exchange_popup.pokemon_summary_requested.connect(_on_aether_exchange_pokemon_summary_requested)
 	aether_exchange_popup.pokemon_hover_requested.connect(_on_aether_exchange_pokemon_hover_requested)
@@ -23786,6 +23787,9 @@ func _setup_shiny_tracker_popup() -> void:
 	shiny_tracker_popup.share_requested.connect(_on_shiny_tracker_share_requested)
 
 func _on_mount_box_inventory_updated(_result: Dictionary) -> void:
+	refresh_bag_from_inventory()
+
+func refresh_bag_from_inventory() -> void:
 	bag_inventory_items = _normalize_bag_inventory_items(InventoryService.cached_inventory_items)
 	bag_inventory_loaded = true
 	_refresh_bag_items()
@@ -45621,7 +45625,7 @@ func _refresh_mail_pokemon_attachment_options() -> void:
 			continue
 		if pokemon.owned_pokemon_id <= 0:
 			continue
-		if not pokemon.tradable:
+		if not pokemon.tradable or not pokemon.skin_item_id.is_empty():
 			continue
 		if _get_pokemon_held_item_id(pokemon) != "":
 			continue

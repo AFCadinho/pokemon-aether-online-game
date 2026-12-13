@@ -3288,6 +3288,7 @@
   "ui.trade.error.not_ready_for_update": "De ruil is gewijzigd en is niet gereed voor een nieuw aanbod.",
   "ui.trade.error.pokemon_reserved": "Die Pokémon is al gereserveerd voor een ruil.",
   "ui.trade.error.pokemon_holding_item": "Verwijder het vastgehouden item voordat je die Pokémon aanbiedt.",
+  "backend.error.pokemon_skin_equipped": "Verwijder eerst de skin van deze Pokémon via Pokémon-overzicht → Skins.",
   "ui.trade.error.pokemon_not_tradable": "Die Pokémon kan niet worden geruild.",
   "ui.trade.error.pokemon_not_owned": "Die Pokémon staat niet meer op je account.",
   "ui.trade.error.pokemon_moved": "Die Pokémon is verplaatst. Vernieuw je team.",

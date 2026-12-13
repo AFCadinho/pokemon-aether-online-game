@@ -2,6 +2,8 @@ extends Window
 
 class_name TradeWorkspaceNode
 
+const SkinCatalog := preload("res://scripts/services/pokemon_skin_catalog.gd")
+const ItemIcons := preload("res://scripts/services/item_icon_resolver.gd")
 const TRADE_ICON: Texture2D = preload("res://assets/ui/player_trade.svg")
 const MAX_OFFER_SIZE := 5
 const TRADE_BG := Color("#050912fa")
@@ -1047,6 +1049,8 @@ static func normalize_inventory_candidates(value: Variant) -> Array[Dictionary]:
 		var quantity := int(item_value.get("quantity", 0))
 		if item_id == "" or quantity <= 0 or category in ["key-items", "key_items", "important"]:
 			continue
+		if not bool(item_value.get("tradable", true)) or bool(item_value.get("borrowed", false)):
+			continue
 		result.append({"itemId":item_id, "name":str(item_value.get("name", item_id)), "category":category, "quantity":quantity})
 	result.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.get("name", "")).naturalnocasecmp_to(str(b.get("name", ""))) < 0)
 	return result
@@ -1210,6 +1214,29 @@ func _render_offers() -> void:
 		_render_empty_item_offer(opponent_item_offer_list, _t("ui.trade.offer.no_items_offered"))
 
 
+func _add_item_mark(row: HBoxContainer, item: Dictionary, size_px: int, show_marker := true) -> void:
+	var item_id := str(item.get("itemId", ""))
+	if not SkinCatalog.skin_for_item(item_id).is_empty():
+		var texture := ItemIcons.load_icon(item_id)
+		if texture != null:
+			var icon := TextureRect.new()
+			icon.custom_minimum_size = Vector2(size_px, size_px)
+			icon.texture = texture
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.tooltip_text = _item_display_name(item)
+			row.add_child(icon)
+			return
+	if show_marker:
+		var mark := Label.new()
+		mark.text = "◆"
+		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		mark.add_theme_color_override("font_color", TRADE_GOLD)
+		mark.add_theme_font_size_override("font_size", 9)
+		row.add_child(mark)
+
+
 func _render_item_offer(target: VBoxContainer, item: Dictionary, is_local: bool, position: int) -> void:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(0, 34)
@@ -1227,12 +1254,7 @@ func _render_item_offer(target: VBoxContainer, item: Dictionary, is_local: bool,
 	row.add_theme_constant_override("separation", 8)
 	margin.add_child(row)
 
-	var item_mark := Label.new()
-	item_mark.text = "◆"
-	item_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	item_mark.add_theme_color_override("font_color", TRADE_GOLD)
-	item_mark.add_theme_font_size_override("font_size", 9)
-	row.add_child(item_mark)
+	_add_item_mark(row, item, 26)
 
 	var name_label := Label.new()
 	name_label.text = _t("ui.trade.item.quantity_name", {
@@ -1246,7 +1268,7 @@ func _render_item_offer(target: VBoxContainer, item: Dictionary, is_local: bool,
 	row.add_child(name_label)
 
 	var category_label := Label.new()
-	category_label.text = str(item.get("category", "")).replace("-", " ").capitalize()
+	category_label.text = _item_category(item)
 	category_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	category_label.add_theme_color_override("font_color", TRADE_MUTED)
 	category_label.add_theme_font_size_override("font_size", 9)
@@ -1379,6 +1401,7 @@ func _rebuild_item_selector_rows() -> void:
 		enabled.custom_minimum_size = Vector2(24, 24)
 		_apply_trade_checkbox_style(enabled)
 		row.add_child(enabled)
+		_add_item_mark(row, item, 32, false)
 
 		var identity := VBoxContainer.new()
 		identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1394,7 +1417,7 @@ func _rebuild_item_selector_rows() -> void:
 
 		var item_meta := Label.new()
 		item_meta.text = _t("ui.trade.items.owned", {
-			"category": str(item.get("category", "item")).replace("-", " ").capitalize(),
+			"category": _item_category(item),
 			"count": int(item.get("quantity", 0)),
 		})
 		item_meta.add_theme_color_override("font_color", TRADE_MUTED)
@@ -1420,8 +1443,9 @@ func _rebuild_item_selector_rows() -> void:
 			"enabled": enabled,
 			"quantity": quantity,
 			"row": row_panel,
-			"searchText": ("%s %s %s" % [
+			"searchText": ("%s %s %s %s" % [
 				_item_display_name(item),
+				_item_category(item),
 				item_id,
 				item.get("category", ""),
 			]).to_lower(),
@@ -1620,6 +1644,9 @@ func try_offer_party_drop(global_position: Vector2, party_slot: int) -> bool:
 	var candidate := _candidate_by_party_slot(party_slot)
 	if candidate.is_empty():
 		_show_error(_t("ui.trade.error.pokemon_unavailable"))
+		return true
+	if SkinCatalog.has_equipped_skin(candidate.get("pokemon", {})):
+		_show_error(_t("backend.error.pokemon_skin_equipped"), true)
 		return true
 	var pokemon_id := int(candidate.get("pokemonId", 0))
 	var target_position := _offer_slot_at_position(workspace_position)
@@ -1838,9 +1865,8 @@ func refresh_after_completion() -> void:
 		var inventory_result: Dictionary = await inventory_service.load_inventory() if inventory_service != null else {"success":false,"error":_t("ui.trade.error.inventory_unavailable")}
 		var overlay := get_tree().get_first_node_in_group("ui_overlay")
 		if bool(inventory_result.get("success", false)):
-			if overlay != null:
-				overlay.set("bag_inventory_items", inventory_result.get("items", []).duplicate(true))
-				overlay.set("bag_inventory_loaded", true)
+			if overlay != null and overlay.has_method("refresh_bag_from_inventory"):
+				overlay.call("refresh_bag_from_inventory")
 		else:
 			if overlay != null and overlay.has_method("add_system_message"):
 				overlay.call("add_system_message", _t("ui.trade.completion.inventory_refresh_failed"))
@@ -2169,12 +2195,7 @@ func _add_review_items(target: VBoxContainer, values: Variant) -> void:
 		row.add_theme_constant_override("separation", 8)
 		margin.add_child(row)
 
-		var mark := Label.new()
-		mark.text = "◆"
-		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		mark.add_theme_color_override("font_color", TRADE_GOLD)
-		mark.add_theme_font_size_override("font_size", 9)
-		row.add_child(mark)
+		_add_item_mark(row, value, 34)
 
 		var label := Label.new()
 		label.text = _t("ui.trade.item.quantity_name", {
@@ -2301,6 +2322,12 @@ func _set_status(message: String, override_persistent_error: bool = false) -> vo
 	)
 	status_label.text = visible_message
 	status_panel.visible = visible_message.strip_edges() != ""
+
+
+func _item_category(item: Dictionary) -> String:
+	if not SkinCatalog.skin_for_item(str(item.get("itemId", ""))).is_empty():
+		return _t("ui.bag.cosmetics.skins")
+	return str(item.get("category", "item")).replace("-", " ").capitalize()
 
 
 func _item_display_name(item: Dictionary) -> String:

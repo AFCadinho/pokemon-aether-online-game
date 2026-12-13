@@ -3,7 +3,7 @@
 Open **Summary → Skins** to preview a compatible appearance, including skins
 you do not own. **Bag → Cosmetics → Pokémon skins** shows the available
 stacks. Choose a skin and an eligible party member to open the same preview.
-Only the equip and remove buttons change ownership of a copy.
+Previewing a skin leaves the Bag unchanged.
 
 ## Clone Collection
 
@@ -17,7 +17,7 @@ The catalog grants no items. Rarity, price and distribution are undecided.
 
 - Leaving the tab cancels an unconfirmed choice. The server persists the
   equipped item on the Pokémon independently of held items and battle stats.
-- A free copy can be traded. Equipping consumes one free copy, swapping returns
+- Equipping moves one copy out of the Bag. Swapping returns
   the old one and removing or releasing returns the equipped copy to the Bag.
   Aethering also returns the donor’s skin and preserves the recipient’s skin.
   Remove the skin before trading, lending, mailing or listing the Pokémon.
@@ -31,6 +31,19 @@ The catalog grants no items. Rarity, price and distribution are undecided.
 - Material overrides belong to one actor. Missing masks leave its original
   materials intact. Unavailable 3D models use the Summary's existing 2D
   fallback. Missing sheets fall back to the normal follower lookup.
+
+## Trading a skin
+
+Use **Add items** in a player trade and choose the number of copies to offer.
+Both players can check the skin icon and quantity before confirming.
+In the **Aether Exchange** item tab, search for `clone` or the full item
+name to buy a skin or request one. The Sell tab lists available copies.
+A direct trade reservation or an active listing prevents a second sale
+and prevents equipping that copy. Cancelling makes it available again.
+
+If you own two copies, you can wear one and trade the other. To sell the
+one you are wearing, first select **Original** under **Summary → Skins**.
+The Pokémon stays with you when you sell its removed skin.
 
 ## In the world and in battle
 
@@ -88,3 +101,9 @@ Run `tests/pokemon_skin_rendering_check.gd` headlessly for followers and
 slot resolution. With the compatibility renderer set `SUMMARY_MODEL_CATALOG`
 to a reviewed battle runtime catalog with one entry per variant to exercise
 Team Preview, both sides of the field and same-species switches.
+
+Run `tests/pokemon_skin_trading_check.gd` headlessly for the trade selector,
+confirmation, Exchange search, inventory refresh and transfer restrictions.
+The account-service tests in `test_pokemon_skins.py` and
+`test_trade_item_api_e2e.py` exercise resale, requests and direct trades
+with two simulated accounts and the real item catalog.

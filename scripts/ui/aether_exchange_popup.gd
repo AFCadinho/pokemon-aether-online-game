@@ -3,6 +3,7 @@ extends Panel
 
 signal closed
 signal wallet_changed
+signal inventory_reloaded
 signal pokemon_summary_requested(pokemon_payload: Dictionary)
 signal pokemon_hover_requested(pokemon_payload: Dictionary, source_rect: Rect2)
 signal pokemon_hover_ended
@@ -21,6 +22,7 @@ const UI_DANGER := Color("#ef7085")
 const DROPDOWN_ARROW: Texture2D = preload("res://assets/ui/photo_mode_dropdown_arrow.svg")
 const DROPDOWN_RADIO_CHECKED: Texture2D = preload("res://assets/ui/photo_mode_radio_checked.svg")
 const DROPDOWN_RADIO_UNCHECKED: Texture2D = preload("res://assets/ui/photo_mode_radio_unchecked.svg")
+const SkinCatalog := preload("res://scripts/services/pokemon_skin_catalog.gd")
 const ITEM_ICON_RESOLVER := preload("res://scripts/services/item_icon_resolver.gd")
 const EXCHANGE_SIZE := Vector2(1040, 660)
 const MAX_PRICE := 2_147_483_647
@@ -1297,13 +1299,27 @@ func _refresh_wishlist_catalog() -> void:
 	_refresh_controls()
 
 
+func _server_search_query() -> String:
+	var query := search_input.text.strip_edges() if search_input != null else ""
+	if query.is_empty() or (active_tab == "browse" and asset_filter == "pokemon"):
+		return query
+	# Listings and wishes index the stable item ID and the English item name.
+	var items := get_node_or_null("/root/ItemLocalization")
+	if items != null:
+		for skin: Dictionary in SkinCatalog.SKINS.values():
+			var item_id: String = skin.item_id
+			if query.nocasecmp_to(str(items.call("display_name", item_id))) == 0:
+				return item_id
+	return query
+
+
 func _load_browse() -> bool:
 	var service := get_node_or_null("/root/AetherExchangeService")
 	var result: Dictionary = (
 		await service.call(
 			"load_listings",
 			asset_filter,
-			search_input.text if search_input != null else "",
+			_server_search_query(),
 			50,
 			0,
 			_current_browse_filter_params(),
@@ -1324,7 +1340,7 @@ func _load_wishes() -> bool:
 	var result: Dictionary = (
 		await service.call(
 			"load_wishes",
-			search_input.text if search_input != null else "",
+			_server_search_query(),
 			50,
 			0,
 		)
@@ -1344,7 +1360,7 @@ func _load_wishlist_catalog() -> bool:
 	var result: Dictionary = (
 		await service.call(
 			"load_wishlist_catalog",
-			search_input.text if search_input != null else "",
+			_server_search_query(),
 			50,
 			0,
 		)
@@ -1421,7 +1437,13 @@ func _render_current_list() -> void:
 	if active_tab != "browse" and not query.is_empty():
 		entries = entries.filter(func(value: Variant) -> bool:
 			var entry := _dictionary(value)
-			return _entry_name(entry, str(entry.get("_exchangeKind", kind))).to_lower().contains(query)
+			var entry_kind := str(entry.get("_exchangeKind", kind))
+			var asset := _entry_asset(entry, entry_kind)
+			return (
+				_entry_name(entry, entry_kind).to_lower().contains(query)
+				or str(asset.get("itemId", "")).to_lower().contains(query)
+				or str(asset.get("name", "")).to_lower().contains(query)
+			)
 		)
 
 	rendered_list_entry_count = entries.size()
@@ -2421,6 +2443,14 @@ func _cancel_wish_selected(wish_id: String, request_id: String) -> void:
 	)
 
 
+func _reload_inventory() -> void:
+	var service := get_node_or_null("/root/InventoryService")
+	if service != null:
+		var result: Dictionary = await service.call("load_inventory")
+		if result.get("success", false):
+			inventory_reloaded.emit()
+
+
 func _finish_wish_mutation(result: Dictionary, success_key: String) -> void:
 	if not bool(result.get("success", false)):
 		request_busy = false
@@ -2433,9 +2463,7 @@ func _finish_wish_mutation(result: Dictionary, success_key: String) -> void:
 	if wallet_service != null:
 		wallet_service.call("apply_wallet_result", {"success": true, "wallet": wallet})
 	wallet_changed.emit()
-	var inventory_service := get_node_or_null("/root/InventoryService")
-	if inventory_service != null:
-		await inventory_service.call("load_inventory")
+	await _reload_inventory()
 	var portfolio_loaded := await _load_portfolio()
 	var wishes_loaded := await _load_wishes()
 	request_busy = false
@@ -2459,9 +2487,7 @@ func _finish_mutation(result: Dictionary, success_key: String) -> void:
 	if wallet_service != null:
 		wallet_service.call("apply_wallet_result", {"success": true, "wallet": wallet})
 	wallet_changed.emit()
-	var inventory_service := get_node_or_null("/root/InventoryService")
-	if inventory_service != null:
-		await inventory_service.call("load_inventory")
+	await _reload_inventory()
 	var party_loaded := true
 	var listing := _dictionary(result.get("listing", {}))
 	if _mutation_requires_party_refresh(listing, success_key):
@@ -2667,7 +2693,12 @@ func _entry_name(entry: Dictionary, kind: String) -> String:
 		var species_fallback := _optional_text(asset.get("speciesName"), _humanize_identifier(species_id, _t("ui.exchange.pokemon")))
 		var species := _content_name("species", species_id, species_fallback)
 		return "%s (%s)" % [nickname, species] if not nickname.is_empty() else species
-	return _optional_text(asset.get("name"), _optional_text(asset.get("itemId"), _t("ui.exchange.item")))
+	var item_id := _optional_text(asset.get("itemId"))
+	var fallback := _optional_text(asset.get("name"), _optional_text(item_id, _t("ui.exchange.item")))
+	var items := get_node_or_null("/root/ItemLocalization")
+	if items != null and not SkinCatalog.skin_for_item(item_id).is_empty():
+		return str(items.call("display_name", item_id, fallback))
+	return fallback
 
 
 func _entry_subtitle(entry: Dictionary, kind: String) -> String:
@@ -2727,6 +2758,10 @@ func _available_item_quantity(item_id: String) -> int:
 func _asset_detail_text(asset: Dictionary, asset_type: String) -> String:
 	if asset_type == "item":
 		var description := str(asset.get("shortDesc", "")).strip_edges()
+		var item_id := str(asset.get("itemId", ""))
+		var items := get_node_or_null("/root/ItemLocalization")
+		if items != null and not SkinCatalog.skin_for_item(item_id).is_empty():
+			description = str(items.call("short_description", item_id, description))
 		return description if not description.is_empty() else _t("ui.exchange.item_description")
 	var parts: Array[String] = [
 		_t("ui.exchange.detail.level", {"value": int(asset.get("level", 1))}),

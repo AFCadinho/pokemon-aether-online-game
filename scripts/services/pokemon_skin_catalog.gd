@@ -34,6 +34,12 @@ static func skin_for_item(item_id: String) -> String:
 	return ""
 
 
+static func has_equipped_skin(payload: Dictionary) -> bool:
+	# Ownership transfers also require removal of skins unknown to this client.
+	var item: Variant = payload.get("skinItemId", payload.get("skin_item_id"))
+	return item != null and not str(item).strip_edges().is_empty()
+
+
 static func equipped_id(species: String, item_id: String) -> String:
 	var id := skin_for_item(item_id)
 	return id if compatible(species, id) else ""
