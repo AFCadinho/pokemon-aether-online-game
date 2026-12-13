@@ -5853,6 +5853,16 @@
 						"y": 54
 					}
 				},
+				"from_fighting_dojo": {
+					"facingDirection": "down",
+					"label": "Fighting Dojo",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromFightingDojo",
+					"tile": {
+						"x": 66,
+						"y": 31
+					}
+				},
 				"from_route_5": {
 					"facingDirection": "down",
 					"label": "Route 5",
@@ -5891,6 +5901,16 @@
 					"tile": {
 						"x": 89,
 						"y": 39
+					}
+				},
+				"from_saffron_gym": {
+					"facingDirection": "down",
+					"label": "Saffron Gym",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromSaffronGym",
+					"tile": {
+						"x": 77,
+						"y": 31
 					}
 				},
 				"from_silph_co": {
@@ -5951,6 +5971,322 @@
 				}
 			},
 			"weatherProfile": "outdoor"
+		},
+		"kanto_saffron_fighting_dojo": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Saffron Fighting Dojo",
+			"locationGroupId": "kanto_saffron_city",
+			"locationGroupLabel": "Saffron City",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+			"spawnPoints": {
+				"from_saffron_city": {
+					"facingDirection": "down",
+					"label": "Saffron City",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromSaffronCity",
+					"tile": {
+						"x": 10,
+						"y": 30
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_saffron_gym": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Saffron City Gym",
+			"locationGroupId": "kanto_saffron_city",
+			"locationGroupLabel": "Saffron City",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+			"spawnPoints": {
+				"from_pad_ane": {
+					"facingDirection": "down",
+					"label": "Pad Ane",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadANE",
+					"tile": {
+						"x": 9,
+						"y": 7
+					}
+				},
+				"from_pad_anw": {
+					"facingDirection": "down",
+					"label": "Pad Anw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadANW",
+					"tile": {
+						"x": 4,
+						"y": 8
+					}
+				},
+				"from_pad_ase": {
+					"facingDirection": "down",
+					"label": "Pad Ase",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadASE",
+					"tile": {
+						"x": 10,
+						"y": 10
+					}
+				},
+				"from_pad_asw": {
+					"facingDirection": "down",
+					"label": "Pad Asw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadASW",
+					"tile": {
+						"x": 5,
+						"y": 11
+					}
+				},
+				"from_pad_bne": {
+					"facingDirection": "down",
+					"label": "Pad Bne",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadBNE",
+					"tile": {
+						"x": 23,
+						"y": 6
+					}
+				},
+				"from_pad_cne": {
+					"facingDirection": "down",
+					"label": "Pad Cne",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadCNE",
+					"tile": {
+						"x": 36,
+						"y": 8
+					}
+				},
+				"from_pad_cnw": {
+					"facingDirection": "down",
+					"label": "Pad Cnw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadCNW",
+					"tile": {
+						"x": 31,
+						"y": 7
+					}
+				},
+				"from_pad_cse": {
+					"facingDirection": "down",
+					"label": "Pad Cse",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadCSE",
+					"tile": {
+						"x": 35,
+						"y": 11
+					}
+				},
+				"from_pad_csw": {
+					"facingDirection": "down",
+					"label": "Pad Csw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadCSW",
+					"tile": {
+						"x": 30,
+						"y": 10
+					}
+				},
+				"from_pad_dnw": {
+					"facingDirection": "down",
+					"label": "Pad Dnw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadDNW",
+					"tile": {
+						"x": 5,
+						"y": 20
+					}
+				},
+				"from_pad_dse": {
+					"facingDirection": "down",
+					"label": "Pad Dse",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadDSE",
+					"tile": {
+						"x": 9,
+						"y": 24
+					}
+				},
+				"from_pad_enw": {
+					"facingDirection": "down",
+					"label": "Pad Enw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadENW",
+					"tile": {
+						"x": 31,
+						"y": 20
+					}
+				},
+				"from_pad_ese": {
+					"facingDirection": "down",
+					"label": "Pad Ese",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadESE",
+					"tile": {
+						"x": 35,
+						"y": 24
+					}
+				},
+				"from_pad_esw": {
+					"facingDirection": "down",
+					"label": "Pad Esw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadESW",
+					"tile": {
+						"x": 31,
+						"y": 24
+					}
+				},
+				"from_pad_fne": {
+					"facingDirection": "down",
+					"label": "Pad Fne",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadFNE",
+					"tile": {
+						"x": 10,
+						"y": 34
+					}
+				},
+				"from_pad_fnw": {
+					"facingDirection": "down",
+					"label": "Pad Fnw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadFNW",
+					"tile": {
+						"x": 4,
+						"y": 34
+					}
+				},
+				"from_pad_fse": {
+					"facingDirection": "down",
+					"label": "Pad Fse",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadFSE",
+					"tile": {
+						"x": 10,
+						"y": 36
+					}
+				},
+				"from_pad_fsw": {
+					"facingDirection": "down",
+					"label": "Pad Fsw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadFSW",
+					"tile": {
+						"x": 4,
+						"y": 36
+					}
+				},
+				"from_pad_gne": {
+					"facingDirection": "down",
+					"label": "Pad Gne",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadGNE",
+					"tile": {
+						"x": 36,
+						"y": 34
+					}
+				},
+				"from_pad_gnw": {
+					"facingDirection": "down",
+					"label": "Pad Gnw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadGNW",
+					"tile": {
+						"x": 30,
+						"y": 34
+					}
+				},
+				"from_pad_gse": {
+					"facingDirection": "down",
+					"label": "Pad Gse",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadGSE",
+					"tile": {
+						"x": 36,
+						"y": 36
+					}
+				},
+				"from_pad_gsw": {
+					"facingDirection": "down",
+					"label": "Pad Gsw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadGSW",
+					"tile": {
+						"x": 30,
+						"y": 36
+					}
+				},
+				"from_pad_lin": {
+					"facingDirection": "down",
+					"label": "Pad Lin",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadLin",
+					"tile": {
+						"x": 17,
+						"y": 23
+					}
+				},
+				"from_pad_sne": {
+					"facingDirection": "down",
+					"label": "Pad Sne",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadSNE",
+					"tile": {
+						"x": 22,
+						"y": 34
+					}
+				},
+				"from_pad_snw": {
+					"facingDirection": "down",
+					"label": "Pad Snw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadSNW",
+					"tile": {
+						"x": 18,
+						"y": 34
+					}
+				},
+				"from_pad_sse": {
+					"facingDirection": "down",
+					"label": "Pad Sse",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadSSE",
+					"tile": {
+						"x": 21,
+						"y": 37
+					}
+				},
+				"from_pad_ssw": {
+					"facingDirection": "down",
+					"label": "Pad Ssw",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPadSSW",
+					"tile": {
+						"x": 19,
+						"y": 37
+					}
+				},
+				"from_saffron_city": {
+					"facingDirection": "down",
+					"label": "Saffron City",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromSaffronCity",
+					"tile": {
+						"x": 20,
+						"y": 39
+					}
+				}
+			},
+			"weatherProfile": "disabled"
 		},
 		"kanto_seafoam_islands_1f": {
 			"areaType": "wilderness",
@@ -13733,6 +14069,34 @@
 			"destinationAreaId": "kanto_route_8_saffron_gate",
 			"sourceMapId": "kanto_saffron_city"
 		},
+		"kanto_saffron_city__to_saffron_fighting_dojo": {
+			"destination": {
+				"mapId": "kanto_saffron_fighting_dojo",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 976.0
+				},
+				"spawnMarker": "FromSaffronCity"
+			},
+			"destinationAreaId": "kanto_saffron_fighting_dojo",
+			"sourceMapId": "kanto_saffron_city"
+		},
+		"kanto_saffron_city__to_saffron_gym": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 656.0,
+					"y": 1264.0
+				},
+				"spawnMarker": "FromSaffronCity"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_city"
+		},
 		"kanto_saffron_city__to_silph_co": {
 			"destination": {
 				"mapId": "kanto_silph_co_1f",
@@ -13774,6 +14138,500 @@
 			},
 			"destinationAreaId": "kanto_route_6_saffron_gate",
 			"sourceMapId": "kanto_saffron_city_south"
+		},
+		"kanto_saffron_fighting_dojo__to_saffron_city": {
+			"destination": {
+				"mapId": "kanto_saffron_city",
+				"mapSceneAliases": [
+					"uid://b6o4fbr2olrkm"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+				"position": {
+					"x": 2128.0,
+					"y": 1008.0
+				},
+				"spawnMarker": "FromFightingDojo"
+			},
+			"destinationAreaId": "kanto_saffron_city",
+			"sourceMapId": "kanto_saffron_fighting_dojo"
+		},
+		"kanto_saffron_gym__pad_ane": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 1008.0,
+					"y": 240.0
+				},
+				"spawnMarker": "FromPadCNW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_anw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 720.0,
+					"y": 1104.0
+				},
+				"spawnMarker": "FromPadSNE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_ase": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 1168.0,
+					"y": 1104.0
+				},
+				"spawnMarker": "FromPadGNE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_asw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 1104.0
+				},
+				"spawnMarker": "FromPadFNE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_bne": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 304.0,
+					"y": 784.0
+				},
+				"spawnMarker": "FromPadDSE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_bnw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 304.0,
+					"y": 240.0
+				},
+				"spawnMarker": "FromPadANE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_bse": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 1168.0
+				},
+				"spawnMarker": "FromPadFSE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_bsw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 560.0,
+					"y": 752.0
+				},
+				"spawnMarker": "FromPadLin"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_cne": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 1168.0
+				},
+				"spawnMarker": "FromPadFSE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_cnw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 304.0,
+					"y": 240.0
+				},
+				"spawnMarker": "FromPadANE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_cse": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 976.0,
+					"y": 1104.0
+				},
+				"spawnMarker": "FromPadGNW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_csw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 176.0,
+					"y": 656.0
+				},
+				"spawnMarker": "FromPadDNW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_dne": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 1008.0,
+					"y": 656.0
+				},
+				"spawnMarker": "FromPadENW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_dnw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 976.0,
+					"y": 336.0
+				},
+				"spawnMarker": "FromPadCSW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_dse": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 752.0,
+					"y": 208.0
+				},
+				"spawnMarker": "FromPadBNE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_dsw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 1168.0,
+					"y": 1104.0
+				},
+				"spawnMarker": "FromPadGNE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_ene": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 1136.0,
+					"y": 368.0
+				},
+				"spawnMarker": "FromPadCSE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_enw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 144.0,
+					"y": 1168.0
+				},
+				"spawnMarker": "FromPadFSW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_ese": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 976.0,
+					"y": 1168.0
+				},
+				"spawnMarker": "FromPadGSW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_esw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 624.0,
+					"y": 1200.0
+				},
+				"spawnMarker": "FromPadSSW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_fne": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 176.0,
+					"y": 368.0
+				},
+				"spawnMarker": "FromPadASW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_fnw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 592.0,
+					"y": 1104.0
+				},
+				"spawnMarker": "FromPadSNW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_fse": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 1168.0,
+					"y": 272.0
+				},
+				"spawnMarker": "FromPadCNE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_fsw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 1008.0,
+					"y": 656.0
+				},
+				"spawnMarker": "FromPadENW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_gne": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 336.0
+				},
+				"spawnMarker": "FromPadASE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_gnw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 1136.0,
+					"y": 368.0
+				},
+				"spawnMarker": "FromPadCSE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_gse": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 688.0,
+					"y": 1200.0
+				},
+				"spawnMarker": "FromPadSSE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_gsw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 1136.0,
+					"y": 784.0
+				},
+				"spawnMarker": "FromPadESE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_lout": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 688.0,
+					"y": 1200.0
+				},
+				"spawnMarker": "FromPadSSE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_sne": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 144.0,
+					"y": 272.0
+				},
+				"spawnMarker": "FromPadANW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_snw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 144.0,
+					"y": 1104.0
+				},
+				"spawnMarker": "FromPadFNW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_sse": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 1168.0,
+					"y": 1168.0
+				},
+				"spawnMarker": "FromPadGSE"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__pad_ssw": {
+			"destination": {
+				"mapId": "kanto_saffron_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+				"position": {
+					"x": 1008.0,
+					"y": 784.0
+				},
+				"spawnMarker": "FromPadESW"
+			},
+			"destinationAreaId": "kanto_saffron_gym",
+			"sourceMapId": "kanto_saffron_gym"
+		},
+		"kanto_saffron_gym__to_saffron_city": {
+			"destination": {
+				"mapId": "kanto_saffron_city",
+				"mapSceneAliases": [
+					"uid://b6o4fbr2olrkm"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+				"position": {
+					"x": 2480.0,
+					"y": 1008.0
+				},
+				"spawnMarker": "FromSaffronGym"
+			},
+			"destinationAreaId": "kanto_saffron_city",
+			"sourceMapId": "kanto_saffron_gym"
 		},
 		"kanto_seafoam_islands_1f__to_route_20_east": {
 			"destination": {

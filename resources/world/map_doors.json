@@ -1377,18 +1377,20 @@
         32.0,
         96.0
       ],
-      "arrivals": [],
+      "arrivals": [
+        "FromSaffronGym"
+      ],
       "bounds": [
         2456.0,
         912.0,
         48.0,
         38.0
       ],
-      "enabled": false,
-      "exit": "",
+      "enabled": true,
+      "exit": "Exits/ToSaffronGym",
       "id": "Door84",
       "kind": "gym",
-      "label": "tile_[77, 28]",
+      "label": "ToSaffronGym",
       "layers": [
         "Objects",
         "Doors"

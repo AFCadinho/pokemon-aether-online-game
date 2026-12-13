@@ -29,6 +29,9 @@ texture_region_size = Vector2i(32, 32)
 tile_size = Vector2i(32, 32)
 sources/0 = SubResource("west_gate_collision_atlas")
 
+[sub_resource type="RectangleShape2D" id="trigger_1x1"]
+size = Vector2(30, 30)
+
 [node name="SaffronCity" type="Node2D" unique_id=80066832]
 script = ExtResource("2_metadata")
 map_id = "kanto_saffron_city"
@@ -56,6 +59,12 @@ position = Vector2(2848, 1248)
 [node name="CityCenter" type="Marker2D" parent="Spawns" unique_id=1412905573]
 position = Vector2(1520, 1744)
 
+[node name="FromSaffronGym" type="Marker2D" parent="Spawns"]
+position = Vector2(2480, 1008)
+
+[node name="FromFightingDojo" type="Marker2D" parent="Spawns"]
+position = Vector2(2128, 1008)
+
 [node name="FromSilphCo" type="Marker2D" parent="Spawns" unique_id=1241410940]
 position = Vector2(1520, 1680)
 
@@ -63,6 +72,36 @@ position = Vector2(1520, 1680)
 position = Vector2(176, 1296)
 
 [node name="Exits" type="Node2D" parent="." unique_id=614527486]
+
+[node name="ToSaffronGym" type="Area2D" parent="Exits"]
+position = Vector2(2480, 976)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn"
+target_spawn_name = "FromSaffronCity"
+transition_id = "kanto_saffron_city__to_saffron_gym"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToSaffronGym"]
+shape = SubResource("trigger_1x1")
+
+[node name="DoorTransitionHint" parent="Exits/ToSaffronGym" instance=ExtResource("hint")]
+z_as_relative = false
+position = Vector2(0, 32)
+
+[node name="ToFightingDojo" type="Area2D" parent="Exits"]
+position = Vector2(2128, 976)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn"
+target_spawn_name = "FromSaffronCity"
+transition_id = "kanto_saffron_city__to_saffron_fighting_dojo"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToFightingDojo"]
+shape = SubResource("trigger_1x1")
+
+[node name="DoorTransitionHint" parent="Exits/ToFightingDojo" instance=ExtResource("hint")]
+z_as_relative = false
+position = Vector2(0, 32)
 
 [node name="ToSilphCo" type="Area2D" parent="Exits" unique_id=266619816]
 position = Vector2(1536, 1616)
@@ -169,3 +208,5 @@ script = ExtResource("90_map_doors")
 [connection signal="body_entered" from="Exits/ToRoute6Gate" to="Exits/ToRoute6Gate" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToRoute8Gate" to="Exits/ToRoute8Gate" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToRoute7Gate" to="Exits/ToRoute7Gate" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToSaffronGym" to="Exits/ToSaffronGym" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToFightingDojo" to="Exits/ToFightingDojo" method="_on_body_entered"]
