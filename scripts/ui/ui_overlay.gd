@@ -24728,6 +24728,8 @@ func _submit_market_transaction(item: Dictionary, quantity: int) -> void:
 	refresh_money_display()
 	var inventory_value: Variant = result.get("inventory", [])
 	if inventory_value is Array:
+		if item.get("currency") == "casino_tokens":
+			InventoryService.apply_inventory_items(inventory_value)
 		bag_inventory_items = _normalize_bag_inventory_items(inventory_value)
 		bag_inventory_loaded = true
 		_refresh_bag_items()
