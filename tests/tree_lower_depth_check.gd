@@ -16,7 +16,7 @@ func _run() -> void:
 	_check_guards()
 	_check_real_maps()
 	var world_source := FileAccess.get_file_as_string("res://scripts/world/world.gd")
-	_check(world_source.contains("TreeLowerDepthSortingScript.build_depth_layers(structure_layer, group_root)"),
+	_check(world_source.contains("TreeLowerDepthSortingScript.build_depth_layers(structure_layer, group_root, lookup)"),
 		"world normalization extends the final crown depth to supported lower parts")
 	artwork.free()
 	print("Tree lower depth checks: ", "FAILED" if failed else "PASS")

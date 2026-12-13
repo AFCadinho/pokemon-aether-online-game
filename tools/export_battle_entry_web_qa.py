@@ -25,7 +25,7 @@ def rewrite_fixture_paths(source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     global CHECKS, FIXTURES
-    parser.add_argument("--suite", choices=["battle-entry", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-crowd", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
+    parser.add_argument("--suite", choices=["battle-entry", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-crowd", "android-stalls", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--platform", choices=["web", "android"], default="web")
     parser.add_argument("--sdk", type=Path)
@@ -51,7 +51,8 @@ def main():
     android_gpu = args.suite == "android-gpu"
     android_memory = args.suite == "android-memory"
     android_crowd = args.suite == "android-crowd"
-    offline_diagnostic = android_memory or android_crowd
+    android_stalls = args.suite == "android-stalls"
+    offline_diagnostic = android_memory or android_crowd or android_stalls
     if offline_diagnostic and (args.platform != "android" or args.android_renderer != "mobile"):
         parser.error("Offline diagnostic requires Android Mobile")
     android_quality = args.suite == "android-quality"
@@ -173,6 +174,13 @@ def main():
         app_name = "PokeAether Crowd Test"
         package = "com.pokeaether.crowd." + ROOT.parent.name.replace("-", "_")
         report_name = "android-crowd-results.json"
+    if android_stalls:
+        CHECKS = ["android_frame_stall_check"]
+        FIXTURES = []
+        title = "Android Frame Stall Test"
+        app_name = "PokeAether Frame Stall Test"
+        package = "com.pokeaether.stalls." + ROOT.parent.name.replace("-", "_")
+        report_name = "android-stalls-results.json"
     if ROOT.parent.name.startswith("slot-") and os.environ.get("POKEAETHER_SLOT") != ROOT.parent.name:
         parser.error("Run slot exports through ops/worktrees/slot-env SLOT -- COMMAND")
     output = args.output.resolve()
@@ -220,7 +228,7 @@ def main():
             if source.count("return Colour.supported()") != 1:
                 raise ValueError("Expected exact actor exposure declaration for the isolated baseline")
             exposure.write_text(source.replace("return Colour.supported()", "return false"))
-        if android_memory:
+        if android_memory or android_stalls:
             front = ROOT / "assets/sprites/pokemon/front"
             ids = sorted(d for d in front.iterdir() if (d / "sheet.png").is_file() and (d / "animation.json").is_file())
             if len(ids) < 96:
@@ -379,7 +387,7 @@ def main():
                 selected = re.sub(r'^version/name=.*$', 'version/name="' + release_version + '-3d-pilot.1"', selected, flags=re.M)
             if android_choice:
                 selected = re.sub(r'^custom_features=.*$', 'custom_features="android_v1,android_3d_experimental"', selected, flags=re.M)
-            if android_memory:
+            if android_memory or android_stalls:
                 selected = selected.replace('include_filter="', 'include_filter="scripts/battle_entry_qa_generated/sheets.zip,')
             if mobile_collapse or android_moves or offline_diagnostic:
                 selected = selected.replace('permissions/internet=true', 'permissions/internet=false')
@@ -418,6 +426,8 @@ def main():
                 android_file = "android-memory.apk"
             if android_crowd:
                 android_file = "android-crowd.apk"
+            if android_stalls:
+                android_file = "android-stalls.apk"
             command += ["--export-debug", title, str(output / ("index.html" if args.platform == "web" else android_file))]
             environment = os.environ.copy()
             if android_quality:

@@ -9,7 +9,7 @@ signal capture_succeeded
 signal target_absorbed
 signal target_released
 
-const SPRITE_SHEET_PATH := "res://assets/battles/capture/capture_balls_gen4.png"
+const BallSheet := preload("res://scripts/battle/animations/ball_sheet.gd")
 const FRAME_SIZE := Vector2i(64, 64)
 const FRAME_SECONDS := 0.045
 const THROW_START_FRAME := 0
@@ -54,7 +54,7 @@ const BALL_COLUMNS := {
 	"dream-ball": 27,
 }
 
-var sheet_texture: Texture2D
+var sheet: BallSheet.Request
 var sprite: Sprite2D
 var animation_token := 0
 var playback_speed := 1.0
@@ -63,7 +63,7 @@ var playback_speed := 1.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
-	sheet_texture = load(SPRITE_SHEET_PATH) as Texture2D
+	sheet = BallSheet.request(get_tree())
 	sprite = Sprite2D.new()
 	sprite.centered = true
 	sprite.scale = Vector2(2.0, 2.0)
@@ -73,7 +73,9 @@ func _ready() -> void:
 func play_capture_preview(item_id: String, shake_count: int, caught: bool, target_global_rect: Rect2 = Rect2()) -> void:
 	animation_token += 1
 	var token := animation_token
-	if sheet_texture == null:
+	if sheet.loading:
+		await sheet.completed
+	if token != animation_token or sheet.texture == null:
 		return
 
 	visible = true
@@ -155,7 +157,7 @@ func _scaled_seconds(seconds: float) -> float:
 
 func _set_frame(column: int, frame_index: int) -> void:
 	var frame := AtlasTexture.new()
-	frame.atlas = sheet_texture
+	frame.atlas = sheet.texture
 	frame.region = Rect2(
 		Vector2(column * FRAME_SIZE.x, frame_index * FRAME_SIZE.y),
 		Vector2(FRAME_SIZE.x, FRAME_SIZE.y)

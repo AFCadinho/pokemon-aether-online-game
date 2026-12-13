@@ -10,7 +10,7 @@ signal pokemon_recall_started
 signal pokemon_recalled
 signal recall_finished
 
-const SPRITE_SHEET_PATH := "res://assets/battles/capture/capture_balls_gen4.png"
+const BallSheet := preload("res://scripts/battle/animations/ball_sheet.gd")
 const FRAME_SIZE := Vector2i(64, 64)
 const FRAME_SECONDS := 0.055
 const SWITCH_FRAME_SECONDS := 0.032
@@ -57,7 +57,7 @@ const BALL_COLUMNS := {
 	"dream-ball": 27,
 }
 
-var sheet_texture: Texture2D
+var sheet: BallSheet.Request
 var sprite: Sprite2D
 var animation_token := 0
 
@@ -72,7 +72,7 @@ func _ready() -> void:
 	offset_right = 0.0
 	offset_bottom = 0.0
 	visible = false
-	sheet_texture = load(SPRITE_SHEET_PATH) as Texture2D
+	sheet = BallSheet.request(get_tree())
 	sprite = Sprite2D.new()
 	sprite.centered = true
 	sprite.scale = sprite_render_scale
@@ -85,7 +85,7 @@ func _ready() -> void:
 func play_summon(item_id: String, target_global_rect: Rect2 = Rect2(), side: String = "back", arena_global_rect: Rect2 = Rect2()) -> void:
 	animation_token += 1
 	var token := animation_token
-	if not _prepare_animation():
+	if not await _prepare_animation(token):
 		return
 
 	var column := _get_ball_column(item_id)
@@ -116,7 +116,7 @@ func play_summon(item_id: String, target_global_rect: Rect2 = Rect2(), side: Str
 func play_overworld_summon(item_id: String, throw_viewport_position: Vector2, target_viewport_position: Vector2) -> void:
 	animation_token += 1
 	var token := animation_token
-	if not _prepare_animation():
+	if not await _prepare_animation(token):
 		return
 
 	var column := _get_ball_column(item_id)
@@ -145,7 +145,7 @@ func play_overworld_summon(item_id: String, throw_viewport_position: Vector2, ta
 func play_release(item_id: String, target_global_rect: Rect2 = Rect2(), side: String = "back", arena_global_rect: Rect2 = Rect2()) -> void:
 	animation_token += 1
 	var token := animation_token
-	if not _prepare_animation():
+	if not await _prepare_animation(token):
 		return
 
 	var column := _get_ball_column(item_id)
@@ -166,7 +166,7 @@ func play_release(item_id: String, target_global_rect: Rect2 = Rect2(), side: St
 func play_recall(item_id: String, target_global_rect: Rect2 = Rect2(), side: String = "back", arena_global_rect: Rect2 = Rect2()) -> void:
 	animation_token += 1
 	var token := animation_token
-	if not _prepare_animation():
+	if not await _prepare_animation(token):
 		return
 
 	var column := _get_ball_column(item_id)
@@ -195,8 +195,10 @@ func cancel() -> void:
 	visible = false
 
 
-func _prepare_animation() -> bool:
-	if sheet_texture == null:
+func _prepare_animation(token: int) -> bool:
+	if sheet.loading:
+		await sheet.completed
+	if token != animation_token or sheet.texture == null:
 		return false
 
 	visible = true
@@ -255,7 +257,7 @@ func _play_frame_range(column: int, start_frame: int, end_frame: int, position: 
 
 func _set_frame(column: int, frame_index: int) -> void:
 	var frame := AtlasTexture.new()
-	frame.atlas = sheet_texture
+	frame.atlas = sheet.texture
 	frame.region = Rect2(
 		Vector2(column * FRAME_SIZE.x, frame_index * FRAME_SIZE.y),
 		Vector2(FRAME_SIZE.x, FRAME_SIZE.y)

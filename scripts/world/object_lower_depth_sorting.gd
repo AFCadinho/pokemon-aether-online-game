@@ -22,5 +22,5 @@ const STRUCTURE_GROUP_META := LowerVisualDepth.STRUCTURE_GROUP_META
 const FAMILY := {"name": "Object", "size": Vector2i(1, 5), "upper_rows": 3, "parts": LANTERN_POST_PARTS}
 
 
-static func build_depth_layers(top: TileMapLayer, group_root: Node2D) -> int:
-	return LowerVisualDepth.build_depth_layers(top, group_root, FAMILY, BOTTOM_LAYER_NAMES, DEPTH_LAYER_META)
+static func build_depth_layers(top: TileMapLayer, group_root: Node2D, lookup: Dictionary = {}) -> int:
+	return LowerVisualDepth.build_depth_layers(top, group_root, FAMILY, BOTTOM_LAYER_NAMES, DEPTH_LAYER_META, lookup)

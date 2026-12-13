@@ -30,6 +30,16 @@ func _run() -> void:
 	file.close()
 	_check(cache.read_path("first") == "", "same-size local corruption is detected")
 	_check(cache.read_path("third", "different".sha256_text()) == "", "cached file cannot bypass expected checksum")
+	_check(_store(cache, "a", "aaaa") != "" and _store(cache, "b", "bbbb") != "", "invalidation releases bytes")
+	cache = Cache.new(directory, 12)
+	_check(_store(cache, "c", "cccc") != "", "existing entries count toward budget on restart")
+	_check(cache.read_path("a") != "", "reads update recency")
+	_check(_store(cache, "d", "dddd") != "" and cache.read_path("b") == "", "eviction respects read order")
+	_check(_store(cache, "c", "cc") != "" and _store(cache, "e", "ee") != "", "smaller replacements release bytes")
+	for id in ["a", "c", "d", "e"]:
+		_check(cache.read_path(id) != "", "replacement preserves other entries")
+		cache.pins[cache.path_for(id)] = true
+	_check(_store(cache, "c", "ccc") == "" and cache.read_path("c", "cc".sha256_text()) != "", "failed replacement preserves original")
 	var dir := DirAccess.open(directory)
 	for name in dir.get_files():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join(name)))

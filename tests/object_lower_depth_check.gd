@@ -18,7 +18,7 @@ func _run() -> void:
 	_check_guards()
 	_check_real_visual()
 	var world := FileAccess.get_file_as_string("res://scripts/world/world.gd")
-	_check(world.contains("ObjectLowerDepthSortingScript.build_depth_layers(structure_layer, group_root)"),
+	_check(world.contains("ObjectLowerDepthSortingScript.build_depth_layers(structure_layer, group_root, lookup)"),
 		"world normalization applies object lower depth after final crown groups")
 	artwork.free()
 	print("Object lower depth checks: ", "FAILED" if failed else "PASS")

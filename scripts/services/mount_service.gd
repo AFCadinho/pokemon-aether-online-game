@@ -14,6 +14,7 @@ const MOVEMENT_MODE_SURF := "surf"
 const AVAILABLE_MOVEMENT_MODES: Array[String] = [MOVEMENT_MODE_LAND, MOVEMENT_MODE_SURF]
 
 static var _catalog: Dictionary = {}
+static var _mount_by_unlock_item: Dictionary = {}
 static var _mount_frames_cache: Dictionary = {}
 static var _mount_foreground_frames_cache: Dictionary = {}
 static var _rider_frames_cache: Dictionary = {}
@@ -72,11 +73,14 @@ static func get_mount_id_for_unlock_item(item_id: String) -> String:
 	var normalized_item_id := item_id.strip_edges().to_lower().replace("_", "-").replace(" ", "-")
 	if normalized_item_id == "":
 		return ""
-	for mount_id_value: Variant in _get_mount_definitions().keys():
-		var mount_id := normalize_mount_id(str(mount_id_value))
-		if mount_id != "" and get_mount_unlock_item_id(mount_id) == normalized_item_id:
-			return mount_id
-	return ""
+	# Item icons query this for every inventory entry, including non-mounts.
+	if _mount_by_unlock_item.is_empty():
+		for mount_id_value: Variant in _get_mount_definitions():
+			var mount_id := normalize_mount_id(str(mount_id_value))
+			var unlock := get_mount_unlock_item_id(mount_id)
+			if not unlock.is_empty() and not _mount_by_unlock_item.has(unlock):
+				_mount_by_unlock_item[unlock] = mount_id
+	return str(_mount_by_unlock_item.get(normalized_item_id, ""))
 
 
 static func is_mount_unlocked(mount_id: String, owned_item_ids: Array) -> bool:

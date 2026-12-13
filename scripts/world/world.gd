@@ -2762,7 +2762,10 @@ func _build_structure_top_visual_depth_groups(map: Node) -> void:
 		if parent == null:
 			continue
 
-		var groups := _build_structure_depth_groups(map, structure_layer, used_cells)
+		# Reuse atlas readbacks across crown, tree and object checks. Release
+		# the CPU copies before processing the next structure layer.
+		var lookup := {}
+		var groups := _build_structure_depth_groups(map, structure_layer, used_cells, lookup)
 		var group_root := Node2D.new()
 		group_root.name = "%sDepthGroups" % structure_layer.name
 		group_root.set_meta(STRUCTURE_TOP_DEPTH_GROUP_META, true)
@@ -2835,8 +2838,8 @@ func _build_structure_top_visual_depth_groups(map: Node) -> void:
 
 		structure_layer.visible = false
 		structure_layer.set_meta(STRUCTURE_TOP_DEPTH_GROUPS_BUILT_META, true)
-		TreeLowerDepthSortingScript.build_depth_layers(structure_layer, group_root)
-		ObjectLowerDepthSortingScript.build_depth_layers(structure_layer, group_root)
+		TreeLowerDepthSortingScript.build_depth_layers(structure_layer, group_root, lookup)
+		ObjectLowerDepthSortingScript.build_depth_layers(structure_layer, group_root, lookup)
 
 	preload("res://scripts/world/tree_scenery_occlusion.gd").preserve_scenery(map)
 
@@ -2863,7 +2866,7 @@ func _get_structure_top_group_z_offset(layer: TileMapLayer) -> int:
 	# in Tiled. Preserve that priority when their depth boundary is shared.
 	return FOREST_TOP_LAYER_Z_OFFSET if tiled_name in ["StructureTop", "TreeTop"] else 0
 
-func _build_structure_depth_groups(map: Node, layer: TileMapLayer, cells: Array[Vector2i]) -> Array[Array]:
+func _build_structure_depth_groups(map: Node, layer: TileMapLayer, cells: Array[Vector2i], lookup: Dictionary = {}) -> Array[Array]:
 	var depth_sort := str(layer.get_meta("pao_depth_sort", ""))
 	if depth_sort == "rows":
 		# Long side rails must not pull a rear wall to the front wall's depth.
@@ -2881,7 +2884,7 @@ func _build_structure_depth_groups(map: Node, layer: TileMapLayer, cells: Array[
 		return _build_connected_tile_groups(cells)
 	if map.get("individual_tree_depth_sorting") != true:
 		return _build_connected_tile_groups(cells)
-	var groups := TreeLowerDepthSortingScript.find_complete_tree_crowns(layer)
+	var groups := TreeLowerDepthSortingScript.find_complete_tree_crowns(layer, lookup)
 	var claimed := {}
 	for group in groups:
 		for cell in group:
