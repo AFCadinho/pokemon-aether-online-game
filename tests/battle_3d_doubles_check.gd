@@ -27,6 +27,10 @@ func _wait_for(stage: Node, expected: bool) -> void:
 
 func _run() -> void:
 	assert(load("res://scripts/world/world.gd") is GDScript, "Co-op arena context must compile")
+	var check_memory := OS.get_environment("CHECK_COOP_MODEL_MEMORY") == "1"
+	var cache := preload("res://scripts/battle/battle_ui/model_resource_cache.gd")
+	if check_memory:
+		cache.configure_android("medium", true)
 	var catalog := OS.get_environment("SUMMARY_MODEL_CATALOG")
 	assert(FileAccess.file_exists(catalog), "Set SUMMARY_MODEL_CATALOG to a reviewed local catalog")
 	var settings := root.get_node("SettingsManager")
@@ -54,6 +58,11 @@ func _run() -> void:
 	if not OS.get_environment("POKEAETHER_TEST_ARENA").is_empty():
 		assert(stage.arena_id == OS.get_environment("POKEAETHER_TEST_ARENA"), stage.arena_problem)
 	assert(stage.double_mode and stage.actors.size() == 4)
+	if check_memory:
+		assert(stage.packed.size() == 2 and cache.texture_bytes > 0 and cache.texture_bytes <= 64 * 1048576)
+		print("MODEL_COOP before_warning=", cache.texture_bytes)
+		cache.memory_warning()
+		assert(cache.order.is_empty() and cache.texture_bytes == 0)
 	await process_frame
 	for index in 4:
 		assert(stage.material_response.source_ids[index] == stage.actors[index].get_instance_id(),
