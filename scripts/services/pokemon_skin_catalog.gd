@@ -57,22 +57,31 @@ static func for_species(species: String) -> Array[String]:
 	return result
 
 
+## Only strip the variant when matching species. Keep it on the loaded actor.
+static func apply_model(actor: Node, identity: String, skin_id: String) -> Array:
+	if not compatible(identity.trim_suffix("@shiny"), skin_id):
+		return []
+	var spec: Dictionary = SKINS[skin_id]
+	return spec.model.apply(actor, spec.species, identity.ends_with("@shiny"))
+
+
 ## Apply before the arena converts the instance's materials to lighting shaders.
-static func dress_actor(actor: Node, species: String, skin_id: String) -> void:
-	if compatible(species, skin_id):
-		var changes: Array = SKINS[skin_id].model.apply(actor, SKINS[skin_id].species)
-		if not changes.is_empty():
-			actor.set_meta("pokemon_skin", skin_id)
+static func dress_actor(actor: Node, identity: String, skin_id: String) -> void:
+	if not apply_model(actor, identity, skin_id).is_empty():
+		actor.set_meta("pokemon_skin", skin_id)
 
 
 static func follower_frames(pokemon: Pokemon, skin_id: String) -> SpriteFrames:
 	if compatible(pokemon.species, skin_id):
-		if _frames.has(skin_id):
-			return _frames[skin_id]
-		var sheet: String = SKINS[skin_id].sheet
-		if ResourceLoader.exists(sheet):
-			var texture := load(sheet) as Texture2D
+		var key := skin_id + ("@shiny" if pokemon.shiny else "")
+		if _frames.has(key):
+			return _frames[key]
+		var spec: Dictionary = SKINS[skin_id]
+		if ResourceLoader.exists(spec.sheet):
+			var texture := load(spec.sheet) as Texture2D
+			if texture != null and pokemon.shiny:
+				texture = spec.model.shiny_follower(texture, spec.species)
 			if texture != null and texture.get_size() == Vector2(256, 256):
-				_frames[skin_id] = FollowerSpriteService._build_sprite_frames(texture, pokemon.species)
-				return _frames[skin_id]
+				_frames[key] = FollowerSpriteService._build_sprite_frames(texture, pokemon.species, pokemon.shiny)
+				return _frames[key]
 	return FollowerSpriteService.get_sprite_frames(pokemon.species, pokemon.shiny)

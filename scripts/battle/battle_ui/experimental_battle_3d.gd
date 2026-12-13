@@ -292,7 +292,7 @@ func _preview_identities(team: Array, skins: Array = []) -> Array[String]:
 		var shiny := str(shiny_value).to_lower() in ["true", "1", "yes"]
 		var skin := Skins.equipped_id(species, str(value.get("skinItemId", "")))
 		skins.append(skin)
-		result.append(ReviewedModels.key(species, shiny and skin.is_empty()))
+		result.append(ReviewedModels.key(species, shiny))
 	return result
 
 func _preview_species(value: Dictionary) -> String:
@@ -642,7 +642,7 @@ func _entry_camera_reference() -> Dictionary:
 	if save == null: return reference
 	for pokemon: Pokemon in save.party:
 		if pokemon == null or pokemon.current_hp <= 0: continue
-		var identity := ReviewedModels.canonical_identity(ReviewedModels.key(pokemon.species, pokemon.shiny and Skins.equipped_id(pokemon.species, pokemon.skin_item_id).is_empty()))
+		var identity := ReviewedModels.canonical_identity(ReviewedModels.key(pokemon.species, pokemon.shiny))
 		var model: Dictionary = ReviewedModels.DATA.data.models.get(identity, ReviewedModels.SCREENED.data.models.get(identity, {}))
 		var digest := str(model.get("sha256", ""))
 		var reviewed: Dictionary = ReviewedModels.resolve(identity, digest) if not digest.is_empty() else {}
@@ -1020,9 +1020,7 @@ func attack_action_for(move_name: String, actor: String = "") -> String:
 func set_combatant(index: int, species: String, shiny := false, force := false, skin_item_id := "") -> void:
 	var normalized := species.to_lower().replace(" ", "-")
 	var skin := Skins.equipped_id(normalized, skin_item_id)
-	# Only the model uses the normal atlas. HUD, entrance sparkle and 2D keep the real shiny.
-	var model_shiny := shiny and skin.is_empty()
-	if not force and combatants[index].species == normalized and combatants[index].shiny == model_shiny and combatants[index].get("skin", "") == skin:
+	if not force and combatants[index].species == normalized and combatants[index].shiny == shiny and combatants[index].get("skin", "") == skin:
 		return
 	action_generation[index] += 1
 	if force or species.is_empty():
@@ -1032,9 +1030,9 @@ func set_combatant(index: int, species: String, shiny := false, force := false, 
 	_stop_transition(index)
 	# A live actor can already have arena shaders on its surfaces. Replace just
 	# that instance on a cosmetic change, reusing the cached base PackedScene.
-	if combatants[index].get("skin", "") != skin and identities[index] == ReviewedModels.key(normalized, model_shiny):
+	if combatants[index].get("skin", "") != skin and identities[index] == ReviewedModels.key(normalized, shiny):
 		identities[index] = ""
-	combatants[index] = {"species": normalized, "shiny": model_shiny, "skin": skin}
+	combatants[index] = {"species": normalized, "shiny": shiny, "skin": skin}
 	actor_shown[index] = true
 	actor_scale[index] = 1.0
 	motion_offsets[index] = 0.0
@@ -1107,12 +1105,12 @@ func _sync_coop_target_highlight() -> void:
 func _combatant_key(index: int) -> String:
 	return ReviewedModels.key(combatants[index].species, combatants[index].shiny)
 
-func stage_switch_model(ident: String, species: String, shiny := false, skin_item_id := "") -> void:
+func stage_switch_model(ident: String, species: String, shiny := false) -> void:
 	var index := actor_index(ident)
 	if index < 0 or not handles(ident):
 		return
 	_clear_switch_preparation(index)
-	var key := ReviewedModels.key(species, shiny and Skins.equipped_id(species, skin_item_id).is_empty())
+	var key := ReviewedModels.key(species, shiny)
 	if not ReviewedModels.supports(key):
 		return
 	staged_switch_species[index] = key

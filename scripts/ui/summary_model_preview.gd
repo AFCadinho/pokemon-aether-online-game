@@ -251,10 +251,9 @@ func set_summary_skin(id: String) -> void:
 
 
 func _apply_summary_skin() -> void:
-	if actor == null or not skin_overrides.is_empty() or not Skins.compatible(requested_key, skin_id):
+	if actor == null or not skin_overrides.is_empty():
 		return
-	var spec: Dictionary = Skins.SKINS[skin_id]
-	skin_overrides = spec.model.apply(actor, spec.species)
+	skin_overrides = Skins.apply_model(actor, requested_key, skin_id)
 
 
 func _clear_actor() -> void:

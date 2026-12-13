@@ -175,26 +175,29 @@ func _check_card(slot: int, pokemon: Pokemon) -> void:
 		var ink := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size"))
 		var status := button.get_node("Status") as Label
 		_check(ink.x + 50 < status.size.x - status.get_minimum_size().x, "Choice fits")
+	var expected := preload("res://scripts/services/pokemon_skin_catalog.gd").follower_frames(pokemon, skin_id)
 	for cell in tab.walkers.get_children():
 		var walk: AnimatedSprite2D = cell.get_child(0)
 		var frame := walk.sprite_frames.get_frame_texture(walk.animation, 0) as AtlasTexture
-		_check(walk.is_playing() and frame.atlas.resource_path.ends_with(skin_id + ".png"), "Clone follower")
+		_check(walk.is_playing() and walk.sprite_frames == expected and frame != null, "Clone follower")
 	if models:
 		var preview = ui.pokemon_summary_sprite.get_parent().get_node("SummaryModelPreview")
 		await _wait_for_preview(preview)
+		_check(preview.requested_key.ends_with("@shiny") == pokemon.shiny, "Original variant under the skin")
 		_check(not preview.skin_overrides.is_empty(), "Applied mask on " + skin_id)
 		if preview.actor != null:
 			preview.rotate_by(-55 if pokemon.species != "blastoise" else -270)
 			var actor = preview.actor
-			if not pokemon.shiny:
-				preview.play_clip("idle")
-				preview.set_zoom(2.0)
-				var pose = actor.transform
-				tab.rows[""].pressed.emit()
-				_check(preview.skin_overrides.is_empty(), "Original restored")
-				tab.rows[skin_id].pressed.emit()
-				_check(preview.actor == actor and actor.transform == pose and preview.zoom_factor == 2.0, "Actor and zoom retained")
-				preview.set_zoom(1.0)
+			preview.play_clip("idle")
+			preview.set_zoom(2.0)
+			await RenderingServer.frame_post_draw
+			var pose = actor.transform
+			tab.rows[""].pressed.emit()
+			_check(preview.skin_overrides.is_empty(), "Original restored")
+			tab.rows[skin_id].pressed.emit()
+			_check(preview.actor == actor and actor.transform == pose and preview.zoom_factor == 2.0, "Actor and zoom retained")
+			await RenderingServer.frame_post_draw
+			preview.set_zoom(1.0)
 	var output := OS.get_environment("SKIN_CAPTURE")
 	if not output.is_empty():
 		for tick in 10:
@@ -204,16 +207,23 @@ func _check_card(slot: int, pokemon: Pokemon) -> void:
 		var shot := root.get_texture().get_image().get_region(Rect2i(area.grow(3)))
 		_check(shot.save_png(output.path_join(locale + ".png")) == OK, "Save preview")
 	tabs.general.pressed.emit()
+	await process_frame
 	_check(ui._summary_skin_id(pokemon) == "", "Leaving preview cancels selection")
 	tabs.skins.pressed.emit()
 	tab = ui.pokemon_summary_content_stack.get_node("SummarySkins")
 	tab.rows[skin_id].pressed.emit()
 	tab.action.pressed.emit()
+	await process_frame
 	tabs.general.pressed.emit()
+	await process_frame
 	_check(ui._summary_skin_id(pokemon) == skin_id, "Equipped appearance survives tab switch")
+	if models:
+		var equipped = ui.pokemon_summary_sprite.get_parent().get_node("SummaryModelPreview")
+		_check(equipped.requested_key.ends_with("@shiny") == pokemon.shiny and not equipped.skin_overrides.is_empty(), "Equipped model retains its variant")
 	tabs.skins.pressed.emit()
 	tab = ui.pokemon_summary_content_stack.get_node("SummarySkins")
 	tab.action.pressed.emit()
+	await process_frame
 	tab = ui.pokemon_summary_content_stack.get_node("SummarySkins")
 	_check(tab.selected == "" and tab.session.equipped(pokemon).is_empty(), "Remove restores Original")
 	_check(before == pokemon.to_battle_state_dict(), "Battle data unchanged")
