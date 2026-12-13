@@ -2,7 +2,7 @@ extends "res://scripts/ui/pokedex_model_preview.gd"
 ## Card-owned playback, using the card's existing animation menu.
 const IDLE_SAMPLES := 12
 
-var _sampled_idle_bounds: Dictionary[String, AABB] = {}
+var sampled_idle_bounds: Dictionary[String, AABB] = {}
 
 var configured_player: AnimationPlayer
 var animation_button: MenuButton
@@ -117,8 +117,8 @@ func _fit_model() -> void:
 func _sample_idle_bounds() -> AABB:
 	# Reopening a card can reuse the measurement for this model revision.
 	var digest := str(profile.get("grounding", {}).get("sha256", ""))
-	if _sampled_idle_bounds.has(digest):
-		return _sampled_idle_bounds[digest]
+	if sampled_idle_bounds.has(digest):
+		return sampled_idle_bounds[digest]
 	var skeletons := actor.find_children("*", "Skeleton3D", true, false)
 	var meshes := actor.find_children("*", "MeshInstance3D", true, false)
 	var playback_time := player.current_animation_position
@@ -146,7 +146,7 @@ func _sample_idle_bounds() -> AABB:
 	if samples > 1:
 		player.seek(playback_time, true, true)
 		if not digest.is_empty() and bounds.has_volume():
-			_sampled_idle_bounds[digest] = bounds
+			sampled_idle_bounds[digest] = bounds
 	return bounds
 
 func _frame_pose() -> void:

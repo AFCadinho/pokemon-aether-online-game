@@ -155,6 +155,15 @@ func _run() -> void:
 	preview.set_pokemon_types(["water"])
 	assert(preview.arena_background.arena.name == "SeaSandbarStudy")
 	assert(preview.actor == original_actor, "background refresh preserves model and playback")
+	var original_bounds: AABB = preview.idle_bounds
+	preview.free()
+	overlay._set_pokemon_summary_sprite(pokemon)
+	preview = stage.get_node("SummaryModelPreview")
+	for frame in 1200:
+		await process_frame
+		if preview.configured_player != null:
+			break
+	assert(preview.configured_player != null and preview.idle_bounds.is_equal_approx(original_bounds), "reopening the card preserves idle framing")
 	pokemon.shiny = true
 	settings.battle_presentation_mode = "2d"
 	overlay._set_pokemon_summary_sprite(pokemon)
