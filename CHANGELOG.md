@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Route 20 is now accessible by Surf from Route 19 and Cinnabar Island.
+
 - Drag to orbit 3D Pokémon on summary cards, scroll or pinch to zoom, and reset the view with ↺.
 
 - Preview Clone skins and walking animations on party Summary cards in local debug builds.

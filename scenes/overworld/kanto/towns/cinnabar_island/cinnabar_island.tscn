@@ -128,6 +128,9 @@ sources/0 = SubResource("TileSetAtlasSource_63xfb")
 [sub_resource type="RectangleShape2D" id="shape_standard_door"]
 size = Vector2(32, 32)
 
+[sub_resource type="RectangleShape2D" id="shape_Route20"]
+size = Vector2(32, 384)
+
 [node name="CinnabarIsland" type="Node2D" unique_id=1944561431]
 script = ExtResource("2_metadata")
 water_reference_tile = Vector2i(32, 1)
@@ -395,3 +398,14 @@ tile_set = SubResource("TileSet_5c663")
 
 [node name="MapDoors" type="Node" parent="."]
 script = ExtResource("90_map_doors")
+
+[node name="ToRoute20" type="Area2D" parent="Exits"]
+position = Vector2(2032, 1472)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/kanto/routes/kanto_route_20.tscn"
+target_spawn_name = "FromCinnabarIsland"
+transition_id = "kanto_cinnabar_island__to_route_20"
+transition_facing_direction = "right"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToRoute20"]
+shape = SubResource("shape_Route20")

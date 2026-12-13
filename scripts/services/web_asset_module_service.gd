@@ -65,6 +65,7 @@ const EXTENDED_MAP_SCENES := {
 	"kanto_celadon_battle_stadium": "res://scenes/overworld/kanto/towns/celadon_city/celadon_battle_stadium.tscn",
 	"kanto_celadon_city": "res://scenes/overworld/kanto/towns/celadon_city/celadon_city.tscn",
 	"kanto_route_19": "res://scenes/overworld/kanto/routes/kanto_route_19.tscn",
+	"kanto_route_20": "res://scenes/overworld/kanto/routes/kanto_route_20.tscn",
 	"kanto_route_19_fuchsia_gate": "res://scenes/overworld/kanto/transition_buildings/route_19_fuchsia_gate.tscn",
 	"kanto_fuchsia_safari_zone_gate": "res://scenes/overworld/kanto/transition_buildings/safari_zone_gate.tscn",
 	"kanto_fuchsia_city": "res://scenes/overworld/kanto/towns/fuchsia_city/fuchsia_city.tscn",
