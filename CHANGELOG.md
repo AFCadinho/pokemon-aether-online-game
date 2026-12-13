@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Enter the Fighting Dojo and explore the Gym’s teleporter puzzle in Saffron City.
+
 - Android now offers graphics settings after a short on-device test. Choose 2D with the recommended profile or set your own preferences. You can repeat the test in Graphics.
 
 - Testers with item generation access can find Pokémon skins directly in Add Items.

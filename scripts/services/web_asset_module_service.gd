@@ -116,6 +116,8 @@ const EXTENDED_MAP_SCENES := {
 	"kanto_route_8_saffron_gate": "res://scenes/overworld/kanto/transition_buildings/route_8_saffron_gate.tscn",
 	"kanto_route_9": "res://scenes/overworld/kanto/routes/kanto_route_9.tscn",
 	"kanto_saffron_city": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+	"kanto_saffron_gym": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+	"kanto_saffron_fighting_dojo": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
 	"kanto_silph_co_1f": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn",
 	"kanto_silph_co_2f": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
 	"kanto_silph_co_3f": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
