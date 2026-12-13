@@ -52,7 +52,9 @@ func _quality_preset() -> String:
 	return SettingsManager.effective_android_quality()
 
 func _target_fps() -> int:
-	return SettingsManager.effective_android_fps()
+	var target := SettingsManager.effective_android_fps()
+	var session := SettingsManager.android_session
+	return session.policy.gameplay_fps(target) if session != null else target
 
 func _platform_metadata() -> Dictionary:
 	return {"platform": "android", "deviceModel": (OS.get_model_name().left(96) if not OS.get_model_name().is_empty() else "unknown")}
@@ -102,7 +104,9 @@ func _process(_delta: float) -> void:
 	if current_account != account_key:
 		_clear()
 		account_key = current_account
-	if not foreground:
+	var session := SettingsManager.android_session
+	if not foreground or (session != null and (session.idle or not session.foreground())):
+		last_tick = 0
 		return
 	var now := Time.get_ticks_usec()
 	if last_tick > 0:

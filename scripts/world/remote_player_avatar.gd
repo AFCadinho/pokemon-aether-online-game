@@ -271,7 +271,7 @@ func _process(delta: float) -> void:
 
 	# Always replay positions, even when decorative animation is suspended.
 	if _profile_settings != null:
-		_update_view_budget(_profile_settings.active_android_profile)
+		_update_view_budget(_profile_settings.android_visual_profile)
 		if _outside_view:
 			return
 	var moved_this_frame := previous_position.distance_to(global_position) > 0.1

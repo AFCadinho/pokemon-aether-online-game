@@ -39,6 +39,7 @@ var android_profile_hint: Label
 var android_advice: Control
 var android_retest_button: Button
 var android_battery_toggle: CheckBox
+var android_adaptive_toggle: CheckBox
 var android_quality_options: OptionButton
 var desktop_quality_options: OptionButton
 var desktop_fps_options: OptionButton
@@ -3240,8 +3241,11 @@ func _refresh_android_profile_controls() -> void:
 	android_profile_options.select(SettingsManager.AndroidProfile.CHOICES.find(profile))
 	android_profile_options.disabled = saving
 	android_battery_toggle.set_pressed_no_signal(saving)
+	android_adaptive_toggle.set_pressed_no_signal(SettingsManager.android_adaptive)
 	var hint_key := "ui.settings.android.profile.hint" if SettingsManager.android_memory_known else "ui.settings.android.profile.unknown"
 	android_profile_hint.text = LocalizationManager.text("ui.settings.android.profile.saving" if saving else hint_key, {"recommended": recommended})
+	if SettingsManager.android_adaptive:
+		android_profile_hint.text += "\n" + LocalizationManager.text("ui.settings.android.adaptive_hint")
 	if SettingsManager.android_settings_heavy():
 		android_profile_hint.text += "\n" + LocalizationManager.text("ui.settings.android.advice.warning")
 	if SettingsManager.is_android_3d_experimental() and battle_presentation_hint != null:
@@ -3304,6 +3308,13 @@ func _create_android_quality_controls(graphics_tab: VBoxContainer) -> void:
 			SettingsManager.set_android_battery_saver(enabled)
 			_refresh_android_profile_controls())
 	graphics_tab.add_child(_create_toggle_setting(android_battery_toggle, "ui.settings.android.battery_saver"))
+	android_adaptive_toggle = CheckBox.new()
+	android_adaptive_toggle.name = "AndroidAdaptive"
+	android_adaptive_toggle.toggled.connect(func(enabled):
+		if not loading_controls:
+			SettingsManager.set_android_adaptive(enabled)
+			_refresh_android_profile_controls())
+	graphics_tab.add_child(_create_toggle_setting(android_adaptive_toggle, "ui.settings.android.adaptive"))
 	var label := Label.new()
 	_set_localized_text(label, "ui.settings.android.quality")
 	android_quality_options = OptionButton.new()

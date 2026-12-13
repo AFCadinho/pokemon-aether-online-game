@@ -12,6 +12,8 @@
 
 - 3D battles reuse attack effects to reduce repeated loading. On Android, Low and Medium show fewer sparks, shards and other particles during demanding attacks.
 
+- Android can now temporarily reduce effects and 3D resolution during sustained slowdowns, overheating or system battery saving. Turn on Adapt graphics automatically in Graphics. Battery saver also limits idle play to 15 FPS.
+
 - Android now offers graphics settings after a short on-device test. Choose 2D with the recommended profile or set your own preferences. You can repeat the test in Graphics.
 
 - Fixed missing Clone markings on overworld followers and missing skin icons when launching before Godot imports the new sprites.

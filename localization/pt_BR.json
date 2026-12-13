@@ -15,6 +15,8 @@
   "ui.settings.android.profile.ultra": "Ultra",
   "ui.settings.android.profile.follow": "Usar perfil",
   "ui.settings.android.battery_saver": "Economia de bateria",
+  "ui.settings.android.adaptive": "Ajustar gráficos automaticamente",
+  "ui.settings.android.adaptive_hint": "Calor, economia de bateria do Android ou lentidão prolongada reduzem temporariamente os efeitos e a resolução 3D. Calor e economia de bateria também limitam o jogo a 30 FPS.",
   "ui.settings.android.profile.unknown": "RAM indisponível. Recomendamos Desempenho com batalhas em 2D. Você pode escolher qualquer perfil.",
   "ui.settings.android.profile.hint": "Recomendamos {recommended} para este dispositivo. O perfil ajusta efeitos, iluminação e memória de sprites.",
   "ui.settings.android.advice.title": "Configurações gráficas recomendadas",

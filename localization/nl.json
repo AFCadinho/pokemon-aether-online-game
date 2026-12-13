@@ -15,6 +15,8 @@
   "ui.settings.android.profile.ultra": "Ultra",
   "ui.settings.android.profile.follow": "Volg profiel",
   "ui.settings.android.battery_saver": "Batterijbesparing",
+  "ui.settings.android.adaptive": "Automatisch kwaliteit aanpassen",
+  "ui.settings.android.adaptive_hint": "Bij hitte, batterijbesparing van Android of langdurige vertraging worden effecten en de 3D-resolutie tijdelijk verlaagd. Bij hitte of batterijbesparing geldt ook een limiet van 30 FPS.",
   "ui.settings.android.profile.unknown": "Werkgeheugen onbekend. We raden Prestaties met 2D-gevechten aan. Je kunt elk profiel kiezen.",
   "ui.settings.android.profile.hint": "We raden {recommended} aan voor dit toestel. Het profiel regelt effecten, verlichting en spritegeheugen.",
   "ui.settings.android.advice.title": "Aanbevolen beeldinstellingen",

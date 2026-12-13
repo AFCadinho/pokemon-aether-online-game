@@ -76,7 +76,7 @@ func _refresh_sparks() -> void:
 		return
 	var settings := get_node_or_null("/root/SettingsManager")
 	if settings != null:
-		var count := roundi(12 * settings.AndroidProfile.particle_scale(settings.active_android_profile))
+		var count := roundi(12 * settings.AndroidProfile.particle_scale(settings.android_visual_profile))
 		if sparks.amount != count:
 			sparks.amount = count
 

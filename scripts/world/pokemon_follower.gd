@@ -112,7 +112,7 @@ func _process(delta: float) -> void:
 	_update_sort_z()
 	if current_shiny:
 		shiny_sparkle_time += delta
-		if _profile_settings != null and _profile_settings.active_android_profile == "performance":
+		if _profile_settings != null and _profile_settings.android_visual_profile == "performance":
 			_sparkle_elapsed += delta
 			if _sparkle_elapsed < 1.0 / 12.0:
 				return

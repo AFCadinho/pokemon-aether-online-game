@@ -2752,6 +2752,8 @@ func _sync_render_size() -> void:
 	var screen := get_viewport().get_final_transform() * get_global_transform_with_canvas()
 	var target := Vector2i(maxi(2, ceili(size.x * screen.x.length())), maxi(2, ceili(size.y * screen.y.length())))
 	target = ModelPlatform.render_dimensions(target, OS.has_feature("android"), quality_preset)
+	if OS.has_feature("android") and get_tree().root.get_node("SettingsManager").android_reduced:
+		target = preload("res://scripts/services/android_session_policy.gd").reduced_size(target)
 	if viewport.size != target:
 		viewport.size = target
 		if OS.has_feature("android") and OS.is_debug_build():

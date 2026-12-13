@@ -39,6 +39,7 @@ func _ready() -> void:
 	_settings = get_node_or_null("/root/SettingsManager")
 	if _settings != null:
 		_settings.settings_changed.connect(_on_settings_changed)
+		_settings.android_visual_budget_changed.connect(_apply_profile)
 	_base_amounts.assign([rain_particles.amount, snow_particles.amount])
 	_base_rates.assign([rain_ground_effects.events_per_second, snow_ground_effects.events_per_second])
 	_apply_profile()
@@ -62,7 +63,7 @@ func _process(_delta: float) -> void:
 func _apply_profile() -> void:
 	if _settings == null:
 		return
-	var density: float = _settings.AndroidProfile.weather_scale(_settings.active_android_profile)
+	var density: float = _settings.AndroidProfile.weather_scale(_settings.android_visual_profile)
 	if is_equal_approx(density, _density):
 		return
 	_density = density

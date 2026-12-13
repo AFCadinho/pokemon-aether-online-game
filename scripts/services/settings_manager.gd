@@ -1,6 +1,7 @@
 extends Node
 
 signal settings_changed
+signal android_visual_budget_changed
 signal world_pixel_scale_changed(scale: float)
 signal mount_loadout_changed(movement_mode: String, mount_id: String)
 signal input_binding_changed(action: String, keycode: Key)
@@ -9,6 +10,7 @@ const ModelCache := preload("res://scripts/battle/battle_ui/model_resource_cache
 var _model_cache_timer: Timer
 
 const HardwareAdvice := preload("res://scripts/services/android_hardware_advice.gd")
+const AndroidSession := preload("res://scripts/services/android_session_runtime.gd")
 const AndroidProfile := preload("res://scripts/services/android_performance_profile.gd")
 const AndroidQuality := preload("res://scripts/services/android_quality_policy.gd")
 const BattleQuality := preload("res://scripts/services/battle_quality_policy.gd")
@@ -96,6 +98,11 @@ var android_quality_preset := AndroidQuality.DEFAULT_PRESET
 var android_fps_limit := 60
 var android_profile := "manual"
 var android_battery_saver := false
+var android_adaptive := false
+var android_session: AndroidSession
+var android_reduced := false
+var android_visual_profile: String:
+	get: return "performance" if android_reduced else active_android_profile
 var android_override_fps := false
 var android_override_quality := false
 var android_recommendation := "performance"
@@ -152,6 +159,8 @@ func _ready() -> void:
 	load_settings()
 	_apply_runtime_settings()
 	if OS.has_feature("android"):
+		android_session = AndroidSession.new()
+		add_child(android_session)
 		_model_cache_timer = Timer.new()
 		_model_cache_timer.wait_time = 5.0
 		_model_cache_timer.ignore_time_scale = true
@@ -271,6 +280,7 @@ func load_settings() -> void:
 		if tier is String and tier in HardwareAdvice.TIERS:
 			_android_saved_tier = tier
 			android_recommendation = tier
+	android_adaptive = data.get("android_adaptive") is bool and data.android_adaptive
 	android_battery_saver = data.get("android_battery_saver") is bool and data.android_battery_saver
 	android_override_fps = data.get("android_override_fps") is bool and data.android_override_fps
 	android_override_quality = data.get("android_override_quality") is bool and data.android_override_quality
@@ -387,6 +397,7 @@ func save_settings() -> bool:
 		"android_quality_preset": android_quality_preset,
 		"android_fps_limit": android_fps_limit,
 		"android_profile": android_profile,
+		"android_adaptive": android_adaptive,
 		"android_battery_saver": android_battery_saver,
 		"android_override_fps": android_override_fps,
 		"android_override_quality": android_override_quality,
@@ -716,6 +727,18 @@ func set_android_profile(value: String) -> void:
 	_apply_android_preferences(previous)
 
 
+func set_android_adaptive(enabled: bool) -> void:
+	android_adaptive = enabled
+	_apply_frame_limit()
+	_save_and_emit()
+
+
+func set_android_visual_reduction(reduced: bool) -> void:
+	if android_reduced != reduced:
+		android_reduced = reduced
+		android_visual_budget_changed.emit()
+
+
 func set_android_battery_saver(enabled: bool) -> void:
 	var previous := effective_android_quality()
 	android_battery_saver = enabled
@@ -768,7 +791,10 @@ func set_share_desktop_performance(enabled: bool) -> void:
 
 func _apply_frame_limit() -> void:
 	if OS.has_feature("android"):
-		Engine.max_fps = effective_android_fps()
+		if android_session != null:
+			android_session.configure()
+		else:
+			Engine.max_fps = effective_android_fps()
 	elif OS.has_feature("pc"):
 		Engine.max_fps = desktop_fps_limit
 

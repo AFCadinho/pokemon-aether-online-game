@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 		return
 
 	elapsed += delta
-	if _settings != null and _settings.active_android_profile == "performance":
+	if _settings != null and _settings.android_visual_profile == "performance":
 		_redraw_elapsed += delta
 		if _redraw_elapsed < 1.0 / 15.0:
 			return
@@ -205,7 +205,7 @@ func _draw_atlas_pattern(
 
 
 func _all_field_points() -> Array[Vector2]:
-	var profile: String = _settings.active_android_profile if _settings != null else "manual"
+	var profile: String = _settings.android_visual_profile if _settings != null else "manual"
 	if profile != _profile:
 		_profile = profile
 		_points = _field_points_for_profile(profile)
