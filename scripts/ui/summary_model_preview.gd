@@ -1,5 +1,9 @@
 extends "res://scripts/ui/pokedex_model_preview.gd"
 ## Card-owned playback, using the card's existing animation menu.
+const IDLE_SAMPLES := 12
+
+var sampled_idle_bounds: Dictionary[String, AABB] = {}
+
 var configured_player: AnimationPlayer
 var animation_button: MenuButton
 var base_transforms: Dictionary = {}
@@ -8,10 +12,12 @@ var camera_target := Vector3.ZERO
 var camera_distance := 1.0
 var zoom_factor := 1.0
 var arena_background: SubViewportContainer
-var framing_points := PackedVector3Array()
+var idle_bounds := AABB()
+var frame_height := 1.0
 
 func _ready() -> void:
 	super._ready()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	tooltip_text = "Drag to rotate the 3D model"
 	preview_floor.hide()
 	arena_background = preload("res://scripts/ui/summary_arena_background.gd").new()
@@ -99,39 +105,60 @@ func toggle_pause() -> void:
 		player.play()
 
 func _fit_model() -> void:
-	framing_points.clear()
-	for skeleton in actor.find_children("*", "Skeleton3D", true, false):
-		skeleton.force_update_all_bone_transforms()
-	for mesh: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
-		if mesh.mesh == null or not mesh.is_visible_in_tree():
-			continue
-		# Frame the posed geometry, not the bind pose / import AABB. The latter
-		# can include long wings or tails in positions never visible in idle.
-		var posed: Mesh = mesh.mesh
-		if mesh.skin != null and mesh.get_node_or_null(mesh.skeleton) is Skeleton3D and DisplayServer.get_name() != "headless":
-			posed = mesh.bake_mesh_from_current_skeleton_pose()
-		var to_actor := actor.global_transform.affine_inverse() * mesh.global_transform
-		for surface in posed.get_surface_count():
-			for vertex: Vector3 in posed.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
-				framing_points.append(to_actor * vertex)
+	# Reviewed bounds are in actor space and cover the entire idle loop.
+	var measured: Dictionary = profile.get("bounds", {}).get(selected_clip, {})
+	if not measured.is_empty():
+		idle_bounds = AABB(Vector3(measured.min[0], measured.min[1], measured.min[2]),
+				Vector3(measured.size[0], measured.size[1], measured.size[2]))
+	else:
+		idle_bounds = _sample_idle_bounds()
 	_frame_pose()
 
+func _sample_idle_bounds() -> AABB:
+	# Reopening a card can reuse the measurement for this model revision.
+	var digest := str(profile.get("grounding", {}).get("sha256", ""))
+	if sampled_idle_bounds.has(digest):
+		return sampled_idle_bounds[digest]
+	var skeletons := actor.find_children("*", "Skeleton3D", true, false)
+	var meshes := actor.find_children("*", "MeshInstance3D", true, false)
+	var playback_time := player.current_animation_position
+	var can_bake := DisplayServer.get_name() != "headless"
+	var samples := IDLE_SAMPLES if can_bake and selected_clip == "idle" else 1
+	var bounds := AABB()
+	for sample in samples:
+		if samples > 1:
+			player.seek(player.current_animation_length * sample / samples, true, true)
+		# Skinning normally updates after _process. Flush just this rig before
+		# each bake so the camera never measures the previous or bind pose.
+		for skeleton in skeletons:
+			skeleton.notification(Skeleton3D.NOTIFICATION_UPDATE_SKELETON)
+		var to_actor := actor.global_transform.affine_inverse()
+		for mesh: MeshInstance3D in meshes:
+			if mesh.mesh == null or not mesh.is_visible_in_tree():
+				continue
+			var posed: Mesh = mesh.mesh
+			if can_bake and mesh.skin != null and mesh.get_node_or_null(mesh.skeleton) is Skeleton3D:
+				posed = mesh.bake_mesh_from_current_skeleton_pose()
+				if posed == null:
+					posed = mesh.mesh
+			var box := (to_actor * mesh.global_transform) * posed.get_aabb()
+			bounds = bounds.merge(box) if bounds.has_surface() else box
+	if samples > 1:
+		player.seek(playback_time, true, true)
+		if not digest.is_empty() and bounds.has_volume():
+			sampled_idle_bounds[digest] = bounds
+	return bounds
+
 func _frame_pose() -> void:
-	if actor == null or framing_points.is_empty():
+	if actor == null or not idle_bounds.has_surface():
 		return
-	var bounds := AABB(actor.global_transform * framing_points[0], Vector3.ZERO)
-	for point in framing_points:
-		bounds = bounds.expand(actor.global_transform * point)
+	var bounds := actor.global_transform * idle_bounds
 	camera_target = bounds.get_center()
 	var aspect := maxf(size.x / maxf(size.y, 1.0), 0.1)
-	var tangent := tan(deg_to_rad(camera.fov * 0.5))
-	# Reserve badge/control space while making the actual model fill the card.
-	var vertical_fill := clampf((size.y - 44.0) / maxf(size.y, 1), 0.55, 0.80)
-	camera_distance = 0.1
-	for point in framing_points:
-		var relative := actor.global_transform * point - camera_target
-		camera_distance = maxf(camera_distance, relative.z + maxf(absf(relative.y) / (tangent * vertical_fill), absf(relative.x) / (tangent * aspect * 0.86)))
-	camera_distance *= 1.04
+	# Keep room for badges without letting a long tail shrink the front view.
+	var vertical_fill := clampf((size.y - 50.0) / maxf(size.y, 1), 0.55, 0.80)
+	frame_height = maxf(bounds.size.y / vertical_fill, bounds.size.x / (aspect * 0.86))
+	camera_distance = bounds.size.z + frame_height
 	camera.near = maxf(camera_distance * 0.001, 0.001)
 	camera.far = maxf(camera_distance * 12, 10)
 	set_zoom(zoom_factor)
@@ -142,12 +169,13 @@ func rotate_by(delta_x: float) -> void:
 
 func set_zoom(factor: float) -> void:
 	zoom_factor = factor
+	camera.size = frame_height / factor
 	camera.position = camera_target + Vector3(0, 0, camera_distance / factor)
 	camera.look_at(camera_target)
 
 func _clear_actor() -> void:
 	configured_player = null
-	framing_points.clear()
+	idle_bounds = AABB()
 	base_transforms.clear()
 	super._clear_actor()
 	preview_floor.hide()

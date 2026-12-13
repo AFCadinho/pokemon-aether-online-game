@@ -29,6 +29,7 @@ func _run() -> void:
 	var animated: AnimatedSprite2D = overlay.pokemon_summary_animated_sprite
 	var species := OS.get_environment("SUMMARY_MODEL_SPECIES")
 	var pokemon := Pokemon.new(species if not species.is_empty() else "garchomp", 100)
+	pokemon.shiny = OS.get_environment("SUMMARY_MODEL_SHINY") == "1"
 	overlay._set_pokemon_summary_sprite(pokemon)
 	var preview = stage.get_node("SummaryModelPreview")
 	assert(not animated.visible and not sprite.visible)
@@ -74,22 +75,37 @@ func _run() -> void:
 	# Inspect every side at the card's actual aspect; refitting must not change
 	# the selected animation or the actor's approved scale.
 	var approved_scale: Vector3 = preview.actor.scale
+	preview.player.speed_scale = 0.0
 	for quarter in 4:
 		preview.rotate_by((PI * 0.5) / 0.012)
 		assert(preview.actor.scale.is_equal_approx(approved_scale))
 		assert(preview.camera.position.distance_to(preview.camera_target) > 0.01)
 		assert(preview.player.current_animation == "idle")
-	if DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
-		var occupied: Rect2i = preview.viewport.get_texture().get_image().get_used_rect()
-		var rendered_size: Vector2i = preview.viewport.size
-		assert(maxf(float(occupied.size.y) / rendered_size.y, float(occupied.size.x) / rendered_size.x) >= 0.55, "model must be readable at normal card zoom")
-		assert(occupied.position.x > 0 and occupied.position.y > 0 and occupied.end.x < rendered_size.x and occupied.end.y < rendered_size.y, "idle silhouette must fit inside the card")
+		if DisplayServer.get_name() != "headless":
+			var rendered_size: Vector2i = preview.viewport.size
+			var envelope := Rect2i()
+			var camera_pose: Transform3D = preview.camera.transform
+			for sample in 16:
+				preview.player.seek(preview.player.current_animation_length * sample / 16.0, true, true)
+				await process_frame
+				await RenderingServer.frame_post_draw
+				var occupied: Rect2i = preview.viewport.get_texture().get_image().get_used_rect()
+				assert(occupied.has_area(), "idle model must stay visible")
+				assert(preview.camera.transform == camera_pose, "camera must stay still during idle")
+				envelope = occupied if sample == 0 else envelope.merge(occupied)
+			assert(envelope.position.x > 0 and envelope.position.y > 0 and envelope.end.x < rendered_size.x and envelope.end.y < rendered_size.y, "full idle loop must fit inside the card")
+			if quarter == 3:
+				assert(maxf(float(envelope.size.y) / rendered_size.y, float(envelope.size.x) / rendered_size.x) >= 0.55, "model must be readable at normal card zoom")
+	preview.player.speed_scale = 1.0
+	preview.play_clip("idle")
 	var zoom := stage.find_child("PreviewZoomButton", true, false) as Button
 	var distance: float = preview.camera.position.distance_to(preview.camera_target)
+	var normal_height: float = preview.camera.size
 	zoom.button_pressed = true
 	assert(is_equal_approx(preview.camera.position.distance_to(preview.camera_target), distance / 2))
+	assert(is_equal_approx(preview.camera.size, normal_height / 2))
 	zoom.button_pressed = false
+	assert(is_equal_approx(preview.camera.size, normal_height))
 	stage.hide()
 	await process_frame
 	await process_frame
@@ -139,6 +155,15 @@ func _run() -> void:
 	preview.set_pokemon_types(["water"])
 	assert(preview.arena_background.arena.name == "SeaSandbarStudy")
 	assert(preview.actor == original_actor, "background refresh preserves model and playback")
+	var original_bounds: AABB = preview.idle_bounds
+	preview.free()
+	overlay._set_pokemon_summary_sprite(pokemon)
+	preview = stage.get_node("SummaryModelPreview")
+	for frame in 1200:
+		await process_frame
+		if preview.configured_player != null:
+			break
+	assert(preview.configured_player != null and preview.idle_bounds.is_equal_approx(original_bounds), "reopening the card preserves idle framing")
 	pokemon.shiny = true
 	settings.battle_presentation_mode = "2d"
 	overlay._set_pokemon_summary_sprite(pokemon)
@@ -150,7 +175,7 @@ func _run() -> void:
 	settings.battle_presentation_mode = old_mode
 	settings.battle_3d_catalog_path = old_catalog
 	settings._manual_model_catalog_this_session = old_manual
-	print("SUMMARY_MODEL_PREVIEW_OK: automatic grass/cave/water, original menu, rotation, zoom, faint→damage baseline, replay, hidden passes, independent cards, fallback")
+	print("SUMMARY_MODEL_PREVIEW_OK: automatic grass/cave/water, original menu, idle framing, rotation, zoom, faint→damage baseline, replay, hidden passes, independent cards, fallback")
 	quit()
 
 func _pose(actor: Node3D) -> Array:

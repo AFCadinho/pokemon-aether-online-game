@@ -1564,6 +1564,7 @@ var pokemon_summary_selected_slot := -1
 var pokemon_summary_dragging := false
 var pokemon_summary_drag_offset := Vector2.ZERO
 var pokemon_summary_open_cards: Dictionary = {}
+var pokemon_summary_idle_bounds: Dictionary[String, AABB] = {}
 var trade_summary_windows: Dictionary = {}
 var pokemon_summary_active_card_key := ""
 var pokemon_summary_dragging_card_key := ""
@@ -28354,6 +28355,7 @@ func _set_pokemon_summary_sprite(pokemon: Pokemon, allow_3d: bool = true) -> voi
 	if allow_3d and stage.is_inside_tree() and SettingsManager.battle_presentation_mode in ["2.5d", "3d"]:
 		if preview == null:
 			preview = SUMMARY_MODEL_PREVIEW_SCRIPT.new()
+			preview.sampled_idle_bounds = pokemon_summary_idle_bounds
 			preview.name = "SummaryModelPreview"
 			stage.add_child(preview)
 			# Keep ball/type/level badges above the model surface.
