@@ -21,8 +21,7 @@ func set_inventory(items: Array) -> void:
 
 
 func equipped(pokemon: Pokemon) -> String:
-	var id := Catalog.skin_for_item(pokemon.skin_item_id)
-	return id if Catalog.compatible(pokemon.species, id) else ""
+	return Catalog.equipped_id(pokemon.species, pokemon.skin_item_id)
 
 
 func available(id: String) -> bool:

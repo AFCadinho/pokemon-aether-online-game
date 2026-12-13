@@ -2,6 +2,7 @@ extends Node2D
 
 class_name PokemonFollower
 
+const Skins = preload("res://scripts/services/pokemon_skin_catalog.gd")
 const TILE_SIZE := 32.0
 const FOLLOW_DISTANCE_TILES := 2
 const MAX_HISTORY_SIZE := 16
@@ -23,6 +24,7 @@ var position_history: Array[Vector2] = []
 var last_animation_direction := Vector2.DOWN
 var current_species := ""
 var current_shiny := false
+var current_skin := ""
 var shiny_sparkle_time := 0.0
 
 func _ready() -> void:
@@ -61,17 +63,20 @@ func set_pokemon(pokemon: Pokemon) -> void:
 	if pokemon == null or pokemon.species == "":
 		current_species = ""
 		current_shiny = false
+		current_skin = ""
 		visible = false
 		queue_redraw()
 		return
 
-	if current_species == pokemon.species and current_shiny == pokemon.shiny and visible:
+	var skin := Skins.equipped_id(pokemon.species, pokemon.skin_item_id)
+	if current_species == pokemon.species and current_shiny == pokemon.shiny and current_skin == skin and visible:
 		return
 
 	current_species = pokemon.species
 	current_shiny = pokemon.shiny
 
-	var sprite_frames: SpriteFrames = FollowerSpriteService.get_sprite_frames(current_species, current_shiny)
+	current_skin = skin
+	var sprite_frames := Skins.follower_frames(pokemon, skin)
 	if sprite_frames == null:
 		visible = false
 		queue_redraw()

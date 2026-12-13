@@ -480,6 +480,8 @@ func _enrich_player_display_slot_from_save(display_data: Dictionary, index: int)
 		display_data["possibleAbilities"] = saved_pokemon.possible_abilities
 	if not display_data.has("shiny"):
 		display_data["shiny"] = saved_pokemon.shiny
+	if not display_data.has("skinItemId") and not saved_pokemon.skin_item_id.is_empty():
+		display_data["skinItemId"] = saved_pokemon.skin_item_id
 	if not display_data.has("instanceId") and saved_pokemon.instance_id != "":
 		display_data["instanceId"] = saved_pokemon.instance_id
 	if saved_pokemon.nickname.strip_edges() != "":

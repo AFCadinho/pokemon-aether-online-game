@@ -877,7 +877,7 @@ func _apply_native_positions(snapshot: Dictionary) -> void:
 				if _native_captured_controllers.has(controller):
 					model_species = "" # Server captures also mark their slot fainted.
 				var index: int = model.actor_index(controller)
-				model.set_combatant(index, model_species, shiny[row_index])
+				model.set_combatant(index, model_species, shiny[row_index], false, str(position.get("skinItemId", "")))
 				if fainted and not model_species.is_empty():
 					_native_fainted_models[controller] = model._combatant_key(index)
 		for controller: String in controllers:
@@ -1779,11 +1779,16 @@ func _animate_event(event: Dictionary, batch: Array = []) -> void:
 					var details := str(event.get("details", ""))
 					var incoming_species := details.split(",")[0].strip_edges()
 					var incoming_shiny := details.to_lower().contains("shiny")
+					var skin_item := ""
+					for slot: Dictionary in _latest.get("positions", []):
+						if slot.get("controller") == controller and slot.get("details") == details:
+							skin_item = str(slot.get("skinItemId", ""))
+							break
 					if SettingsManager.battle_animations and model.handles(controller):
-						model.stage_switch_model(controller, incoming_species, incoming_shiny)
+						model.stage_switch_model(controller, incoming_species, incoming_shiny, skin_item)
 						await model.await_switch_model(controller)
 						await model.recall(controller)
-					model.set_combatant(model.actor_index(controller), incoming_species, incoming_shiny, true)
+					model.set_combatant(model.actor_index(controller), incoming_species, incoming_shiny, true, skin_item)
 					if SettingsManager.battle_animations:
 						model.set_actor_shown(model.actor_index(controller), false)
 					await model.await_switch_actor(controller)

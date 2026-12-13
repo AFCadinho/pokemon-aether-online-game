@@ -43,6 +43,8 @@ func build(stage: Node, teams: Array) -> void:
 			preload("res://scripts/battle/animations/charmander_breath.gd").apply(player, identity, digest)
 			if preload("res://scripts/battle/battle_ui/android_actor_exposure.gd").supported() and preload("res://scripts/battle/arenas/arena_catalog.gd").uses_outdoor_lighting(stage.arena_id):
 				preload("res://scripts/battle/battle_ui/android_actor_exposure.gd").apply(actor)
+			if index < stage.preview_skins[side].size():
+				preload("res://scripts/services/pokemon_skin_catalog.gd").dress_actor(actor, identity, stage.preview_skins[side][index])
 			var mapped := ActionMap.resolve("idle", player.get_animation_list(), stage.entries[identity].action_timing)
 			if not mapped.is_empty():
 				var clip := player.get_animation(mapped.clip)

@@ -23,12 +23,20 @@ const SKINS := {
 }
 
 
+static var _frames: Dictionary[String, SpriteFrames] = {}
+
+
 static func skin_for_item(item_id: String) -> String:
 	if item_id.begins_with("skin-"):
 		for id: String in SKINS:
 			if SKINS[id].item_id == item_id:
 				return id
 	return ""
+
+
+static func equipped_id(species: String, item_id: String) -> String:
+	var id := skin_for_item(item_id)
+	return id if compatible(species, id) else ""
 
 
 static func compatible(species: String, skin_id: String) -> bool:
@@ -43,11 +51,22 @@ static func for_species(species: String) -> Array[String]:
 	return result
 
 
+## Apply before the arena converts the instance's materials to lighting shaders.
+static func dress_actor(actor: Node, species: String, skin_id: String) -> void:
+	if compatible(species, skin_id):
+		var changes: Array = SKINS[skin_id].model.apply(actor, SKINS[skin_id].species)
+		if not changes.is_empty():
+			actor.set_meta("pokemon_skin", skin_id)
+
+
 static func follower_frames(pokemon: Pokemon, skin_id: String) -> SpriteFrames:
 	if compatible(pokemon.species, skin_id):
+		if _frames.has(skin_id):
+			return _frames[skin_id]
 		var sheet: String = SKINS[skin_id].sheet
 		if ResourceLoader.exists(sheet):
 			var texture := load(sheet) as Texture2D
 			if texture != null and texture.get_size() == Vector2(256, 256):
-				return FollowerSpriteService._build_sprite_frames(texture, pokemon.species)
+				_frames[skin_id] = FollowerSpriteService._build_sprite_frames(texture, pokemon.species)
+				return _frames[skin_id]
 	return FollowerSpriteService.get_sprite_frames(pokemon.species, pokemon.shiny)

@@ -3722,11 +3722,14 @@ func _get_current_follower_presence_state() -> Dictionary:
 	if lead_pokemon == null or lead_pokemon.species == "":
 		return {"visible": false}
 
-	return {
+	var state := {
 		"visible": true,
 		"species": lead_pokemon.species,
 		"shiny": lead_pokemon.shiny,
 	}
+	if not lead_pokemon.skin_item_id.is_empty():
+		state["skinItemId"] = lead_pokemon.skin_item_id
+	return state
 
 
 func _get_current_player_position_signature(use_confirmed_appearance: bool = false) -> String:
@@ -3740,7 +3743,7 @@ func _get_current_player_position_signature(use_confirmed_appearance: bool = fal
 	var active_mount_id := str(player.call("get_active_mount_id")) \
 		if player.has_method("get_active_mount_id") \
 		else ""
-	return "%s|%s|%0.1f|%0.1f|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [
+	return "%s|%s|%0.1f|%0.1f|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [
 		_get_map_id(current_map),
 		_get_map_scene_path(current_map),
 		roundf(position.x / POSITION_SAVE_EPSILON) * POSITION_SAVE_EPSILON,
@@ -3753,6 +3756,7 @@ func _get_current_player_position_signature(use_confirmed_appearance: bool = fal
 		str(follower_state.get("visible", false)),
 		str(follower_state.get("species", "")),
 		str(follower_state.get("shiny", false)),
+		str(follower_state.get("skinItemId", "")),
 		str(appearance_state.get("body", "")),
 		str(appearance_state.get("hair", "")),
 		str(appearance_state.get("hair_style_index", "")),

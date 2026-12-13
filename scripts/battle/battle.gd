@@ -10451,12 +10451,30 @@ func _can_start_pvp_render_animation(source: String, details: Dictionary = {}) -
 	_log_pvp_realtime("Unauthorized PvP animation outside active render batch", warning_details)
 	return false
 
+func _incoming_battle_data(player_id: String, event: Dictionary) -> Dictionary:
+	var team := battle_state.get_player_team(player_id)
+	var index := _find_temporary_switch_target_index(team, _get_switch_event_ident(event), event)
+	return team[index] if index >= 0 else event
+
+
+func _battle_skin_item(player_id: String, event: Dictionary = {}) -> String:
+	var data := battle_state.get_active_player_pokemon(player_id) if event.is_empty() else _incoming_battle_data(player_id, event)
+	if data.has("skinItemId"):
+		return str(data.skinItemId)
+	# Older projections can omit cosmetics. Never infer a remote or recorded team from our save.
+	if player_id != "p1" or replay_mode or _is_spectator_battle() or _is_training_room_battle():
+		return ""
+	var saved := display_data_presenter.display_metadata.get_player_save_pokemon_for_battle_data(data)
+	return saved.skin_item_id if saved != null else ""
+
+
 func _set_single_pokemon_species_with_pvp_warning(
 	sprite_box: Node,
 	species: String,
 	side: String,
 	is_shiny: bool,
-	context: String
+	context: String,
+	switch_event: Dictionary = {}
 ) -> void:
 	_debug_battle_start("sprite.set context=%s side=%s species=%s shiny=%s current=%s" % [
 		context,
@@ -10468,7 +10486,8 @@ func _set_single_pokemon_species_with_pvp_warning(
 	_warn_if_pvp_species_change_outside_batch(sprite_box, species, context)
 	if is_instance_valid(animation_router.model_presenter):
 		var actor_index := 0 if sprite_box == player_sprite_box else 1
-		animation_router.model_presenter.set_combatant(actor_index, species, is_shiny, context == "switch_event")
+		var skin_item := _battle_skin_item("p1" if actor_index == 0 else "p2", switch_event)
+		animation_router.model_presenter.set_combatant(actor_index, species, is_shiny, context == "switch_event", skin_item)
 		if initial_lead_summon_pending[actor_index]:
 			animation_router.model_presenter.set_actor_shown(actor_index, false)
 	sprite_box.set_single_pokemon_species(species, side, is_shiny)
@@ -10580,7 +10599,8 @@ func _render_battle_events(
 				# outgoing Pokémon. Resolve only the public incoming event here.
 				var switch_species := _get_switch_event_display_species(event_data, switch_ident, "")
 				switch_stage.stage_switch_model(switch_player_id, switch_species,
-					_get_switch_event_is_shiny(switch_player_id, switch_ident, switch_species))
+					_get_switch_event_is_shiny(switch_player_id, switch_ident, switch_species, event_data),
+					_battle_skin_item(switch_player_id, event_data))
 		if event_type == "prepare" and _prepare_event_resolves_in_same_batch(ordered_events, event_index):
 			# Showdown still emits |-prepare| for instant Solar Beam in sun (and
 			# comparable one-turn releases). The preceding move is the complete
@@ -17272,12 +17292,12 @@ func _show_switch_event_active_pokemon(event_data: Dictionary) -> void:
 		return
 
 	_remember_publicly_revealed_ogerpon_species(player_id, species)
-	var is_shiny := _get_switch_event_is_shiny(player_id, switch_ident, species)
+	var is_shiny := _get_switch_event_is_shiny(player_id, switch_ident, species, event_data)
 	match player_id:
 		"p1":
-			_set_single_pokemon_species_with_pvp_warning(player_sprite_box, species, "back", is_shiny, "switch_event")
+			_set_single_pokemon_species_with_pvp_warning(player_sprite_box, species, "back", is_shiny, "switch_event", event_data)
 		"p2":
-			_set_single_pokemon_species_with_pvp_warning(enemy_sprite_box, species, "front", is_shiny, "switch_event")
+			_set_single_pokemon_species_with_pvp_warning(enemy_sprite_box, species, "front", is_shiny, "switch_event", event_data)
 
 func _get_switch_event_player_id(event_data: Dictionary) -> String:
 	var player_id := str(event_data.get("playerId", ""))
@@ -17333,7 +17353,11 @@ func _get_switch_event_display_species(event_data: Dictionary, switch_ident: Str
 
 	return _get_switch_event_species(event_data, switch_ident)
 
-func _get_switch_event_is_shiny(player_id: String, switch_ident: String, species: String) -> bool:
+func _get_switch_event_is_shiny(player_id: String, switch_ident: String, species: String, event: Dictionary = {}) -> bool:
+	if not event.is_empty():
+		var incoming := _incoming_battle_data(player_id, event)
+		if display_data_presenter.display_metadata.pokemon_data_has_shiny_value(incoming):
+			return display_data_presenter.display_metadata.get_pokemon_data_shiny_value(incoming)
 	var target_key := _get_pending_mega_key(switch_ident)
 	var normalized_species := _normalize_species_for_compare(species)
 	for pokemon_value: Variant in battle_state.get_player_team(player_id):
