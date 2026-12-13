@@ -2541,7 +2541,7 @@ func _import_next_model() -> void:
 				loading_entry.clear()
 				return
 		var cache_key := str(loading_entry.get("_resource_cache_key", ""))
-		var cached: PackedScene = ModelCache.fetch(cache_key) if not cache_key.is_empty() else null
+		var cached: PackedScene = ModelCache.borrow_verified(cache_key) if not cache_key.is_empty() else null
 		if cached != null:
 			packed[loading_entry.species] = cached
 			entries[loading_entry.species] = loading_entry.duplicate(true)

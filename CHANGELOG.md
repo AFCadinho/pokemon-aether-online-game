@@ -6,6 +6,8 @@
 
 - Android 3D battles use less detailed grass on Low and Medium. Low also simplifies stadium crowds, rocks and lighting and renders at up to 480p. Ultra keeps its original detail.
 
+- Android 3D battles now keep fewer unused models in memory on lower graphics settings and release cached models when Android reports low memory.
+
 - Android now offers graphics settings after a short on-device test. Choose 2D with the recommended profile or set your own preferences. You can repeat the test in Graphics.
 
 - Testers with item generation access can find Pokémon skins directly in Add Items.

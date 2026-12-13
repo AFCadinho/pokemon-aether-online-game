@@ -5,6 +5,9 @@ signal world_pixel_scale_changed(scale: float)
 signal mount_loadout_changed(movement_mode: String, mount_id: String)
 signal input_binding_changed(action: String, keycode: Key)
 
+const ModelCache := preload("res://scripts/battle/battle_ui/model_resource_cache.gd")
+var _model_cache_timer: Timer
+
 const HardwareAdvice := preload("res://scripts/services/android_hardware_advice.gd")
 const AndroidProfile := preload("res://scripts/services/android_performance_profile.gd")
 const AndroidQuality := preload("res://scripts/services/android_quality_policy.gd")
@@ -148,7 +151,29 @@ func _ready() -> void:
 	_ensure_audio_buses()
 	load_settings()
 	_apply_runtime_settings()
+	if OS.has_feature("android"):
+		_model_cache_timer = Timer.new()
+		_model_cache_timer.wait_time = 5.0
+		_model_cache_timer.ignore_time_scale = true
+		_model_cache_timer.timeout.connect(ModelCache.trim_idle)
+		add_child(_model_cache_timer)
+		settings_changed.connect(_refresh_model_cache)
+		_refresh_model_cache()
 	set_process(OS.has_feature("web"))
+
+
+func _refresh_model_cache() -> void:
+	var enabled := battle_presentation_mode == "3d"
+	ModelCache.configure_android(effective_android_quality(), enabled)
+	if not enabled:
+		_model_cache_timer.stop()
+	elif _model_cache_timer.is_stopped():
+		_model_cache_timer.start()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_OS_MEMORY_WARNING and OS.has_feature("android"):
+		ModelCache.memory_warning()
 
 
 func _process(_delta: float) -> void:
