@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Testers with item generation access can find Pokémon skins directly in Add Items.
+
 - Trade spare Pokémon skins with other players or buy, request and resell them on the Aether Exchange. Skin icons appear in the offer and final confirmation.
 
 - Explore all five floors of Seafoam Islands from either beach on Route 20.

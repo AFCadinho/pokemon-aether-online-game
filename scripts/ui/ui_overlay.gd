@@ -1655,6 +1655,7 @@ var dev_trainer_rematch_mode_enabled := false
 var dev_trainer_rematch_mode_request_active := false
 var dev_selected_item: Dictionary = {}
 var dev_item_search_request_id := 0
+var dev_item_grant_pending := false
 var item_dex_popup: PanelContainer
 var item_dex_search_input: LineEdit
 var item_dex_results_scroll: ScrollContainer
@@ -10244,12 +10245,24 @@ func _setup_dev_add_item_tools() -> void:
 	close_button.pressed.connect(_hide_dev_add_item_popup)
 	header.add_child(close_button)
 
+	var search_row := HBoxContainer.new()
+	search_row.add_theme_constant_override("separation", 8)
+	layout.add_child(search_row)
 	dev_item_search_input = LineEdit.new()
+	dev_item_search_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_set_localized_control_property(dev_item_search_input, "placeholder_text", "ui.staff.dev.search_item")
 	dev_item_search_input.clear_button_enabled = true
 	dev_item_search_input.custom_minimum_size = Vector2(0, 36)
 	dev_item_search_input.text_changed.connect(_on_dev_item_search_changed)
-	layout.add_child(dev_item_search_input)
+	search_row.add_child(dev_item_search_input)
+
+	var skins := Button.new()
+	skins.name = "FindPokemonSkins"
+	_set_localized_control_property(skins, "text", "ui.bag.cosmetics.skins")
+	skins.focus_mode = Control.FOCUS_NONE
+	skins.pressed.connect(_on_dev_find_skins_pressed)
+	_apply_button_style(skins)
+	search_row.add_child(skins)
 
 	var results_panel := PanelContainer.new()
 	results_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -41790,7 +41803,7 @@ func _show_dev_add_item_popup() -> void:
 	dev_selected_item = {}
 	dev_item_confirm_button.disabled = true
 	dev_item_quantity_spinbox.value = 1
-	dev_item_search_input.clear()
+	dev_item_search_input.text = ""
 	dev_add_item_popup.visible = true
 	_activate_ui_panel(dev_add_item_popup)
 	dev_item_search_input.grab_focus.call_deferred()
@@ -41947,6 +41960,12 @@ func _load_dev_item_catalog() -> void:
 func _dev_item_id_from_icon_stem(file_stem: String) -> String:
 	return file_stem.strip_edges().to_lower()
 
+func _on_dev_find_skins_pressed() -> void:
+	if not _can_generate_dev_items():
+		return
+	dev_item_search_input.text = "skin-"
+	_on_dev_item_search_changed(dev_item_search_input.text)
+
 func _on_dev_item_search_changed(_text: String) -> void:
 	if not _can_generate_dev_items():
 		return
@@ -42097,30 +42116,31 @@ func _on_dev_item_result_selected(item: Dictionary) -> void:
 		return
 
 	dev_selected_item = item.duplicate(true)
-	dev_item_confirm_button.disabled = false
+	dev_item_confirm_button.disabled = dev_item_grant_pending
 	_refresh_dev_item_selection_state()
 
 func _on_dev_item_confirm_pressed() -> void:
 	if not _can_generate_dev_items():
 		return
 
-	if dev_selected_item.is_empty():
+	if dev_selected_item.is_empty() or dev_item_grant_pending:
 		return
 	var item_id := str(dev_selected_item.get("id", ""))
+	var item_name := str(dev_selected_item.get("name", item_id))
 	var quantity: int = max(int(dev_item_quantity_spinbox.value), 1)
+	dev_item_grant_pending = true
 	dev_item_confirm_button.disabled = true
 	var result: Dictionary = await InventoryService.dev_add_item(item_id, quantity)
-	dev_item_confirm_button.disabled = false
+	dev_item_grant_pending = false
+	dev_item_confirm_button.disabled = dev_selected_item.is_empty()
 	if not bool(result.get("success", false)):
 		_add_chat_message("Could not add item: %s" % str(result.get("error", "Unknown error")))
 		return
 
-	_add_chat_message("Added %sx %s." % [quantity, str(dev_selected_item.get("name", item_id))])
-	bag_inventory_items = _normalize_bag_inventory_items(result.get("items", []))
-	bag_inventory_loaded = true
-	if bag_popup != null and bag_popup.visible:
-		_refresh_bag_items()
-	_hide_dev_add_item_popup()
+	_add_chat_message("Added %sx %s." % [quantity, item_name])
+	refresh_bag_from_inventory()
+	if str(dev_selected_item.get("id", "")) == item_id:
+		_hide_dev_add_item_popup()
 
 func _on_dev_clear_party_button_pressed() -> void:
 	if not _can_use_dev_tools():

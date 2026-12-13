@@ -13,6 +13,7 @@ func _init() -> void:
 	var open_dev_menu := _function_block(source, "func _on_dev_actions_button_pressed()")
 	var open_resources := _function_block(source, "func _on_dev_add_button_pressed()")
 	var open_items := _function_block(source, "func _on_dev_add_item_button_pressed()")
+	var find_skins := _function_block(source, "func _on_dev_find_skins_pressed()")
 	var search_items := _function_block(source, "func _refresh_dev_item_results()")
 	var select_item := _function_block(source, "func _on_dev_item_result_selected(item: Dictionary)")
 	var create_item := _function_block(source, "func _on_dev_item_confirm_pressed()")
@@ -64,6 +65,7 @@ func _init() -> void:
 	)
 	_check(
 		open_items.contains("if not _can_generate_dev_items():")
+		and find_skins.contains("if not _can_generate_dev_items():")
 		and search_items.contains("if not _can_generate_dev_items():")
 		and select_item.contains("if not _can_generate_dev_items():")
 		and create_item.contains("if not _can_generate_dev_items():"),
