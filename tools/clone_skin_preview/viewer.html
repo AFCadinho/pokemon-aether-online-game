@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clone skins · PokéAether</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101419;color:#f5f6fa;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1080px,94%);margin:clamp(16px,4vh,58px) auto}
+header,section,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(25px,3vw,40px);margin:2px 0 15px;letter-spacing:-.04em}
+small,h2{color:#bcc5d0;font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:650;margin:0}
+small,a{color:var(--ink)}
+nav,.row{gap:5px}
+button,a{font:inherit;font-weight:600;cursor:pointer}
+button{color:#d8e0e9;background:#272e38;border:1px solid #ffffff0f;border-radius:10px;padding:9px 14px}
+button[aria-pressed=true]{color:#111820;background:var(--ink)}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+article{border:1px solid #ffffff12;background:#191e26;border-radius:20px;padding:18px;min-width:0;display:flex;flex-direction:column}
+.columns{display:grid;grid-template-columns:1.75fr 1fr;gap:15px;margin-top:12px}
+#stage,.pad{background:radial-gradient(ellipse at 50% 65%,var(--glow),transparent 68%)}
+#stage{cursor:grab;touch-action:pan-y;position:relative;text-align:center}
+#stage:active{cursor:grabbing}
+#model{display:block;width:100%;height:min(56vh,590px);object-fit:contain;user-select:none;pointer-events:none}
+input{accent-color:var(--ink);width:100%;cursor:ew-resize}
+footer{margin-top:12px;color:#b8c2ce;font-size:14px}
+.pad{display:grid;flex:1;place-items:center;min-height:240px;border-radius:12px;margin:12px 0}
+.light .pad,.light #stage{background:#e2e7ec;border-radius:12px}
+canvas{image-rendering:pixelated;width:min(256px,100%);height:auto}
+#dirs{justify-content:center;gap:4px}
+#dirs button{font-size:14px;padding:8px 10px}
+#degrees{font-variant-numeric:tabular-nums}
+p{margin:0}
+@media(max-width:800px){.columns{grid-template-columns:1fr}#model{height:min(410px,48vh)}button{padding:8px 10px;font-size:14px}article{padding:12px}#model{margin:8px 0}}
+</style>
+<main>
+<header>
+<div><small>PokéAether &nbsp; / &nbsp; Visuele test</small><h1>Clone skins</h1></div>
+<nav id="species" aria-label="Pokémon">
+<button value="charizard">Charizard</button><button value="blastoise">Blastoise</button><button value="venusaur">Venusaur</button>
+</nav>
+</header>
+<section>
+<nav id="variant" aria-label="Uiterlijk">
+<button value="original">Origineel</button><button value="clone">Kloon</button>
+</nav>
+<button id="bg">Lichte achtergrond</button>
+</section>
+<div class="columns">
+<article>
+<section><h2>3D-model</h2><span id="degrees"></span></section>
+<div id="stage"><img id="model" alt="Godot-render van het 3D-model" draggable="false"></div>
+<input type="range" min="0" step="1" id="angle" aria-label="Kijkhoek">
+<footer><button id="spin">Ronddraaien</button><p>Sleep om te draaien</p></footer>
+</article>
+<article>
+<section><h2>Overworld</h2><span>64 × 64</span></section>
+<div class="pad"><canvas width="64" height="64" aria-label="Overworld-sprite"></canvas></div>
+<nav id="dirs" aria-label="Looprichting">
+<button value="0">Voor</button><button value="1">Links</button><button value="2">Rechts</button><button value="3">Achter</button>
+</nav>
+<footer><button id="walk">Pauzeren</button><a id="sheet">Spritesheet ↓</a></footer>
+</article>
+</div>
+<footer>De 3D-weergave toont opeenvolgende Godot-renders. Wissel van uiterlijk om dezelfde houding te vergelijken.</footer>
+</main>
+<script>
+const assets = /* ASSETS */;
+const $ = selector => document.querySelector(selector);
+const size = assets.charizard.clone.frames.length;
+const defaults = {
+  charizard: [40, 1, '#ffb378', '#603728'],
+  blastoise: [150, 3, '#90bdff', '#243e69'],
+  venusaur: [10, 0, '#74e4c4', '#194941']
+};
+let species, variant = 'clone', direction, index, spin = false;
+let walking = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let column = 0;
+const sprite = new Image();
+const ctx = $('canvas').getContext('2d');
+const angle = $('#angle');
+angle.max = size - 1;
+function select(group, value) {
+  for (const button of $(group).children)
+    button.setAttribute('aria-pressed', String(button.value === String(value)));
+}
+function drawSprite() {
+  if (!sprite.naturalWidth) return;
+  ctx.clearRect(0,0,64,64);
+  ctx.drawImage(sprite,64*column,64*direction,64,64,0,0,64,64);
+}
+sprite.onload = drawSprite;
+function pose(i) {
+  index = ((i % size) + size) % size;
+  angle.value = index;
+  $('#degrees').textContent = Math.round(index * 360 / size) + '°';
+  $('#model').src = assets[species][variant].frames[index];
+}
+function setSpin(value) {
+  spin = value;
+  $('#spin').textContent = spin ? 'Pauzeren' : 'Ronddraaien';
+}
+function setWalk(value) {
+  walking = value;
+  $('#walk').textContent = walking ? 'Pauzeren' : 'Lopen';
+}
+function changeVariant(value) {
+  variant = value;
+  select('#variant', variant);
+  pose(index);
+  sprite.src = assets[species][variant].sheet;
+  $('#sheet').href = sprite.src;
+  $('#sheet').download = species + '-' + variant + '.png';
+}
+function changeDirection(value) {
+  direction = Number(value);
+  select('#dirs', direction);
+  drawSprite();
+}
+function choose(value) {
+  species = value;
+  const [degrees, row, ink, glow] = defaults[species];
+  $('main').style.setProperty('--ink', ink);
+  $('main').style.setProperty('--glow', glow);
+  select('#species', species);
+  index = Math.round(degrees * size / 360);
+  changeDirection(row);
+  changeVariant(variant);
+}
+for (const [group, action] of [['#species',choose],['#variant',changeVariant],['#dirs',changeDirection]])
+  for (const button of $(group).children) button.onclick = () => action(button.value);
+$('#spin').onclick = () => setSpin(!spin);
+$('#walk').onclick = () => setWalk(!walking);
+$('#bg').onclick = () => {
+  const light = $('main').classList.toggle('light');
+  $('#bg').textContent = light ? 'Donkere achtergrond' : 'Lichte achtergrond';
+};
+angle.oninput = () => { setSpin(false); pose(Number(angle.value)); };
+const stage = $('#stage');
+let start, from;
+stage.onpointerdown = e => {
+  stage.setPointerCapture(e.pointerId);
+  setSpin(false);
+  start = e.clientX;
+  from = index;
+};
+stage.onpointermove = e => {
+  if (stage.hasPointerCapture(e.pointerId))
+    pose(from + Math.round((e.clientX - start) * size / stage.clientWidth));
+};
+choose('charizard');
+setWalk(walking);
+setInterval(() => { if (spin) pose(index + 1); }, 5000 / size);
+setInterval(() => { if (walking) { column = (column + 1) % 4; drawSprite(); } }, 1000 / 7);
+</script>
+</html>
