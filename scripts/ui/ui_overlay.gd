@@ -1332,6 +1332,9 @@ var bag_item_grid: GridContainer
 var bag_search_input: LineEdit
 var bag_category_buttons: Dictionary = {}
 var bag_item_slots: Dictionary = {}
+const ANDROID_BAG_BUILD_USEC := 6000
+var bag_build_budget_usec := ANDROID_BAG_BUILD_USEC if OS.has_feature("android") else 0
+var _bag_build_generation := 0
 var bag_summary_label: Label
 var bag_detail_icon: TextureRect
 var bag_detail_name_label: Label
@@ -24940,6 +24943,7 @@ func _setup_bag_item_use_popup() -> void:
 	action_row.add_child(bag_item_use_confirm_button)
 
 func _refresh_bag_items() -> void:
+	_bag_build_generation += 1
 	if bag_item_grid == null:
 		return
 	for child: Node in bag_item_grid.get_children():
@@ -25019,8 +25023,7 @@ func _refresh_bag_items() -> void:
 	if not selected_is_visible:
 		bag_selected_item = visible_items[0].duplicate(true)
 
-	for item: Dictionary in visible_items:
-		bag_item_grid.add_child(_create_bag_item_slot(item))
+	_populate_bag_grid(visible_items, _bag_build_generation)
 
 	var summary_prefix := (
 		LocalizationManager.plural("ui.bag.result_one", "ui.bag.result_many", visible_items.size())
@@ -25030,6 +25033,24 @@ func _refresh_bag_items() -> void:
 	_set_bag_summary("%s · %s" % [summary_prefix, category_label])
 	_refresh_bag_detail()
 	_refresh_hotbar_ui()
+
+# Search, inventory updates and closing the bag supersede pending batches.
+func _populate_bag_grid(items: Array[Dictionary], generation: int) -> void:
+	var incremental := bag_build_budget_usec > 0 and bag_item_grid.is_inside_tree()
+	if incremental and bag_popup != null and not bag_popup.visible:
+		return
+	var deadline := Time.get_ticks_usec() + bag_build_budget_usec
+	var batch_size := 0
+	for index in items.size():
+		bag_item_grid.add_child(_create_bag_item_slot(items[index]))
+		batch_size += 1
+		# Leave room for layout, texture uploads and drawing after this batch.
+		if incremental and index + 1 < items.size() and (batch_size >= 10 or Time.get_ticks_usec() >= deadline):
+			await bag_item_grid.get_tree().process_frame
+			if generation != _bag_build_generation or not is_instance_valid(bag_item_grid) or not bag_item_grid.is_inside_tree():
+				return
+			deadline = Time.get_ticks_usec() + bag_build_budget_usec
+			batch_size = 0
 
 func _create_bag_empty_state(text: String) -> Control:
 	var panel := PanelContainer.new()
@@ -25076,7 +25097,6 @@ func _create_bag_item_slot(item: Dictionary) -> Control:
 	slot.mouse_entered.connect(_on_bag_item_slot_hover_changed.bind(slot, true))
 	slot.mouse_exited.connect(_on_bag_item_slot_hover_changed.bind(slot, false))
 	slot.set_meta("bag_hovered", false)
-	var item_id := _normalize_item_id(str(item.get("id", "")))
 	bag_item_slots[_bag_item_key(item)] = slot
 	_apply_bag_item_slot_style(slot, item)
 
@@ -25112,10 +25132,11 @@ func _create_bag_item_slot(item: Dictionary) -> Control:
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.texture = _load_item_icon(
+	icon.texture = ITEM_ICON_RESOLVER.load_icon(
 		str(item.get("id", "")),
 		str(item.get("machineKind", "")),
 		str(item.get("machineMoveType", "")),
+		CharacterAppearanceService.resolve_cosmetic_icon_gender(PlayerSave.gender, _bag_item_allowed_genders(item)),
 	)
 	slot.icon_texture = icon.texture
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -25213,9 +25234,9 @@ func _on_bag_item_slot_gui_input(event: InputEvent, item: Dictionary, slot: Hotb
 		_select_bag_item(item)
 
 func _select_bag_item(item: Dictionary) -> void:
+	var previous := _bag_item_key(bag_selected_item)
 	bag_selected_item = item.duplicate(true)
-	for item_id_value: Variant in bag_item_slots.keys():
-		var item_id := str(item_id_value)
+	for item_id: String in [previous, _bag_item_key(item)]:
 		var slot := bag_item_slots.get(item_id) as HotbarBagItemSlot
 		if slot != null:
 			_apply_bag_item_slot_style(slot, slot.hotbar_item)
@@ -27283,6 +27304,7 @@ func _is_power_stone_item_id(item_id: String) -> bool:
 		or base_item_id.contains("ite-")
 
 func _hide_bag_popup() -> void:
+	_bag_build_generation += 1
 	if bag_popup != null:
 		bag_popup.visible = false
 	if bag_item_use_popup != null and bag_item_use_popup.visible and not bag_item_use_in_progress:

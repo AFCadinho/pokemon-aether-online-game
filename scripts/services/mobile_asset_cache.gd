@@ -5,6 +5,10 @@ const DEFAULT_BUDGET := 256 * 1024 * 1024
 var root: String
 var budget: int
 var pins: Dictionary = {}
+# Single writer. Dictionary insertion order keeps the least recently used entry first.
+var _indexed := false
+var _sizes := {}
+var _total_bytes := 0
 
 func _init(directory := DEFAULT_ROOT, byte_budget := DEFAULT_BUDGET) -> void:
 	root = directory
@@ -24,6 +28,8 @@ func read_path(url: String, expected_sha := "", limit := 64 * 1024 * 1024) -> St
 	var receipt: Variant = JSON.parse_string(FileAccess.get_file_as_string(path + ".json")) if FileAccess.file_exists(path + ".json") else null
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
+		if not FileAccess.file_exists(path):
+			_forget(path)
 		return ""
 	var length := file.get_length()
 	file.close()
@@ -35,6 +41,7 @@ func read_path(url: String, expected_sha := "", limit := 64 * 1024 * 1024) -> St
 		invalidate(url)
 		return ""
 	_write_receipt(path, length, digest)
+	_record(path, length)
 	return path
 
 func commit(url: String, temporary: String, expected_sha: String, limit: int) -> String:
@@ -55,12 +62,27 @@ func commit(url: String, temporary: String, expected_sha: String, limit: int) ->
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary))
 		return ""
 	_write_receipt(path, length, digest)
+	_record(path, length)
 	return path
 
 func invalidate(url: String) -> void:
-	var path := path_for(url)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	_remove(path_for(url))
+
+func _remove(path: String) -> void:
+	if DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) != OK and FileAccess.file_exists(path):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path + ".json"))
+	_forget(path)
+
+func _forget(path: String) -> void:
+	_total_bytes -= int(_sizes.get(path, 0))
+	_sizes.erase(path)
+
+func _record(path: String, size: int) -> void:
+	if _indexed:
+		_forget(path)
+		_sizes[path] = size
+		_total_bytes += size
 
 func _write_receipt(path: String, size: int, digest: String) -> void:
 	var file := FileAccess.open(path + ".json", FileAccess.WRITE)
@@ -68,9 +90,8 @@ func _write_receipt(path: String, size: int, digest: String) -> void:
 		file.store_string(JSON.stringify({"size": size, "sha256": digest, "used": Time.get_unix_time_from_system()}))
 		file.close()
 
-func _make_room(incoming: int, replacing: String) -> bool:
+func _load_index() -> bool:
 	var entries: Array[Dictionary] = []
-	var total := incoming
 	var directory := DirAccess.open(root)
 	if directory == null:
 		return false
@@ -78,24 +99,29 @@ func _make_room(incoming: int, replacing: String) -> bool:
 		if not name.ends_with(".cache"):
 			continue
 		var path := root.path_join(name)
-		if path == replacing:
-			continue
 		var file := FileAccess.open(path, FileAccess.READ)
 		if file == null:
 			continue
 		var size := file.get_length()
 		file.close()
-		total += size
 		var receipt: Variant = JSON.parse_string(FileAccess.get_file_as_string(path + ".json")) if FileAccess.file_exists(path + ".json") else {}
 		entries.append({"path": path, "size": size, "used": float(receipt.get("used", 0)) if receipt is Dictionary else 0.0})
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.used < b.used)
+	_indexed = true
 	for entry in entries:
-		if total <= budget:
-			break
-		if pins.has(entry.path):
+		_record(entry.path, entry.size)
+	return true
+
+func _make_room(incoming: int, replacing: String) -> bool:
+	if not _indexed and not _load_index():
+		return false
+	var available := budget - incoming + int(_sizes.get(replacing, 0))
+	if _total_bytes <= available:
+		return true
+	for path: String in _sizes.keys():
+		if path == replacing or pins.has(path):
 			continue
-		if DirAccess.remove_absolute(ProjectSettings.globalize_path(entry.path)) != OK:
-			continue
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(str(entry.path) + ".json"))
-		total -= int(entry.size)
-	return total <= budget
+		_remove(path)
+		if _total_bytes <= available:
+			return true
+	return false

@@ -12,6 +12,8 @@
 
 - Block walls, scenery and map edges in Saffron City and Silph Co. while keeping stairs and warp panels accessible.
 
+- Reduce Android pauses when opening a large Bag, changing maps and starting a battle. Bag items now appear in batches.
+
 - Reduce stutter on crowded maps when other players join, walk or change direction.
 
 - Reduce memory use in 2D battles by loading 3D attack art only for model battles and limiting the Android sprite cache.

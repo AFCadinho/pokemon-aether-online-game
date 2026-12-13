@@ -6,7 +6,7 @@ const DEPTH_LAYER_META := &"pao_lower_visual_depth_layer"
 
 static func build_depth_layers(
 	top: TileMapLayer, group_root: Node2D, family: Dictionary,
-	bottom_layer_names: Array, family_depth_meta: StringName
+	bottom_layer_names: Array, family_depth_meta: StringName, lookup: Dictionary = {}
 ) -> int:
 	if top == null or group_root == null or top.get_parent() != group_root.get_parent():
 		return 0
@@ -41,8 +41,8 @@ static func build_depth_layers(
 			groups_by_cell[cell] = group
 
 	# Never retain tile/image caches or actor state across map loads.
-	var signatures := {}
-	var images := {}
+	var signatures: Dictionary = lookup.get_or_add("signatures", {})
+	var images: Dictionary = lookup.get_or_add("images", {})
 	var replacements := {}
 	var moved := 0
 	for cell: Vector2i in top.get_used_cells():
@@ -106,7 +106,7 @@ static func build_depth_layers(
 # Only complete, unambiguous assemblies may opt out of connected-group sorting.
 # Share the same pixel signatures and safety guards as lower-part migration.
 static func find_complete_family_crowns(
-	top: TileMapLayer, family: Dictionary, bottom_layer_names: Array
+	top: TileMapLayer, family: Dictionary, bottom_layer_names: Array, lookup: Dictionary = {}
 ) -> Array[Array]:
 	var crowns: Array[Array] = []
 	if top == null or top.get_parent() == null or top.top_level or top.tile_set == null:
@@ -125,8 +125,8 @@ static func find_complete_family_crowns(
 			bottoms.append(layer)
 		else:
 			other_tops.append(layer)
-	var signatures := {}
-	var images := {}
+	var signatures: Dictionary = lookup.get_or_add("signatures", {})
+	var images: Dictionary = lookup.get_or_add("images", {})
 	for cell in top.get_used_cells():
 		if _get_signature(top,cell,signatures,images) != family.parts[Vector2i.ZERO]:
 			continue

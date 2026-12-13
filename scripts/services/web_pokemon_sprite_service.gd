@@ -26,6 +26,7 @@ var _in_flight: Dictionary = {}
 var _prefetch_queue: Array[Dictionary] = []
 var _prefetch_queued_keys: Dictionary = {}
 var _prefetch_active := 0
+var _last_sheet_frame := -1
 var _release_config_cache: Dictionary = {}
 var _release_config_ticket: LoadTicket
 var _disk_cache := DesktopSpriteDiskCache.new()
@@ -252,6 +253,14 @@ func _load_candidate_frames(
 	var image_result := await _download(sheet_url)
 	if image_result.is_empty():
 		return {}
+	# A batch of downloads can complete together. On Android give each
+	# decode, bounds scan and texture upload its own frame.
+	if memory_budget_bytes > 0 and is_inside_tree():
+		while _last_sheet_frame == Engine.get_process_frames():
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return {}
+		_last_sheet_frame = Engine.get_process_frames()
 	var image := Image.new()
 	if image.load_png_from_buffer(image_result.body as PackedByteArray) != OK:
 		_invalidate_desktop_file(sheet_url)

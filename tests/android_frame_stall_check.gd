@@ -12,6 +12,7 @@ class LocalSprites extends "res://scripts/services/web_pokemon_sprite_service.gd
 
 var report := {}
 var done := 0
+var last_sprite_frame := -1
 var failed := false
 var previous := 0
 var gaps: Array[int] = []
@@ -48,6 +49,15 @@ func _run() -> void:
 		var battle := battle_scene.instantiate()
 		root.add_child(battle)
 		mounts.append(Time.get_ticks_usec() - start)
+		# Measure time to attach separately from readiness for immediate playback.
+		var sheet = battle.capture_ball_animation_player.sheet
+		if sheet.loading:
+			await sheet.completed
+		if sheet.texture == null or sheet.texture != battle.pokeball_summon_animation_player.sheet.texture:
+			failed = true
+		if not report.has("battle_sheet_ready_us"):
+			report.battle_sheet_ready_us = []
+		report.battle_sheet_ready_us.append(Time.get_ticks_usec() - start)
 		await process_frame
 		battle.free()
 	report.battle_mount_us = mounts
@@ -84,6 +94,7 @@ func _bag() -> void:
 	root.add_child(grid)
 	overlay.bag_item_grid = grid
 	overlay.bag_inventory_loaded = true
+	overlay.bag_build_budget_usec = overlay.ANDROID_BAG_BUILD_USEC
 	var icons := ResourceLoader.list_directory("res://assets/items/icons")
 	icons.sort()
 	for file in icons:
@@ -96,13 +107,18 @@ func _bag() -> void:
 	for i in 3:
 		await process_frame
 		_start()
+		var start := previous
+		var first_rows := 0
 		overlay._refresh_bag_items()
 		for tick in 180:
 			await process_frame
 			_sample()
+			if first_rows == 0 and grid.get_child_count() >= 15:
+				first_rows = previous - start
 			if grid.get_child_count() == COUNT:
 				break
 		_finish("bag_%d" % i)
+		report["bag_%d" % i].first_15_us = first_rows
 		if grid.get_child_count() != COUNT:
 			failed = true
 	grid.free()
@@ -142,6 +158,9 @@ func _request(service: Node, id: String) -> void:
 	var result: Dictionary = await service._load_candidate_frames("local", id, "front", "animated", id)
 	if result.get("frames") == null or not result.visual_bounds.has_area():
 		failed = true
+	if last_sprite_frame == Engine.get_process_frames():
+		failed = true
+	last_sprite_frame = Engine.get_process_frames()
 	done += 1
 
 func _sprites() -> void:
@@ -175,6 +194,7 @@ func _sprites() -> void:
 		archive.close()
 	report.cohort = ",".join(selected).sha256_text()
 	var peaks := []
+	var totals := []
 	for i in range(0, selected.size(), 4):
 		await process_frame
 		_start()
@@ -186,10 +206,12 @@ func _sprites() -> void:
 			if done == i + 4:
 				break
 		peaks.append(gaps.max())
+		totals.append(gaps.reduce(func(a, b): return a + b, 0))
 		if done != i + 4:
 			failed = true
 			break
 	report.sprite_peak_us = peaks
+	report.sprite_total_us = totals
 	report.sheets = done
 	print("STALL sprites ", peaks)
 	service.free()
