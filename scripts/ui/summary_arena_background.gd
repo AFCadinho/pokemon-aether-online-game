@@ -36,12 +36,19 @@ func _ready() -> void:
 	world.add_child(environment)
 	Lighting.apply_neutral_lighting(world)
 	camera = Camera3D.new()
-	camera.fov = 40.0
 	camera.far = 2200.0
 	world.add_child(camera)
-	camera.position = Vector3(0, 3.2, 9)
-	camera.look_at(Vector3(0, 1.6, -5))
+	set_orbit(0.0, 0.0, 1.0)
 	select_arena(arena_id)
+
+func set_orbit(yaw: float, pitch: float, zoom: float) -> void:
+	# Orbit the clear center of the arena. Zoom the lens so zooming out
+	# cannot put the camera behind scenery.
+	var pivot := Vector3(0, 3.2 - 9.0 * 1.6 / 14.0, 0)
+	var orbit := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -pitch)
+	camera.position = pivot + orbit * (Vector3(0, 3.2, 9) - pivot)
+	camera.look_at(pivot)
+	camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(20.0)) / zoom))
 
 func select_arena(id: String) -> void:
 	if id not in ["forest", "cave", "sea"]:

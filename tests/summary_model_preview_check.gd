@@ -52,6 +52,62 @@ func _run() -> void:
 		assert(preview.arena_background.arena != null, "default grassfield loads independently of battles")
 		assert(preview.arena_background.arena.name == "GenericGrassfield")
 	var original_actor = preview.actor
+	var point: Vector2 = preview.get_global_rect().get_center()
+	var home: Transform3D = preview.camera.transform
+	var scenery: Transform3D = preview.arena_background.camera.transform
+	var original_pose: Transform3D = preview.actor.transform
+	_scroll(point, MOUSE_BUTTON_WHEEL_UP)
+	assert(is_equal_approx(preview.zoom_factor, 1.0 / 0.90), "wheel reaches the preview")
+	assert(preview.arena_background.camera.fov < 40.0)
+	overlay._set_pokemon_summary_sprite(pokemon)
+	assert(is_equal_approx(preview.zoom_factor, 1.0 / 0.90), "refresh preserves fine zoom")
+	_scroll(point, MOUSE_BUTTON_WHEEL_DOWN)
+	assert(is_equal_approx(preview.zoom_factor, 1.0))
+	var press := InputEventMouseButton.new()
+	press.pressed = true
+	press.position = point
+	press.button_index = MOUSE_BUTTON_LEFT
+	root.push_input(press, true)
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.relative = Vector2(50, -30)
+	drag.position = point + drag.relative
+	root.push_input(drag, true)
+	press.pressed = false
+	press.position = drag.position
+	root.push_input(press, true)
+	assert(is_equal_approx(preview.yaw, -0.3) and is_equal_approx(preview.pitch, 0.12), "same drag sensitivity as battle")
+	assert(preview.actor.transform == original_pose)
+	assert(not preview.camera.transform.is_equal_approx(home))
+	assert(not preview.arena_background.camera.transform.is_equal_approx(scenery))
+	assert(preview.reset_button.visible)
+	await process_frame
+	press.position = preview.reset_button.get_global_rect().get_center()
+	press.pressed = true
+	root.push_input(press, true)
+	press.pressed = false
+	root.push_input(press, true)
+	assert(preview.camera.transform.is_equal_approx(home) and not preview.reset_button.visible)
+	assert(preview.arena_background.camera.transform.is_equal_approx(scenery))
+	_touch(0, point - Vector2(32, 0), true)
+	_touch(1, point + Vector2(32, 0), true)
+	_drag_touch(1, point + Vector2(64, 0))
+	assert(is_equal_approx(preview.zoom_factor, 1.5) and is_zero_approx(preview.yaw), "pinch zooms without orbiting")
+	_touch(1, point + Vector2(64, 0), false)
+	_drag_touch(0, point)
+	_touch(0, point, false)
+	assert(is_zero_approx(preview.yaw), "no jump after pinch")
+	_touch(0, point, true)
+	_drag_touch(0, point + Vector2(30, 20))
+	_touch(0, point + Vector2(30, 20), false)
+	assert(is_equal_approx(preview.yaw, -0.18) and is_equal_approx(preview.pitch, -0.08))
+	for step in 24:
+		_scroll(point, MOUSE_BUTTON_WHEEL_UP)
+	assert(is_equal_approx(preview.zoom_factor, 1.0 / 0.30))
+	for step in 24:
+		_scroll(point, MOUSE_BUTTON_WHEEL_DOWN)
+	assert(is_equal_approx(preview.zoom_factor, 1.0 / 1.60))
+	preview.reset_camera()
 	overlay._set_pokemon_summary_sprite(pokemon)
 	assert(preview.actor == original_actor, "card refresh must not restart model loading")
 	for index in menu.item_count:
@@ -77,7 +133,7 @@ func _run() -> void:
 	var approved_scale: Vector3 = preview.actor.scale
 	preview.player.speed_scale = 0.0
 	for quarter in 4:
-		preview.rotate_by((PI * 0.5) / 0.012)
+		preview.rotate_by((PI * 0.5) / 0.006)
 		assert(preview.actor.scale.is_equal_approx(approved_scale))
 		assert(preview.camera.position.distance_to(preview.camera_target) > 0.01)
 		assert(preview.player.current_animation == "idle")
@@ -175,7 +231,7 @@ func _run() -> void:
 	settings.battle_presentation_mode = old_mode
 	settings.battle_3d_catalog_path = old_catalog
 	settings._manual_model_catalog_this_session = old_manual
-	print("SUMMARY_MODEL_PREVIEW_OK: automatic grass/cave/water, original menu, idle framing, rotation, zoom, faint→damage baseline, replay, hidden passes, independent cards, fallback")
+	print("SUMMARY_MODEL_PREVIEW_OK: automatic grass/cave/water, original menu, idle framing, orbit, wheel, pinch, reset, faint→damage baseline, replay, hidden passes, independent cards, fallback")
 	quit()
 
 func _pose(actor: Node3D) -> Array:
@@ -186,3 +242,25 @@ func _pose(actor: Node3D) -> Array:
 			for bone in node.get_bone_count():
 				result.append(node.get_bone_pose(bone))
 	return result
+
+func _touch(index: int, point: Vector2, down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = point
+	event.pressed = down
+	root.push_input(event, true)
+
+func _drag_touch(index: int, point: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = point
+	root.push_input(event, true)
+
+func _scroll(point: Vector2, direction: MouseButton) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = direction
+	event.position = point
+	event.pressed = true
+	root.push_input(event, true)
+	event.pressed = false
+	root.push_input(event, true)

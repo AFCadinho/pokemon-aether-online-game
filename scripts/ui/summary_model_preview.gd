@@ -1,5 +1,6 @@
 extends "res://scripts/ui/pokedex_model_preview.gd"
 ## Card-owned playback, using the card's existing animation menu.
+const OrbitInput = preload("res://scripts/ui/orbit_camera_input.gd")
 const IDLE_SAMPLES := 12
 const Skins = preload("res://scripts/services/pokemon_skin_catalog.gd")
 
@@ -18,16 +19,47 @@ var zoom_factor := 1.0
 var arena_background: SubViewportContainer
 var idle_bounds := AABB()
 var frame_height := 1.0
+var pitch := 0.0
+var gestures := OrbitInput.new()
+var reset_button := Button.new()
+var zoom_button: Button
+var sprite_zoomed := false
 
 func _ready() -> void:
 	super._ready()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	tooltip_text = "Drag to rotate the 3D model"
+	mouse_force_pass_scroll_events = false
+	add_child(gestures)
+	gestures.orbit.connect(_orbit)
+	gestures.zoom.connect(_zoom_by)
+	visibility_changed.connect(gestures._clear_pointer)
+	reset_button.name = "ResetCameraButton"
+	reset_button.text = "↺"
+	reset_button.tooltip_text = "Reset camera and zoom"
+	reset_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	reset_button.focus_mode = Control.FOCUS_NONE
+	reset_button.add_theme_color_override("font_color", Color("#8ce7ff"))
+	reset_button.hide()
+	add_child(reset_button)
+	reset_button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	reset_button.offset_left = 6
+	reset_button.offset_top = -66
+	reset_button.offset_right = 34
+	reset_button.offset_bottom = -38
+	reset_button.pressed.connect(reset_camera)
 	preview_floor.hide()
 	arena_background = preload("res://scripts/ui/summary_arena_background.gd").new()
 	add_child(arena_background)
 	move_child(arena_background, 0)
 	resized.connect(_frame_pose)
+
+func bind_zoom_button(button: Button) -> void:
+	if zoom_button == button:
+		return
+	zoom_button = button
+	sprite_zoomed = button.button_pressed
+	reset_button.add_theme_stylebox_override("normal", button.get_theme_stylebox("normal"))
+	set_zoom(2.0 if button.button_pressed else 1.0)
 
 func set_pokemon_types(types: Array) -> void:
 	var id: String = arena_background.arena_for_types(types)
@@ -157,8 +189,11 @@ func _sample_idle_bounds() -> AABB:
 func _frame_pose() -> void:
 	if actor == null or not idle_bounds.has_surface():
 		return
-	var bounds := actor.global_transform * idle_bounds
-	camera_target = bounds.get_center()
+	# Project the idle envelope onto the camera axes without rotating the actor.
+	camera.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -pitch)
+	camera_target = actor.global_transform * idle_bounds.get_center()
+	var view := Transform3D(camera.basis.transposed(), Vector3.ZERO)
+	var bounds := (view * actor.global_transform) * idle_bounds
 	var aspect := maxf(size.x / maxf(size.y, 1.0), 0.1)
 	# Keep room for badges without letting a long tail shrink the front view.
 	var vertical_fill := clampf((size.y - 50.0) / maxf(size.y, 1), 0.55, 0.80)
@@ -168,15 +203,42 @@ func _frame_pose() -> void:
 	camera.far = maxf(camera_distance * 12, 10)
 	set_zoom(zoom_factor)
 
+func _gui_input(event: InputEvent) -> void:
+	if actor != null and gestures.handle_pointer(event):
+		accept_event()
+
 func rotate_by(delta_x: float) -> void:
-	super.rotate_by(delta_x)
+	_orbit(Vector2(delta_x, 0.0))
+
+func _orbit(delta: Vector2) -> void:
+	var angles := OrbitInput.angles(yaw, pitch, delta)
+	yaw = angles.x
+	pitch = angles.y
+	_frame_pose()
+
+func _zoom_by(distance_factor: float) -> void:
+	if is_finite(distance_factor) and distance_factor > 0.0:
+		set_zoom(zoom_factor / distance_factor)
+
+func reset_camera() -> void:
+	gestures._clear_pointer()
+	yaw = 0.0
+	pitch = 0.0
+	zoom_factor = 1.0
 	_frame_pose()
 
 func set_zoom(factor: float) -> void:
-	zoom_factor = factor
-	camera.size = frame_height / factor
-	camera.position = camera_target + Vector3(0, 0, camera_distance / factor)
-	camera.look_at(camera_target)
+	# Battle zoom is a distance multiplier. Here the magnifier uses 2 for 2×.
+	zoom_factor = clampf(factor, 1.0 / OrbitInput.ZOOM_LIMITS.y, 1.0 / OrbitInput.ZOOM_LIMITS.x)
+	camera.size = frame_height / zoom_factor
+	# Orthographic zoom changes size. Keep the nearest wing in front of the lens.
+	camera.position = camera_target + camera.basis.z * (camera_distance / minf(zoom_factor, 2.0))
+	arena_background.set_orbit(yaw, pitch, zoom_factor)
+	reset_button.visible = not (is_zero_approx(yaw) and is_zero_approx(pitch) and is_equal_approx(zoom_factor, 1.0))
+	if is_instance_valid(zoom_button):
+		var zoomed := zoom_factor > 1.0 and not is_equal_approx(zoom_factor, 1.0)
+		zoom_button.set_pressed_no_signal(zoomed)
+		zoom_button.tooltip_text = "Zoom out (normal view)" if zoomed else "Zoom in (2×)"
 
 func set_summary_skin(id: String) -> void:
 	if id == skin_id:
@@ -196,11 +258,21 @@ func _apply_summary_skin() -> void:
 
 
 func _clear_actor() -> void:
+	gestures._clear_pointer()
+	yaw = 0.0
+	pitch = 0.0
+	reset_button.hide()
+	zoom_factor = 1.0
+	if is_instance_valid(zoom_button):
+		zoom_button.set_pressed_no_signal(sprite_zoomed)
+		zoom_button.tooltip_text = "Zoom out (normal view)" if sprite_zoomed else "Zoom in (2×)"
+		zoom_button = null
 	skin_id = ""
 	skin_overrides.clear()
 	configured_player = null
 	idle_bounds = AABB()
 	base_transforms.clear()
 	super._clear_actor()
+	tooltip_text = "Drag to orbit · Scroll or pinch to zoom"
 	preview_floor.hide()
 	_update_menu()
