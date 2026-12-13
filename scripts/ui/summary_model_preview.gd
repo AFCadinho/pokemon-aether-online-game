@@ -2,7 +2,7 @@ extends "res://scripts/ui/pokedex_model_preview.gd"
 ## Card-owned playback, using the card's existing animation menu.
 const IDLE_SAMPLES := 12
 
-static var _sampled_idle_bounds: Dictionary[String, AABB] = {}
+var _sampled_idle_bounds: Dictionary[String, AABB] = {}
 
 var configured_player: AnimationPlayer
 var animation_button: MenuButton
