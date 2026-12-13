@@ -2,6 +2,10 @@ extends "res://scripts/ui/pokedex_model_preview.gd"
 ## Card-owned playback, using the card's existing animation menu.
 const OrbitInput = preload("res://scripts/ui/orbit_camera_input.gd")
 const IDLE_SAMPLES := 12
+const Skins = preload("res://scripts/services/pokemon_skin_catalog.gd")
+
+var skin_id := ""
+var skin_overrides := []
 
 var sampled_idle_bounds: Dictionary[String, AABB] = {}
 
@@ -96,6 +100,7 @@ func _process(delta: float) -> void:
 	if player == null or player == configured_player:
 		return
 	configured_player = player
+	_apply_summary_skin()
 	base_transforms.clear()
 	for node in actor.find_children("*", "Node3D", true, false):
 		base_transforms[node] = node.transform
@@ -235,6 +240,23 @@ func set_zoom(factor: float) -> void:
 		zoom_button.set_pressed_no_signal(zoomed)
 		zoom_button.tooltip_text = "Zoom out (normal view)" if zoomed else "Zoom in (2×)"
 
+func set_summary_skin(id: String) -> void:
+	if id == skin_id:
+		return
+	if not skin_overrides.is_empty():
+		Skins.SKINS[skin_id].model.restore(skin_overrides)
+		skin_overrides.clear()
+	skin_id = id
+	_apply_summary_skin()
+
+
+func _apply_summary_skin() -> void:
+	if actor == null or not skin_overrides.is_empty() or not Skins.compatible(requested_key, skin_id):
+		return
+	var spec: Dictionary = Skins.SKINS[skin_id]
+	skin_overrides = spec.model.apply(actor, spec.species)
+
+
 func _clear_actor() -> void:
 	gestures._clear_pointer()
 	yaw = 0.0
@@ -245,6 +267,8 @@ func _clear_actor() -> void:
 		zoom_button.set_pressed_no_signal(sprite_zoomed)
 		zoom_button.tooltip_text = "Zoom out (normal view)" if sprite_zoomed else "Zoom in (2×)"
 		zoom_button = null
+	skin_id = ""
+	skin_overrides.clear()
 	configured_player = null
 	idle_bounds = AABB()
 	base_transforms.clear()

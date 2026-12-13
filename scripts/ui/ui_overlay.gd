@@ -398,6 +398,8 @@ const POKEMON_SUMMARY_CONTENT_PANEL_WIDTH := 320.0
 const POKEMON_SUMMARY_CONTENT_PANEL_HEIGHT := 295.0
 const POKEMON_SUMMARY_CONTENT_STACK_HEIGHT := 281.0
 const POKEMON_SUMMARY_TAB_COLUMN_WIDTH := 64.0
+const SUMMARY_SKINS_TAB = preload("res://scripts/ui/summary_skins_tab.gd")
+const SUMMARY_SKIN_SESSION = preload("res://scripts/ui/summary_skin_session.gd")
 const POKEMON_SUMMARY_ACCENT := Color("#62d7ff")
 const POKEMON_SUMMARY_ACCENT_SOFT := Color("#62d7ffaa")
 const POKEMON_SUMMARY_ACCENT_FAINT := Color("#62d7ff66")
@@ -1538,6 +1540,7 @@ var pokemon_summary_hp_label: Label
 var pokemon_summary_status_icon: TextureRect
 var pokemon_summary_content_stack: VBoxContainer
 var pokemon_summary_tab_buttons: Dictionary = {}
+var summary_skin_session := SUMMARY_SKIN_SESSION.new()
 var pokemon_summary_shiny_badge: PanelContainer
 var pokemon_summary_shiny_badge_label: Label
 var pokemon_summary_active_tab := "general"
@@ -22498,6 +22501,12 @@ func _add_pokemon_summary_tab_buttons(tab_column: HBoxContainer, card_key: Strin
 	tab_column.add_child(iv_tab)
 	tab_column.add_child(ev_tab)
 	tab_column.add_child(moves_tab)
+	# Test ownership belongs to this overlay. Keep it out of release clients.
+	if OS.is_debug_build():
+		tab_column.add_child(_create_pokemon_summary_tab_button("skins", "ui.pokemon_summary.tab.skins", SUMMARY_SKINS_TAB.ACCENT, card_key))
+		for button: Button in tab_column.get_children():
+			button.custom_minimum_size.x = 40
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func _setup_pokemon_summary_ev_allocate_popup() -> void:
 	pokemon_summary_ev_allocate_popup = PanelContainer.new()
@@ -22679,10 +22688,15 @@ func _on_pokemon_summary_tab_selected(tab_id: String, card_key: String = "") -> 
 		return
 	if pokemon_summary_active_tab == tab_id:
 		return
+	var leaving_skins := pokemon_summary_active_tab == "skins"
 	pokemon_summary_active_tab = tab_id
+	if leaving_skins and pokemon_summary_open_cards.has(card_key):
+		pokemon_summary_open_cards[card_key].erase("skin_selection")
 	_refresh_pokemon_summary_tab_buttons()
 	var pokemon := _get_active_pokemon_summary_pokemon()
 	if pokemon != null:
+		if leaving_skins:
+			_update_summary_skin_preview(pokemon)
 		_render_pokemon_summary_content(pokemon)
 	_store_active_pokemon_summary_card_context()
 
@@ -22703,6 +22717,8 @@ func _pokemon_summary_tab_color(tab_id: String) -> Color:
 			return Color("#ffb347")
 		"moves":
 			return Color("#ff7b54")
+		"skins":
+			return SUMMARY_SKINS_TAB.ACCENT
 		_:
 			return POKEMON_SUMMARY_ACCENT
 
@@ -28368,10 +28384,14 @@ func _set_pokemon_summary_sprite(pokemon: Pokemon, allow_3d: bool = true) -> voi
 						_set_pokemon_summary_sprite(current, false))
 		preview.set_pokemon_types(pokemon.types)
 		preview.show()
-		var key := str(pokemon.species) + (":shiny" if pokemon.shiny else ":normal")
+		var skin_id := _summary_skin_id(pokemon)
+		# Clone art targets the normal atlas, including when previewed on a shiny.
+		var show_shiny := pokemon.shiny and skin_id.is_empty()
+		var key := str(pokemon.species) + (":shiny" if show_shiny else ":normal")
 		var ready_or_loading: bool = preview.get_meta("summary_species", "") == key and (preview.actor != null or preview.is_loading())
-		if ready_or_loading or preview.show_species(pokemon.species, pokemon.shiny):
+		if ready_or_loading or preview.show_species(pokemon.species, show_shiny):
 			preview.set_meta("summary_species", key)
+			preview.set_summary_skin(skin_id)
 			pokemon_summary_animated_sprite.stop()
 			pokemon_summary_animated_sprite.hide()
 			pokemon_summary_sprite.hide()
@@ -28755,8 +28775,44 @@ func _render_pokemon_summary_content(pokemon: Pokemon) -> void:
 			_render_pokemon_summary_evs(pokemon)
 		"moves":
 			_render_pokemon_summary_moves_tab(pokemon)
+		"skins":
+			var tab := SUMMARY_SKINS_TAB.new()
+			pokemon_summary_content_stack.add_child(tab)
+			tab.setup(summary_skin_session, pokemon, _summary_skin_id(pokemon))
+			tab.preview_changed.connect(_on_summary_skin_selected.bind(pokemon_summary_active_card_key))
 		_:
 			_render_pokemon_summary_general(pokemon)
+
+func _summary_skin_id(pokemon: Pokemon) -> String:
+	if not OS.is_debug_build() or _is_pokemon_summary_readonly():
+		return ""
+	var equipped := summary_skin_session.equipped(pokemon)
+	if pokemon_summary_active_tab != "skins":
+		return equipped
+	var context: Dictionary = pokemon_summary_open_cards.get(pokemon_summary_active_card_key, {})
+	var selected := str(context.get("skin_selection", equipped))
+	return selected if selected.is_empty() or SUMMARY_SKIN_SESSION.Catalog.compatible(pokemon.species, selected) else equipped
+
+
+func _on_summary_skin_selected(id: String, card_key: String) -> void:
+	if not _apply_pokemon_summary_card_context(card_key) or pokemon_summary_active_tab != "skins":
+		return
+	var pokemon := _get_active_pokemon_summary_pokemon()
+	if pokemon != null:
+		pokemon_summary_open_cards[card_key]["skin_selection"] = id
+		_update_summary_skin_preview(pokemon)
+
+
+func _update_summary_skin_preview(pokemon: Pokemon) -> void:
+	# Leave the 2D sprite and any in-flight 2D fallback alone.
+	var preview := pokemon_summary_sprite.get_parent().get_node_or_null("SummaryModelPreview") as Control
+	if preview == null or not preview.visible:
+		return
+	if pokemon.shiny:
+		_set_pokemon_summary_sprite(pokemon)
+	else:
+		preview.set_summary_skin(_summary_skin_id(pokemon))
+
 
 func _render_pokemon_summary_general(pokemon: Pokemon) -> void:
 	var top_metrics := HBoxContainer.new()

@@ -30,7 +30,7 @@ outside the source tree. The preview targets source checkouts only.
 
 - `followers.gd` draws on a duplicate, checks alpha and the 2× pixel grid,
   and builds the standard idle and walk animations for all four directions.
-- `model_skin.gd` applies instance overrides to standard materials on the
+- `scripts/services/clone_model_skin.gd` applies instance overrides to standard materials on the
   preview actor. The renderer checks that all required masks were applied
   and that removing them restores the original active materials.
 - The turntable samples two idle cycles per rotation. It is a sequence of
