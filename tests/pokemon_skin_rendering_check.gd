@@ -36,9 +36,9 @@ func _run() -> void:
 	_check(battle._get_switch_event_is_shiny("p2", "p2a: Charizard", "Charizard", {"partySlot": 2}), "Shiny follows slot")
 	var skins := []
 	var keys = stage._preview_identities(team, skins)
-	_check(keys == ["charizard", "charizard"] and skins == ["", "charizard-clone"], "Preview keeps identical species distinct")
+	_check(keys == ["charizard", "charizard@shiny"] and skins == ["", "charizard-clone"], "Preview keeps identical species distinct")
 	stage.set_combatant(0, "Charizard", true, true, ITEM)
-	_check(stage._combatant_key(0) == "charizard", "Shiny clone uses normal atlas")
+	_check(stage._combatant_key(0) == "charizard@shiny", "Shiny clone uses shiny atlas")
 	stage.set_combatant(0, "Charizard-Mega-X", true, true, ITEM)
 	_check(stage._combatant_key(0).ends_with("@shiny") and stage.combatants[0].skin == "", "Unsupported forms keep own look")
 	if not catalog.is_empty():
@@ -75,48 +75,79 @@ func _check_pair(stage: Node, species: String) -> void:
 	_check(actor.get_meta("pokemon_skin", "") == skin, "Mask on " + species)
 	_check(not stage.actors[1].has_meta("pokemon_skin"), "Opponent remains original")
 	var original_id := actor.get_instance_id()
-	var packed = stage.packed[species]
-	stage.set_combatant(0, species, false, true)
+	var shiny_key := species + "@shiny"
+	_check(stage.identities[0] == shiny_key, "Shiny model loaded for " + species)
+	var packed = stage.packed[shiny_key]
+	stage.stage_switch_model("p1", species, true)
+	_check(stage.staged_switch_species[0] == shiny_key, "Switch stages shiny model")
+	stage.set_combatant(0, species, true, true)
 	await stage.await_switch_actor("p1")
 	_check(original_id != stage.actors[0].get_instance_id() and not stage.actors[0].has_meta("pokemon_skin"), "Same-species switch removes mask")
-	_check(stage.packed[species] == packed, "Shared base model stays cached")
+	_check(stage.packed[shiny_key] == packed, "Shared base model stays cached")
 	stage.set_combatant(1, species, false, true, "skin-" + skin)
 	await stage.await_switch_actor("p2")
 	_check(stage.actors[1].get_meta("pokemon_skin", "") == skin, "Remote skin on reused model")
 
 
 func _check_followers() -> void:
-	var follower = load("res://scripts/world/pokemon_follower.gd").new()
 	var remote = load("res://scripts/world/remote_player_avatar.gd").new()
 	var world = load("res://scripts/world/world.gd").new()
 	var save := root.get_node("PlayerSave")
-	var state_service := root.get_node("GameState")
-	state_service.show_follower = true
+	root.get_node("GameState").show_follower = true
+	var player = load("res://scripts/world/player.gd").new()
+	world.add_child(player)
+	player.feet_marker = Marker2D.new()
+	player.add_child(player.feet_marker)
+	player._setup_pokemon_follower()
+	var follower = player.pokemon_follower
 	for species: String in ["charizard", "blastoise", "venusaur"]:
-		var p := Pokemon.new(species, 50)
-		p.shiny = true
-		p.skin_item_id = "skin-" + species + "-clone"
-		follower.set_pokemon(p)
-		var state := {"visible": true, "species": species, "shiny": true, "skinItemId": p.skin_item_id}
-		save.party.clear()
-		save.party.append(p)
-		_check(world._get_current_follower_presence_state() == state, "Presence includes only equipped lead")
-
+		var id := "skin-" + species + "-clone"
+		var payload := {"species": species.capitalize(), "speciesId": species, "shiny": true}
+		save.replace_party_from_state([payload])
+		var base: SpriteFrames = follower.sprite.sprite_frames
+		remote._apply_follower_state(world._get_current_follower_presence_state())
+		payload.skinItemId = id
+		save.replace_party_from_state([payload])
+		var state: Dictionary = world._get_current_follower_presence_state()
+		_check(state == {"visible": true, "species": species.capitalize(), "shiny": true, "skinItemId": id}, "Presence includes equipped lead")
 		remote._apply_follower_state(state)
+		var dressed: SpriteFrames = follower.sprite.sprite_frames
+		_check(dressed != base, "Stationary follower changed skin")
 		for node in [follower, remote.pokemon_follower]:
-			_check(node.current_shiny, "Shiny sparkle retained")
-			for direction in ["down", "left", "right", "up"]:
-				var frame: AtlasTexture = node.sprite.sprite_frames.get_frame_texture("walk_" + direction, 0)
-				_check(frame.atlas.resource_path.ends_with(species + "-clone.png"), "Follower skin " + direction)
-		p.skin_item_id = ""
-		follower.set_pokemon(p)
-		state.erase("skinItemId")
-		_check(world._get_current_follower_presence_state() == state, "Presence removes old equipment")
-		remote._apply_follower_state(state)
-		_check(follower.current_skin == "" and remote.pokemon_follower.current_skin == "", "Removal refreshes both followers")
+			_check(node.visible and node.current_shiny, "Shiny follower visible")
+			_check(node.current_skin == species + "-clone" and node.sprite.sprite_frames == dressed, "Both players see the same skin")
+		payload.shiny = false
+		save.replace_party_from_state([payload])
+		var normal: SpriteFrames = follower.sprite.sprite_frames
+		_check(normal != dressed, "Normal and shiny have separate frames")
+		_check_sheet(species, base, dressed, normal)
+		payload.shiny = true
+		save.replace_party_from_state([payload])
+		_check(follower.sprite.sprite_frames == dressed, "Shiny cache reused")
+		payload.erase("skinItemId")
+		save.replace_party_from_state([payload])
+		remote._apply_follower_state(world._get_current_follower_presence_state())
+		_check(follower.sprite.sprite_frames == base and remote.pokemon_follower.sprite.sprite_frames == base, "Removal restores shiny for both")
 	remote._apply_follower_state({"visible": false})
 	_check(not remote.pokemon_follower.visible, "Hidden follower")
-	follower.free()
 	save.party.clear()
 	world.free()
 	remote.free()
+
+
+func _check_sheet(species: String, base: SpriteFrames, dressed: SpriteFrames, normal: SpriteFrames) -> void:
+	var shiny: Image = base.get_frame_texture("walk_down", 0).atlas.get_image()
+	var clone: Image = dressed.get_frame_texture("walk_down", 0).atlas.get_image()
+	var regular: Image = normal.get_frame_texture("walk_down", 0).atlas.get_image()
+	var original: Image = load("res://assets/followers/%s.png" % species.to_upper()).get_image()
+	var marked_frames := {}
+	for y in range(0, 256, 2):
+		for x in range(0, 256, 2):
+			var ink := regular.get_pixel(x, y) != original.get_pixel(x, y)
+			var changed := clone.get_pixel(x, y) != shiny.get_pixel(x, y)
+			if ink != changed or clone.get_pixel(x, y).a != shiny.get_pixel(x, y).a:
+				_check(false, "Only the Clone markings may change on shiny " + species)
+				return
+			if changed:
+				marked_frames[Vector2i(x >> 6, y >> 6)] = true
+	_check(marked_frames.size() == 16, "Shiny markings in all 16 frames of " + species)

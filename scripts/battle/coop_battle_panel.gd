@@ -1785,7 +1785,7 @@ func _animate_event(event: Dictionary, batch: Array = []) -> void:
 							skin_item = str(slot.get("skinItemId", ""))
 							break
 					if SettingsManager.battle_animations and model.handles(controller):
-						model.stage_switch_model(controller, incoming_species, incoming_shiny, skin_item)
+						model.stage_switch_model(controller, incoming_species, incoming_shiny)
 						await model.await_switch_model(controller)
 						await model.recall(controller)
 					model.set_combatant(model.actor_index(controller), incoming_species, incoming_shiny, true, skin_item)

@@ -10599,8 +10599,7 @@ func _render_battle_events(
 				# outgoing Pokémon. Resolve only the public incoming event here.
 				var switch_species := _get_switch_event_display_species(event_data, switch_ident, "")
 				switch_stage.stage_switch_model(switch_player_id, switch_species,
-					_get_switch_event_is_shiny(switch_player_id, switch_ident, switch_species, event_data),
-					_battle_skin_item(switch_player_id, event_data))
+					_get_switch_event_is_shiny(switch_player_id, switch_ident, switch_species, event_data))
 		if event_type == "prepare" and _prepare_event_resolves_in_same_batch(ordered_events, event_index):
 			# Showdown still emits |-prepare| for instant Solar Beam in sun (and
 			# comparable one-turn releases). The preceding move is the complete

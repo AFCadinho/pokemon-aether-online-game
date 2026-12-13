@@ -24,9 +24,8 @@ The catalog grants no items. Rarity, price and distribution are undecided.
 - Only exact species match. Borrowed and rental Pokémon cannot equip skins.
   Box summaries display the saved appearance. Move a Pokémon to the party to
   change its skin before or after a battle.
-- In 2.5D and 3D the existing Summary viewer loads the normal model for a
-  clone, even on a shiny. Original restores the Pokémon's own variant.
-  The shiny flag and badge are preserved. The 2D portrait remains unchanged.
+- Clone markings use the Pokémon's own normal or shiny model in Summary,
+  Team Preview and 2.5D and 3D battles. The 2D portrait remains unchanged.
   The four follower animations can be inspected in every presentation mode.
 - Material overrides belong to one actor. Missing masks leave its original
   materials intact. Unavailable 3D models use the Summary's existing 2D
@@ -93,12 +92,16 @@ Register an exact species, stable ID, item ID, name key, sheet path
 and model script in `scripts/services/pokemon_skin_catalog.gd`. Localize
 the name and item in all four languages. Register matching metadata in
 `pokemon-data/data/items/pokemon-skins.json` in the backend. The model script must support reversible
-per-instance `apply` and `restore` operations. Recheck UVs and material names
-when replacing a base model.
+per-instance `apply(actor, species, shiny)` and `restore` operations.
+Recheck UVs and material names for both variants when replacing a base model.
 
 Follower sheets live in `assets/pokemon_skins/<skin-id>.png`. Each has four
 64 px frames per direction, ordered down, left, right, up. The approved
 sheets are reproducible with `tools/clone_skin_preview/followers.gd`.
+For shiny followers, `shiny_follower` transfers only the marking colours
+listed in `SHINY_INK` onto the shiny sheet. Reserve those colours for the
+markings and keep the same 2× pixel grid. The catalog caches normal and
+shiny frames separately.
 See [the offline reviewer](../tools/clone_skin_preview/README.md).
 
 ## Focused checks

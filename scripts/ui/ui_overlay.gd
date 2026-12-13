@@ -28515,11 +28515,9 @@ func _set_pokemon_summary_sprite(pokemon: Pokemon, allow_3d: bool = true) -> voi
 		preview.set_pokemon_types(pokemon.types)
 		preview.show()
 		var skin_id := _summary_skin_id(pokemon)
-		# Clone art targets the normal atlas, including when previewed on a shiny.
-		var show_shiny := pokemon.shiny and skin_id.is_empty()
-		var key := str(pokemon.species) + (":shiny" if show_shiny else ":normal")
+		var key := str(pokemon.species) + (":shiny" if pokemon.shiny else ":normal")
 		var ready_or_loading: bool = preview.get_meta("summary_species", "") == key and (preview.actor != null or preview.is_loading())
-		if ready_or_loading or preview.show_species(pokemon.species, show_shiny):
+		if ready_or_loading or preview.show_species(pokemon.species, pokemon.shiny):
 			preview.set_meta("summary_species", key)
 			preview.set_summary_skin(skin_id)
 			pokemon_summary_animated_sprite.stop()
@@ -28972,10 +28970,7 @@ func _update_summary_skin_preview(pokemon: Pokemon) -> void:
 	var preview := pokemon_summary_sprite.get_parent().get_node_or_null("SummaryModelPreview") as Control
 	if preview == null or not preview.visible:
 		return
-	if pokemon.shiny:
-		_set_pokemon_summary_sprite(pokemon)
-	else:
-		preview.set_summary_skin(_summary_skin_id(pokemon))
+	preview.set_summary_skin(_summary_skin_id(pokemon))
 
 
 func _render_pokemon_summary_general(pokemon: Pokemon) -> void:

@@ -1,5 +1,5 @@
 extends RefCounted
-## Preview overlays in normal model UV space. Each path is drawn on both sides
+## Normal and shiny variants share UVs. Each path is drawn on both sides
 ## of a 448-unit atlas. Only the shell's centre plates use full-width paths.
 
 const CHARIZARD_BODY = """
@@ -60,25 +60,59 @@ const MASKS = {
 	"venusaur": {"body_a": VENUSAUR},
 }
 
-static func _overlay(source: Texture2D, art: String) -> Texture2D:
+# The approved 2x sheets use these colours exclusively for Clone markings.
+# Copy just that ink onto the matching shiny atlas once per species.
+const SHINY_INK := {
+	"charizard": {0x803033ff: Color("#271b2b"), 0x692733ff: Color("#1c1323"), 0x541f2cff: Color("#110e18")},
+	"blastoise": {0x38497cff: Color("#4c3578"), 0x263664ff: Color("#362352"),
+		0x442114ff: Color("#314119"), 0x32151aff: Color("#213011")},
+	"venusaur": {0xc1fffbff: Color("#faffad"), 0x78ebdcff: Color("#d0f264")},
+}
+
+
+static func shiny_follower(sheet: Texture2D, species: String) -> Texture2D:
+	var path := "res://assets/followers_shiny/%s.png" % species.to_upper()
+	if not SHINY_INK.has(species) or not ResourceLoader.exists(path):
+		return null
+	var original := load(path) as Texture2D
+	if original == null or sheet.get_size() != original.get_size():
+		return null
+	var marked := sheet.get_image()
+	var shiny := original.get_image()
+	if marked == null or shiny == null:
+		return null
+	# Some rendering backends return the cached image itself.
+	shiny = shiny.duplicate()
+	var ink: Dictionary = SHINY_INK[species]
+	for y in range(0, shiny.get_height(), 2):
+		for x in range(0, shiny.get_width(), 2):
+			var key := marked.get_pixel(x, y).to_rgba32()
+			if ink.has(key):
+				shiny.fill_rect(Rect2i(x, y, 2, 2), ink[key])
+	return ImageTexture.create_from_image(shiny)
+
+
+static func _overlay(source: Texture2D, art: String, shiny: bool) -> Texture2D:
 	if not source:
 		return null
 	var base := source.get_image()
 	if not base or base.get_width() != base.get_height():
 		return null
+	base = base.duplicate()
 	if base.is_compressed() and base.decompress() != OK:
 		return null
 	base.clear_mipmaps()
 	base.convert(Image.FORMAT_RGBA8)
-	var style := 'fill="#642930" opacity=".82"'
+	var style := 'fill="#120f1b" opacity=".95"' if shiny else 'fill="#642930" opacity=".82"'
 	var centre := ""
 	if art == BLASTOISE_SIDES:
-		style = 'fill="none" stroke="#43291e" stroke-width="9" stroke-linejoin="round" opacity=".84"'
+		var outline := "#263712" if shiny else "#43291e"
+		style = 'fill="none" stroke="%s" stroke-width="9" stroke-linejoin="round" opacity=".84"' % outline
 		centre = BLASTOISE_CENTER
 	elif art == BLASTOISE_HEAD:
-		style = 'fill="#1b3659" opacity=".88"'
+		style = 'fill="#392455" opacity=".88"' if shiny else 'fill="#1b3659" opacity=".88"'
 	elif art == VENUSAUR:
-		style = 'fill="#91fff5" opacity=".93"'
+		style = 'fill="#f7ff94" opacity=".93"' if shiny else 'fill="#91fff5" opacity=".93"'
 	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="448" height="448">'
 	svg += '<g %s>%s<g transform="translate(448 0) scale(-1 1)">%s</g>%s</g></svg>' % [
 		style, art, art, centre]
@@ -91,7 +125,7 @@ static func _overlay(source: Texture2D, art: String) -> Texture2D:
 
 
 ## Duplicate materials per actor. Meshes, imported textures and other actors stay untouched.
-static func apply(actor: Node, species: String) -> Array:
+static func apply(actor: Node, species: String, shiny := false) -> Array:
 	if not MASKS.has(species):
 		return []
 	var previous := []
@@ -103,7 +137,7 @@ static func apply(actor: Node, species: String) -> Array:
 				continue
 			var key := material.resource_name
 			if not textures.has(key):
-				textures[key] = _overlay(material.albedo_texture, MASKS[species][key])
+				textures[key] = _overlay(material.albedo_texture, MASKS[species][key], shiny)
 			if not textures[key]:
 				restore(previous)
 				return []
