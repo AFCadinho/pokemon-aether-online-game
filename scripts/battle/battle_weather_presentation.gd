@@ -92,7 +92,7 @@ func setup(
 	_apply_profile()
 
 func _apply_profile() -> void:
-	_profile = SettingsManager.active_android_profile
+	_profile = SettingsManager.android_visual_profile
 	_density = SettingsManager.AndroidProfile.particle_scale(_profile)
 	for emitter: GPUParticles2D in _particle_bases:
 		emitter.amount = maxi(1, roundi(_particle_bases[emitter] * _density))
@@ -179,7 +179,7 @@ func update_weather(weather_effect: String) -> void:
 		snow_particles.emitting = should_emit_snow
 
 func animate(delta: float) -> void:
-	if _profile != SettingsManager.active_android_profile:
+	if _profile != SettingsManager.android_visual_profile:
 		_apply_profile()
 	# Preparation/fallback can change ownership without a new weather event.
 	var owns_native: bool = is_instance_valid(model_presenter) and model_presenter.owns_weather()

@@ -25,7 +25,7 @@ def rewrite_fixture_paths(source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     global CHECKS, FIXTURES
-    parser.add_argument("--suite", choices=["battle-entry", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-crowd", "android-stalls", "android-profiles", "android-advice", "android-arena-quality", "android-model-memory", "android-move-budget", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
+    parser.add_argument("--suite", choices=["battle-entry", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-crowd", "android-stalls", "android-profiles", "android-advice", "android-arena-quality", "android-model-memory", "android-move-budget", "android-session", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--platform", choices=["web", "android"], default="web")
     parser.add_argument("--sdk", type=Path)
@@ -57,7 +57,8 @@ def main():
     arena_quality = args.suite == "android-arena-quality"
     model_memory = args.suite == "android-model-memory"
     move_budget = args.suite == "android-move-budget"
-    offline_diagnostic = move_budget or model_memory or arena_quality or android_advice or android_memory or android_crowd or android_stalls or android_profiles
+    android_session = args.suite == "android-session"
+    offline_diagnostic = android_session or move_budget or model_memory or arena_quality or android_advice or android_memory or android_crowd or android_stalls or android_profiles
     if offline_diagnostic and (args.platform != "android" or args.android_renderer != "mobile"):
         parser.error("Offline diagnostic requires Android Mobile")
     android_quality = args.suite == "android-quality"
@@ -221,6 +222,13 @@ def main():
         app_name = "PokeAether Move Budget Test"
         package = "com.pokeaether.movebudget." + ROOT.parent.name.replace("-", "_")
         report_name = "android-move-budget-results.json"
+    if android_session:
+        CHECKS = ["android_session_check"]
+        FIXTURES = []
+        title = "Android Session Test"
+        app_name = "PokeAether Session Test"
+        package = "com.pokeaether.sessiontest." + ROOT.parent.name.replace("-", "_")
+        report_name = "android-session-results.json"
     if ROOT.parent.name.startswith("slot-") and os.environ.get("POKEAETHER_SLOT") != ROOT.parent.name:
         parser.error("Run slot exports through ops/worktrees/slot-env SLOT -- COMMAND")
     output = args.output.resolve()
@@ -472,6 +480,8 @@ def main():
                 android_file = "android-profiles.apk"
             if android_advice:
                 android_file = "android-advice.apk"
+            if android_session:
+                android_file = "android-session.apk"
             if move_budget:
                 android_file = "android-move-budget.apk"
             if model_memory:

@@ -1,0 +1,175 @@
+extends SceneTree
+## Offline diagnostic. The long frame stream is accelerated, not a gameplay soak.
+const Policy := preload("res://scripts/services/android_session_policy.gd")
+var failures := 0
+var report := {}
+
+class TestWorld extends Node:
+	var is_in_battle := false
+	var is_loading_map := false
+	var is_moving := false
+	var player := self
+
+func _init() -> void:
+	if OS.get_name() != "Android":
+		ProjectSettings.set_setting("_custom_features", "android,android_3d_experimental")
+	_run.call_deferred()
+
+func _check(ok: bool, label: String) -> void:
+	if not ok:
+		failures += 1
+		push_error(label)
+
+func _frames(policy: Policy, count: int, duration: int, target := 60) -> void:
+	for i in count:
+		policy.record_frame(duration, target)
+
+func _policy_checks() -> void:
+	var policy := Policy.new()
+	for i in 4:
+		_frames(policy, 180, 16667)
+		policy.record_frame(2_000_000, 60)
+	_check(not policy.reduced(), "Isolated stalls")
+	_frames(policy, 200, 50000)
+	_check(not policy.reduced(), "Two slow windows are transient")
+	policy.interrupt()
+	_frames(policy, 200, 50000)
+	_check(not policy.reduced(), "Background breaks consecutive slow windows")
+	_frames(policy, 100, 50000)
+	_check(policy.slow and policy.gameplay_fps(60) == 60, "FPS pressure reduces visuals")
+	_frames(policy, 3300, 16667)
+	_check(policy.slow, "Early recovery blocked")
+	_frames(policy, 300, 16667)
+	_check(not policy.slow, "Recovery after one minute")
+	_frames(policy, 300, 50000, 30)
+	_check(policy.slow, "30 FPS overload")
+	policy.sample_power(3, false)
+	_check(not policy.hot, "Ignore a single severe reading")
+	policy.sample_power(3, false)
+	_check(policy.hot and policy.gameplay_fps(60) == 30, "Sustained severe")
+	for i in 11:
+		policy.sample_power(1, false)
+	_check(policy.hot, "Keep thermal limit through short recovery")
+	policy.sample_power(1, false)
+	_check(not policy.hot and policy.slow, "Independent pressure sources")
+	_frames(policy, 1800, 33334, 30)
+	_check(not policy.reduced(), "30 FPS recovery")
+	policy.sample_power(4, false)
+	_check(policy.hot, "Critical bypasses delay")
+	for i in 12:
+		policy.sample_power(-1, false)
+	_check(not policy.hot, "Unavailable sensor cannot latch")
+	policy.sample_power(-1, true)
+	_check(policy.reduced() and policy.gameplay_fps(60) == 30, "System power saver")
+	policy.sample_power(-1, false)
+	var before := Performance.get_monitor(Performance.MEMORY_STATIC)
+	_frames(policy, 108000, 16667)
+	report.simulated_frames = 108000
+	report.static_delta_bytes = Performance.get_monitor(Performance.MEMORY_STATIC) - before
+	# Process-wide memory includes unrelated resource workers. Assert the policy bounds directly.
+	_check(not policy.reduced() and policy._elapsed < Policy.WINDOW_USEC and policy._frames < 300 and policy._good_windows == Policy.RECOVERY_WINDOWS, "Bounded frame history over 30 simulated minutes")
+
+func _write(path: String, data: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(data)
+	file.close()
+
+func _run() -> void:
+	# Allow asynchronous startup work to settle before measuring the frame loop.
+	await create_timer(3.0).timeout
+	_policy_checks()
+	var settings := root.get_node("SettingsManager")
+	var saved := FileAccess.get_file_as_string(settings.SETTINGS_PATH)
+	var legacy: Dictionary = JSON.parse_string(saved)
+	legacy.erase("android_adaptive")
+	legacy.android_battery_saver = false
+	legacy.android_profile = "ultra"
+	legacy.android_override_fps = false
+	legacy.android_override_quality = false
+	legacy.share_android_performance = false
+	_write(settings.SETTINGS_PATH, JSON.stringify(legacy))
+	settings.load_settings()
+	var session: Node = settings.android_session
+	_check(not settings.android_adaptive and not session.is_processing(), "Opt-in for existing installations")
+	var menu: Node = load("res://scenes/interface/settings/settings_menu.tscn").instantiate()
+	root.add_child(menu)
+	menu._apply_settings_to_controls()
+	menu.android_adaptive_toggle.button_pressed = true
+	settings.load_settings()
+	_check(session.is_processing() and settings.android_adaptive and not settings.share_android_performance, "Opt-in persists independently")
+	menu.free()
+	report.power = session.read_power()
+	var weather: Node = load("res://scenes/world/weather/overworld_weather_controller.tscn").instantiate()
+	root.add_child(weather)
+	var stage: Node = load("res://scripts/battle/battle_ui/experimental_battle_3d.gd").new()
+	root.add_child(stage)
+	stage.size = Vector2(640, 360)
+	stage.viewport = SubViewport.new()
+	stage.add_child(stage.viewport)
+	stage._sync_render_size()
+	var full: Vector2i = stage.viewport.size
+	var previous := FileAccess.get_file_as_string(settings.SETTINGS_PATH)
+	session.policy.sample_power(4, false)
+	session._apply()
+	stage._sync_render_size()
+	report.full = str(full)
+	report.reduced = str(stage.viewport.size)
+	_check(stage.viewport.size == Policy.reduced_size(full) and full != stage.viewport.size and stage.size == Vector2(640, 360), "Only raster dimensions change")
+	_check(Engine.max_fps == 30 and weather.rain_particles.amount == 140 and settings.active_android_profile == "ultra", "Temporary budget")
+	_check(FileAccess.get_file_as_string(settings.SETTINGS_PATH) == previous, "Runtime never saves a downgrade")
+	settings.set_android_adaptive(false)
+	stage._sync_render_size()
+	_check(stage.viewport.size == full and weather.rain_particles.amount == 560 and Engine.max_fps == 60, "Opt-out restores immediately")
+	stage.free()
+	weather.free()
+	session._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	session._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	settings.set_android_battery_saver(true)
+	session._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	_check(Engine.max_fps == 10 and not session.is_processing(), "Still unfocused after resume")
+	session._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	_check(Engine.max_fps == 30 and session.is_processing(), "Restore current preference on focus")
+	var world := TestWorld.new()
+	root.add_child(world)
+	world.add_to_group("world")
+	var now := Time.get_ticks_usec()
+	session._update_scene(now)
+	session._update_scene(now + Policy.IDLE_USEC)
+	_check(session.idle and Engine.max_fps == 15, "Stationary saver")
+	session._input(InputEventScreenTouch.new())
+	_check(not session.idle and Engine.max_fps == 30, "Touch wakes immediately")
+	world.is_moving = true
+	session._update_scene(now + 2 * Policy.IDLE_USEC)
+	_check(not session.idle, "Movement prevents idle")
+	world.is_moving = false
+	world.is_in_battle = true
+	session._update_scene(now + 3 * Policy.IDLE_USEC)
+	session._update_scene(now + 5 * Policy.IDLE_USEC)
+	_check(not session.idle, "No idle in battle")
+	world.is_in_battle = false
+	settings.set_android_battery_saver(false)
+	settings.set_android_adaptive(true)
+	session._update_scene(now)
+	session._update_scene(now + Policy.IDLE_USEC)
+	_check(session.idle and Engine.max_fps == 30, "Adaptive stationary budget")
+	world.is_loading_map = true
+	session._update_scene(now + 2 * Policy.IDLE_USEC)
+	_check(not session.idle and Engine.max_fps == 60, "No idle on map load")
+	if OS.get_name() == "Android":
+		world.is_loading_map = false
+		settings.set_android_battery_saver(true)
+		print("SESSION_LIVE ", report.power)
+		var start := Time.get_ticks_msec()
+		report.samples = []
+		for i in 5:
+			while Time.get_ticks_msec() - start < (i + 1) * 15000:
+				await process_frame
+			report.samples.append({"limit": Engine.max_fps, "idle": session.idle, "static": Performance.get_monitor(Performance.MEMORY_STATIC)})
+			print("SESSION_SAMPLE ", report.samples.back())
+	world.free()
+	_write(settings.SETTINGS_PATH, saved)
+	settings.load_settings()
+	report.failures = failures
+	_write("user://android-session-details.json", JSON.stringify(report))
+	print("SESSION ", JSON.stringify(report))
+	quit(1 if failures else 0)

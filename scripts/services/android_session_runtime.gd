@@ -1,0 +1,152 @@
+extends Node
+## Owned by SettingsManager on Android. Never writes preferences or sends samples.
+const Policy := preload("res://scripts/services/android_session_policy.gd")
+enum Scene { OTHER, WORLD, BATTLE }
+var policy := Policy.new()
+var idle := false
+var _paused := false
+var _unfocused := false
+var _adaptive := false
+var _battery := false
+var _configured := 30
+var _scene := Scene.OTHER
+var _last_activity := 0
+var _last_frame := 0
+var _next_scene := 0
+var _next_power := 0
+var _game: Node
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_game = get_node("/root/GameState")
+	configure()
+
+func configure() -> void:
+	var settings := get_parent()
+	_configured = settings.effective_android_fps()
+	_battery = settings.android_battery_saver
+	_adaptive = settings.android_adaptive
+	if not _adaptive:
+		policy = Policy.new()
+	_restart()
+
+func foreground() -> bool:
+	return not _paused and not _unfocused
+
+func _notification(what: int) -> void:
+	var was_active := foreground()
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED: _paused = true
+		NOTIFICATION_APPLICATION_RESUMED: _paused = false
+		NOTIFICATION_APPLICATION_FOCUS_OUT: _unfocused = true
+		NOTIFICATION_APPLICATION_FOCUS_IN: _unfocused = false
+		_: return
+	if was_active != foreground() and is_node_ready():
+		_restart()
+
+func _restart() -> void:
+	var enabled := foreground() and (_adaptive or _battery)
+	set_process(enabled)
+	set_process_input(enabled)
+	_last_activity = Time.get_ticks_usec()
+	_last_frame = 0
+	_next_scene = 0
+	_next_power = 0
+	policy.interrupt()
+	idle = false
+	_apply()
+
+func _apply() -> void:
+	var limit := policy.gameplay_fps(_configured)
+	if not foreground():
+		limit = 10
+	elif idle:
+		limit = 15 if _battery else 30
+	if Engine.max_fps != limit:
+		Engine.max_fps = limit
+	get_parent().set_android_visual_reduction(policy.reduced())
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadMotion and absf(event.axis_value) < 0.2:
+		return
+	if event is InputEventMouseMotion and event.relative.is_zero_approx():
+		return
+	_activity(Time.get_ticks_usec())
+
+func _activity(now: int) -> void:
+	_last_activity = now
+	if idle:
+		idle = false
+		_last_frame = 0
+		_apply()
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_usec()
+	if now >= _next_scene:
+		_next_scene = now + 500_000
+		_update_scene(now)
+	if not _adaptive:
+		return
+	if now >= _next_power:
+		_next_power = now + Policy.WINDOW_USEC
+		var power := read_power()
+		policy.sample_power(power.thermal, power.saver)
+		_apply()
+	if idle or _scene == Scene.OTHER:
+		return
+	if _last_frame > 0:
+		var previous := policy.slow
+		policy.record_frame(now - _last_frame, policy.gameplay_fps(_configured))
+		if policy.slow != previous:
+			_apply()
+	_last_frame = now
+
+func _update_scene(now: int) -> void:
+	var world: Node = _game.get_world()
+	var scene := Scene.OTHER
+	if world != null and world.get("is_loading_map") != true:
+		if world.get("is_in_battle") == true:
+			scene = Scene.BATTLE
+			for stage in get_tree().get_nodes_in_group("performance_3d_stage"):
+				if stage.is_visible_in_tree() and (stage.warming_render or stage.arena_preparing or stage._models_pending()):
+					scene = Scene.OTHER
+					break
+		elif not _game.is_ui_input_locked():
+			scene = Scene.WORLD
+		for menu in get_tree().get_nodes_in_group("performance_menu"):
+			if menu.is_visible_in_tree():
+				scene = Scene.OTHER
+				break
+	if _scene != scene:
+		_scene = scene
+		policy.reset_frames()
+		_last_frame = 0
+		_activity(now)
+	var player: Node = world.get("player") if scene == Scene.WORLD else null
+	if player == null or player.get("is_moving") != false:
+		_activity(now)
+	elif not idle and now - _last_activity >= Policy.IDLE_USEC and (_battery or policy.gameplay_fps(_configured) > 30):
+		idle = true
+		policy.reset_frames()
+		_last_frame = 0
+		_apply()
+
+static func read_power() -> Dictionary:
+	var result := {"thermal": -1, "saver": false}
+	if OS.get_name() != "Android" or not Engine.has_singleton("AndroidRuntime") or not Engine.has_singleton("JavaClassWrapper"):
+		return result
+	var wrapper := Engine.get_singleton("JavaClassWrapper")
+	var activity: Object = Engine.get_singleton("AndroidRuntime").call("getActivity")
+	if activity == null:
+		return result
+	var power: Object = activity.call("getSystemService", "power")
+	if wrapper.call("get_exception") != null or power == null:
+		return result
+	var saver: Variant = power.call("isPowerSaveMode")
+	if wrapper.call("get_exception") == null and saver is bool:
+		result.saver = saver
+	if OS.get_version().get_slice(".", 0).to_int() >= 29:
+		var thermal: Variant = power.call("getCurrentThermalStatus")
+		if wrapper.call("get_exception") == null and thermal is int and thermal >= 0 and thermal <= 6:
+			result.thermal = thermal
+	return result

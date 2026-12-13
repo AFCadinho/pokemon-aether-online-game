@@ -10,6 +10,8 @@
 
 - 3D battles reuse attack effects to reduce repeated loading. On Android, Low and Medium show fewer sparks, shards and other particles during demanding attacks.
 
+- Android can now temporarily reduce effects and 3D resolution during sustained slowdowns, overheating or system battery saving. Turn on Adapt graphics automatically in Graphics. Battery saver also limits idle play to 15 FPS.
+
 - Android now offers graphics settings after a short on-device test. Choose 2D with the recommended profile or set your own preferences. You can repeat the test in Graphics.
 
 - Shiny Charizard, Blastoise and Venusaur now keep their shiny colours with Clone skins in the overworld, Summary, Team Preview and 2.5D and 3D battles.

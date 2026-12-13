@@ -16,6 +16,7 @@ func _ready() -> void:
 	var settings := get_node_or_null("/root/SettingsManager")
 	if settings != null and OS.has_feature("android"):
 		settings.settings_changed.connect(_refresh_light_radius)
+		settings.android_visual_budget_changed.connect(_refresh_light_radius)
 	_refresh_light_radius()
 	set_night_intensity(0.0)
 	call_deferred("_connect_day_night_controller")
@@ -24,7 +25,7 @@ func _ready() -> void:
 # Only decorative lights. Preserve the day/night tint, cave visibility and Flash.
 func _refresh_light_radius() -> void:
 	var settings := get_node_or_null("/root/SettingsManager")
-	var profile: String = settings.active_android_profile if settings != null else "manual"
+	var profile: String = settings.android_visual_profile if settings != null else "manual"
 	var radius := 0.55 if profile == "performance" else 0.8 if profile == "balanced" else 1.0
 	point_light.texture_scale = light_texture_scale * radius
 
