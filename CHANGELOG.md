@@ -12,6 +12,8 @@
 
 - Block walls, scenery and map edges in Saffron City and Silph Co. while keeping stairs and warp panels accessible.
 
+- Reduce stutter on crowded maps when other players join, walk or change direction.
+
 - Reduce memory use in 2D battles by loading 3D attack art only for model battles and limiting the Android sprite cache.
 
 - Give spectators four seconds after each turn's animations to follow the action in Celadon.

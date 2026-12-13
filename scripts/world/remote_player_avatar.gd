@@ -199,6 +199,7 @@ var mount_hover_id := ""
 var base_look_position := Vector2.ZERO
 var base_rider_position := Vector2.ZERO
 var appearance_sprites: Array[AnimatedSprite2D] = []
+var _sprites_by_name: Dictionary = {}
 var nameplate: Control
 var nameplate_background: Panel
 var nameplate_label: Label
@@ -268,6 +269,11 @@ func _process(delta: float) -> void:
 
 
 func apply_state(state: Dictionary) -> void:
+	var previous_username := username
+	var previous_name := display_name
+	var previous_roles := roles
+	var previous_badge := selected_role_badge
+	var was_mounted := current_mount_id != ""
 	presence_state = state.duplicate(true)
 	user_id = int(state.get("userId", user_id))
 	username = str(state.get("username", username))
@@ -277,14 +283,19 @@ func apply_state(state: Dictionary) -> void:
 	current_gender = _resolve_state_gender(state, appearance_state)
 	if current_gender == "":
 		current_gender = "male"
-	var roles_value: Variant = state.get("roles", roles)
+	var roles_value: Variant = presence_state.get("roles", roles)
 	if roles_value is Array:
 		roles = roles_value as Array
 	else:
 		roles = []
 	selected_role_badge = str(state.get("selectedRoleBadge", selected_role_badge)).strip_edges().to_lower()
-	_apply_guild_emblem(_dictionary_from_value(state.get("guildEmblem", {})))
-	_update_nameplate()
+	var emblem := _dictionary_from_value(state.get("guildEmblem", {}))
+	var emblem_changed := not _emblem_initialized or emblem != _rendered_emblem
+	if emblem_changed:
+		_apply_guild_emblem(emblem)
+	if emblem_changed or username != previous_username or display_name != previous_name \
+			or roles != previous_roles or selected_role_badge != previous_badge:
+		_update_nameplate()
 	_apply_aethernet_effect_state(_dictionary_from_value(state.get("aethernetEffect", {})))
 	_sync_nearby_battle_indicator(state)
 
@@ -326,7 +337,8 @@ func apply_state(state: Dictionary) -> void:
 
 	_update_animation(_is_visually_moving(false))
 	_apply_appearance_state(appearance_state)
-	_sync_mount_visual()
+	if was_mounted or current_mount_id != "":
+		_sync_mount_visual()
 	_apply_follower_state(_dictionary_from_value(state.get("follower", {})))
 	_update_sort_z()
 
@@ -434,7 +446,8 @@ func _resolve_state_gender(state: Dictionary, appearance_state: Dictionary) -> S
 
 
 func _get_appearance_state_from_presence(state: Dictionary) -> Dictionary:
-	var appearance_state: Dictionary = _dictionary_from_value(state.get("appearance", {}))
+	# Merge legacy aliases without modifying the caller's packet.
+	var appearance_state := _dictionary_from_value(state.get("appearance", {})).duplicate()
 	_merge_appearance_alias(appearance_state, "hair_style_index", "hairStyleIndex")
 	_merge_appearance_alias(appearance_state, "hair_color", "hairColor")
 	_merge_appearance_alias(appearance_state, "skin_tone", "skinTone")
@@ -800,9 +813,16 @@ func _create_visual() -> void:
 		push_warning("RemotePlayerAvatar: player scene has no Look node.")
 		return
 
-	var look_copy := source_look.duplicate()
-	add_child(look_copy)
-	look_node = look_copy as Node2D
+	# This is a private, unparented instance. Transfer its visual branches
+	# instead of duplicating all the layers and controls for each join.
+	player_instance.remove_child(source_look)
+	var source_nameplate := player_instance.get_node_or_null("Nameplate")
+	if source_nameplate != null:
+		player_instance.remove_child(source_nameplate)
+	# Free the scene owner before reparenting its former children.
+	player_instance.free()
+	add_child(source_look)
+	look_node = source_look as Node2D
 	if look_node != null:
 		base_look_position = look_node.position
 		mount_sprite = look_node.get_node_or_null(MOUNT_SPRITE_NAME) as AnimatedSprite2D
@@ -813,16 +833,15 @@ func _create_visual() -> void:
 		if rider_node != null:
 			base_rider_position = rider_node.position
 		_connect_mount_frame_sync()
-	_collect_appearance_sprites(look_copy)
+	_collect_appearance_sprites(source_look)
 	var body_sprite := _get_body_sprite()
 	if body_sprite != null:
 		# Remote movement can advance between presence packets.
 		body_sprite.frame_changed.connect(_sync_all_part_sprites_to_body)
 	_apply_appearance_state({"body": CharacterAppearanceService.DEFAULT_MALE_BODY_ID})
-	_create_nameplate_from_player_scene(player_instance)
+	_attach_nameplate(source_nameplate)
 	_setup_map_chat_bubble()
 	_create_interaction_hit_area()
-	player_instance.queue_free()
 
 
 func _sync_mount_visual() -> void:
@@ -1091,16 +1110,14 @@ func _on_interaction_hit_area_input_event(_viewport: Node, event: InputEvent, _s
 	get_viewport().set_input_as_handled()
 
 
-func _create_nameplate_from_player_scene(player_instance: Node) -> void:
-	var source_nameplate: Node = player_instance.get_node_or_null("Nameplate")
+func _attach_nameplate(source_nameplate: Node) -> void:
 	if source_nameplate == null:
 		return
 
-	var nameplate_copy: Node = source_nameplate.duplicate()
-	add_child(nameplate_copy)
-	nameplate = nameplate_copy as Control
+	add_child(source_nameplate)
+	nameplate = source_nameplate as Control
 	if nameplate == null:
-		nameplate_copy.queue_free()
+		source_nameplate.queue_free()
 		return
 
 	nameplate_label = nameplate.get_node_or_null("NameLabel") as Label
@@ -1198,8 +1215,6 @@ func clear_gameplay_identity_mask_override() -> void:
 
 func _apply_guild_emblem(emblem: Dictionary) -> void:
 	if guild_emblem == null:
-		return
-	if _emblem_initialized and emblem == _rendered_emblem:
 		return
 	_emblem_initialized = true
 	_rendered_emblem = emblem.duplicate(true)
@@ -1492,27 +1507,23 @@ func _collect_appearance_sprites(node: Node) -> void:
 			and not (sprite is MountWaterContact):
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			appearance_sprites.append(sprite)
+			_sprites_by_name[String(sprite.name)] = sprite
 
 	for child in node.get_children():
 		_collect_appearance_sprites(child)
 
 
 func _sync_appearance_animation_speeds(move_duration: float = TILE_MOVE_DURATION) -> void:
-	var idle_animation_names: Array[String] = ["idle_down", "idle_left", "idle_right", "idle_up"]
-	var walk_animation_names: Array[String] = ["walk_down", "walk_left", "walk_right", "walk_up"]
-	var walk_speed := WALK_ANIMATION_SPEED * (TILE_MOVE_DURATION / maxf(move_duration, 0.001))
-
-	for sprite in appearance_sprites:
-		if sprite.sprite_frames == null:
-			continue
-
-		for animation_name: String in idle_animation_names:
-			if sprite.sprite_frames.has_animation(animation_name):
-				sprite.sprite_frames.set_animation_speed(animation_name, IDLE_ANIMATION_SPEED)
-
-		for animation_name: String in walk_animation_names:
-			if sprite.sprite_frames.has_animation(animation_name):
-				sprite.sprite_frames.set_animation_speed(animation_name, walk_speed)
+	# SpriteFrames are shared across players. Only the body plays independently.
+	# Scale this instance instead of rewriting eight shared clips for every part.
+	var body := _get_body_sprite()
+	if body == null or body.sprite_frames == null or not body.sprite_frames.has_animation(body.animation):
+		return
+	var base_speed := body.sprite_frames.get_animation_speed(body.animation)
+	if base_speed > 0.0:
+		var walking := String(body.animation).begins_with("walk_")
+		var speed := WALK_ANIMATION_SPEED * TILE_MOVE_DURATION / maxf(move_duration, 0.001) if walking else IDLE_ANIMATION_SPEED
+		body.speed_scale = speed / base_speed
 
 
 func _sync_body_frames_for_move_duration(move_duration: float) -> void:
@@ -1578,7 +1589,6 @@ func _apply_body_frames(body_id: String, gender: String, movement_style: String)
 		current_body_gender = normalized_gender
 		current_body_movement_style = movement_style
 		_apply_appearance_parts(movement_style)
-		_sync_appearance_animation_speeds(tile_move_duration if is_replaying_tile_move else TILE_MOVE_DURATION)
 
 		if body_frames.has_animation(current_animation):
 			sprite.animation = current_animation
@@ -1592,6 +1602,7 @@ func _apply_body_frames(body_id: String, gender: String, movement_style: String)
 				sprite.stop()
 		else:
 			_update_animation(_is_visually_moving(false))
+		_sync_appearance_animation_speeds(get_current_move_duration())
 		_sync_all_part_sprites_to_body()
 		return
 
@@ -1679,13 +1690,14 @@ func _apply_appearance_part(category: String, part_id: String, movement_style: S
 	if part_frames == null:
 		_clear_appearance_part_sprite(normalized_category)
 		return
-	part_frames = MountService.get_mounted_rider_frames(
-		part_frames,
-		current_mount_id,
-		_get_mount_part_offset_adjustments(normalized_category),
-		{},
-		_uses_static_activity_movement_pose()
-	)
+	if current_mount_id != "":
+		part_frames = MountService.get_mounted_rider_frames(
+			part_frames,
+			current_mount_id,
+			_get_mount_part_offset_adjustments(normalized_category),
+			{},
+			_uses_static_activity_movement_pose()
+		)
 
 	sprite.sprite_frames = part_frames
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1697,6 +1709,9 @@ func _apply_appearance_part(category: String, part_id: String, movement_style: S
 
 
 func _get_appearance_sprite(sprite_name: String) -> AnimatedSprite2D:
+	if not _sprites_by_name.is_empty():
+		return _sprites_by_name.get(sprite_name)
+	# Standalone previews can supply parts without a Look subtree.
 	for sprite in appearance_sprites:
 		if sprite.name == sprite_name:
 			return sprite
@@ -1827,8 +1842,10 @@ func _get_mount_part_offset_adjustments(category: String) -> Dictionary:
 
 
 func _get_activity_layer_offset(category: String, direction: String = "") -> Vector2:
-	var normalized_category: String = CharacterAppearanceService.normalize_part_category(category)
 	var normalized_style: String = CharacterAppearanceService.normalize_movement_style(current_body_movement_style)
+	if normalized_style != CharacterAppearanceService.BODY_MOVEMENT_SURF_FISH and not ACTIVITY_LAYER_OFFSETS.has(normalized_style):
+		return Vector2.ZERO
+	var normalized_category: String = CharacterAppearanceService.normalize_part_category(category)
 	# Dedicated head layers already follow the activity body's head position.
 	if normalized_category in ["headgear", "hair", "facegear"] and CharacterAppearanceService.has_authored_movement_pose(
 		normalized_category, _get_appearance_part_id(normalized_category), current_body_gender, normalized_style
@@ -1836,11 +1853,7 @@ func _get_activity_layer_offset(category: String, direction: String = "") -> Vec
 		return Vector2.ZERO
 	if normalized_style == CharacterAppearanceService.BODY_MOVEMENT_SURF_FISH:
 		normalized_style = CharacterAppearanceService.BODY_MOVEMENT_FISH
-	var style_offsets: Variant = ACTIVITY_LAYER_OFFSETS.get(normalized_style, {})
-	if not style_offsets is Dictionary:
-		return Vector2.ZERO
-
-	var category_offsets: Dictionary = style_offsets as Dictionary
+	var category_offsets: Dictionary = ACTIVITY_LAYER_OFFSETS[normalized_style]
 	var direction_offsets: Variant = category_offsets.get(
 		_get_activity_offset_direction() if direction.is_empty() else direction,
 		category_offsets.get("default", {})
@@ -2004,9 +2017,9 @@ func _update_animation(is_moving: bool) -> void:
 	var next_state: Array = [is_moving, last_direction, current_activity_style,
 		current_mount_id, current_appearance_signature, current_body_movement_style]
 	if next_state == _rendered_animation_state:
-		if is_moving:
-			# The ordinary layer sync restores idle head frames and resets paused
-			# clothing frames. Mounted layers must retain the mount's mask frame.
+		# Walking clothes are paused and follow BodySprite.frame_changed.
+		# Mount masks and hover offsets have their own animation clock.
+		if is_moving and current_mount_id != "":
 			if _uses_static_activity_movement_pose():
 				_sync_mounted_rider_frame()
 			else:
@@ -2020,23 +2033,16 @@ func _update_animation(is_moving: bool) -> void:
 	var animation_name := _get_walk_animation_name(last_direction) \
 		if should_animate_movement \
 		else _get_idle_animation_name(last_direction)
-	for sprite in appearance_sprites:
-		if _is_unequipped_appearance_part_sprite(sprite):
-			sprite.visible = false
-			sprite.stop()
-			continue
-		if _should_keep_activity_layer_idle(sprite):
-			_sync_activity_idle_layer(sprite, last_direction)
-			continue
-		if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(animation_name):
-			continue
-		sprite.animation = animation_name
+	# Start only the clock. _sync_all_part_sprites_to_body below selects the
+	# same animation on equipped layers and handles static riding poses.
+	var body := _get_body_sprite()
+	if body != null and body.sprite_frames != null and body.sprite_frames.has_animation(animation_name):
+		body.animation = animation_name
 		if should_animate_movement:
-			sprite.play(animation_name)
+			body.play(animation_name)
 		else:
-			sprite.frame = 0
-			sprite.frame_progress = 0.0
-			sprite.stop()
+			body.stop()
+	_sync_appearance_animation_speeds(get_current_move_duration())
 	_sync_all_part_sprites_to_body()
 	_sync_mount_animation(is_moving, last_direction)
 	# Offset and layer order resolve direction from the body animation, so

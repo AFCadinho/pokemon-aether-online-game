@@ -8,6 +8,10 @@ var failed := false
 
 
 func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
 	_check_directional_markers()
 	_check_visual_curve()
 	quit(1 if failed else 0)
@@ -98,6 +102,13 @@ func _check_directional_markers() -> void:
 		) == HorizontalStairElevationScript.ELEVATION_DOWN,
 		"StairsUpRight alias descends while walking left"
 	)
+	var cached := HorizontalStairElevationScript._marker_layers(map_root)
+	_check(is_same(cached, HorizontalStairElevationScript._marker_layers(map_root)),
+		"avatars share the resolved marker layers")
+	up_right.free()
+	_check(HorizontalStairElevationScript.elevation_for_stair_exit(
+		map_root, up_right_position, up_right_position + Vector2.RIGHT * 32.0, Vector2.RIGHT
+	) == HorizontalStairElevationScript.ELEVATION_NONE, "removing a marker invalidates the lookup")
 	map_root.queue_free()
 
 
