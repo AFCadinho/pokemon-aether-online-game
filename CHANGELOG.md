@@ -16,6 +16,8 @@
 
 - Block walls, scenery and map edges in Saffron City and Silph Co. while keeping stairs and warp panels accessible.
 
+- Choose an Android graphics profile or use Battery Saver for lighter effects and a 30 FPS limit. Keep your preferred battle mode and adjust the frame limit separately.
+
 - Reduce Android pauses when opening a large Bag, changing maps and starting a battle. Bag items now appear in batches.
 
 - Reduce stutter on crowded maps when other players join, walk or change direction.

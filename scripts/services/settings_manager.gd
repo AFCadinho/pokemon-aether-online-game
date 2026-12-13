@@ -5,6 +5,7 @@ signal world_pixel_scale_changed(scale: float)
 signal mount_loadout_changed(movement_mode: String, mount_id: String)
 signal input_binding_changed(action: String, keycode: Key)
 
+const AndroidProfile := preload("res://scripts/services/android_performance_profile.gd")
 const AndroidQuality := preload("res://scripts/services/android_quality_policy.gd")
 const BattleQuality := preload("res://scripts/services/battle_quality_policy.gd")
 
@@ -89,6 +90,14 @@ var display_own_name := true
 var hide_other_players := false
 var android_quality_preset := AndroidQuality.DEFAULT_PRESET
 var android_fps_limit := 60
+var android_profile := "manual"
+var android_battery_saver := false
+var android_override_fps := false
+var android_override_quality := false
+var android_recommendation := "performance"
+var android_memory_known := false
+# Non-Android platforms always use the authored presentation.
+var active_android_profile := "manual"
 var desktop_battle_quality_preset := BattleQuality.DEFAULT_PRESET
 var desktop_fps_limit := 0
 var share_android_performance := true
@@ -127,6 +136,10 @@ func get_audio_output_bus(preferred_bus: String) -> String:
 
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		var ram := AndroidProfile.physical_memory_bytes()
+		android_memory_known = ram > 0
+		android_recommendation = AndroidProfile.recommend(ram)
 	_ensure_audio_buses()
 	load_settings()
 	_apply_runtime_settings()
@@ -209,6 +222,11 @@ func load_settings() -> void:
 	hide_other_players = bool(data.get("hide_other_players", hide_other_players))
 	android_quality_preset = AndroidQuality.validate_preset(data.get("android_quality_preset", AndroidQuality.DEFAULT_PRESET))
 	android_fps_limit = AndroidQuality.validate_fps(data.get("android_fps_limit", 60))
+	android_profile = AndroidProfile.validate(data.get("android_profile"))
+	android_battery_saver = data.get("android_battery_saver") is bool and data.android_battery_saver
+	android_override_fps = data.get("android_override_fps") is bool and data.android_override_fps
+	android_override_quality = data.get("android_override_quality") is bool and data.android_override_quality
+	_resolve_android_profile()
 	desktop_battle_quality_preset = BattleQuality.validate_preset(data.get("desktop_battle_quality_preset", BattleQuality.DEFAULT_PRESET))
 	desktop_fps_limit = BattleQuality.validate_fps(data.get("desktop_fps_limit", 0))
 	# Enable diagnostics by default, while preserving a saved opt-out. Invalid
@@ -320,6 +338,10 @@ func save_settings() -> bool:
 		"hide_other_players": hide_other_players,
 		"android_quality_preset": android_quality_preset,
 		"android_fps_limit": android_fps_limit,
+		"android_profile": android_profile,
+		"android_battery_saver": android_battery_saver,
+		"android_override_fps": android_override_fps,
+		"android_override_quality": android_override_quality,
 		"desktop_battle_quality_preset": desktop_battle_quality_preset,
 		"desktop_fps_limit": desktop_fps_limit,
 		"share_android_performance": share_android_performance,
@@ -556,7 +578,7 @@ func get_active_sprite_style() -> String:
 
 
 func get_battle_quality_preset() -> String:
-	if OS.has_feature("android"): return android_quality_preset
+	if OS.has_feature("android"): return effective_android_quality()
 	return desktop_battle_quality_preset if OS.has_feature("pc") else BattleQuality.DEFAULT_PRESET
 
 
@@ -576,25 +598,60 @@ func set_desktop_fps_limit(value: int) -> void:
 	_save_and_emit()
 
 
+func _resolve_android_profile() -> void:
+	active_android_profile = AndroidProfile.resolve(android_profile, android_recommendation, android_battery_saver) if OS.has_feature("android") else "manual"
+
+
+func effective_android_quality() -> String:
+	if active_android_profile == "manual" or (android_override_quality and not android_battery_saver):
+		return android_quality_preset
+	return AndroidProfile.battle_quality(active_android_profile)
+
+
+func effective_android_fps() -> int:
+	if active_android_profile == "manual" or (android_override_fps and not android_battery_saver):
+		return android_fps_limit
+	return AndroidProfile.fps(active_android_profile)
+
+
+func set_android_profile(value: String) -> void:
+	var previous := effective_android_quality()
+	android_profile = AndroidProfile.validate(value)
+	_apply_android_preferences(previous)
+
+
+func set_android_battery_saver(enabled: bool) -> void:
+	var previous := effective_android_quality()
+	android_battery_saver = enabled
+	_apply_android_preferences(previous)
+
+
 func set_android_quality_preset(value: String) -> void:
-	var preset := AndroidQuality.validate_preset(value)
-	if preset == android_quality_preset:
-		return
-	android_quality_preset = preset
-	# Keep a borrowed arena intact until its battle finishes.
-	if OS.has_feature("android"):
-		var pool := preload("res://scripts/battle/arenas/shared/environment_pool.gd").get_current()
-		if pool != null:
-			pool.discard_when_unused()
-	save_settings()
-	settings_changed.emit()
+	var previous := effective_android_quality()
+	android_override_quality = android_profile != "manual" and value != "profile"
+	if value != "profile":
+		android_quality_preset = AndroidQuality.validate_preset(value)
+	_apply_android_preferences(previous)
 
 
 func set_android_fps_limit(value: int) -> void:
-	android_fps_limit = AndroidQuality.validate_fps(value)
-	_apply_frame_limit()
-	save_settings()
-	settings_changed.emit()
+	var previous := effective_android_quality()
+	android_override_fps = android_profile != "manual" and value != 0
+	if value != 0:
+		android_fps_limit = AndroidQuality.validate_fps(value)
+	_apply_android_preferences(previous)
+
+
+func _apply_android_preferences(previous_quality: String) -> void:
+	_resolve_android_profile()
+	if OS.has_feature("android"):
+		_apply_frame_limit()
+		# Keep a borrowed arena intact until its battle finishes.
+		if previous_quality != effective_android_quality():
+			var pool := preload("res://scripts/battle/arenas/shared/environment_pool.gd").get_current()
+			if pool != null:
+				pool.discard_when_unused()
+	_save_and_emit()
 
 
 func set_share_android_performance(enabled: bool) -> void:
@@ -611,7 +668,7 @@ func set_share_desktop_performance(enabled: bool) -> void:
 
 func _apply_frame_limit() -> void:
 	if OS.has_feature("android"):
-		Engine.max_fps = android_fps_limit
+		Engine.max_fps = effective_android_fps()
 	elif OS.has_feature("pc"):
 		Engine.max_fps = desktop_fps_limit
 

@@ -26,8 +26,12 @@ var current_species := ""
 var current_shiny := false
 var current_skin := ""
 var shiny_sparkle_time := 0.0
+var _profile_settings: Node
+var _sparkle_elapsed := 0.0
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		_profile_settings = get_node_or_null("/root/SettingsManager")
 	top_level = true
 	z_as_relative = false
 	_ensure_sprite()
@@ -91,6 +95,14 @@ func set_pokemon(pokemon: Pokemon) -> void:
 func reset_follow_position() -> void:
 	_reset_position_history()
 
+func set_remote_suspended(suspended: bool) -> void:
+	# A top-level follower would otherwise remain at its last world position.
+	sprite.visible = not suspended
+	process_mode = Node.PROCESS_MODE_DISABLED if suspended else Node.PROCESS_MODE_INHERIT
+	if not suspended and visible:
+		reset_follow_position()
+	queue_redraw()
+
 func _process(delta: float) -> void:
 	if player == null or not is_instance_valid(player) or not visible:
 		return
@@ -100,10 +112,15 @@ func _process(delta: float) -> void:
 	_update_sort_z()
 	if current_shiny:
 		shiny_sparkle_time += delta
+		if _profile_settings != null and _profile_settings.active_android_profile == "performance":
+			_sparkle_elapsed += delta
+			if _sparkle_elapsed < 1.0 / 12.0:
+				return
+			_sparkle_elapsed = 0.0
 		queue_redraw()
 
 func _draw() -> void:
-	if not visible or not current_shiny:
+	if not visible or not current_shiny or sprite == null or not sprite.visible:
 		return
 
 	var center := _get_shiny_sparkle_center()

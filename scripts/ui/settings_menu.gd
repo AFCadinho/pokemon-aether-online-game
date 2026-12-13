@@ -34,6 +34,9 @@ const LOGOUT_CONFIRM_Z_INDEX := 2200
 @onready var battle_animations_check_box: CheckBox = $MarginContainer/VBoxContainer/BattleAnimationsCheckBox
 @onready var weather_effects_check_box: CheckBox = $MarginContainer/VBoxContainer/WeatherEffectsCheckBox
 @onready var terrain_effects_check_box: CheckBox = $MarginContainer/VBoxContainer/TerrainEffectsCheckBox
+var android_profile_options: OptionButton
+var android_profile_hint: Label
+var android_battery_toggle: CheckBox
 var android_quality_options: OptionButton
 var desktop_quality_options: OptionButton
 var desktop_fps_options: OptionButton
@@ -335,8 +338,7 @@ func _apply_settings_to_controls() -> void:
 		desktop_quality_options.select(SettingsManager.BattleQuality.PRESETS.find(SettingsManager.desktop_battle_quality_preset))
 		desktop_fps_options.select(SettingsManager.BattleQuality.FPS_LIMITS.find(SettingsManager.desktop_fps_limit))
 	if android_quality_options != null:
-		android_quality_options.select(SettingsManager.AndroidQuality.PRESETS.find(SettingsManager.android_quality_preset))
-		android_fps_options.select(0 if SettingsManager.android_fps_limit == 30 else 1)
+		_refresh_android_profile_controls()
 	if android_performance_toggle != null:
 		android_performance_toggle.set_pressed_no_signal(SettingsManager.share_android_performance)
 	if desktop_performance_toggle != null:
@@ -1708,8 +1710,7 @@ func _refresh_localized_content() -> void:
 			desktop_quality_options.set_item_text(index, LocalizationManager.text("ui.settings.android.quality." + str(desktop_quality_options.get_item_metadata(index))))
 		desktop_fps_options.set_item_text(0, LocalizationManager.text("ui.settings.battle.fps_unlimited"))
 	if android_quality_options != null:
-		for index in android_quality_options.item_count:
-			android_quality_options.set_item_text(index, LocalizationManager.text("ui.settings.android.quality." + str(android_quality_options.get_item_metadata(index))))
+		_refresh_android_profile_controls()
 	LocalizationManager.localize_tree(self)
 	if battle_presentation_options != null and SettingsManager.is_android_3d_experimental():
 		for index in battle_presentation_options.item_count:
@@ -3217,7 +3218,60 @@ func _create_desktop_quality_controls(graphics_tab: VBoxContainer) -> void:
 	LanguageSelectorStyle.configure(desktop_fps_options)
 
 
+func _refresh_android_profile_controls() -> void:
+	var profile := SettingsManager.android_profile
+	var saving := SettingsManager.android_battery_saver
+	var manual := profile == "manual" and not saving
+	var recommended := LocalizationManager.text("ui.settings.android.profile." + SettingsManager.android_recommendation)
+	for index in android_profile_options.item_count:
+		var key := str(android_profile_options.get_item_metadata(index))
+		android_profile_options.set_item_text(index, LocalizationManager.text("ui.settings.android.profile." + key))
+	android_profile_options.select(SettingsManager.AndroidProfile.CHOICES.find(profile))
+	android_profile_options.disabled = saving
+	android_battery_toggle.set_pressed_no_signal(saving)
+	var hint_key := "ui.settings.android.profile.hint" if SettingsManager.android_memory_known else "ui.settings.android.profile.unknown"
+	android_profile_hint.text = LocalizationManager.text("ui.settings.android.profile.saving" if saving else hint_key, {"recommended": recommended})
+	var quality := SettingsManager.effective_android_quality()
+	var fps := SettingsManager.effective_android_fps()
+	for index in SettingsManager.AndroidQuality.PRESETS.size():
+		android_quality_options.set_item_text(index, LocalizationManager.text("ui.settings.android.quality." + SettingsManager.AndroidQuality.PRESETS[index]))
+	var quality_auto := android_quality_options.item_count - 1
+	var fps_auto := android_fps_options.item_count - 1
+	var follow := LocalizationManager.text("ui.settings.android.profile.follow")
+	var active := SettingsManager.active_android_profile
+	android_quality_options.set_item_text(quality_auto, "%s (%s)" % [follow, LocalizationManager.text("ui.settings.android.quality." + SettingsManager.AndroidProfile.battle_quality(active))])
+	android_fps_options.set_item_text(fps_auto, "%s (%d FPS)" % [follow, SettingsManager.AndroidProfile.fps(active)])
+	android_quality_options.set_item_disabled(quality_auto, manual)
+	android_fps_options.set_item_disabled(fps_auto, manual)
+	android_quality_options.select(SettingsManager.AndroidQuality.PRESETS.find(quality) if manual or (SettingsManager.android_override_quality and not saving) else quality_auto)
+	android_fps_options.select(SettingsManager.AndroidQuality.FPS_LIMITS.find(fps) if manual or (SettingsManager.android_override_fps and not saving) else fps_auto)
+	android_fps_options.disabled = saving
+	android_quality_options.disabled = saving or not SettingsManager.supports_3d_presentation()
+
+
 func _create_android_quality_controls(graphics_tab: VBoxContainer) -> void:
+	var profile_label := Label.new()
+	_set_localized_text(profile_label, "ui.settings.android.profile")
+	android_profile_options = OptionButton.new()
+	android_profile_options.name = "AndroidProfileOptions"
+	for choice: String in SettingsManager.AndroidProfile.CHOICES:
+		android_profile_options.add_item(choice)
+		android_profile_options.set_item_metadata(android_profile_options.item_count - 1, choice)
+	android_profile_options.item_selected.connect(func(index):
+		if not loading_controls:
+			SettingsManager.set_android_profile(str(android_profile_options.get_item_metadata(index)))
+			_refresh_android_profile_controls())
+	android_profile_hint = Label.new()
+	android_profile_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	graphics_tab.add_child(_create_labeled_control_row(profile_label, android_profile_options, android_profile_hint))
+	LanguageSelectorStyle.configure(android_profile_options)
+	android_battery_toggle = CheckBox.new()
+	android_battery_toggle.name = "AndroidBatterySaver"
+	android_battery_toggle.toggled.connect(func(enabled):
+		if not loading_controls:
+			SettingsManager.set_android_battery_saver(enabled)
+			_refresh_android_profile_controls())
+	graphics_tab.add_child(_create_toggle_setting(android_battery_toggle, "ui.settings.android.battery_saver"))
 	var label := Label.new()
 	_set_localized_text(label, "ui.settings.android.quality")
 	android_quality_options = OptionButton.new()
@@ -3226,6 +3280,8 @@ func _create_android_quality_controls(graphics_tab: VBoxContainer) -> void:
 	for preset: String in SettingsManager.AndroidQuality.PRESETS:
 		android_quality_options.add_item(LocalizationManager.text("ui.settings.android.quality." + preset))
 		android_quality_options.set_item_metadata(android_quality_options.item_count - 1, preset)
+	android_quality_options.add_item("")
+	android_quality_options.set_item_metadata(android_quality_options.item_count - 1, "profile")
 	android_quality_options.item_selected.connect(func(index):
 		if not loading_controls:
 			SettingsManager.set_android_quality_preset(str(android_quality_options.get_item_metadata(index))))
@@ -3239,12 +3295,14 @@ func _create_android_quality_controls(graphics_tab: VBoxContainer) -> void:
 	android_fps_options.name = "AndroidFPSOptions"
 	for limit: int in SettingsManager.AndroidQuality.FPS_LIMITS:
 		android_fps_options.add_item("%d FPS" % limit, limit)
+	android_fps_options.add_item("", 0)
 	android_fps_options.item_selected.connect(func(index):
 		if not loading_controls:
 			SettingsManager.set_android_fps_limit(android_fps_options.get_item_id(index)))
 	graphics_tab.add_child(_create_labeled_control_row(fps_label, android_fps_options))
 	LanguageSelectorStyle.configure(android_quality_options)
 	LanguageSelectorStyle.configure(android_fps_options)
+	_refresh_android_profile_controls()
 
 
 func _create_android_performance_controls(support_tab: VBoxContainer) -> void:

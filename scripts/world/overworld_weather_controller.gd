@@ -30,12 +30,18 @@ var _transition_tween: Tween
 var _creator_weather_visibility_override := -1
 var _layout_signature: Array = []
 var _settings: Node
+var _base_amounts: Array[int] = []
+var _base_rates: Array[float] = []
+var _density := 1.0
 
 
 func _ready() -> void:
 	_settings = get_node_or_null("/root/SettingsManager")
 	if _settings != null:
 		_settings.settings_changed.connect(_on_settings_changed)
+	_base_amounts.assign([rain_particles.amount, snow_particles.amount])
+	_base_rates.assign([rain_ground_effects.events_per_second, snow_ground_effects.events_per_second])
+	_apply_profile()
 	_move_ground_effects_to_world_canvas.call_deferred()
 	if get_viewport() != null:
 		get_viewport().size_changed.connect(_update_viewport_layout)
@@ -53,7 +59,21 @@ func _process(_delta: float) -> void:
 	_update_viewport_layout()
 
 
+func _apply_profile() -> void:
+	if _settings == null:
+		return
+	var density: float = _settings.AndroidProfile.weather_scale(_settings.active_android_profile)
+	if is_equal_approx(density, _density):
+		return
+	_density = density
+	rain_particles.amount = roundi(_base_amounts[0] * density)
+	snow_particles.amount = roundi(_base_amounts[1] * density)
+	rain_ground_effects.events_per_second = _base_rates[0] * density
+	snow_ground_effects.events_per_second = _base_rates[1] * density
+
+
 func _on_settings_changed() -> void:
+	_apply_profile()
 	_transition_to_weather(get_effective_weather())
 
 

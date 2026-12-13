@@ -37,17 +37,31 @@ const MISTY_PATTERNS := [0, 1, 2, 4, 5]
 
 var elapsed := 0.0
 var was_visible := false
+var _settings: Node
+var _redraw_elapsed := 0.0
+var _profile := ""
+var _points: Array[Vector2] = []
+
+func _ready() -> void:
+	_settings = get_node_or_null("/root/SettingsManager")
+
 
 
 func _process(delta: float) -> void:
 	var visible_now := is_visible_in_tree()
 	if visible_now and not was_visible:
 		elapsed = 0.0
+		_redraw_elapsed = 1.0
 	was_visible = visible_now
 	if not visible_now:
 		return
 
 	elapsed += delta
+	if _settings != null and _settings.active_android_profile == "performance":
+		_redraw_elapsed += delta
+		if _redraw_elapsed < 1.0 / 15.0:
+			return
+		_redraw_elapsed = 0.0
 	queue_redraw()
 
 
@@ -191,8 +205,23 @@ func _draw_atlas_pattern(
 
 
 func _all_field_points() -> Array[Vector2]:
+	var profile: String = _settings.active_android_profile if _settings != null else "manual"
+	if profile != _profile:
+		_profile = profile
+		_points = _field_points_for_profile(profile)
+	return _points
+
+
+func _field_points_for_profile(profile: String) -> Array[Vector2]:
 	var points: Array[Vector2] = []
 	points.append_array(PLAYER_FIELD_POINTS)
 	points.append_array(CENTER_FIELD_POINTS)
 	points.append_array(ENEMY_FIELD_POINTS)
+	# Interleave samples across both combatants and the centre of the field.
+	match profile:
+		"performance": return points.slice(0, points.size(), 3)
+		"balanced": return points.slice(0, points.size(), 2)
+		"quality":
+			for index in range(points.size() - 1, 0, -5):
+				points.remove_at(index)
 	return points

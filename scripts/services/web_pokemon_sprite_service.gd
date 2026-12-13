@@ -32,6 +32,20 @@ var _release_config_ticket: LoadTicket
 var _disk_cache := DesktopSpriteDiskCache.new()
 
 
+func _ready() -> void:
+	if OS.has_feature("android"):
+		var settings := get_node("/root/SettingsManager")
+		settings.settings_changed.connect(_refresh_android_budget)
+		_refresh_android_budget()
+
+
+func _refresh_android_budget() -> void:
+	var settings := get_node("/root/SettingsManager")
+	memory_budget_bytes = settings.AndroidProfile.cache_bytes(settings.active_android_profile)
+	while _cached_bytes > memory_budget_bytes and not _cache.is_empty():
+		_forget(_cache.keys()[0])
+
+
 func can_clear_desktop_disk() -> bool:
 	return _in_flight.is_empty()
 
