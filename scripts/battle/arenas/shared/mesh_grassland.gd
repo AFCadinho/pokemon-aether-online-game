@@ -2,6 +2,8 @@ extends RefCounted
 ## Shared ordinary mesh terrain, art placement and batched grass. No native addon.
 var ground_height := 0.037750244140625
 var route_scene: Node3D
+var android_quality := "ultra"
+var grass_origin := Vector3.ZERO
 var rng := RandomNumberGenerator.new()
 static var ground_meshes: Dictionary = {}
 static var grass_cache: Dictionary = {}
@@ -26,15 +28,18 @@ func _start_scene(scene_name: String) -> void:
 	route_scene.name = scene_name
 	route_scene.set_meta("terrain_backend", "mesh")
 	route_scene.set_meta("mesh_grid", _grid_rect())
-	var skylight := DirectionalLight3D.new()
-	skylight.rotation_degrees = Vector3(-72, 150, 0)
-	skylight.light_color = Color("c9e6ff")
-	skylight.light_energy = 0.52
-	route_scene.add_child(skylight)
+	add_skylight(route_scene)
 	var ground := MeshInstance3D.new()
 	ground.name = "MeshTerrain"
 	ground.mesh = _ground_mesh()
 	route_scene.add_child(ground)
+
+static func add_skylight(parent: Node3D) -> void:
+	var skylight := DirectionalLight3D.new()
+	skylight.rotation_degrees = Vector3(-72, 150, 0)
+	skylight.light_color = Color("c9e6ff")
+	skylight.light_energy = 0.52
+	parent.add_child(skylight)
 
 func _ground_mesh() -> ArrayMesh:
 	if ground_meshes.has(_cache_key()) and ground_meshes[_cache_key()].get_ref() != null:
@@ -76,16 +81,65 @@ func _ground_mesh() -> ArrayMesh:
 	ground_meshes[_cache_key()] = weakref(mesh)
 	return mesh
 
+func _grass_budget_key() -> String:
+	# A pond and its land variant may share the same terrain but not the
+	# centre of the battle. Neither reduced buffer may replace the full one.
+	if android_quality in ["low", "medium"]:
+		return "%s:%s:%s" % [_grass_key(), android_quality, grass_origin]
+	return _grass_key()
+
+func _grass_density(bx: int, bz: int) -> int:
+	# Fixed around the arena, never the moving camera. Keep the complete orbit.
+	if android_quality in ["low", "medium"]:
+		var distance := Vector2(bx * 12 + 6 - grass_origin.x, bz * 12 + 6 - grass_origin.z).length()
+		if android_quality == "low":
+			return 14 if distance < 30 else (7 if distance < 48 else 0)
+		return 21 if distance < 48 else (10 if distance < 72 else 0)
+	return 28 if Vector2(bx * 12, bz * 12).length() < 65 else 12
+
+func _make_grass_batches(mesh: Mesh) -> Array[MultiMesh]:
+	var grass_batches: Array[MultiMesh] = []
+	var grass_rng := RandomNumberGenerator.new()
+	grass_rng.seed = 22046477
+	# Spatial batches allow normal engine frustum culling, without an addon.
+	var rect := _grass_rect()
+	for bz in range(rect.position.y, rect.end.y):
+		for bx in range(rect.position.x, rect.end.x):
+			var density := _grass_density(bx, bz)
+			if density == 0:
+				continue
+			var transforms: Array[Transform3D] = []
+			for iz in density:
+				for ix in density:
+					var x := bx * 12.0 + (ix + grass_rng.randf()) * 12.0 / float(density)
+					var z := bz * 12.0 + (iz + grass_rng.randf()) * 12.0 / float(density)
+					if not _has_grass(x, z):
+						continue
+					var size := grass_rng.randf_range(0.65, 1.05)
+					var basis := Basis(Vector3.UP, grass_rng.randf() * TAU).scaled(Vector3.ONE * size)
+					transforms.append(Transform3D(basis, Vector3(x, _height(x, z), z)))
+			if transforms.is_empty() and android_quality in ["low", "medium"]:
+				continue
+			var batch := MultiMesh.new()
+			batch.transform_format = MultiMesh.TRANSFORM_3D
+			batch.mesh = mesh
+			batch.instance_count = transforms.size()
+			for i in transforms.size():
+				batch.set_instance_transform(i, transforms[i])
+			grass_batches.append(batch)
+	return grass_batches
+
 func _grass(parent: Node3D) -> void:
 	var grass_batches: Array[MultiMesh] = []
 	var grass_material: Material
-	if grass_cache.has(_grass_key()):
-		for reference in grass_cache[_grass_key()].batches:
+	var key := _grass_budget_key()
+	if grass_cache.has(key):
+		for reference in grass_cache[key].batches:
 			var batch = reference.get_ref()
 			if batch != null:
 				grass_batches.append(batch)
-		grass_material = grass_cache[_grass_key()].material.get_ref()
-		if grass_batches.size() != grass_cache[_grass_key()].batches.size() or grass_material == null:
+		grass_material = grass_cache[key].material.get_ref()
+		if grass_batches.size() != grass_cache[key].batches.size() or grass_material == null:
 			grass_batches.clear()
 	if grass_batches.is_empty():
 		var source: Node3D = load("res://entities/nature/grass/grass_3_faces.tscn").instantiate()
@@ -93,35 +147,12 @@ func _grass(parent: Node3D) -> void:
 		var card: MeshInstance3D = source.find_child("Card", true, false)
 		assert(card != null)
 		grass_material = card.get_active_material(0)
-		var grass_rng := RandomNumberGenerator.new()
-		grass_rng.seed = 22046477
-		# Spatial batches allow normal engine frustum culling, without an addon.
-		var rect := _grass_rect()
-		for bz in range(rect.position.y, rect.end.y):
-			for bx in range(rect.position.x, rect.end.x):
-				var transforms: Array[Transform3D] = []
-				var density := 28 if Vector2(bx * 12, bz * 12).length() < 65 else 12
-				for iz in density:
-					for ix in density:
-						var x := bx * 12.0 + (ix + grass_rng.randf()) * 12.0 / float(density)
-						var z := bz * 12.0 + (iz + grass_rng.randf()) * 12.0 / float(density)
-						if not _has_grass(x, z):
-							continue
-						var size := grass_rng.randf_range(0.65, 1.05)
-						var basis := Basis(Vector3.UP, grass_rng.randf() * TAU).scaled(Vector3.ONE * size)
-						transforms.append(Transform3D(basis, Vector3(x, _height(x, z), z)))
-				var batch := MultiMesh.new()
-				batch.transform_format = MultiMesh.TRANSFORM_3D
-				batch.mesh = card.mesh
-				batch.instance_count = transforms.size()
-				for i in transforms.size():
-					batch.set_instance_transform(i, transforms[i])
-				grass_batches.append(batch)
+		grass_batches = _make_grass_batches(card.mesh)
 		source.free()
 		var references: Array[WeakRef] = []
 		for batch in grass_batches:
 			references.append(weakref(batch))
-		grass_cache[_grass_key()] = {"batches": references, "material": weakref(grass_material)}
+		grass_cache[key] = {"batches": references, "material": weakref(grass_material)}
 	var grass := Node3D.new()
 	grass.name = "SharedForestGrass"
 	parent.add_child(grass)

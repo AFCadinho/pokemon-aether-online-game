@@ -80,6 +80,9 @@ func _crowd(parent: Node3D) -> void:
 	var audience := Node3D.new()
 	audience.name = "StadiumAudience"
 	parent.add_child(audience)
+	if android_quality == "low":
+		_batched_crowd(audience)
+		return
 	var background := MultiMeshInstance3D.new()
 	background.name = "BackgroundCrowd"
 	var crowd_mesh := _silhouette_crowd_mesh()
@@ -133,6 +136,40 @@ func _crowd(parent: Node3D) -> void:
 				audience.add_child(spectator)
 				index += 1
 
+func _batched_crowd(audience: Node3D) -> void:
+	# A separate bound per stand lets the renderer reject the stand behind
+	# the camera. Keep the shader waves, skip individual skeletons and aisles.
+	var crowd_mesh := _silhouette_crowd_mesh()
+	var material := ShaderMaterial.new()
+	material.shader = load("res://scripts/battle/arenas/generic/stadium_crowd.gdshader")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77912
+	for side in 4:
+		var seats: Array[Vector3] = []
+		for row in range(0, 9, 2):
+			for seat in 65:
+				var x := (seat - 32) * 0.65
+				if absf(fposmod(x + 4.5, 9.0) - 4.5) < 0.6 or rng.randf() < 0.12:
+					continue
+				seats.append(Vector3(x, 2.28 + row * 0.65, -20.0 - row * 1.05))
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.use_colors = true
+		batch.use_custom_data = true
+		batch.mesh = crowd_mesh
+		batch.instance_count = seats.size()
+		for i in seats.size():
+			batch.set_instance_transform(i, Transform3D(Basis.IDENTITY, seats[i]))
+			batch.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), 0, 1))
+			batch.set_instance_color(i, _background_crowd_tint(rng))
+		var stand := MultiMeshInstance3D.new()
+		stand.multimesh = batch
+		stand.rotation.y = side * PI / 2.0
+		stand.material_override = material
+		stand.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		stand.extra_cull_margin = 0.5
+		audience.add_child(stand)
+
 func _background_crowd_tint(rng: RandomNumberGenerator) -> Color:
 	return Color.from_hsv(rng.randf_range(0.56, 0.82), 0.4, rng.randf_range(0.008, 0.065))
 
@@ -141,13 +178,13 @@ func _silhouette_crowd_mesh() -> ArrayMesh:
 	var torso := CapsuleMesh.new()
 	torso.radius = 0.13
 	torso.height = 0.40
-	torso.radial_segments = 6
+	torso.radial_segments = 4 if android_quality == "low" else 6
 	torso.rings = 2
 	var head := SphereMesh.new()
 	head.radius = 0.115
 	head.height = 0.23
-	head.radial_segments = 8
-	head.rings = 4
+	head.radial_segments = 5 if android_quality == "low" else 8
+	head.rings = 2 if android_quality == "low" else 4
 	var arm := BoxMesh.new()
 	arm.size = Vector3(0.085, 0.33, 0.085)
 	for part in [[torso, Vector3.ZERO, 0.0], [head, Vector3(0, 0.29, 0), 0.0], [arm, Vector3(-0.20, 0.01, 0), -1.0], [arm, Vector3(0.20, 0.01, 0), 1.0]]:
@@ -169,8 +206,8 @@ func build() -> Node3D:
 			child.shadow_blur = 2.0/3.0
 		if child is WorldEnvironment:
 			child.environment.background_color = Color("060510")
-			child.environment.ssr_enabled = true
-			child.environment.glow_enabled = true
+			child.environment.ssr_enabled = android_quality != "low"
+			child.environment.glow_enabled = android_quality != "low"
 			child.environment.glow_intensity = 0.5
 	var arena := Node3D.new()
 	arena.name = "PokeAetherStadiumStudy"

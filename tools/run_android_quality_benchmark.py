@@ -253,7 +253,7 @@ def validate(details, fixture):
         if preset not in ORDERS["descending"] or row.get("index") != index:
             errors.append("Invalid profile/artifact identity")
             continue
-        edge = {"low": 540, "medium": 720, "high": 1080, "ultra": min(size)}[preset]
+        edge = {"low": 480, "medium": 720, "high": 1080, "ultra": min(size)}[preset]
         arena = row.get("entry", {}).get("arena_native_size") if fixture.get("mode") == "battle-entry" else size
         if (not isinstance(arena, list) or len(arena) != 2 or not all(isinstance(v, int) and v > 0 for v in arena)
                 or any(v > limit + 2 for v, limit in zip(arena, size))):

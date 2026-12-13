@@ -25,7 +25,7 @@ def rewrite_fixture_paths(source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     global CHECKS, FIXTURES
-    parser.add_argument("--suite", choices=["battle-entry", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-crowd", "android-stalls", "android-profiles", "android-advice", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
+    parser.add_argument("--suite", choices=["battle-entry", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-crowd", "android-stalls", "android-profiles", "android-advice", "android-arena-quality", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--platform", choices=["web", "android"], default="web")
     parser.add_argument("--sdk", type=Path)
@@ -54,7 +54,8 @@ def main():
     android_stalls = args.suite == "android-stalls"
     android_profiles = args.suite == "android-profiles"
     android_advice = args.suite == "android-advice"
-    offline_diagnostic = android_advice or android_memory or android_crowd or android_stalls or android_profiles
+    arena_quality = args.suite == "android-arena-quality"
+    offline_diagnostic = arena_quality or android_advice or android_memory or android_crowd or android_stalls or android_profiles
     if offline_diagnostic and (args.platform != "android" or args.android_renderer != "mobile"):
         parser.error("Offline diagnostic requires Android Mobile")
     android_quality = args.suite == "android-quality"
@@ -197,6 +198,13 @@ def main():
         app_name = "PokeAether Advice Test"
         package = "com.pokeaether.advice." + ROOT.parent.name.replace("-", "_")
         report_name = "android-advice-results.json"
+    if arena_quality:
+        CHECKS = ["android_arena_quality_check"]
+        FIXTURES = []
+        title = "Android Arena Quality Test"
+        app_name = "PokeAether Arena Quality Test"
+        package = "com.pokeaether.arenaquality." + ROOT.parent.name.replace("-", "_")
+        report_name = "android-arena-quality-results.json"
     if ROOT.parent.name.startswith("slot-") and os.environ.get("POKEAETHER_SLOT") != ROOT.parent.name:
         parser.error("Run slot exports through ops/worktrees/slot-env SLOT -- COMMAND")
     output = args.output.resolve()
@@ -448,6 +456,8 @@ def main():
                 android_file = "android-profiles.apk"
             if android_advice:
                 android_file = "android-advice.apk"
+            if arena_quality:
+                android_file = "android-arena-quality.apk"
             command += ["--export-debug", title, str(output / ("index.html" if args.platform == "web" else android_file))]
             environment = os.environ.copy()
             if android_quality:

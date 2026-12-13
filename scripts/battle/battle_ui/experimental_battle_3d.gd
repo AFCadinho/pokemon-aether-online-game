@@ -2187,7 +2187,7 @@ func _build_world() -> void:
 	camera = Camera3D.new()
 	world.add_child(camera)
 	camera.current = true
-	arena_root = ArenaCatalog.build(arena_id, world, camera)
+	arena_root = ArenaCatalog.build(arena_id, world, camera, quality_preset)
 	if arena_root != null:
 		world.add_child(arena_root)
 	elif not viewport.transparent_bg:
@@ -2254,7 +2254,7 @@ func _hybrid_platform_anchor(index: int) -> Vector2:
 	return image.get_global_transform() * (dimensions * surface)
 
 func build_response_arena(response_world: Node3D, response_camera: Camera3D) -> Node3D:
-	return ArenaCatalog.build(arena_id, response_world, response_camera)
+	return ArenaCatalog.build(arena_id, response_world, response_camera, quality_preset, true)
 
 func _mesh(shape: Mesh, point: Vector3, color: Color) -> void:
 	var node := MeshInstance3D.new()
