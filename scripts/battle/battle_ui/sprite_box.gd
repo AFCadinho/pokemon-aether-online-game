@@ -1402,8 +1402,7 @@ func _load_cached_web_sprite_frames(
 		if frames == null:
 			continue
 		_apply_web_sprite_result_metadata(frames, result, species, side, is_shiny)
-		_remember_sprite_frames(cache_key, frames)
-		_remember_shared_sprite_frames(cache_key, frames)
+		_remember_downloaded_frames(cache_key, frames)
 		return frames
 	return null
 
@@ -1432,6 +1431,15 @@ func _prepare_rendered_sprite_frames(rendered: SpriteFrames) -> SpriteFrames:
 		Vector2(float(offset[0]), float(offset[1]) + RENDERED_BATTLE_PLATFORM_Y_OFFSET)
 	)
 	return rendered
+
+func _remember_downloaded_frames(cache_key: String, frames: SpriteFrames) -> void:
+	# A second owner here would keep Android sheets alive after LRU eviction.
+	# The service is consulted first, and live sprites retain the displayed frames.
+	if WebPokemonSpriteService.memory_budget_bytes > 0:
+		return
+	_remember_sprite_frames(cache_key, frames)
+	_remember_shared_sprite_frames(cache_key, frames)
+
 
 func _remember_shared_sprite_frames(cache_key: String, frames: SpriteFrames) -> void:
 	var metadata := {}
@@ -2115,8 +2123,7 @@ func request_web_sprite_frames(species: String, side: String, is_shiny: bool = f
 			continue
 		_apply_web_sprite_result_metadata(frames, result, species, side, is_shiny)
 		var cache_key := _sprite_cache_key(species, side, is_shiny)
-		_remember_sprite_frames(cache_key, frames)
-		_remember_shared_sprite_frames(cache_key, frames)
+		_remember_downloaded_frames(cache_key, frames)
 		return frames
 	if OS.has_feature("web"):
 		await WebHomeIconService.load_icon(species, is_shiny)

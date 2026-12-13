@@ -5,6 +5,8 @@ const BattleSpriteRenderScale := preload("res://scripts/battle/battle_ui/battle_
 const PokemonAssets := preload("res://scripts/data/pokemon_assets.gd")
 const MAX_RESPONSE_BYTES := 4 * 1024 * 1024
 const CACHE_LIMIT := 96
+# Budget for decoded, reusable Android sheets only. The disk cache is independent.
+const ANDROID_CACHE_BYTES := 64 * 1024 * 1024
 const DOWNLOAD_ATTEMPTS := 3
 const DOWNLOAD_RETRY_SECONDS := 0.35
 const PREFETCH_CONCURRENCY := 4
@@ -16,7 +18,10 @@ class LoadTicket extends RefCounted:
 	signal completed
 	var result: Dictionary = {}
 
+var memory_budget_bytes := ANDROID_CACHE_BYTES if OS.has_feature("android") else 0
 var _cache: Dictionary = {}
+var _sheet_costs: Dictionary = {}
+var _cached_bytes := 0
 var _in_flight: Dictionary = {}
 var _prefetch_queue: Array[Dictionary] = []
 var _prefetch_queued_keys: Dictionary = {}
@@ -49,7 +54,7 @@ func clear_desktop_disk() -> bool:
 	_prefetch_queued_keys.clear()
 	if not _disk_cache.clear():
 		return false
-	_cache.clear()
+	_clear_frames()
 	return DesktopAssetStorage.clear_legacy_sprites()
 
 
@@ -63,7 +68,7 @@ func load_frames(
 	if cache_key == "":
 		return {}
 	if _cache.has(cache_key):
-		return _cache[cache_key]
+		return _lookup(cache_key)
 	if _in_flight.has(cache_key):
 		var existing_ticket := _in_flight[cache_key] as LoadTicket
 		await existing_ticket.completed
@@ -85,7 +90,7 @@ func get_cached_frames(
 ) -> Dictionary:
 	var identity := _sprite_identity(asset_id, side, is_shiny, sprite_style)
 	var cache_key := str(identity.get("cache_key", ""))
-	return _cache.get(cache_key, {}) if cache_key != "" else {}
+	return _lookup(cache_key)
 
 
 func prefetch(entries: Array, prioritize := false) -> void:
@@ -447,9 +452,61 @@ func _calculate_visual_bounds(metadata: Dictionary, image: Image) -> Rect2:
 	return combined_bounds if has_bounds else Rect2()
 
 
+func _lookup(key: String) -> Dictionary:
+	var result: Dictionary = _cache.get(key, {})
+	if memory_budget_bytes > 0 and not result.is_empty():
+		# Dictionaries preserve insertion order. Only actual reads refresh recency.
+		_cache.erase(key)
+		_cache[key] = result
+	return result
+
+
+func _forget(key: String) -> void:
+	_cached_bytes -= int(_sheet_costs.get(key, 0))
+	_sheet_costs.erase(key)
+	_cache.erase(key)
+
+
+func _clear_frames() -> void:
+	_cache.clear()
+	_sheet_costs.clear()
+	_cached_bytes = 0
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_OS_MEMORY_WARNING and memory_budget_bytes > 0:
+		# Active animations hold their own references. Leave disk files and
+		# awaited downloads intact, drop speculative work and reusable textures.
+		_prefetch_queue.clear()
+		_prefetch_queued_keys.clear()
+		_clear_frames()
+
+
 func _remember(key: String, value: Dictionary) -> void:
-	if _cache.size() >= CACHE_LIMIT:
-		_cache.erase(_cache.keys()[0])
+	if memory_budget_bytes <= 0:
+		if _cache.size() >= CACHE_LIMIT:
+			_cache.erase(_cache.keys()[0])
+		_cache[key] = value
+		return
+
+	# _build_frames makes one shared atlas per result, regardless of frame count.
+	# Count its full RGBA dimensions once, without a GPU readback.
+	var frames := value.get("frames") as SpriteFrames
+	if frames == null or not frames.has_animation(IDLE_ANIMATION) or frames.get_frame_count(IDLE_ANIMATION) == 0:
+		return
+	var sheet := frames.get_frame_texture(IDLE_ANIMATION, 0)
+	while sheet is AtlasTexture:
+		sheet = sheet.atlas
+	if sheet == null:
+		return
+	var cost := sheet.get_width() * sheet.get_height() * 4
+	_forget(key)
+	if cost > memory_budget_bytes:
+		return # Still delivered through LoadTicket to the requesting view.
+	while not _cache.is_empty() and (_cache.size() >= CACHE_LIMIT or _cached_bytes + cost > memory_budget_bytes):
+		_forget(_cache.keys()[0])
+	_sheet_costs[key] = cost
+	_cached_bytes += cost
 	_cache[key] = value
 
 

@@ -18,24 +18,46 @@ var android_move_warmup := preload("res://scripts/battle/battle_ui/android_move_
 var android_move_preparation_metrics := {"elapsed_ms": 0, "effects": 0, "rounds": []}
 var android_move_preparation_request: Array[String] = []
 var android_move_preparation_generation := -1
-const SourceMoveEffect = preload("res://scripts/battle/battle_ui/source_move_effect_3d.gd")
-const ContactMoveEffect = preload("res://scripts/battle/battle_ui/contact_move_effect_3d.gd")
-const ElectricMoveEffect = preload("res://scripts/battle/battle_ui/electric_move_effect_3d.gd")
-const ThunderboltMoveEffect = preload("res://scripts/battle/battle_ui/thunderbolt_move_effect_3d.gd")
-const FireStreamMoveEffect = preload("res://scripts/battle/battle_ui/fire_stream_move_effect_3d.gd")
-const BubbleMoveEffect = preload("res://scripts/battle/battle_ui/bubble_move_effect_3d.gd")
-const IceBeamMoveEffect = preload("res://scripts/battle/battle_ui/ice_beam_move_effect_3d.gd")
+# The stage is also created for 2D context, even when no models are shown.
+# Keep the renderer API for the camera, effects and isolated stage fixtures.
+static var _loaded_art: GDScript
+static var _move_art: GDScript:
+	get:
+		if _loaded_art == null:
+			sync_move_art("3d")
+		return _loaded_art
+
+static var SourceMoveEffect: GDScript:
+	get: return _move_art.SourceMoveEffect
+static var ContactMoveEffect: GDScript:
+	get: return _move_art.ContactMoveEffect
+static var ElectricMoveEffect: GDScript:
+	get: return _move_art.ElectricMoveEffect
+static var ThunderboltMoveEffect: GDScript:
+	get: return _move_art.ThunderboltMoveEffect
+static var FireStreamMoveEffect: GDScript:
+	get: return _move_art.FireStreamMoveEffect
+static var BubbleMoveEffect: GDScript:
+	get: return _move_art.BubbleMoveEffect
+static var IceBeamMoveEffect: GDScript:
+	get: return _move_art.IceBeamMoveEffect
 const MoveRecipes = preload("res://scripts/battle/battle_ui/move_recipe_3d.gd")
-const ZMoveEffect = preload("res://scripts/battle/battle_ui/z_move_effect_3d.gd")
+static var ZMoveEffect: GDScript:
+	get: return _move_art.ZMoveEffect
 const SkystrikePath = preload("res://scripts/battle/battle_ui/skystrike_path_3d.gd")
 const ElementalBatchEffect = preload("res://scripts/battle/battle_ui/elemental_batch_effect_3d.gd")
 const ElementalMoveEffect = preload("res://scripts/battle/battle_ui/elemental_move_effect_3d.gd")
 const ExtendedMoveEffect = preload("res://scripts/battle/battle_ui/extended_move_effect_3d.gd")
-const StagedMoveEffect = preload("res://scripts/battle/battle_ui/staged_move_effect_3d.gd")
-const BattlefieldMoveEffect = preload("res://scripts/battle/battle_ui/battlefield_move_effect_3d.gd")
-const DracoMeteorEffect = preload("res://scripts/battle/battle_ui/draco_meteor_effect_3d.gd")
-const BatchFourMoveEffect = preload("res://scripts/battle/battle_ui/batch_four_move_effect_3d.gd")
-const LeafMoveEffect = preload("res://scripts/battle/battle_ui/leaf_move_effect_3d.gd")
+static var StagedMoveEffect: GDScript:
+	get: return _move_art.StagedMoveEffect
+static var BattlefieldMoveEffect: GDScript:
+	get: return _move_art.BattlefieldMoveEffect
+static var DracoMeteorEffect: GDScript:
+	get: return _move_art.DracoMeteorEffect
+static var BatchFourMoveEffect: GDScript:
+	get: return _move_art.BatchFourMoveEffect
+static var LeafMoveEffect: GDScript:
+	get: return _move_art.LeafMoveEffect
 const CommonBattleEffect = preload("res://scripts/battle/battle_ui/common_battle_effect_3d.gd")
 var common_effects: Array[Node] = []
 var move_command_holds := [false, false, false, false]
@@ -181,7 +203,16 @@ var restoring := ["idle", "idle", "idle", "idle"]
 var loaded_path := "!unloaded"
 var active := false
 
+static func sync_move_art(mode: String) -> void:
+	if mode in ["2.5d", "3d"]:
+		if _loaded_art == null:
+			_loaded_art = load("res://scripts/battle/battle_ui/move_art_3d.gd")
+	else:
+		_loaded_art = null
+
+
 func _ready() -> void:
+	sync_move_art(get_tree().root.get_node("SettingsManager").battle_presentation_mode)
 	add_to_group("performance_3d_stage")
 	quality_preset = get_tree().root.get_node("SettingsManager").get_battle_quality_preset()
 	reset_user_camera()
@@ -2190,7 +2221,7 @@ func _position(index: int) -> Vector3:
 
 
 func _is_hybrid_presentation() -> bool:
-	return get_tree().root.get_node("SettingsManager").battle_presentation_mode == "2.5d"
+	return is_inside_tree() and get_tree().root.get_node("SettingsManager").battle_presentation_mode == "2.5d"
 
 
 func _hybrid_platform_anchor(index: int) -> Vector2:

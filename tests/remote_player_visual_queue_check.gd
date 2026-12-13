@@ -83,6 +83,7 @@ func _check_realtime_boundary() -> void:
 	var weather: Node = load("res://scenes/world/weather/overworld_weather_controller.tscn").instantiate()
 	weather.name = "WeatherController"
 	world.add_child(weather)
+	world.add_child(load("res://scenes/world/lighting/cave_visibility_controller.tscn").instantiate())
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	root.add_child(world)
 	world.heavy_visuals = true

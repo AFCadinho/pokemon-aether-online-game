@@ -222,9 +222,20 @@ func _run() -> void:
 	assert(preview.configured_player != null and preview.idle_bounds.is_equal_approx(original_bounds), "reopening the card preserves idle framing")
 	pokemon.shiny = true
 	settings.battle_presentation_mode = "2d"
+	# The 2D fallback prefetches both sides. Seed those frames so this camera
+	# test can finish offline without leaving sprite requests in flight.
+	var sprites := root.get_node("WebPokemonSpriteService")
+	var image := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	image.fill(Color.WHITE)
+	for side in ["front", "back"]:
+		var identity: Dictionary = sprites._sprite_identity(pokemon.species, side, true, settings.get_active_sprite_style())
+		if not identity.is_empty():
+			var frames: SpriteFrames = sprites._build_frames({"frames": [{"w": 8, "h": 8}]}, image)
+			sprites._remember(identity.cache_key, {"frames": frames})
 	overlay._set_pokemon_summary_sprite(pokemon)
 	assert(not preview.visible and preview.actor == null)
 	assert(animated.visible or sprite.visible, "classic presentation retains the sprite fallback")
+	assert(sprites.can_clear_desktop_disk(), "summary fallback reuses cached sprites without a download")
 	stage.free()
 	host.free()
 	overlay.free()

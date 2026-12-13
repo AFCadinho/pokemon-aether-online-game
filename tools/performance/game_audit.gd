@@ -15,13 +15,18 @@ func _init() -> void:
 
 
 func _run() -> void:
-	for path: String in [
+	var paths: Array[String] = [
 		"res://scenes/overworld/kanto/towns/cerulean_city/cerulean_city.tscn",
 		"res://scenes/overworld/kanto/towns/pewter_city/pewter_city.tscn",
 		"res://scenes/overworld/kanto/routes/kanto_route_3.tscn",
 		"res://scenes/overworld/kanto/routes/route25/kanto_route_25.tscn",
 		"res://scenes/interface/ui_overlay.tscn",
-	]:
+	]
+	if "--scene-memory" in OS.get_cmdline_user_args():
+		await _scene_memory(paths)
+		quit()
+		return
+	for path: String in paths:
 		var started := Time.get_ticks_usec()
 		var scene := load(path) as PackedScene
 		var load_ms := (Time.get_ticks_usec() - started) / 1000.0
@@ -134,3 +139,31 @@ func _blocking_topology(node: Node) -> Node:
 	for child in node.get_children():
 		copy.add_child(_blocking_topology(child))
 	return copy
+
+
+# Keep the world offline. Observe scene ownership separately from the active
+# game's map caches and draw calls. Run in a fresh process for a cold first pass.
+func _scene_memory(paths: Array[String]) -> void:
+	root.get_node("SettingsManager").battle_presentation_mode = "2d"
+	await process_frame
+	await process_frame
+	for cycle in 3:
+		for path in paths:
+			var before := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
+			var start := Time.get_ticks_usec()
+			var scene := load(path) as PackedScene
+			var instance := scene.instantiate()
+			var loaded_us := Time.get_ticks_usec() - start
+			var held: WeakRef = weakref(scene)
+			await process_frame
+			await process_frame
+			var loaded := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
+			instance.free()
+			scene = null
+			for i in 4:
+				await process_frame
+			print("SCENE_MEMORY ", JSON.stringify({"cycle": cycle, "scene": path,
+				"load_and_instantiate_us": loaded_us, "texture_before": before,
+				"texture_loaded": loaded, "packed_scene_retained": held.get_ref() != null,
+				"texture_after": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
+				"orphan_nodes": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)}))

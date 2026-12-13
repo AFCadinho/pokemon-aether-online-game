@@ -7,6 +7,7 @@ import fcntl
 import os
 import struct
 import zlib
+import zipfile
 import re
 import shutil
 import subprocess
@@ -24,7 +25,7 @@ def rewrite_fixture_paths(source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     global CHECKS, FIXTURES
-    parser.add_argument("--suite", choices=["battle-entry", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
+    parser.add_argument("--suite", choices=["battle-entry", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--platform", choices=["web", "android"], default="web")
     parser.add_argument("--sdk", type=Path)
@@ -48,6 +49,9 @@ def main():
     android_arenas = args.suite == "android-arenas"
     android_moves = args.suite == "android-moves"
     android_gpu = args.suite == "android-gpu"
+    android_memory = args.suite == "android-memory"
+    if android_memory and (args.platform != "android" or args.android_renderer != "mobile"):
+        parser.error("Memory diagnostic requires Android Mobile")
     android_quality = args.suite == "android-quality"
     if args.entry_move_warmup and not android_quality:
         parser.error("Entry move warmup is limited to the separate Android quality APK")
@@ -63,7 +67,7 @@ def main():
         parser.error("Android texture and model-pair diagnostics require --android-renderer mobile")
     if args.outdoor_colour_baseline and not (android_budget and args.android_renderer == "gl_compatibility"):
         parser.error("Outdoor colour baseline is limited to the separate GLES battle diagnostic")
-    renderer_diagnostic = android_arenas or android_budget or android_textures or android_pairs or android_moves or android_gpu or android_quality
+    renderer_diagnostic = android_memory or android_arenas or android_budget or android_textures or android_pairs or android_moves or android_gpu or android_quality
     if args.android_renderer != "gl_compatibility" and not renderer_diagnostic:
         parser.error("--android-renderer is limited to the separate Android arena/battle budget diagnostic")
     if args.emulator_frame_pacing_off and (not renderer_diagnostic or args.architecture != "x86_64"):
@@ -153,6 +157,13 @@ def main():
         app_name = "PokeAether Quality Test"
         package = "com.pokeaether.androidquality." + ROOT.parent.name.replace("-", "_")
         report_name = "android-quality-results.json"
+    if android_memory:
+        CHECKS = ["android_memory_benchmark_check"]
+        FIXTURES = []
+        title = "Android Memory Test"
+        app_name = "PokeAether Memory Test"
+        package = "com.pokeaether.memory." + ROOT.parent.name.replace("-", "_")
+        report_name = "android-memory-results.json"
     if ROOT.parent.name.startswith("slot-") and os.environ.get("POKEAETHER_SLOT") != ROOT.parent.name:
         parser.error("Run slot exports through ops/worktrees/slot-env SLOT -- COMMAND")
     output = args.output.resolve()
@@ -200,6 +211,16 @@ def main():
             if source.count("return Colour.supported()") != 1:
                 raise ValueError("Expected exact actor exposure declaration for the isolated baseline")
             exposure.write_text(source.replace("return Colour.supported()", "return false"))
+        if android_memory:
+            front = ROOT / "assets/sprites/pokemon/front"
+            ids = sorted(d for d in front.iterdir() if (d / "sheet.png").is_file() and (d / "animation.json").is_file())
+            if len(ids) < 96:
+                raise ValueError("Missing animated front sprite pack")
+            with zipfile.ZipFile(generated / "sheets.zip", "w") as archive:
+                for i in range(96):
+                    folder = ids[int((i + 0.5) * len(ids) / 96)]
+                    for name in ("sheet.png", "animation.json"):
+                        archive.write(folder / name, f"{folder.name}/{name}")
         for name in FIXTURES:
             source = (ROOT / f"tests/fixtures/{name}.gd").read_text()
             (generated / f"{name}.gd").write_text(rewrite_fixture_paths(source))
@@ -265,7 +286,7 @@ def main():
         config = originals[project].decode()
         config = re.sub(r'^run/main_scene=.*$', 'run/main_scene="res://scripts/battle_entry_qa_generated/runner.tscn"', config, flags=re.M)
         if args.platform == "android":
-            for service in ["android_music_pack_service", "android_apk_update_service"] + (["client_crash_report_service"] if mobile_collapse or coop_sprites or android_3d or android_choice else []):
+            for service in ["android_music_pack_service", "android_apk_update_service"] + (["client_crash_report_service"] if mobile_collapse or coop_sprites or android_3d or android_choice or android_memory else []):
                 wrapper = generated / (service + "_offline.gd")
                 wrapper.write_text('extends "res://scripts/services/' + service + '.gd"\nfunc _ready() -> void:\n\tpass\n')
                 if service == 'client_crash_report_service':
@@ -349,7 +370,9 @@ def main():
                 selected = re.sub(r'^version/name=.*$', 'version/name="' + release_version + '-3d-pilot.1"', selected, flags=re.M)
             if android_choice:
                 selected = re.sub(r'^custom_features=.*$', 'custom_features="android_v1,android_3d_experimental"', selected, flags=re.M)
-            if mobile_collapse or android_moves:
+            if android_memory:
+                selected = selected.replace('include_filter="', 'include_filter="scripts/battle_entry_qa_generated/sheets.zip,')
+            if mobile_collapse or android_moves or android_memory:
                 selected = selected.replace('permissions/internet=true', 'permissions/internet=false')
                 selected = selected.replace('permissions/access_network_state=true', 'permissions/access_network_state=false')
             editor_settings = Path(os.environ["XDG_CONFIG_HOME"]) / "godot/editor_settings-4.6.tres"
@@ -382,6 +405,8 @@ def main():
                 android_file = "android-gpu-benchmark.apk"
             if android_quality:
                 android_file = "android-quality-benchmark.apk"
+            if android_memory:
+                android_file = "android-memory.apk"
             command += ["--export-debug", title, str(output / ("index.html" if args.platform == "web" else android_file))]
             environment = os.environ.copy()
             if android_quality:

@@ -426,7 +426,7 @@ func _run() -> void:
 	var lash_counts := []
 	for count in [1, 2]:
 		seconds = 0
-		var lash := Stage.StagedMoveEffect.new()
+		var lash: Node3D = Stage.StagedMoveEffect.new()
 		world.add_child(lash)
 		var sources := [Vector3(-2,1,-0.5)]
 		if count == 2: sources.append(Vector3(-2,1,0.5))
@@ -442,7 +442,7 @@ func _run() -> void:
 	var lash_widths := []
 	for part in ["hand", "vines"]:
 		seconds = 0
-		var lash := Stage.StagedMoveEffect.new()
+		var lash: Node3D = Stage.StagedMoveEffect.new()
 		world.add_child(lash)
 		var points := {"source": Vector3(-2,1,0), "sources": [Vector3(-2,1,0)], "target": Vector3(2,1,0), "radius": 0.8, "attachment_part": part}
 		lash.start("vinewhip", {"frames": 60, "launch_frame": 10, "impact_frame": 40}, {}, func(): return seconds, func(): return points, func(): return true)
@@ -453,9 +453,9 @@ func _run() -> void:
 		for i in lash.cursor:
 			if lash.pieces[i].mesh == lash.tube and lash.pieces[i].material_override == lash.edge:
 				widths.append(lash.pieces[i].basis.x.length())
-		# Eight approach trails precede the twelve vine segments.
-		assert(widths.size() == 20)
-		lash_widths.append(widths[8])
+		# Three approach trails precede the twelve vine segments.
+		assert(widths.size() == 15)
+		lash_widths.append(widths[3])
 		lash.cancel()
 		await get_tree().process_frame
 	assert(is_equal_approx(lash_widths[1] / lash_widths[0], .008 / .045), "Native vine tips must retain their narrower extension width")
@@ -530,7 +530,7 @@ func _check_paired_sound(world: Node3D) -> void:
 		var counts := []
 		for count in [1, 2, 3]:
 			seconds = .1
-			var effect := Stage.StagedMoveEffect.new()
+			var effect: Node3D = Stage.StagedMoveEffect.new()
 			world.add_child(effect)
 			var sources := [Vector3(-2,1,-.5)]
 			if count >= 2: sources.append(Vector3(-2,1,.5))
@@ -555,7 +555,7 @@ func _check_paired_sound(world: Node3D) -> void:
 			assert(not effect.impact_drawn, "No target impact before the confirmed hit")
 			seconds = .65
 			effect._process(0)
-			var source_count := effect.cursor
+			var source_count: int = effect.cursor
 			effect.hit = true
 			effect._process(0)
 			impact_counts.append(effect.cursor-source_count)
@@ -572,7 +572,7 @@ func _check_sound_scale(world: Node3D) -> void:
 		var points := {"source":Vector3(-2,1,0),"sources":[Vector3(-2,1,-.5),Vector3(-2,1,.5)],"target":Vector3(2,1,0),"radius":.8}
 		for scale_value: float in [1., .25]:
 			seconds = .1
-			var effect := Stage.StagedMoveEffect.new()
+			var effect: Node3D = Stage.StagedMoveEffect.new()
 			world.add_child(effect)
 			effect.start(move,{"frames":60,"launch_frame":12,"impact_frame":36,"emission_scale":scale_value},{},func(): return seconds,func(): return points,func(): return true)
 			effect.set_process(false)
@@ -615,7 +615,7 @@ func _check_lick_window(world: Node3D) -> void:
 	for move: String in ["Lick", "Vine Whip"]:
 		var widths: Array[float] = []
 		for use_window in [false,true]:
-			var effect := Stage.StagedMoveEffect.new()
+			var effect: Node3D = Stage.StagedMoveEffect.new()
 			world.add_child(effect)
 			var timing := {"frames":60,"launch_frame":6,"impact_frame":12}
 			if use_window: timing.emission_end_frame = 16.2
@@ -625,11 +625,11 @@ func _check_lick_window(world: Node3D) -> void:
 			for time: float in [.2,.235,.271,.65]:
 				seconds = time
 				effect._process(0)
-				# Eight ground streaks precede twelve attached lash segments.
-				var expected := 8 if use_window and move == "Lick" and time >= .27 else 20
+				# Three approach trails precede twelve attached lash segments.
+				var expected := 3 if use_window and move == "Lick" and time >= .27 else 15
 				assert(effect.cursor == expected,"Only the reviewed tongue extension ends early")
 				if time == .235:
-					var width: float = effect.pieces[8].basis.x.length()
+					var width: float = effect.pieces[3].basis.x.length()
 					widths.append(width)
 			effect.free()
 		assert(is_equal_approx(widths[1]/widths[0],.5 if move == "Lick" else 1.0),"Tongue fades before retraction; other lashes retain their lifetime")
@@ -742,7 +742,7 @@ func _check_sludge_trail_scale(world: Node3D) -> void:
 	var to := Vector3(2,1,0)
 	for scale_value: float in [1., .12]:
 		seconds = 0
-		var effect := Stage.BatchFourMoveEffect.new()
+		var effect: Node3D = Stage.BatchFourMoveEffect.new()
 		world.add_child(effect)
 		var timing := {"frames":60,"launch_frame":12,"impact_frame":36,"projectile_arc_height":.1}
 		if scale_value != 1.: timing.emission_scale = scale_value
@@ -770,7 +770,7 @@ func _check_heart_scale(world: Node3D) -> void:
 	var points := {"source":Vector3(-2,1,0),"sources":[Vector3(-2,1,0)],"target":Vector3(2,1,0),"radius":.8}
 	for scale_value: float in [1., .25]:
 		seconds = 0
-		var effect := Stage.StagedMoveEffect.new()
+		var effect: Node3D = Stage.StagedMoveEffect.new()
 		world.add_child(effect)
 		var timing := {"frames":60,"launch_frame":12,"impact_frame":36}
 		if scale_value != 1.: timing.emission_scale = scale_value

@@ -15,6 +15,9 @@ func _trial_features() -> String:
 	return "mobile,android,android_3d_experimental,android_3d_move_warmup"
 
 func _run() -> void:
+	# The mobile feature flag also schedules the music updater. Keep this local
+	# rendering trial offline before the deferred updater starts.
+	root.get_node("AndroidMusicPackService")._busy = true
 	Entry = load("res://tests/fixtures/android_battle_entry_trial.gd")
 	create_timer(120).timeout.connect(func(): quit(1))
 	var settings := root.get_node("SettingsManager")
