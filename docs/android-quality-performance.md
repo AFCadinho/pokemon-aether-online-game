@@ -2,8 +2,9 @@
 
 Android offers [game-wide profiles](performance/android-profiles-2026-12-13.md)
 and separate 3D presets. Manual preserves previous settings. Automatic is
-opt-in and follows local RAM advice. No startup benchmark runs. The player
-keeps control of 2D/3D presentation and diagnostic sharing.
+opt-in and uses the [local hardware check](performance/android-advice-2026-12-13.md).
+Accepting the recommendation selects 2D. Players can still select 3D where
+available. Diagnostic sharing is independent of the test.
 
 ## Player controls
 

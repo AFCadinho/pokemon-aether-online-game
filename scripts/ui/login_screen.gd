@@ -87,6 +87,7 @@ var online_players_translation_values: Dictionary = {}
 var loading_language_options := false
 var web_demo_notice_acknowledged := false
 var login_return_notice := ""
+var android_advice: Control
 var battle_visual_choice: Control
 var required_name_dialog: RequiredNameChangeDialog
 
@@ -240,6 +241,8 @@ func show_saved_status_key(key: String, values: Dictionary = {}, is_error: bool 
 
 
 func _on_locale_changed(_locale: String) -> void:
+	if is_instance_valid(android_advice):
+		android_advice.refresh_locale()
 	if is_instance_valid(battle_visual_choice):
 		battle_visual_choice.refresh_locale()
 	LocalizationManager.localize_tree(self)
@@ -407,6 +410,8 @@ func _on_options_button_pressed() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(android_advice):
+		return
 	if is_instance_valid(battle_visual_choice) and battle_visual_choice.visible:
 		if event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
@@ -428,6 +433,8 @@ func _on_quit_button_pressed() -> void:
 
 
 func _on_settings_menu_closed() -> void:
+	if OS.has_feature("android") and _show_battle_visual_choice():
+		return
 	options_button.grab_focus()
 
 
@@ -963,6 +970,23 @@ func _enter_world() -> void:
 
 
 func _show_battle_visual_choice() -> bool:
+	if OS.has_feature("android") and (settings_menu.visible or is_instance_valid(android_advice)):
+		return true
+	if SettingsManager.needs_android_advice() and not ClientCrashReportService.new_interrupted_session_detected:
+		android_advice = AETHER_CONFIRMATION_DIALOG_SCENE.instantiate()
+		android_advice.set_script(preload("res://scripts/ui/android_advice_dialog.gd"))
+		add_child(android_advice)
+		android_advice.confirmed.connect(func():
+			android_advice = null
+			_focus_login_control(continue_button if saved_session_card.visible else username_input)
+		)
+		android_advice.canceled.connect(func():
+			android_advice = null
+			_on_options_button_pressed()
+			settings_menu.show_graphics_tab()
+		)
+		android_advice.start(true)
+		return true
 	if not SettingsManager.needs_battle_visual_choice():
 		return false
 	if is_instance_valid(battle_visual_choice):
@@ -1037,6 +1061,10 @@ func _show_saved_session_card() -> void:
 
 
 func _focus_login_control(control: Control) -> void:
+	if is_instance_valid(android_advice):
+		var dialog := android_advice
+		(dialog.cancel_button if dialog.confirm_button.disabled else dialog.confirm_button).grab_focus()
+		return
 	if is_instance_valid(battle_visual_choice) and battle_visual_choice.visible:
 		battle_visual_choice.choices["2d"].grab_focus()
 	else:

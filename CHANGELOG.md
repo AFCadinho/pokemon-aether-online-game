@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android now offers graphics settings after a short on-device test. Choose 2D with the recommended profile or set your own preferences. You can repeat the test in Graphics.
+
 - Testers with item generation access can find Pokémon skins directly in Add Items.
 
 - Trade spare Pokémon skins with other players or buy, request and resell them on the Aether Exchange. Skin icons appear in the offer and final confirmation.

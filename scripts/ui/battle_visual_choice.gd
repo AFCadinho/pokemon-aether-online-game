@@ -136,6 +136,8 @@ func refresh_locale() -> void:
 		sizes[mode].text = LocalizationManager.text("ui.visual_choice.size", {
 			"installed": _space(int(info.installed_bytes))})
 	hint.text = LocalizationManager.text("ui.visual_choice.android.hint" if experimental else "ui.visual_choice.hint")
+	if experimental and SettingsManager.android_recommendation == "performance":
+		hint.text += " " + LocalizationManager.text("ui.settings.android.advice.warning")
 	error_label.text = LocalizationManager.text("ui.visual_choice.save_error")
 
 static func _space(bytes: int) -> String:
