@@ -12,6 +12,11 @@ const MISTY_MODULE_SCENE := "res://scenes/overworld/kanto/routes/kanto_route_3.t
 const MISTY_MAP_SCENES := {
 	"kanto_route_3": MISTY_MODULE_SCENE,
 	"kanto_route_3_pokemon_center": "res://scenes/overworld/kanto/routes/route_3_pokemon_center.tscn",
+	"kanto_seafoam_islands_1f": "res://scenes/overworld/kanto/caves/seafoam_islands/1f.tscn",
+	"kanto_seafoam_islands_b1f": "res://scenes/overworld/kanto/caves/seafoam_islands/b1f.tscn",
+	"kanto_seafoam_islands_b2f": "res://scenes/overworld/kanto/caves/seafoam_islands/b2f.tscn",
+	"kanto_seafoam_islands_b3f": "res://scenes/overworld/kanto/caves/seafoam_islands/b3f.tscn",
+	"kanto_seafoam_islands_b4f": "res://scenes/overworld/kanto/caves/seafoam_islands/b4f.tscn",
 	"kanto_mt_moon_1f": "res://scenes/overworld/kanto/caves/mt_moon/1f.tscn",
 	"kanto_mt_moon_b1f": "res://scenes/overworld/kanto/caves/mt_moon/b1f.tscn",
 	"kanto_mt_moon_b2f": "res://scenes/overworld/kanto/caves/mt_moon/b2f.tscn",
