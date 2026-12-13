@@ -4,6 +4,7 @@ const Cycle = preload("res://scripts/world/day_night_controller.gd")
 const CompatibilityColour = preload("res://scripts/battle/arenas/shared/compatibility_outdoor_colour.gd")
 var compatibility_colour_enabled := CompatibilityColour.supported()
 var irradiance_only := false
+var lights_only := false
 var colour_correction: RefCounted
 var _last_colour_second := -1
 var _environment: Environment
@@ -25,15 +26,22 @@ func _ready() -> void:
 	if _environment == null:
 		set_process(false)
 		return
-	_sky = ProceduralSkyMaterial.new()
-	_sky.sky_curve = 0.2
-	_sky.ground_curve = 0.2
-	_environment.sky = Sky.new()
-	_environment.sky.radiance_size = Sky.RADIANCE_SIZE_128
-	_environment.sky.sky_material = _sky
-	_environment.background_mode = Environment.BG_SKY
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+	if lights_only:
+		# Low samples only diffuse actor lighting. Avoid a second sky/radiance
+		# map, including when the non-pooled pass cloned the main environment.
+		_environment.background_mode = Environment.BG_COLOR
+		_environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+		_environment.sky = null
+	else:
+		_sky = ProceduralSkyMaterial.new()
+		_sky.sky_curve = 0.2
+		_sky.ground_curve = 0.2
+		_environment.sky = Sky.new()
+		_environment.sky.radiance_size = Sky.RADIANCE_SIZE_128
+		_environment.sky.sky_material = _sky
+		_environment.background_mode = Environment.BG_SKY
+		_environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 	_process(0.0)
 	if compatibility_colour_enabled:
 		var correction := CompatibilityColour.new()
@@ -59,10 +67,11 @@ func apply_seconds(seconds: float) -> void:
 		twilight = maxf(0.0, 1.0 - absf(hour - 6.0) / (1.0 if hour < 6.0 else 2.0))
 	elif hour >= 17.5 and hour < 20.5:
 		twilight = 1.0 - absf(hour - 19.0) / 1.5
-	_sky.sky_top_color = Color("428bd0").lerp(Color("101f48"), night)
-	_sky.sky_horizon_color = Color("c8e7fa").lerp(Color("3b527c"), night).lerp(Color("edac85"), twilight * 0.8)
-	_sky.ground_horizon_color = _sky.sky_horizon_color
-	_sky.ground_bottom_color = Color("536548").lerp(Color("202c42"), night)
+	if _sky != null:
+		_sky.sky_top_color = Color("428bd0").lerp(Color("101f48"), night)
+		_sky.sky_horizon_color = Color("c8e7fa").lerp(Color("3b527c"), night).lerp(Color("edac85"), twilight * 0.8)
+		_sky.ground_horizon_color = _sky.sky_horizon_color
+		_sky.ground_bottom_color = Color("536548").lerp(Color("202c42"), night)
 	_environment.ambient_light_color = Color("e1edff").lerp(Color("b1c5ee"), night)
 	_environment.ambient_light_energy = lerpf(0.3, 0.36, night)
 	for index in _lights.size():

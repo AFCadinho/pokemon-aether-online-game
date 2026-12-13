@@ -144,7 +144,7 @@ func _build_pass(light_pass: bool) -> Dictionary:
 	camera.fov = 48
 	camera.look_at(Catalog.camera_target(arena_id))
 	camera.current = true
-	var arena := Catalog.build(arena_id,world,camera)
+	var arena := Catalog.build(arena_id, world, camera, quality_preset, light_pass)
 	var outdoor := arena.get_node_or_null("OutdoorLighting")
 	if outdoor != null:
 		outdoor.irradiance_only = light_pass
