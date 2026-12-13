@@ -1,10 +1,10 @@
 extends RefCounted
+const MoveResources = preload("res://scripts/battle/battle_ui/move_effect_resources.gd")
 ## Smooth world geometry and analytical materials; no enlarged sprite masks.
 const Volume = preload("res://scripts/battle/battle_ui/move_volume_forms_3d.gd")
 
 static func material(tint: Color, kind := 0, two_sided := false) -> ShaderMaterial:
-	var shader := Shader.new()
-	shader.code = """
+	var source := """
 shader_type spatial;
 render_mode cull_back, depth_prepass_alpha;
 uniform vec4 tint : source_color;
@@ -59,16 +59,15 @@ void fragment() {
 }
 """
 	var result := ShaderMaterial.new()
-	if two_sided: shader.code = shader.code.replace("cull_back", "cull_disabled")
-	result.shader = shader
+	if two_sided: source = source.replace("cull_back", "cull_disabled")
+	result.shader = MoveResources.program(source)
 	result.set_shader_parameter("tint", tint)
 	result.set_shader_parameter("kind", kind)
 	return result
 
 static func wake_material(tint: Color) -> ShaderMaterial:
 	var result := ShaderMaterial.new()
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
 uniform vec4 tint : source_color;
@@ -80,7 +79,7 @@ void fragment() {
 	ALBEDO = mix(tint.rgb * 0.45, tint.rgb, bands);
 	ALPHA = opacity * (1.0 - smoothstep(0.0, 1.0, UV.y)) * face * (0.22 + bands * 0.25);
 }
-"""
+""")
 	result.shader = shader
 	result.set_shader_parameter("tint", tint)
 	return result

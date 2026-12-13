@@ -8,6 +8,8 @@
 
 - Android 3D battles now keep fewer unused models in memory on lower graphics settings and release cached models when Android reports low memory.
 
+- 3D battles reuse attack effects to reduce repeated loading. On Android, Low and Medium show fewer sparks, shards and other particles during demanding attacks.
+
 - Android now offers graphics settings after a short on-device test. Choose 2D with the recommended profile or set your own preferences. You can repeat the test in Graphics.
 
 - Shiny Charizard, Blastoise and Venusaur now keep their shiny colours with Clone skins in the overworld, Summary, Team Preview and 2.5D and 3D battles.

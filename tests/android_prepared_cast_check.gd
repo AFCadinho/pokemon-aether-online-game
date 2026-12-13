@@ -30,6 +30,9 @@ func _run() -> void:
 	stage.camera.position = Vector3(5, 6, 14)
 	stage.camera.look_at(Vector3(0, 1, 0))
 	var outcomes := [{"show_impact": true}, {"result": "miss", "show_impact": true}, {"show_impact": false}]
+	assert(Warmup.entry_key([]) == "")
+	assert(Warmup.entry_key([{"id":"thunderbolt","disabled":true}, {"id":"rockslide","pp":0}, "Moonblast", "Draco Meteor"]) == "dracometeor")
+	var single := OS.get_environment("CHECK_SINGLE_MOVE") == "1"
 	var comparisons := 0
 	for options in outcomes:
 		for player in stage.players: player.stop()
@@ -37,14 +40,19 @@ func _run() -> void:
 		var original_camera: Transform3D = stage.camera.transform
 		var before_actions: Array = stage.current_actions.duplicate()
 		var before_positions: Array = stage.actors.map(func(actor): return actor.transform)
-		var metrics: Dictionary = await stage.android_move_warmup.prepare(stage, MOVES, "hidden")
-		assert(metrics.effects == 5 and metrics.complete_keys.size() == 5 and not metrics.bounded)
+		if not single:
+			var metrics: Dictionary = await stage.android_move_warmup.prepare(stage, MOVES, "hidden")
+			assert(metrics.effects == 5 and metrics.complete_keys.size() == 5 and not metrics.bounded)
 		assert(stage.current_actions == before_actions and stage.actors.map(func(actor): return actor.transform) == before_positions)
 		assert(stage.camera.transform == original_camera and stage.common_effects.is_empty())
 		# New authoritative action timing after preparation must replace the old timing.
 		for action in ["physical_attack", "special_attack"]: stage.entries.fixture.action_timing[action].frames = 96.0
 		for move in MOVES:
 			var key := Effect.move_key(move)
+			if single:
+				stage.android_move_warmup.prepare_entry(stage, key)
+				stage.android_move_warmup.prepare_entry(stage, "tackle")
+				assert(stage.android_move_warmup.retained.size() == 1)
 			var prepared: Node = stage.android_move_warmup.retained[key]
 			assert(not prepared.visible and not prepared.is_processing() and prepared.elapsed == 0.0)
 			assert(not prepared.clock.is_valid() and not prepared.anchors.is_valid() and not prepared.valid.is_valid())

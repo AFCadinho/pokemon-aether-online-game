@@ -28,8 +28,9 @@ func _draw_source_move(from: Vector3, to: Vector3, right: Vector3, up: Vector3) 
 		_source_sprite(to, size * 1.6, "bolt_flash", 0, (1.0 - after) * 0.8, facing)
 		if after < 0.5:
 			_source_sprite(to, size * (2.0 + after * 1.5), "bolt_burst", after * 2.0, 1.0 - after * 2.0, facing)
-		for i in 4:
-			var angle := i * TAU / 4.0
+		var arcs := detail_count(4)
+		for i in arcs:
+			var angle := i * TAU / arcs
 			var offset := Vector3(cos(angle), sin(angle), sin(angle * 2.0)) * size * 0.38
 			_source_sprite(to + offset, size * 2.2, "bolt_hit", 0.125 + after * 0.875, 1.0 - after,
 				facing, angle + after * 0.5)

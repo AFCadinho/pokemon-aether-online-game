@@ -62,8 +62,7 @@ func _prepare() -> void:
 	for color in ["ffc2e3","b2e9ff","d1b5ff","fff4a3"]:spectrum.append(_material(Color(color),.85))
 	for color in ["ffb9e1","ffe099","f4dcff"]:petals.append(_material(Color(color),.9))
 	floor_mesh.size=Vector2.ONE
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
 uniform float progress;
@@ -104,12 +103,11 @@ void fragment() {
 	EMISSION=color*.2;
 	ALPHA=mask*disk*opacity;
 }
-"""
+""")
 	floor_material=ShaderMaterial.new()
 	floor_material.shader=shader
 	floor_material.set_shader_parameter("kind",FIELD_KEYS.find(key))
-	var shaft_shader := Shader.new()
-	shaft_shader.code = """
+	var shaft_shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
 uniform float opacity;
@@ -120,7 +118,7 @@ void fragment() {
 	ALBEDO=mix(vec3(.4,.85,.24),vec3(1.,.96,.65),glow);
 	ALPHA=glow*ends*opacity;
 }
-"""
+""")
 	shaft_material=ShaderMaterial.new()
 	shaft_material.shader=shaft_shader
 	var tool := SurfaceTool.new()
@@ -141,8 +139,7 @@ func _prepare_fire_and_starlight() -> void:
 	if key=="heatwave":
 		_prepare_heat_wave()
 	if key=="terastarstorm":
-		var halo_shader := Shader.new()
-		halo_shader.code="""
+		var halo_shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
 uniform vec4 tint : source_color;
@@ -153,7 +150,7 @@ void fragment() {
 	ALBEDO=tint.rgb;
 	ALPHA=mask*opacity;
 }
-"""
+""")
 		for mat in spectrum:
 			var halo := ShaderMaterial.new()
 			halo.shader=halo_shader
@@ -172,10 +169,9 @@ func _prepare_heat_wave() -> void:
 				mesh_builder.add_vertex(Vector3(across,uv.y,-(1.-across*across)*.6-sin(uv.y*PI)*.25))
 	heat_mesh=mesh_builder.commit()
 	for band in 3:
-		var shader := Shader.new()
 		# Only the leading sheet refracts opaque scene geometry. Trailing glow
 		# uses additive blending so it cannot replace other transparent effects.
-		shader.code="""
+		var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, BLEND_MODE;
 uniform sampler2D flow_mask : filter_linear, repeat_enable;
@@ -190,7 +186,7 @@ void fragment() {
 	vec3 warmth=mix(vec3(1.,.075,.004),vec3(1.,.57,.06),noise);
 	COLOR_OUTPUT
 }
-""".replace("BLEND_MODE","blend_mix" if band==0 else "blend_add").replace("SCREEN_UNIFORM","uniform sampler2D scene_color : hint_screen_texture, repeat_disable, filter_linear;" if band==0 else "").replace("COLOR_OUTPUT","vec2 bend=vec2(sin(UV.y*24.+seconds*6.),cos(UV.x*18.-seconds*5.))*(.002+noise*.003)*edges; ALBEDO=textureLod(scene_color,clamp(SCREEN_UV+bend,vec2(.001),vec2(.999)),0.).rgb+warmth*crest*.18; ALPHA=edges*opacity*(.32+crest*.15);" if band==0 else "ALBEDO=warmth; ALPHA=edges*opacity*(crest*.3+noise*.025);")
+""".replace("BLEND_MODE","blend_mix" if band==0 else "blend_add").replace("SCREEN_UNIFORM","uniform sampler2D scene_color : hint_screen_texture, repeat_disable, filter_linear;" if band==0 else "").replace("COLOR_OUTPUT","vec2 bend=vec2(sin(UV.y*24.+seconds*6.),cos(UV.x*18.-seconds*5.))*(.002+noise*.003)*edges; ALBEDO=textureLod(scene_color,clamp(SCREEN_UV+bend,vec2(.001),vec2(.999)),0.).rgb+warmth*crest*.18; ALPHA=edges*opacity*(.32+crest*.15);" if band==0 else "ALBEDO=warmth; ALPHA=edges*opacity*(crest*.3+noise*.025);"))
 		var material := ShaderMaterial.new()
 		material.shader=shader
 		material.set_shader_parameter("flow_mask",NOISE)
@@ -202,8 +198,7 @@ func _prepare_wide_meshes() -> void:
 	shock_ring.outer_radius=1.0
 	shock_ring.rings=64
 	shock_ring.ring_segments=6
-	var wind_shader := Shader.new()
-	wind_shader.code="""
+	var wind_shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
 uniform float opacity;
@@ -213,11 +208,10 @@ void fragment() {
 	ALBEDO=vec3(.63,.84,.91);
 	ALPHA=pow(across,2.)*ends*opacity;
 }
-"""
+""")
 	wind_material=ShaderMaterial.new()
 	wind_material.shader=wind_shader
-	var blast_shader := Shader.new()
-	blast_shader.code="""
+	var blast_shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_back, blend_add, depth_draw_never;
 uniform float opacity;
@@ -226,7 +220,7 @@ void fragment() {
 	ALBEDO=vec3(1.,.73,.42);
 	ALPHA=rim*opacity;
 }
-"""
+""")
 	blast_material=ShaderMaterial.new()
 	blast_material.shader=blast_shader
 	var ribbon := SurfaceTool.new()

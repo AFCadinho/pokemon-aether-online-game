@@ -34,8 +34,7 @@ func _prepare() -> void:
 	prism.size = Vector3.ONE
 	# Source texture also shades solid objects/streams, so they have volume
 	# from every camera angle instead of being enlarged 2D move sheets.
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_back, blend_mix, depth_draw_never;
 uniform sampler2D mask : repeat_enable, filter_linear;
@@ -49,7 +48,7 @@ void fragment() {
 	EMISSION = tint.rgb * rim * .35;
 	ALPHA = opacity * (.55 + rim * .45);
 }
-"""
+""")
 	surface = ShaderMaterial.new()
 	surface.shader = shader
 	surface.set_shader_parameter("mask",Art.TEXTURES[art[0].path])

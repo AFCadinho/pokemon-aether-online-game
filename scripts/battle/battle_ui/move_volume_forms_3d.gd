@@ -1,4 +1,5 @@
 extends RefCounted
+const MoveResources = preload("res://scripts/battle/battle_ui/move_effect_resources.gd")
 ## Continuous silhouettes. Every animated surface uses the move clock, never TIME.
 ## Two fixed read-only meshes, with no scene references or per-cast state.
 static var shared_funnel: ArrayMesh
@@ -18,8 +19,7 @@ static func tail_material() -> ShaderMaterial:
 	return material
 
 static func funnel_material() -> ShaderMaterial:
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
 uniform float seconds = 0.0;
@@ -32,7 +32,7 @@ void fragment() {
 	ALBEDO = mix(vec3(0.32, 0.44, 0.5), vec3(0.77, 0.91, 0.95), band);
 	ALPHA = ends * (0.10 + pow(band, 3.0) * 0.38 + strands * 0.04) * opacity;
 }
-"""
+""")
 	var material := ShaderMaterial.new()
 	material.shader = shader
 	return material
@@ -64,8 +64,7 @@ static func along(direction: Vector3) -> Basis:
 	return Basis(x, y, x.cross(y))
 
 static func orb_material(kind: int) -> ShaderMaterial:
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_back;
 uniform float seconds = 0.0;
@@ -99,15 +98,14 @@ void fragment() {
 	ALBEDO = color * (0.65 + face * 0.35);
 	EMISSION = color * glow;
 }
-"""
+""")
 	var material := ShaderMaterial.new()
 	material.shader = shader
 	material.set_shader_parameter("kind", kind)
 	return material
 
 static func orb_wake_material(kind: int) -> ShaderMaterial:
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
 uniform float seconds = 0.0;
@@ -121,15 +119,14 @@ void fragment() {
 	EMISSION = ALBEDO * (kind == 0 ? 0.1 : 0.4);
 	ALPHA = (1.0 - smoothstep(0.0, 1.0, UV.y)) * face * (0.3 + flow * 0.3);
 }
-"""
+""")
 	var material := ShaderMaterial.new()
 	material.shader = shader
 	material.set_shader_parameter("kind", kind)
 	return material
 
 static func orb_impact_material(kind: int) -> ShaderMaterial:
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
 uniform int kind = 0;
@@ -140,7 +137,7 @@ void fragment() {
 	ALBEDO = mix(color, vec3(1.0), pow(face, 6.0) * 0.5);
 	ALPHA = pow(face, 1.5) * opacity * 0.6;
 }
-"""
+""")
 	var material := ShaderMaterial.new()
 	material.shader = shader
 	material.set_shader_parameter("kind", kind)
