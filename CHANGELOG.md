@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Trade spare Pokémon skins with other players or buy, request and resell them on the Aether Exchange. Skin icons appear in the offer and final confirmation.
+
 - Explore all five floors of Seafoam Islands from either beach on Route 20.
 
 - Route 20 is now accessible by Surf from Route 19 and Cinnabar Island.

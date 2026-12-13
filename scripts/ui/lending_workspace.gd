@@ -5,6 +5,7 @@ class_name LendingWorkspaceNode
 signal return_requests_changed(requests: Array)
 
 const LoanInvitationDialogScript := preload("res://scripts/ui/loan_invitation_dialog.gd")
+const SkinCatalog := preload("res://scripts/services/pokemon_skin_catalog.gd")
 const Mounts := preload("res://scripts/services/mount_service.gd")
 const AetherConfirmationDialogScene := preload("res://scenes/interface/aether_confirmation_dialog.tscn")
 
@@ -1801,7 +1802,7 @@ func _toggle_pokemon_selection(enabled: bool, pokemon_id: int, checkbox: CheckBo
 	if not _pokemon_candidate_is_lendable(candidate):
 		checkbox.set_pressed_no_signal(false)
 		selected_pokemon.erase(pokemon_id)
-		_show_error(_t("ui.lending.error.pokemon_not_lendable"))
+		_show_error(_pokemon_lending_error(candidate))
 		return
 	if str(candidate.get("heldItemId", "")) != "":
 		checkbox.set_pressed_no_signal(false)
@@ -1841,7 +1842,7 @@ func _pokemon_candidate_row(candidate: Dictionary, pokemon_id: int) -> Control:
 	var held_item_id := str(candidate.get("heldItemId", ""))
 	box.disabled = not is_lendable or held_item_id != ""
 	if not is_lendable:
-		box.tooltip_text = _t("ui.lending.error.pokemon_not_lendable")
+		box.tooltip_text = _pokemon_lending_error(candidate)
 	elif held_item_id != "":
 		box.tooltip_text = _t("ui.lending.error.remove_held_item")
 	box.set_pressed_no_signal(selected_pokemon.has(pokemon_id))
@@ -1887,9 +1888,17 @@ func _pokemon_candidate_row(candidate: Dictionary, pokemon_id: int) -> Control:
 	return panel
 
 
+func _pokemon_lending_error(candidate: Dictionary) -> String:
+	if SkinCatalog.has_equipped_skin(candidate.get("pokemon", {})):
+		return _t("backend.error.pokemon_skin_equipped")
+	return _t("ui.lending.error.pokemon_not_lendable")
+
+
 func _pokemon_candidate_is_lendable(candidate: Dictionary) -> bool:
 	var payload_value: Variant = candidate.get("pokemon", {})
 	var payload: Dictionary = payload_value if payload_value is Dictionary else {}
+	if SkinCatalog.has_equipped_skin(payload):
+		return false
 	for key: String in ["tradable", "tradeable", "isTradable", "is_tradable"]:
 		if candidate.has(key):
 			return bool(candidate.get(key))

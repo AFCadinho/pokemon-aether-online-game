@@ -3288,6 +3288,7 @@
   "ui.trade.error.not_ready_for_update": "The trade changed and is not ready for offer updates.",
   "ui.trade.error.pokemon_reserved": "That Pokémon is already reserved for a trade.",
   "ui.trade.error.pokemon_holding_item": "Remove the held item before offering that Pokémon.",
+  "backend.error.pokemon_skin_equipped": "Remove this Pokémon’s skin first under Summary → Skins.",
   "ui.trade.error.pokemon_not_tradable": "That Pokémon cannot be traded.",
   "ui.trade.error.pokemon_not_owned": "That Pokémon is no longer held by your account.",
   "ui.trade.error.pokemon_moved": "That Pokémon moved. Refresh your party.",

@@ -245,6 +245,7 @@ const CODE_TO_KEY: Dictionary = {
 	"aether_clash_contact_out_of_range": "backend.error.aether_clash_contact_out_of_range",
 	"pokemon_reserved_for_trade": "ui.trade.error.pokemon_reserved",
 	"pokemon_holding_item": "ui.trade.error.pokemon_holding_item",
+	"pokemon_skin_equipped": "backend.error.pokemon_skin_equipped",
 	"pokemon_not_tradable": "ui.trade.error.pokemon_not_tradable",
 	"pokemon_not_owned_or_held": "ui.trade.error.pokemon_not_owned",
 	"starter_pokemon_protected": "ui.storage.release.starter_protected",

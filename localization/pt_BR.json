@@ -3254,6 +3254,7 @@
   "ui.trade.error.not_ready_for_update": "A troca mudou e não está pronta para atualizar a oferta.",
   "ui.trade.error.pokemon_reserved": "Esse Pokémon já está reservado para uma troca.",
   "ui.trade.error.pokemon_holding_item": "Remova o item segurado antes de oferecer esse Pokémon.",
+  "backend.error.pokemon_skin_equipped": "Remova a skin deste Pokémon em Resumo → Skins antes de continuar.",
   "ui.trade.error.pokemon_not_tradable": "Esse Pokémon não pode ser trocado.",
   "ui.trade.error.pokemon_not_owned": "Esse Pokémon não está mais na sua conta.",
   "ui.trade.error.pokemon_moved": "Esse Pokémon foi movido. Atualize sua equipe.",
