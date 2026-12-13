@@ -133,12 +133,20 @@ func _run() -> void:
 	assert(not service.is_processing())
 	service.context = {"scene": "battle", "presentation": "3d", "preset": "low", "presetVersion": 1,
 		"targetFps": 60, "renderWidth": 1200, "renderHeight": 540, "screenWidth": 2400, "screenHeight": 1080}
-	service.native = {"androidApi": 35, "thermalStatus": 2, "processPssBytes": 100000000, "powerSaveMode": false}
+	var old_profile: String = settings.active_android_profile
+	settings.active_android_profile = "balanced"
+	service.context.merge(service._profile_context())
+	assert(service.context.qualityProfile == "balanced" and not service.context.adaptiveReduced)
+	settings.active_android_profile = old_profile
 	for index in 12:
+		assert(service.native.is_empty())
+		service._record_native({"androidApi": 35, "thermalStatus": 3, "processPssBytes": 100000000, "powerSaveMode": false})
+		service._record_native({"thermalStatus": 1, "processPssBytes": 80000000})
 		service.window = window
 		service._finish_window(40000000)
 	assert(service.queue.size() == 8)
 	var report: Dictionary = service.queue.back().duplicate(true)
+	assert(report.qualityProfile == "balanced" and report.thermalStatus == 3 and report.processPssBytes == 100000000)
 	assert(report.reportId.length() == 36 and report.frameCount == 101)
 	assert(not report.has("userId") and not report.has("installationId"))
 	# Portable contract fixture consumed by the backend test (only metadata that
@@ -170,6 +178,10 @@ func _run() -> void:
 	var previous_quality: String = settings.android_quality_preset
 	settings.android_quality_preset = "high"
 	var observed: Dictionary = service._context()
+	assert(observed.qualityProfile == settings.active_android_profile)
+	settings.set_android_visual_reduction(true)
+	assert(service._context().adaptiveReduced and not observed.adaptiveReduced)
+	settings.set_android_visual_reduction(false)
 	assert(observed.scene == "battle" and observed.presentation == "3d" and observed.preset == "low" and observed.renderWidth == 1200)
 	stage.warming_render = true
 	assert(service._context().scene == "loading")
