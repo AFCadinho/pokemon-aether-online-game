@@ -13,6 +13,9 @@ func _quality_preset() -> String:
 func _target_fps() -> int:
 	return SettingsManager.desktop_fps_limit
 
+func _profile_context() -> Dictionary:
+	return {}
+
 func _platform_metadata() -> Dictionary:
 	# Never use a computer/host name or hardware serial as a device model.
 	return {"platform": "desktop", "deviceModel": "desktop", "osName": OS.get_name(),

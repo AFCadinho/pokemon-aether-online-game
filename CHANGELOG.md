@@ -14,6 +14,8 @@
 
 - Android can now temporarily reduce effects and 3D resolution during sustained slowdowns, overheating or system battery saving. Turn on Adapt graphics automatically in Graphics. Battery saver also limits idle play to 15 FPS.
 
+- When Android performance sharing is enabled, diagnostics include the active graphics profile and whether effects were temporarily reduced. You can turn sharing off in Support.
+
 - Android now offers graphics settings after a short on-device test. Choose 2D with the recommended profile or set your own preferences. You can repeat the test in Graphics.
 
 - Fixed missing Clone markings on overworld followers and missing skin icons when launching before Godot imports the new sprites.

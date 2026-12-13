@@ -56,8 +56,20 @@ func _target_fps() -> int:
 	var session := SettingsManager.android_session
 	return session.policy.gameplay_fps(target) if session != null else target
 
+func _profile_context() -> Dictionary:
+	# A 3D preset can be overridden independently of the resolved game profile.
+	return {"qualityProfile": SettingsManager.active_android_profile, "adaptiveReduced": SettingsManager.android_reduced}
+
 func _platform_metadata() -> Dictionary:
-	return {"platform": "android", "deviceModel": (OS.get_model_name().left(96) if not OS.get_model_name().is_empty() else "unknown")}
+	var model := OS.get_model_name().left(96)
+	var metadata := {"platform": "android", "deviceModel": model if not model.is_empty() else "unknown"}
+	# Short windows can end before the next five-second native sample.
+	# Godot exposes SDK_INT.build here, including on exports without the bridge.
+	if OS.get_name() == "Android":
+		var api := OS.get_version().get_slice(".", 0).to_int()
+		if api >= 21 and api <= 100:
+			metadata.androidApi = api
+	return metadata
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
@@ -81,7 +93,6 @@ func _clear() -> void:
 	in_flight.clear()
 	account_key = 0
 	context = {}
-	native = {}
 	retries = 0
 	next_send = 0
 	foreground_usec = 0
@@ -89,6 +100,7 @@ func _clear() -> void:
 
 func _reset_window() -> void:
 	window = FrameWindow.new()
+	native = {}
 	last_tick = 0
 	render_peak = 0
 	texture_peak = 0
@@ -126,7 +138,7 @@ func _process(_delta: float) -> void:
 		_sample_counters()
 	if now >= next_native:
 		next_native = now + 5000000
-		native = _native_sample()
+		_record_native(_native_sample())
 	if window.total_usec >= WINDOW_USEC or window.count >= 10000:
 		_finish_window(now)
 	if next_send == 0:
@@ -161,10 +173,22 @@ func _context() -> Dictionary:
 	for menu: Node in get_tree().get_nodes_in_group("performance_menu"):
 		if menu.is_visible_in_tree():
 			scene = "menu"
-	return {"scene": scene, "presentation": presentation, "preset": preset,
+	var current := {"scene": scene, "presentation": presentation, "preset": preset,
 		"presetVersion": Quality.SCHEMA_VERSION, "targetFps": _target_fps(),
 		"renderWidth": raster.x, "renderHeight": raster.y,
 		"screenWidth": get_window().size.x, "screenHeight": get_window().size.y}
+	current.merge(_profile_context())
+	return current
+
+func _record_native(sample: Dictionary) -> void:
+	# Preserve brief heat or memory spikes between sends. Never carry peaks
+	# across a scene change or invent a zero for an unsampled window.
+	for key in ["thermalStatus", "processPssBytes"]:
+		if sample.has(key):
+			native[key] = maxi(native.get(key, 0), sample[key])
+	for key in ["androidApi", "powerSaveMode"]:
+		if sample.has(key):
+			native[key] = sample[key]
 
 func _sample_counters() -> void:
 	render_peak = maxi(render_peak, int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)))

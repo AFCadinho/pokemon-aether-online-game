@@ -71,6 +71,7 @@ func _run() -> void:
 	stage.add_child(stage.viewport)
 	settings.desktop_battle_quality_preset = "ultra"
 	service.context = service._context()
+	assert(not service.context.has("qualityProfile") and not service.context.has("adaptiveReduced"))
 	assert(service.context.preset == "low" and service.context.renderWidth == 800)
 	assert(service.context.scene == "battle" and service.context.presentation == "3d")
 	var reports: Array[Dictionary] = []
