@@ -4011,7 +4011,7 @@ func _mount_prepared_wild_battle_ui(started_at_msec: int, force_immersive := fal
 		and is_instance_valid(prepared_wild_host)
 		and prepared_wild_host.get_meta("prewarm_layout", "") == SettingsManager.battle_ui_layout
 		and prepared_wild_host.get_meta("prewarm_mode", "") == SettingsManager.battle_presentation_mode
-		and prepared_wild_host.get_meta("prewarm_android_quality", "ultra") == SettingsManager.android_quality_preset
+		and prepared_wild_host.get_meta("prewarm_android_quality", "ultra") == SettingsManager.effective_android_quality()
 		and (_uses_fullscreen_battle() or force_immersive)
 		and prepared_wild_battle.has_meta("immersive_battle_ui") == (force_immersive or SettingsManager.battle_ui_layout == "immersive")
 	):
@@ -4045,7 +4045,7 @@ func _prewarm_wild_battle_ui(force_immersive := false) -> void:
 		if (
 			prepared_wild_host.get_meta("prewarm_layout", "") == SettingsManager.battle_ui_layout
 			and prepared_wild_host.get_meta("prewarm_mode", "") == SettingsManager.battle_presentation_mode
-			and prepared_wild_host.get_meta("prewarm_android_quality", "ultra") == SettingsManager.android_quality_preset
+			and prepared_wild_host.get_meta("prewarm_android_quality", "ultra") == SettingsManager.effective_android_quality()
 			and prepared_wild_battle.has_meta("immersive_battle_ui") == immersive
 		):
 			return
@@ -4068,7 +4068,7 @@ func _prewarm_wild_battle_ui(force_immersive := false) -> void:
 	StartupTiming.record("battle_ui_prewarm", started_at_msec * 1000)
 	host.set_meta("prewarm_layout", SettingsManager.battle_ui_layout)
 	host.set_meta("prewarm_mode", SettingsManager.battle_presentation_mode)
-	host.set_meta("prewarm_android_quality", SettingsManager.android_quality_preset)
+	host.set_meta("prewarm_android_quality", SettingsManager.effective_android_quality())
 	prepared_wild_battle = prepared
 	prepared_wild_host = host
 	if OS.is_debug_build():

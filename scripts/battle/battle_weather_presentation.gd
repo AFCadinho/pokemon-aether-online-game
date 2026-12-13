@@ -37,6 +37,9 @@ var weather_enabled := true
 var active_trick_room := false
 var native_field_owned := false
 var terrain_enabled := true
+var _particle_bases := {}
+var _profile := ""
+var _density := 1.0
 
 func setup(
 	weather_particles_node: GPUParticles2D,
@@ -78,6 +81,29 @@ func setup(
 	psychic_terrain_layer = psychic_terrain_layer_node
 	electric_terrain_layer = electric_terrain_layer_node
 	trick_room_layer = trick_room_layer_node
+	_particle_bases.clear()
+	for emitter in [delta_stream_particles, sandstorm_particles, snow_particles]:
+		if emitter != null:
+			_particle_bases[emitter] = emitter.amount
+	if sandstorm_swirls != null:
+		for child in sandstorm_swirls.get_children():
+			if child is GPUParticles2D:
+				_particle_bases[child] = child.amount
+	_apply_profile()
+
+func _apply_profile() -> void:
+	_profile = SettingsManager.active_android_profile
+	_density = SettingsManager.AndroidProfile.particle_scale(_profile)
+	for emitter: GPUParticles2D in _particle_bases:
+		emitter.amount = maxi(1, roundi(_particle_bases[emitter] * _density))
+	_update_particle_counts(_normalize_weather_key(active_weather_effect))
+
+func _update_particle_counts(key: String) -> void:
+	if weather_particles != null:
+		weather_particles.amount = roundi((1280 if key == "primordialsea" else 980) * _density)
+	if sun_sparkles != null:
+		sun_sparkles.amount = roundi((105 if key == "desolateland" else 70) * _density)
+
 
 func update_weather(weather_effect: String) -> void:
 	active_weather_effect = weather_effect
@@ -92,11 +118,11 @@ func update_weather(weather_effect: String) -> void:
 	_update_weather_tint(weather_effect)
 
 	var weather_key := _normalize_weather_key(weather_effect)
+	_update_particle_counts(weather_key)
 	var should_emit_rain := _is_rain_weather_key(weather_key)
 	if weather_particles != null:
 		weather_particles.visible = should_emit_rain
 		weather_particles.emitting = should_emit_rain
-		weather_particles.amount = 1280 if weather_key == "primordialsea" else 980
 
 	var should_show_primordial_sea := weather_key == "primordialsea"
 	if primordial_sea_layer != null:
@@ -115,7 +141,6 @@ func update_weather(weather_effect: String) -> void:
 	if sun_sparkles != null:
 		sun_sparkles.visible = should_show_sun
 		sun_sparkles.emitting = should_show_sun
-		sun_sparkles.amount = 105 if weather_key == "desolateland" else 70
 
 	var should_show_desolate_land := weather_key == "desolateland"
 	if desolate_land_layer != null:
@@ -154,6 +179,8 @@ func update_weather(weather_effect: String) -> void:
 		snow_particles.emitting = should_emit_snow
 
 func animate(delta: float) -> void:
+	if _profile != SettingsManager.active_android_profile:
+		_apply_profile()
 	# Preparation/fallback can change ownership without a new weather event.
 	var owns_native: bool = is_instance_valid(model_presenter) and model_presenter.owns_weather()
 	if owns_native != native_weather_owned or weather_enabled != SettingsManager.weather_effects:
@@ -268,13 +295,13 @@ func _update_weather_tint(weather_effect: String) -> void:
 	_set_battle_background_modulate(_get_weather_background_modulate(weather_key))
 
 func _hide_weather_effects() -> void:
+	_update_particle_counts("")
 	if weather_tint != null:
 		weather_tint.visible = false
 	_set_battle_background_modulate(Color.WHITE)
 	if weather_particles != null:
 		weather_particles.visible = false
 		weather_particles.emitting = false
-		weather_particles.amount = 980
 	if sun_rays != null:
 		sun_rays.visible = false
 		sun_rays.position = Vector2.ZERO
@@ -282,7 +309,6 @@ func _hide_weather_effects() -> void:
 	if sun_sparkles != null:
 		sun_sparkles.visible = false
 		sun_sparkles.emitting = false
-		sun_sparkles.amount = 70
 	if desolate_land_layer != null:
 		desolate_land_layer.visible = false
 		desolate_land_layer.position = Vector2.ZERO

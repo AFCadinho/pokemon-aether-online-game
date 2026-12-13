@@ -49,10 +49,10 @@ func _sharing_enabled() -> bool:
 	return SettingsManager.share_android_performance
 
 func _quality_preset() -> String:
-	return SettingsManager.android_quality_preset
+	return SettingsManager.effective_android_quality()
 
 func _target_fps() -> int:
-	return SettingsManager.android_fps_limit
+	return SettingsManager.effective_android_fps()
 
 func _platform_metadata() -> Dictionary:
 	return {"platform": "android", "deviceModel": (OS.get_model_name().left(96) if not OS.get_model_name().is_empty() else "unknown")}

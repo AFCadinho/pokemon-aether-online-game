@@ -1,8 +1,9 @@
 # Android quality and performance diagnostics
 
-This implementation provides explicit presets and optional performance sharing.
-It does not assign a hardware tier, run a startup benchmark, enable experimental
-3D on ordinary builds, or automatically change a player's quality/presentation.
+Android offers [game-wide profiles](performance/android-profiles-2026-12-13.md)
+and separate 3D presets. Manual preserves previous settings. Automatic is
+opt-in and follows local RAM advice. No startup benchmark runs. The player
+keeps control of 2D/3D presentation and diagnostic sharing.
 
 ## Player controls
 
@@ -17,8 +18,8 @@ Android Graphics offers these budgets for the next 3D battle:
 
 Aspect ratio is retained in landscape and portrait; small screens are never
 upscaled. Both arena passes use the same profile. Ultra preserves the previous
-native raster and authored appearance. Existing and new profiles default to
-Ultra pending real-device evidence for automatic advice. Presets do not change
+native raster and authored appearance. Manual defaults to Ultra. Other profiles can
+select a lower 3D budget unless the player overrides it. Presets do not change
 models, textures, gameplay effects, battle rules, UI size, or the 2D/3D choice.
 The quality selector is disabled on builds without 3D presentation support.
 The separate 30/60 FPS limit applies immediately to the Android engine. These

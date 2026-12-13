@@ -237,9 +237,13 @@ var nearby_battle_indicator: Node2D
 var _rendered_emblem: Dictionary = {}
 var _emblem_initialized := false
 var _rendered_animation_state: Array = []
+var _profile_settings: Node
+var _outside_view := false
 
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		_profile_settings = get_node_or_null("/root/SettingsManager")
 	add_to_group("remote_player_avatar")
 	z_as_relative = false
 	y_sort_enabled = true
@@ -251,7 +255,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_update_mount_hover(delta)
+	if not _outside_view:
+		_update_mount_hover(delta)
 	if not has_position:
 		return
 
@@ -264,9 +269,29 @@ func _process(delta: float) -> void:
 	else:
 		_update_interpolated_position()
 
+	# Always replay positions, even when decorative animation is suspended.
+	if _profile_settings != null:
+		_update_view_budget(_profile_settings.active_android_profile)
+		if _outside_view:
+			return
 	var moved_this_frame := previous_position.distance_to(global_position) > 0.1
 	_update_animation(_is_visually_moving(moved_this_frame))
 	_update_sort_z()
+
+
+func _update_view_budget(profile: String) -> void:
+	var distant := false
+	if profile == "performance" or profile == "balanced":
+		# Include tall mounts, the follower trail and room to resume before entry.
+		var canvas := get_global_transform_with_canvas()
+		var margin := (192.0 if profile == "performance" else 320.0) * maxf(canvas.x.length(), canvas.y.length())
+		distant = not get_viewport_rect().grow(margin).has_point(canvas.origin)
+	if _outside_view == distant:
+		return
+	_outside_view = distant
+	_on_visual_visibility_changed()
+	if is_instance_valid(pokemon_follower):
+		pokemon_follower.set_remote_suspended(distant)
 
 
 func apply_state(state: Dictionary) -> void:
@@ -637,6 +662,8 @@ func _ensure_pokemon_follower() -> void:
 	pokemon_follower.name = "RemotePokemonFollower"
 	add_child(pokemon_follower)
 	pokemon_follower.setup(self)
+	if _outside_view:
+		pokemon_follower.set_remote_suspended(true)
 
 
 func _has_tile_move(start_position: Vector2, target_position_value: Vector2) -> bool:
@@ -2018,7 +2045,7 @@ func _get_appearance_signature(appearance_state: Dictionary) -> String:
 
 
 func _update_animation(is_moving: bool) -> void:
-	if is_inside_tree() and not is_visible_in_tree():
+	if _outside_view or (is_inside_tree() and not is_visible_in_tree()):
 		_rendered_animation_state.clear()
 		return
 	var next_state: Array = [is_moving, last_direction, current_activity_style,
@@ -2064,7 +2091,7 @@ func _update_animation(is_moving: bool) -> void:
 func _on_visual_visibility_changed() -> void:
 	_rendered_animation_state.clear()
 	if look_node != null:
-		look_node.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
+		look_node.process_mode = Node.PROCESS_MODE_INHERIT if not _outside_view and is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
 
 
 func _uses_static_activity_movement_pose() -> bool:

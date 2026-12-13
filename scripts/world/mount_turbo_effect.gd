@@ -63,6 +63,24 @@ var clock := 0.0
 var center := Vector2.ZERO
 
 
+func _ready() -> void:
+	if OS.has_feature("android"):
+		var settings := get_node_or_null("/root/SettingsManager")
+		if settings != null:
+			settings.settings_changed.connect(_refresh_sparks)
+			_refresh_sparks()
+
+
+func _refresh_sparks() -> void:
+	if not is_instance_valid(sparks) or not is_inside_tree():
+		return
+	var settings := get_node_or_null("/root/SettingsManager")
+	if settings != null:
+		var count := roundi(12 * settings.AndroidProfile.particle_scale(settings.active_android_profile))
+		if sparks.amount != count:
+			sparks.amount = count
+
+
 func configure(definition: Dictionary, mount: AnimatedSprite2D) -> void:
 	var next_enabled := str(definition.get("movementEffect", "")) == "zekrom_turbo"
 	if jet == null and next_enabled:
@@ -91,6 +109,7 @@ func configure(definition: Dictionary, mount: AnimatedSprite2D) -> void:
 		ramp.set_color(1, Color(0.1, 0.4, 1.0, 0.0))
 		sparks.color_ramp = ramp
 		jet.add_child(sparks)
+		_refresh_sparks()
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		jet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	enabled = next_enabled
