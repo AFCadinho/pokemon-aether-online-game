@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Cerulean Cave has new rock formations, crystal passages and lakes across all three floors. Surf beneath the wooden bridges on 1F.
+
 - Enter the Fighting Dojo and explore the Gym’s teleporter puzzle in Saffron City.
 
 - Android 3D battles use less detailed grass on Low and Medium. Low also simplifies stadium crowds, rocks and lighting and renders at up to 480p. Ultra keeps its original detail.
