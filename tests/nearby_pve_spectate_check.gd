@@ -77,8 +77,9 @@ func _run_checks() -> void:
 		spectator_snapshot_index >= 0
 		and initial_summon_index > spectator_snapshot_index
 		and battle_source.substr(spectator_snapshot_index, initial_summon_index - spectator_snapshot_index).contains(
-			"_apply_spectator_late_join_snapshot(api_response)"
+			"_show_spectator_battle_from_snapshot(spectator_snapshot)"
 		)
+		and battle_source.contains("func _show_spectator_battle_from_snapshot(response: Dictionary) -> void:\n\tif not _apply_spectator_late_join_snapshot(response):")
 		and battle_source.substr(spectator_snapshot_index, initial_summon_index - spectator_snapshot_index).contains(
 			"\n\t\treturn\n"
 		),
@@ -119,8 +120,8 @@ func _check_trainer_spectator_presentation() -> void:
 
 	_check(
 		battle.player_trainer_sprite.player_battle_art.visible
-		and battle.player_trainer_sprite.visible,
-		"nearby trainer spectating stages the observed player's battle art"
+		and not battle.player_trainer_sprite.visible,
+		"non-immersive spectators stage player art but keep the trainer hidden between callouts"
 	)
 	_check(
 		battle.enemy_trainer_sprite.catalog_sprite.visible
