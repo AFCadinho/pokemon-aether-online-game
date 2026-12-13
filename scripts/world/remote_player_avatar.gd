@@ -213,6 +213,7 @@ var interaction_hit_area: Area2D
 var pokemon_follower: PokemonFollower
 var current_follower_species := ""
 var current_follower_shiny := false
+var current_follower_skin_item := ""
 var current_body_id := ""
 var current_body_gender := ""
 var current_body_movement_style := CharacterAppearanceService.BODY_MOVEMENT_DEFAULT
@@ -560,6 +561,7 @@ func _apply_follower_state(follower_state: Dictionary) -> void:
 	if not bool(follower_state.get("visible", false)):
 		current_follower_species = ""
 		current_follower_shiny = false
+		current_follower_skin_item = ""
 		if pokemon_follower != null and is_instance_valid(pokemon_follower):
 			pokemon_follower.set_pokemon(null)
 		return
@@ -572,14 +574,19 @@ func _apply_follower_state(follower_state: Dictionary) -> void:
 	_ensure_pokemon_follower()
 	if pokemon_follower == null or not is_instance_valid(pokemon_follower):
 		return
-	if current_follower_species == species and current_follower_shiny == shiny:
+	var skin_item := str(follower_state.get("skinItemId", ""))
+	var same_lead := current_follower_species == species and current_follower_shiny == shiny
+	if same_lead and current_follower_skin_item == skin_item:
 		return
+	current_follower_skin_item = skin_item
 
 	current_follower_species = species
 	current_follower_shiny = shiny
 	var follower_pokemon: Pokemon = Pokemon.new(species, 100, "", "", "Hardy", {}, {}, {}, [], "", 0, shiny)
+	follower_pokemon.skin_item_id = skin_item
 	pokemon_follower.set_pokemon(follower_pokemon)
-	pokemon_follower.reset_follow_position()
+	if not same_lead:
+		pokemon_follower.reset_follow_position()
 
 
 func _apply_appearance_state(appearance_state: Dictionary) -> void:

@@ -1,4 +1,5 @@
 extends Control
+const Skins = preload("res://scripts/services/pokemon_skin_catalog.gd")
 const BattleQuality := preload("res://scripts/services/battle_quality_policy.gd")
 var quality_preset := "ultra"
 const ModelPlatform = preload("res://scripts/battle/battle_ui/model_platform.gd")
@@ -234,6 +235,7 @@ const TeamPreview = preload("res://scripts/battle/battle_ui/team_preview_3d.gd")
 var side_conditions: Array[Dictionary] = [{}, {}]
 var side_condition_visuals: Array = [null, null]
 var preview_teams: Array = [[], []]
+var preview_skins: Array = [[], []]
 var preview_names: Array = [[], []]
 var preview_layers: Array = []
 var preview_enabled := false
@@ -263,22 +265,24 @@ func _sync_side_conditions() -> void:
 		side_condition_visuals[side].reconcile(side_conditions[side])
 
 func set_team_preview(player_team: Array, enemy_team: Array, layers: Array = []) -> void:
-	var teams := [_preview_identities(player_team), _preview_identities(enemy_team)]
+	var skins := [[], []]
+	var teams := [_preview_identities(player_team, skins[0]), _preview_identities(enemy_team, skins[1])]
 	preview_names = [_preview_species_names(player_team), _preview_species_names(enemy_team)]
 	preview_layers = layers.duplicate()
-	if preview_enabled and teams == preview_teams:
+	if preview_enabled and teams == preview_teams and skins == preview_skins:
 		if is_instance_valid(preview_visual): preview_visual.set_names(preview_names)
 		_sync_preview_layers()
 		return
 	_clear_preview_visual()
 	preview_teams = teams
+	preview_skins = skins
 	preview_enabled = true
 	preview_generation += 1
 	preview_problem = ""
 	_sync_preview_layers()
 	_queue_preview_download()
 
-func _preview_identities(team: Array) -> Array[String]:
+func _preview_identities(team: Array, skins: Array = []) -> Array[String]:
 	var result: Array[String] = []
 	for value in team.slice(0, 6):
 		if not value is Dictionary: continue
@@ -286,7 +290,9 @@ func _preview_identities(team: Array) -> Array[String]:
 		if species.is_empty(): continue
 		var shiny_value: Variant = value.get("shiny", value.get("isShiny", value.get("is_shiny", false)))
 		var shiny := str(shiny_value).to_lower() in ["true", "1", "yes"]
-		result.append(ReviewedModels.key(species, shiny))
+		var skin := Skins.equipped_id(species, str(value.get("skinItemId", "")))
+		skins.append(skin)
+		result.append(ReviewedModels.key(species, shiny and skin.is_empty()))
 	return result
 
 func _preview_species(value: Dictionary) -> String:
@@ -345,6 +351,7 @@ func clear_team_preview() -> void:
 	preview_enabled = false
 	preview_generation += 1
 	preview_teams = [[], []]
+	preview_skins = [[], []]
 	preview_names = [[], []]
 	preview_problem = ""
 	_clear_preview_visual()
@@ -635,7 +642,7 @@ func _entry_camera_reference() -> Dictionary:
 	if save == null: return reference
 	for pokemon: Pokemon in save.party:
 		if pokemon == null or pokemon.current_hp <= 0: continue
-		var identity := ReviewedModels.canonical_identity(ReviewedModels.key(pokemon.species, pokemon.shiny))
+		var identity := ReviewedModels.canonical_identity(ReviewedModels.key(pokemon.species, pokemon.shiny and Skins.equipped_id(pokemon.species, pokemon.skin_item_id).is_empty()))
 		var model: Dictionary = ReviewedModels.DATA.data.models.get(identity, ReviewedModels.SCREENED.data.models.get(identity, {}))
 		var digest := str(model.get("sha256", ""))
 		var reviewed: Dictionary = ReviewedModels.resolve(identity, digest) if not digest.is_empty() else {}
@@ -1010,9 +1017,12 @@ func attack_action_for(move_name: String, actor: String = "") -> String:
 		family_actions = entries[identities[index]].get("attack_family_actions", {})
 	return AttackSelection.request_for(key, family_actions)
 
-func set_combatant(index: int, species: String, shiny := false, force := false) -> void:
+func set_combatant(index: int, species: String, shiny := false, force := false, skin_item_id := "") -> void:
 	var normalized := species.to_lower().replace(" ", "-")
-	if not force and combatants[index].species == normalized and combatants[index].shiny == shiny:
+	var skin := Skins.equipped_id(normalized, skin_item_id)
+	# Only the model uses the normal atlas. HUD, entrance sparkle and 2D keep the real shiny.
+	var model_shiny := shiny and skin.is_empty()
+	if not force and combatants[index].species == normalized and combatants[index].shiny == model_shiny and combatants[index].get("skin", "") == skin:
 		return
 	action_generation[index] += 1
 	if force or species.is_empty():
@@ -1020,7 +1030,11 @@ func set_combatant(index: int, species: String, shiny := false, force := false) 
 	staged_mega_species[index] = ""
 	_clear_switch_preparation(index)
 	_stop_transition(index)
-	combatants[index] = {"species": normalized, "shiny": shiny}
+	# A live actor can already have arena shaders on its surfaces. Replace just
+	# that instance on a cosmetic change, reusing the cached base PackedScene.
+	if combatants[index].get("skin", "") != skin and identities[index] == ReviewedModels.key(normalized, model_shiny):
+		identities[index] = ""
+	combatants[index] = {"species": normalized, "shiny": model_shiny, "skin": skin}
 	actor_shown[index] = true
 	actor_scale[index] = 1.0
 	motion_offsets[index] = 0.0
@@ -1093,12 +1107,12 @@ func _sync_coop_target_highlight() -> void:
 func _combatant_key(index: int) -> String:
 	return ReviewedModels.key(combatants[index].species, combatants[index].shiny)
 
-func stage_switch_model(ident: String, species: String, shiny := false) -> void:
+func stage_switch_model(ident: String, species: String, shiny := false, skin_item_id := "") -> void:
 	var index := actor_index(ident)
 	if index < 0 or not handles(ident):
 		return
 	_clear_switch_preparation(index)
-	var key := ReviewedModels.key(species, shiny)
+	var key := ReviewedModels.key(species, shiny and Skins.equipped_id(species, skin_item_id).is_empty())
 	if not ReviewedModels.supports(key):
 		return
 	staged_switch_species[index] = key
@@ -3195,6 +3209,7 @@ func _process(delta: float) -> void:
 			preload("res://scripts/battle/animations/gliscor_flight.gd").apply(players[i], desired[i], str(entries[desired[i]].get("_verified_runtime_hash", "")))
 			preload("res://scripts/battle/animations/mega_garchomp_standing.gd").apply(players[i], desired[i], str(entries[desired[i]].get("_verified_runtime_hash", "")))
 			preload("res://scripts/battle/animations/charmander_breath.gd").apply(players[i], desired[i], str(entries[desired[i]].get("_verified_runtime_hash", "")))
+			Skins.dress_actor(actors[i], desired[i], combatants[i].get("skin", ""))
 			identities[i] = desired[i]
 			resting[i] = true
 			_action(restoring[i], i)
