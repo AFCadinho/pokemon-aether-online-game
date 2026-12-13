@@ -107,7 +107,7 @@ func _crowd(size: int) -> Dictionary:
 func _run() -> void:
 	root.get_node("SettingsManager").battle_presentation_mode = "2d"
 	service = root.get_node("WebPokemonSpriteService")
-	if "memory_budget_bytes" in service:
+	if not OS.has_feature("android") and "memory_budget_bytes" in service:
 		service.memory_budget_bytes = service.ANDROID_CACHE_BYTES
 	_collect_art(ART)
 	var ids := _sample_ids()
