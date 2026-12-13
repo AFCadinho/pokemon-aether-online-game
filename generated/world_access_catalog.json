@@ -4390,6 +4390,16 @@
 						"x": 17,
 						"y": 6
 					}
+				},
+				"from_route_20": {
+					"facingDirection": "down",
+					"label": "Route 20",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromRoute20",
+					"tile": {
+						"x": 2,
+						"y": 61
+					}
 				}
 			},
 			"weatherProfile": "outdoor"
@@ -4517,6 +4527,39 @@
 					"tile": {
 						"x": 10,
 						"y": 40
+					}
+				}
+			},
+			"weatherProfile": "outdoor"
+		},
+		"kanto_route_20": {
+			"areaType": "route",
+			"defaultMode": "open",
+			"label": "Route 20",
+			"locationGroupId": "kanto_route_20",
+			"locationGroupLabel": "Route 20",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/routes/kanto_route_20.tscn",
+			"spawnPoints": {
+				"from_cinnabar_island": {
+					"facingDirection": "down",
+					"label": "Cinnabar Island",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromCinnabarIsland",
+					"tile": {
+						"x": 1,
+						"y": 20
+					}
+				},
+				"from_route_19": {
+					"facingDirection": "down",
+					"label": "Route 19",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromRoute19",
+					"tile": {
+						"x": 141,
+						"y": 30
 					}
 				}
 			},
@@ -9566,6 +9609,20 @@
 			"destinationAreaId": "kanto_route_21",
 			"sourceMapId": "kanto_cinnabar_island"
 		},
+		"kanto_cinnabar_island__to_route_20": {
+			"destination": {
+				"mapId": "kanto_route_20",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/routes/kanto_route_20.tscn",
+				"position": {
+					"x": 48.0,
+					"y": 656.0
+				},
+				"spawnMarker": "FromCinnabarIsland"
+			},
+			"destinationAreaId": "kanto_route_20",
+			"sourceMapId": "kanto_cinnabar_island"
+		},
 		"kanto_cinnabar_island_pokemon_center__to_outside": {
 			"destination": {
 				"mapId": "kanto_cinnabar_island",
@@ -11921,6 +11978,20 @@
 			"destinationAreaId": "kanto_route_19_fuchsia_gate",
 			"sourceMapId": "kanto_route_19"
 		},
+		"kanto_route_19__to_route_20": {
+			"destination": {
+				"mapId": "kanto_route_20",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/routes/kanto_route_20.tscn",
+				"position": {
+					"x": 4528.0,
+					"y": 976.0
+				},
+				"spawnMarker": "FromRoute19"
+			},
+			"destinationAreaId": "kanto_route_20",
+			"sourceMapId": "kanto_route_19"
+		},
 		"kanto_route_19_fuchsia_gate__to_fuchsia_city": {
 			"destination": {
 				"mapId": "kanto_fuchsia_city",
@@ -11968,6 +12039,38 @@
 			},
 			"destinationAreaId": "kanto_pallet_town",
 			"sourceMapId": "kanto_route_1"
+		},
+		"kanto_route_20__to_cinnabar_island": {
+			"destination": {
+				"mapId": "kanto_cinnabar_island",
+				"mapSceneAliases": [
+					"uid://dqi5pnfpbt4kq"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
+				"position": {
+					"x": 2000.0,
+					"y": 1488.0
+				},
+				"spawnMarker": "FromRoute20"
+			},
+			"destinationAreaId": "kanto_cinnabar_island",
+			"sourceMapId": "kanto_route_20"
+		},
+		"kanto_route_20__to_route_19": {
+			"destination": {
+				"mapId": "kanto_route_19",
+				"mapSceneAliases": [
+					"uid://dcbg460s4umrc"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/routes/kanto_route_19.tscn",
+				"position": {
+					"x": 80.0,
+					"y": 1968.0
+				},
+				"spawnMarker": "FromRoute20"
+			},
+			"destinationAreaId": "kanto_route_19",
+			"sourceMapId": "kanto_route_20"
 		},
 		"kanto_route_21__to_cinnabar_island": {
 			"destination": {
