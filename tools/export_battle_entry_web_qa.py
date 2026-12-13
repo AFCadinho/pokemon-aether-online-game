@@ -25,7 +25,7 @@ def rewrite_fixture_paths(source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     global CHECKS, FIXTURES
-    parser.add_argument("--suite", choices=["battle-entry", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-crowd", "android-stalls", "android-profiles", "android-advice", "android-arena-quality", "android-model-memory", "android-move-budget", "android-session", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
+    parser.add_argument("--suite", choices=["battle-entry", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-crowd", "android-stalls", "android-profiles", "android-advice", "android-arena-quality", "android-model-memory", "android-move-budget", "android-session", "android-validation", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--platform", choices=["web", "android"], default="web")
     parser.add_argument("--sdk", type=Path)
@@ -58,7 +58,8 @@ def main():
     model_memory = args.suite == "android-model-memory"
     move_budget = args.suite == "android-move-budget"
     android_session = args.suite == "android-session"
-    offline_diagnostic = android_session or move_budget or model_memory or arena_quality or android_advice or android_memory or android_crowd or android_stalls or android_profiles
+    validation = args.suite == "android-validation"
+    offline_diagnostic = validation or android_session or move_budget or model_memory or arena_quality or android_advice or android_memory or android_crowd or android_stalls or android_profiles
     if offline_diagnostic and (args.platform != "android" or args.android_renderer != "mobile"):
         parser.error("Offline diagnostic requires Android Mobile")
     android_quality = args.suite == "android-quality"
@@ -229,6 +230,14 @@ def main():
         app_name = "PokeAether Session Test"
         package = "com.pokeaether.sessiontest." + ROOT.parent.name.replace("-", "_")
         report_name = "android-session-results.json"
+    if validation:
+        from run_android_validation import CASES
+        CHECKS = list(CASES.values())
+        FIXTURES = ["offline_visual_choice_login", "validation_replay", "validation_sprite_service"]
+        title = "Android Validation"
+        app_name = "PokeAether Offline Validation"
+        package = "com.pokeaether.validation." + ROOT.parent.name.replace("-", "_")
+        report_name = "android-validation-results.json"
     if ROOT.parent.name.startswith("slot-") and os.environ.get("POKEAETHER_SLOT") != ROOT.parent.name:
         parser.error("Run slot exports through ops/worktrees/slot-env SLOT -- COMMAND")
     output = args.output.resolve()
@@ -276,7 +285,8 @@ def main():
             if source.count("return Colour.supported()") != 1:
                 raise ValueError("Expected exact actor exposure declaration for the isolated baseline")
             exposure.write_text(source.replace("return Colour.supported()", "return false"))
-        if android_memory or android_stalls:
+        if validation or android_memory or android_stalls:
+            FIXTURES.append("android_benchmark_sheets")
             front = ROOT / "assets/sprites/pokemon/front"
             ids = sorted(d for d in front.iterdir() if (d / "sheet.png").is_file() and (d / "animation.json").is_file())
             if len(ids) < 96:
@@ -286,6 +296,11 @@ def main():
                     folder = ids[int((i + 0.5) * len(ids) / 96)]
                     for name in ("sheet.png", "animation.json"):
                         archive.write(folder / name, f"{folder.name}/{name}")
+        if validation:
+            with zipfile.ZipFile(generated / "replay.zip", "w") as archive:
+                for folder in ("front/eevee", "back/pikachu"):
+                    for name in ("sheet.png", "animation.json"):
+                        archive.write(ROOT / "assets/sprites/pokemon" / folder / name, f"{folder}/{name}")
         for name in FIXTURES:
             source = (ROOT / f"tests/fixtures/{name}.gd").read_text()
             (generated / f"{name}.gd").write_text(rewrite_fixture_paths(source))
@@ -331,7 +346,15 @@ def main():
             runner = runner.replace('"front": origin + "/qa-sprites/front", "back": origin + "/qa-sprites/back"',
                                     ', '.join(f'"{side}": origin + "/qa-sprites/{side}-0123456789ab"'
                                               for side in ["front", "back", "shiny_front", "shiny_back"]))
-        runner += "\tfor path: String in " + repr(paths).replace("'", '"') + ":\n"
+        if validation:
+            # Select an allowlisted case only. A separate process prevents shared
+            # caches and retained arenas from contaminating the next sample.
+            runner += '\tvar selected := FileAccess.get_file_as_string("user://validation-case.txt").strip_edges()\n'
+            runner += '\tvar paths := ' + repr(dict(zip(CASES, paths))).replace("'", '"') + '\n'
+            runner += '\tif not paths.has(selected):\n\t\tpush_error("Missing or invalid validation case")\n\t\treturn\n'
+            runner += '\tfor path: String in [paths[selected]]:\n'
+        else:
+            runner += "\tfor path: String in " + repr(paths).replace("'", '"') + ":\n"
         runner += "\t\tvar check: Node = load(path).new()\n\t\tadd_child(check)\n\t\tvar code: int = await check.completed\n\t\tresults[path.get_file()] = code\n"
         if android_tab:
             runner += "\t\tif code != 0:\n\t\t\tbreak\n"
@@ -351,6 +374,9 @@ def main():
         config = originals[project].decode()
         config = re.sub(r'^run/main_scene=.*$', 'run/main_scene="res://scripts/battle_entry_qa_generated/runner.tscn"', config, flags=re.M)
         if args.platform == "android":
+            if validation:
+                config = config.replace("res://scripts/services/web_pokemon_sprite_service.gd",
+                                        "res://scripts/battle_entry_qa_generated/validation_sprite_service.gd")
             for service in ["android_music_pack_service", "android_apk_update_service"] + (["client_crash_report_service"] if mobile_collapse or coop_sprites or android_3d or android_choice or offline_diagnostic else []):
                 wrapper = generated / (service + "_offline.gd")
                 wrapper.write_text('extends "res://scripts/services/' + service + '.gd"\nfunc _ready() -> void:\n\tpass\n')
@@ -435,7 +461,9 @@ def main():
                 selected = re.sub(r'^version/name=.*$', 'version/name="' + release_version + '-3d-pilot.1"', selected, flags=re.M)
             if android_choice:
                 selected = re.sub(r'^custom_features=.*$', 'custom_features="android_v1,android_3d_experimental"', selected, flags=re.M)
-            if android_memory or android_stalls:
+            if validation:
+                selected = selected.replace('include_filter="', 'include_filter="scripts/battle_entry_qa_generated/replay.zip,')
+            if validation or android_memory or android_stalls:
                 selected = selected.replace('include_filter="', 'include_filter="scripts/battle_entry_qa_generated/sheets.zip,')
             if mobile_collapse or android_moves or offline_diagnostic:
                 selected = selected.replace('permissions/internet=true', 'permissions/internet=false')
@@ -480,6 +508,8 @@ def main():
                 android_file = "android-profiles.apk"
             if android_advice:
                 android_file = "android-advice.apk"
+            if validation:
+                android_file = "android-validation.apk"
             if android_session:
                 android_file = "android-session.apk"
             if move_budget:

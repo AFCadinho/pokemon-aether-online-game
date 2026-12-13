@@ -1,0 +1,154 @@
+"""Reproducible offline Android validation. One fresh process per scenario."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+CASES = {
+    "memory": "android_memory_benchmark_check",
+    "crowd": "android_crowd_benchmark_check",
+    "stalls": "android_frame_stall_check",
+    "interface": "android_interface_check",
+    "profiles": "android_profile_check",
+    "advice": "android_hardware_advice_check",
+    "arena-quality": "android_arena_quality_check",
+    "model-memory": "android_model_memory_check",
+    "move-budget": "android_move_budget_check",
+    "session": "android_session_check",
+    "soak": "android_field_soak_check",
+}
+
+
+def captures(case):
+    if case == "profiles":
+        for prefix in ("", "field-"):
+            for name in ("performance", "balanced", "quality", "ultra"):
+                yield f"android-profiles-{prefix}{name}", prefix + name
+    if case == "arena-quality":
+        for arena in ("cave", "sea", "stadium"):
+            for preset in ("low", "ultra"):
+                name = f"arena-{arena}_{preset}"
+                yield name, name
+
+
+def run_case(adb, package, case, output, stalls_fps):
+    folder = output / case
+    folder.mkdir()
+    adb("shell", "am", "force-stop", package)
+    adb("shell", f"run-as {package} mkdir -p files")
+    adb("shell", f"run-as {package} sh -c 'echo {case} > files/validation-case.txt'")
+    if case == "stalls":
+        adb("shell", f"run-as {package} sh -c 'echo {stalls_fps} > files/validation-fps.txt'")
+    # A previous launch may have left results on this isolated debug package.
+    outputs = ["android-validation-results.json", f"android-{case}-details.json"]
+    outputs.extend(f"{src}.png" for src, _ in captures(case))
+    adb("shell", "run-as", package, "rm", "-f", *("files/" + item for item in outputs))
+    started = time.monotonic()
+    adb("shell", "am", "start", "-a", "android.intent.action.MAIN",
+        "-c", "android.intent.category.LAUNCHER", "-p", package)
+    pid = ""
+    for _ in range(20):
+        pid = adb("shell", "pidof", package, check=False).decode().strip()
+        if pid.isdigit():
+            break
+        time.sleep(1)
+    if not pid.isdigit():
+        raise RuntimeError(f"{case}: no process")
+    print(case, "pid", pid, flush=True)
+    samples = []
+    next_sample = 10
+    resumed = False
+    timeout = 3000 if case == "soak" else 480
+    while time.monotonic() - started < timeout:
+        elapsed = round(time.monotonic() - started, 2)
+        log = adb("logcat", "-d", "--pid=" + pid, "-s", "godot").decode(errors="replace")
+        (folder / "runtime.log").write_text(log)
+        if "ERROR:" in log or "SCRIPT ERROR" in log:
+            raise RuntimeError(f"{case}: engine error, see {folder}/runtime.log")
+        if case == "session" and "SESSION_LIVE" in log and not resumed:
+            focus = adb("shell", "dumpsys", "window").decode(errors="replace")
+            if not any("mCurrentFocus" in line and package in line for line in focus.splitlines()):
+                raise RuntimeError("Test package does not have focus")
+            adb("shell", "input", "keyevent", "KEYCODE_HOME")
+            time.sleep(3)
+            adb("shell", "am", "start", "-a", "android.intent.action.MAIN",
+                "-c", "android.intent.category.LAUNCHER", "-p", package)
+            if adb("shell", "pidof", package).decode().strip() != pid:
+                raise RuntimeError("Process restarted on resume")
+            resumed = True
+            print("session resumed", pid, flush=True)
+        if "BATTLE_ENTRY_WEB_QA_COMPLETE" in log:
+            if case == "session" and not resumed:
+                raise RuntimeError("Missing background/resume check")
+            result = json.loads(adb("exec-out", "run-as", package, "cat", "files/android-validation-results.json"))
+            if result != {CASES[case] + ".gd": 0}:
+                raise RuntimeError(f"{case}: failed {result}")
+            detail = adb("exec-out", "run-as", package, "cat", f"files/android-{case}-details.json")
+            data = json.loads(detail)
+            if data.get("failures") or data.get("failed"):
+                raise RuntimeError(f"{case}: failed checks")
+            for source, dest in captures(case):
+                png = adb("exec-out", "run-as", package, "cat", f"files/{source}.png")
+                if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+                    raise RuntimeError(f"Invalid capture for {source}")
+                (folder / f"{dest}.png").write_bytes(png)
+            (folder / "result.json").write_bytes(detail)
+            print(case, "complete", elapsed, flush=True)
+            return
+        if adb("shell", "pidof", package, check=False).decode().strip() != pid:
+            raise RuntimeError(f"{case}: process stopped or restarted")
+        if case == "soak" and elapsed >= next_sample:
+            memory = adb("shell", "dumpsys", "meminfo", package).decode()
+            pss = re.search(r"TOTAL PSS:\s+(\d+)", memory)
+            swap = re.search(r"TOTAL SWAP PSS:\s+(\d+)", memory)
+            if not pss:
+                raise RuntimeError("Missing Android PSS measurement")
+            samples.append(dict(seconds=elapsed, pssKiB=int(pss[1]), swapKiB=int(swap[1]) if swap else None))
+            (folder / "memory.json").write_text(json.dumps(samples, indent=2))
+            next_sample += 30
+            cycles = log.count("FIELD_CYCLE")
+            print("soak", elapsed, "cycles", cycles, "PSS MiB", round(int(pss[1]) / 1024, 1), flush=True)
+        time.sleep(5 if case == "soak" else 2)
+    raise TimeoutError(case)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--serial", required=True)
+    parser.add_argument("--avd", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--stalls-fps", type=int, choices=(30, 60), default=30)
+    parser.add_argument("cases", choices=CASES, nargs="+")
+    args = parser.parse_args()
+    slot = ROOT.parent.name
+    if not re.fullmatch("slot-[abc]", slot) or os.getenv("POKEAETHER_SLOT") != slot:
+        parser.error("Use slot-env in the assigned worktree")
+    if not re.fullmatch(r"emulator-\d+", args.serial):
+        parser.error("Only a dedicated Android emulator is supported")
+
+    def adb(*command, check=True):
+        return subprocess.run(["adb", "-s", args.serial, *command], check=check, timeout=30, stdout=subprocess.PIPE).stdout
+
+    package = "com.pokeaether.validation." + slot.replace("-", "_")
+    if len(set(args.cases)) != len(args.cases) or any((args.output / c).exists() for c in args.cases):
+        parser.error("Use a fresh output directory for each repetition")
+    if adb("emu", "avd", "name").decode().splitlines()[:1] != [args.avd]:
+        parser.error("Unexpected emulator")
+    if not adb("shell", "pm", "path", package).startswith(b"package:"):
+        parser.error("Install the offline validation APK first")
+    if b"android.permission.INTERNET" in adb("shell", "dumpsys", "package", package):
+        parser.error("Validation APK must be offline")
+    args.output.mkdir(parents=True, exist_ok=True)
+    for case in args.cases:
+        try:
+            run_case(adb, package, case, args.output, args.stalls_fps)
+        finally:
+            adb("shell", "am", "force-stop", package)
+
+
+if __name__ == "__main__":
+    main()
