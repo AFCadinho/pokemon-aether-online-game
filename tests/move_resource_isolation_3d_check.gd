@@ -38,6 +38,19 @@ func _snapshot(effect: Node) -> Array:
 
 func _run() -> void:
 	get_tree().create_timer(30).timeout.connect(func(): get_tree().quit(1))
+	var elemental := preload("res://scripts/battle/battle_ui/elemental_move_effect_3d.gd")
+	var water := _cast(elemental, "surf", {"seconds": 1.0})
+	var other_water := _cast(elemental, "surf", {"seconds": 1.0})
+	assert(water.wave == other_water.wave and water.foam == other_water.foam and water.wave != null)
+	assert(water.surface != other_water.surface and water.surface.shader == other_water.surface.shader)
+	var geometry: WeakRef = weakref(water.wave)
+	var program: WeakRef = weakref(water.surface.shader)
+	elemental.MoveResources.clear()
+	assert(water.wave != null and water.surface.shader != null, "Active casts own their resources")
+	water.cancel()
+	other_water.cancel()
+	await get_tree().process_frame
+	assert(geometry.get_ref() == null and program.get_ref() == null, "Cleared resources stay released")
 	var tail := Volume.swept_mesh(false)
 	var funnel := Volume.swept_mesh(true)
 	assert(tail != funnel and tail.get_surface_count() == 1 and funnel.get_surface_count() == 1)

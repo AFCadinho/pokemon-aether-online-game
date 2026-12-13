@@ -38,8 +38,7 @@ func _draw_bolts(from: Vector3, to: Vector3, fade: float) -> void:
 	var delta := to - from
 	if delta.length_squared() < 0.0001: return
 	if bolt_material == null:
-		var shader := Shader.new()
-		shader.code = """
+		var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
 uniform sampler2D pulse_mask : filter_linear, repeat_enable;
@@ -50,7 +49,7 @@ void fragment() {
 	ALBEDO = vec3(1.0, 0.68 + pulse * 0.3, 0.08 + pulse * 0.5);
 	ALPHA = (0.45 + pulse * 0.55) * opacity;
 }
-"""
+""")
 		bolt_material = ShaderMaterial.new()
 		bolt_material.shader = shader
 		bolt_material.set_shader_parameter("pulse_mask", preload("res://assets/battles/moves_3d/sv_electric/cpt_3_mask0602.png"))

@@ -46,16 +46,18 @@ func _draw_source_move(from: Vector3, to: Vector3, right: Vector3, up: Vector3) 
 			var vertical := side.cross(direction).normalized()
 			_fire_core(origin,origin.lerp(to,clampf(travel,0,1)),fade)
 			_fire_puff(origin,0.6*emission_scale,"flame_muzzle",fmod(elapsed*2.5,0.75),fade,facing)
-			for i in 18:
-				var p := (float(i)+fmod(elapsed*8.0,1.0))/18.0
+			var puffs := detail_count(18)
+			for i in puffs:
+				var p := (float(i)+fmod(elapsed*8.0,1.0))/float(puffs)
 				if p > minf(travel,1.0): continue
 				var point := origin.lerp(to,p)
 				point += (side*sin(i*2.4+elapsed*9.0)+vertical*cos(i*1.7+elapsed*7.0))*p*0.14*emission_scale
 				_fire_puff(point,(0.34+p*0.65)*emission_scale,"flame_stream",fmod(elapsed*1.8+i*0.13,1.0),fade*0.68,facing, sin(i*2.3)*0.6)
 	if hit and after >= 0 and after < 1:
 		_fire_puff(to,1.2+after*0.5,"flame_hit",after,1.0-after,facing)
-		for i in 5:
-			var angle := i*TAU/5.0
+		var sparks := detail_count(5)
+		for i in sparks:
+			var angle := i*TAU/sparks
 			var offset := Vector3(cos(angle),sin(angle),sin(angle*2))*after*0.65
 			_source_sprite(to+offset,0.75,"flame_sparks",after,1.0-after,facing,angle)
 	return true

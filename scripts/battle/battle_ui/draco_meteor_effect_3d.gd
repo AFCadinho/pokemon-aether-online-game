@@ -128,8 +128,9 @@ func _impact(point: Vector3, floor_point: Vector3, after: float, radius: float, 
 		_piece(meteor,charge_surface,point,Vector3(1.0,0.38,1.0)*radius*2.0*compression)
 	_sprite(point+Vector3.UP*(0.15+after*.5),strength*(0.65+after*.9),"smoke",after,0.28*(1-after),facing,index)
 	_piece(ring,amber,floor_point,Vector3(1,0.25,1)*(radius+after*strength))
-	for j in 4:
-		var angle := j*TAU/4+index
+	var shards := detail_count(4)
+	for j in shards:
+		var angle := j*TAU/shards+index
 		var direction := sideways*cos(angle)+forward*sin(angle)
 		var shard := floor_point+direction*after*strength+Vector3.UP*4.0*after*(1-after)*.65
 		_piece(meteor,debris,shard,Vector3.ONE*radius*.32*(1-after),Basis(Vector3.RIGHT,after*8+j))

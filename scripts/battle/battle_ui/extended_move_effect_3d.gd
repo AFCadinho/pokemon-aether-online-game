@@ -77,7 +77,9 @@ func _prepare() -> void:
 	accent = _material(Color(str(recipe.color)).lerp(Color.WHITE,.65),.8)
 	mist_material = forms.haze
 	crescent = forms.blade
-	crest = _wave_mesh()
+	if MoveResources.crest == null:
+		MoveResources.crest = _wave_mesh()
+	crest = MoveResources.crest
 	funnel = Forms.swept_mesh(true)
 	prepared = true
 	if key == "fierywrath": wrath = FieryWrath.new()

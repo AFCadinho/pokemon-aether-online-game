@@ -56,23 +56,29 @@ func _prepare() -> void:
 	ring.ring_segments = 12
 	slab.size = Vector3.ONE
 	stone = _material(Color("6d5142"), 1.0)
-	wave = _wave_mesh()
-	var lip := PackedVector3Array()
-	var lip_radii := PackedFloat32Array()
-	for i in 49:
-		var u := i/48.
-		lip.append(Vector3((u-.5)*2.,(.998*pow(maxf(0.,sin(u*PI)),.4)+.025),-.89))
-		lip_radii.append(.012+.045*sin(u*PI))
-	foam = Forms.tube(lip,lip_radii)
-	var spine := PackedVector3Array()
-	var radii := PackedFloat32Array()
-	for i in 17:
-		var p := i / 16.0
-		spine.append(Vector3(sin(p*PI)*.32,p*2.,p*p*.65))
-		radii.append(.03 + sin(p*PI)*.27)
-	plume = Forms.tube(spine,radii)
-	var shader := Shader.new()
-	shader.code = """
+	if key in ["surf", "heatwave", "muddywater", "sludgewave", "leafstorm"]:
+		if MoveResources.wave == null:
+			MoveResources.wave = _wave_mesh()
+		wave = MoveResources.wave
+	if key == "surf" and MoveResources.foam == null:
+		var lip := PackedVector3Array()
+		var lip_radii := PackedFloat32Array()
+		for i in 49:
+			var u := i/48.
+			lip.append(Vector3((u-.5)*2.,(.998*pow(maxf(0.,sin(u*PI)),.4)+.025),-.89))
+			lip_radii.append(.012+.045*sin(u*PI))
+		MoveResources.foam = Forms.tube(lip,lip_radii)
+	foam = MoveResources.foam
+	if MoveResources.plume == null:
+		var spine := PackedVector3Array()
+		var radii := PackedFloat32Array()
+		for i in 17:
+			var p := i / 16.0
+			spine.append(Vector3(sin(p*PI)*.32,p*2.,p*p*.65))
+			radii.append(.03 + sin(p*PI)*.27)
+		MoveResources.plume = Forms.tube(spine,radii)
+	plume = MoveResources.plume
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_prepass_alpha;
 uniform vec4 low_color : source_color;
@@ -119,7 +125,7 @@ void fragment() {
  EMISSION=color*(.35 + (kind==4 ? heat*.65 : .05));
  ALPHA=opacity*density;
 }
-"""
+""")
 	surface = ShaderMaterial.new()
 	surface.shader = shader
 	surface.set_shader_parameter("low_color",_palette()[0])
@@ -132,8 +138,7 @@ void fragment() {
 	water_body.set_shader_parameter("high_color",Color("2184b1"))
 	if key == "blizzard":
 		# Soft volume boundaries prevent the rolling snow from reading as solid discs.
-		var snow_shader := Shader.new()
-		snow_shader.code = shader.code.replace("cull_disabled, depth_prepass_alpha", "cull_back, depth_draw_never").replace("density=(1.-rim*.7)*(.55+n*.45);", "density=pow(1.-rim,1.6)*(.12+n*.42);")
+		var snow_shader := MoveResources.program(shader.code.replace("cull_disabled, depth_prepass_alpha", "cull_back, depth_draw_never").replace("density=(1.-rim*.7)*(.55+n*.45);", "density=pow(1.-rim,1.6)*(.12+n*.42);"))
 		surface.shader = snow_shader
 
 func _draw_source_move(from: Vector3, to: Vector3, _right: Vector3, _up: Vector3) -> bool:
@@ -235,7 +240,9 @@ func _blizzard() -> void:
 		var point := field_center+forward*(advance-i*.55)+Vector3.UP*(1.0+i*.22)
 		_piece(sphere,surface,point,Vector3(radius*(1.-i*.12),(1.1+i*.1)*grow,1.1+i*.6),ground_basis)
 	# A few solid ice slivers indicate the direction inside the snow, not a sprite cloud.
-	for i in 8:
+	var slivers := detail_count(8)
+	for index in slivers:
+		var i := roundi(index * 7.0 / (slivers - 1))
 		var p := fmod(elapsed/duration*2.+i*.618,1.)
 		var point := field_center+forward*(advance+(p-.5)*1.6)+lateral*(i-3.5)*radius*.22+Vector3.UP*(.6+fmod(i*.73,1.6))
 		_piece(slab,hot,point,Vector3(.04,.32,.06)*sin(p*PI)*alpha,ground_basis*Basis(Vector3.RIGHT,1.1))

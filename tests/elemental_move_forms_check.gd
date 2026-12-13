@@ -30,6 +30,8 @@ func _run() -> void:
 	for doubles in [false,true]:
 		stage.double_mode = doubles
 		for move in _test_moves():
+			# Every move must work first, without another move having primed its meshes.
+			Elemental.MoveResources.clear()
 			for slot in (4 if doubles else 2):
 				for outcome in ["hit","miss","block"]:
 					stage._update_camera(0)
@@ -52,6 +54,7 @@ func _run() -> void:
 							assert(effect.cursor==effect.impact_start_index,"No impact geometry on miss/block")
 						for i in effect.cursor:
 							var piece: MeshInstance3D = effect.pieces[i]
+							assert(piece.mesh != null, move + " missing geometry")
 							assert(piece.transform.is_finite() and not piece.mesh is QuadMesh)
 							if seconds/effect.duration < .88:
 								for corner in 8: _in_frame(piece.transform*piece.mesh.get_aabb().get_endpoint(corner),move+" volume")

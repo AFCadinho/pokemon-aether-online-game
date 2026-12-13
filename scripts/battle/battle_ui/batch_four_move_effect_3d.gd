@@ -96,8 +96,7 @@ func _build_surface() -> void:
 		pressure_ring.rings = 48
 		pressure_ring.ring_segments = 12
 	if not MASKS.has(key): return
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_back, blend_mix, depth_draw_never;
 uniform sampler2D surface_mask : filter_linear, repeat_enable;
@@ -115,7 +114,7 @@ void fragment() {
 	ALBEDO = mix(low_color.rgb, high_color.rgb, clamp(noise * 0.65 + detail * 0.2 + rim * 0.3, 0.0, 1.0));
 	ALPHA = opacity;
 }
-"""
+""")
 	surface_material = ShaderMaterial.new()
 	surface_material.shader = shader
 	surface_material.set_shader_parameter("surface_mask", MASKS[key][0])
@@ -337,9 +336,7 @@ func _build_star() -> void:
 	surface.generate_normals()
 	shape = surface.commit()
 	# Both star faces and their thin sides must remain visible during tumbling.
-	var shader := surface_material.shader.duplicate() as Shader
-	shader.code = shader.code.replace("cull_back", "cull_disabled")
-	surface_material.shader = shader
+	surface_material.shader = MoveResources.program(surface_material.shader.code.replace("cull_back", "cull_disabled"))
 
 func _build_leaves() -> void:
 	var surface := SurfaceTool.new()
@@ -352,8 +349,7 @@ func _build_leaves() -> void:
 				surface.add_vertex(Vector3((uv.x-0.5)*0.6,0.5-uv.y,sin(uv.y*PI)*0.12+absf(uv.x-0.5)*0.14))
 	surface.generate_normals()
 	shape = surface.commit()
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform sampler2D leaf_texture : filter_linear, repeat_disable;
@@ -364,7 +360,7 @@ void fragment() {
 	ALPHA = leaf.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 }
-"""
+""")
 	for color in [Color("9cff65"),Color("60eee7"),Color("e9bdff"),Color("fff07b"),Color("b4ff93")]:
 		var mat := ShaderMaterial.new()
 		mat.shader = shader

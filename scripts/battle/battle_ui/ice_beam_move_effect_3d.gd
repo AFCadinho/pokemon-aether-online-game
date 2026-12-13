@@ -33,8 +33,9 @@ func _draw_source_move(_from: Vector3, to: Vector3, right: Vector3, up: Vector3)
 		var direction := (to - origin).normalized()
 		var side := direction.cross(Vector3.UP).normalized()
 		var vertical := side.cross(direction).normalized()
-		for i in 7:
-			var t := fmod(maxf(travel, 0) * 1.7 + float(i) / 7.0, 1.0) * clampf(travel, 0, 1)
+		var shards := detail_count(7)
+		for i in shards:
+			var t := fmod(maxf(travel, 0) * 1.7 + float(i) / shards, 1.0) * clampf(travel, 0, 1)
 			var angle := float(i) * 2.399 + elapsed * 4.0
 			var spread := _beam_radius_fraction(origin.distance_to(to) * t, origin.distance_to(to))
 			var point := origin.lerp(to, t) + (side * cos(angle) + vertical * sin(angle)) * 0.12 * emission_scale * spread
@@ -42,8 +43,9 @@ func _draw_source_move(_from: Vector3, to: Vector3, right: Vector3, up: Vector3)
 				Basis(Vector3(1, 1, 0).normalized(), angle))
 	if hit and after >= 0 and after < 1:
 		_source_sprite(to, 1.45 + after * 0.65, "ice_hit", after, 1.0 - after, facing)
-		for i in 8:
-			var angle := float(i) * TAU / 8.0
+		var fragments := detail_count(8)
+		for i in fragments:
+			var angle := float(i) * TAU / fragments
 			var offset := Vector3(cos(angle), sin(angle), sin(angle * 2.0)) * after * 0.8
 			offset.y -= after * after * 0.35
 			_piece(shard_mesh, shard_material, to + offset, Vector3(0.09, 0.26, 0.09) * (1.0 - after),
@@ -51,8 +53,7 @@ func _draw_source_move(_from: Vector3, to: Vector3, right: Vector3, up: Vector3)
 	return true
 
 func _build_ice() -> void:
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
 uniform sampler2D ice_mask : filter_linear, repeat_enable;
@@ -65,7 +66,7 @@ void fragment() {
 	ALBEDO = mix(vec3(0.12, 0.55, 0.96), vec3(0.88, 1.0, 1.0), clamp(ice + flow * 0.4, 0.0, 1.0));
 	ALPHA = (0.55 + ice * 0.4) * opacity;
 }
-"""
+""")
 	ice_material = ShaderMaterial.new()
 	ice_material.shader = shader
 	ice_material.set_shader_parameter("ice_mask", preload("res://assets/battles/moves_3d/sv_icebeam/cpt_3_ice0201.png"))

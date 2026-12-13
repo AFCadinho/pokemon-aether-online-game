@@ -1,9 +1,13 @@
 extends RefCounted
+const MoveResources = preload("res://scripts/battle/battle_ui/move_effect_resources.gd")
 ## A curved wall of dark fire, with a continuous silhouette and native clock.
 var flame: ArrayMesh
 var material: ShaderMaterial
 
-func _init() -> void:
+
+static func flame_mesh() -> ArrayMesh:
+	if MoveResources.flame != null:
+		return MoveResources.flame
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for face in [-1.0, 1.0]:
@@ -17,9 +21,12 @@ func _init() -> void:
 					tool.set_uv(Vector2(u,v))
 					tool.add_vertex(Vector3(x * 2.5, v * crown, x * x * 0.55 + v * v * 0.5 + face * 0.12 * sin(v * PI)))
 	tool.generate_normals()
-	flame = tool.commit()
-	var shader := Shader.new()
-	shader.code = """
+	MoveResources.flame = tool.commit()
+	return MoveResources.flame
+
+func _init() -> void:
+	flame = flame_mesh()
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_prepass_alpha;
 uniform float seconds = 0.0;
@@ -38,7 +45,7 @@ void fragment() {
  EMISSION = color * (0.5 + vein);
  ALPHA = opacity * (1.0 - smoothstep(0.87,1.0,UV.y)) * smoothstep(0.0,0.04,UV.y);
 }
-"""
+""")
 	material = ShaderMaterial.new()
 	material.shader = shader
 

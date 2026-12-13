@@ -67,8 +67,7 @@ func _prepare() -> void:
 	pearl=_material(Color(str(recipe.color)).lerp(Color.WHITE,.65),.8)
 	edge.vertex_color_use_as_albedo=true
 	pearl.vertex_color_use_as_albedo=true
-	var shader := Shader.new()
-	shader.code="""
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
 uniform vec4 tint : source_color;
@@ -78,7 +77,7 @@ void fragment() {
 	ALBEDO=tint.rgb;
 	ALPHA=exp(-r*r*4.)*(1.-smoothstep(.65,1.,r))*opacity;
 }
-"""
+""")
 	soft=ShaderMaterial.new();soft.shader=shader
 	soft.set_shader_parameter("tint",Color(str(recipe.color)))
 	if key=="closecombat":
@@ -97,20 +96,14 @@ void fragment() {
 		soft.set_shader_parameter("tint",Color("258fff"))
 		combo_spotlight=soft.duplicate()
 		combo_spotlight.set_shader_parameter("tint",Color("36b9fa"))
-	var tool := SurfaceTool.new();tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 32:
-		for corner: Vector2 in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,0),Vector2(1,1),Vector2(0,1)]:
-			var p := (i+corner.x)/32.0
-			var a := lerpf(-1.3,1.3,p)
-			var radius := 1.-corner.y*.22*sin(p*PI)
-			tool.set_color(Color(1,1,1,sin(p*PI)*lerpf(.25,.85,corner.y)))
-			tool.add_vertex(Vector3(cos(a),sin(a),0)*radius)
-	crescent=forms.blade
-	tool=SurfaceTool.new();tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for p in [Vector3(0,-1,0),Vector3(.22,0,.06),Vector3(0,1,0),Vector3(0,1,0),Vector3(-.22,0,.06),Vector3(0,-1,0)]:
-		tool.set_uv(Vector2(p.x/.44+.5,p.y*.5+.5))
-		tool.add_vertex(p)
-	feather=tool.commit()
+	crescent = forms.blade
+	if MoveResources.feather == null:
+		var tool := SurfaceTool.new();tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for p in [Vector3(0,-1,0),Vector3(.22,0,.06),Vector3(0,1,0),Vector3(0,1,0),Vector3(-.22,0,.06),Vector3(0,-1,0)]:
+			tool.set_uv(Vector2(p.x/.44+.5,p.y*.5+.5))
+			tool.add_vertex(p)
+		MoveResources.feather = tool.commit()
+	feather = MoveResources.feather
 
 func _draw_source_move(from: Vector3,to: Vector3,right: Vector3,up: Vector3) -> bool:
 	if recipe.is_empty():_prepare()

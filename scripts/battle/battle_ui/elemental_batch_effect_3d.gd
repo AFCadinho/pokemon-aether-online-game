@@ -20,30 +20,37 @@ func _surface_kind() -> int:
 
 func _prepare() -> void:
 	super._prepare()
-	funnel = Volume.swept_mesh(true)
-	flame = Wrath.new().flame
-	var points: Array[Vector3] = []
-	var radii: Array[float] = []
-	for i in 49:
-		var p := i/48.
-		var a := p*TAU*1.75
-		points.append(Vector3(cos(a),p*2.,sin(a))*(.55+p*.35))
-		radii.append(.04+.08*sin(p*PI))
-	helix = Forms.tube(points,radii)
-	points.clear(); radii.clear()
-	for i in 25:
-		var p := i/24.
-		points.append(Vector3(sin(p*TAU)*.18,-p*2.1,0))
-		radii.append(.025+(1.-p)*.28)
-	dragon_neck = Forms.tube(points,radii)
-	leaf_mesh = _leaf_mesh()
+	if key in ["magmastorm", "leafstorm", "sandsearstorm", "bleakwindstorm"]:
+		funnel = Volume.swept_mesh(true)
+	if key in ["heatwave", "lavaplume"]:
+		flame = Wrath.flame_mesh()
+	if key in ["magmastorm", "mysticalfire", "leafstorm", "bleakwindstorm"] and MoveResources.helix == null:
+		var points: Array[Vector3] = []
+		var radii: Array[float] = []
+		for i in 49:
+			var p := i/48.
+			var a := p*TAU*1.75
+			points.append(Vector3(cos(a),p*2.,sin(a))*(.55+p*.35))
+			radii.append(.04+.08*sin(p*PI))
+		MoveResources.helix = Forms.tube(points,radii)
+	helix = MoveResources.helix
+	if key == "dragonpulse" and MoveResources.neck == null:
+		var points: Array[Vector3] = []
+		var radii: Array[float] = []
+		for i in 25:
+			var p := i/24.
+			points.append(Vector3(sin(p*TAU)*.18,-p*2.1,0))
+			radii.append(.025+(1.-p)*.28)
+		MoveResources.neck = Forms.tube(points,radii)
+	dragon_neck = MoveResources.neck
+	if key == "leafstorm" and MoveResources.leaf == null:
+		MoveResources.leaf = _leaf_mesh()
+	leaf_mesh = MoveResources.leaf
 	veil = surface.duplicate()
-	var soft_shader := Shader.new()
-	soft_shader.code = surface.shader.code.replace("cull_disabled, depth_prepass_alpha","cull_back, depth_draw_never").replace("ALPHA=opacity*density;","ALPHA=opacity*density*pow(1.-rim,1.3)*.32;")
+	var soft_shader := MoveResources.program(surface.shader.code.replace("cull_disabled, depth_prepass_alpha","cull_back, depth_draw_never").replace("ALPHA=opacity*density;","ALPHA=opacity*density*pow(1.-rim,1.3)*.32;"))
 	veil.shader = soft_shader
 	wind = Volume.funnel_material()
-	var wind_shader := Shader.new()
-	wind_shader.code = wind.shader.code.replace("uniform float seconds", "uniform vec4 low_color : source_color;\nuniform vec4 high_color : source_color;\nuniform float seconds").replace("vec3(0.32, 0.44, 0.5), vec3(0.77, 0.91, 0.95)","low_color.rgb, high_color.rgb")
+	var wind_shader := MoveResources.program(wind.shader.code.replace("uniform float seconds", "uniform vec4 low_color : source_color;\nuniform vec4 high_color : source_color;\nuniform float seconds").replace("vec3(0.32, 0.44, 0.5), vec3(0.77, 0.91, 0.95)","low_color.rgb, high_color.rgb"))
 	wind.shader = wind_shader
 	wind.set_shader_parameter("low_color",_palette()[0])
 	wind.set_shader_parameter("high_color",_palette()[1])
@@ -270,8 +277,9 @@ func _leaf_storm() -> void:
 	var grow := charge_progress()*_fade()
 	_piece(funnel,wind,point,Vector3(1.8,3.2,1.8)*grow,Basis(Vector3.UP,clock_seconds*2.))
 	_piece(helix,surface,point,Vector3(1.6,1.5,1.6)*grow,Basis(Vector3.UP,clock_seconds*2.))
-	for i in 9:
-		var p := i/9.
+	var leaves := detail_count(9)
+	for i in leaves:
+		var p := float(i)/leaves
 		var a := p*TAU*1.75+clock_seconds*2.
 		var center := point+Vector3(cos(a)*(1.+p*.45),.3+p*2.5,sin(a)*(1.+p*.45))*grow
 		_piece(leaf_mesh,hot,center,Vector3(.24,.6,.3)*grow,Basis(Vector3.UP,-a)*Basis(Vector3.RIGHT,.5))

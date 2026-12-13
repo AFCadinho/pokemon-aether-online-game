@@ -73,8 +73,9 @@ func draw(effect: Node) -> void:
 		effect._piece(effect.sphere,dust,effect.ground+offset+Vector3.UP*(height+.04),Vector3((.55+grow*.6)*IMPACT_SPREAD,height,(.55+grow*.7)*IMPACT_SPREAD))
 	var radius := (.65+grow*1.7)*IMPACT_SPREAD
 	effect._piece(effect.ring,dust,effect.ground+Vector3.UP*.08,Vector3(radius,.18,radius))
-	for i in 6:
-		var angle := i*TAU/6.+.2
+	var fragments: int = effect.detail_count(6)
+	for i in fragments:
+		var angle := i*TAU/fragments+.2
 		var radial := Vector3(cos(angle),0,sin(angle))
 		var point: Vector3 = effect.ground+radial*(.5+grow*1.55)*IMPACT_SPREAD
 		var bounce := sin(clampf(after/.65,0,1)*PI)*(.3+(i%2)*.25)

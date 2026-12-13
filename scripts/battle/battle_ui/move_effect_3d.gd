@@ -1,6 +1,7 @@
 extends Node3D
 ## First native move VFX. Samples the model clock; never changes HP or outcomes.
 signal finished
+const MoveResources = preload("res://scripts/battle/battle_ui/move_effect_resources.gd")
 const RecipeCatalog = preload("res://scripts/battle/battle_ui/move_recipe_3d.gd")
 const KEYS := ["tackle", "scratch", "bite", "ember", "watergun", "thundershock", "thunderbolt", "flamethrower", "bubble", "bubblebeam", "icebeam", "razorleaf", "quickattack", "shadowball", "sludgebomb", "focusblast", "moonblast", "iceshard", "poisonsting", "swift", "flashcannon", "magicalleaf", "waterpulse", "dracometeor"]
 const COLORS := [Color("ffd798"), Color("ffeac2"), Color("fff1d0"), Color("ff6b16"), Color("29baff"), Color("ffdc25"), Color("ffe448"), Color("ff671b"), Color("69dcff"), Color("3fc7ff"), Color("83e3ff"), Color("81ed42"), Color("e5f8ff"), Color("9b38e8"), Color("bc58d4"), Color("84f4ff"), Color("ffb3ed"), Color("d7f6ff"), Color("d4a0ff"), Color("fff1a1"), Color("e4fbff"), Color("bdff75"), Color("8eedff"), Color("ffb33c")]
@@ -37,6 +38,13 @@ const EFFECT_RENDER_PRIORITY := Material.RENDER_PRIORITY_MAX
 static func presentation_seconds(move: String) -> float:
 	var normalized := move_key(move)
 	return float(RecipeCatalog.get_recipe(normalized).get("duration_seconds", PRESENTATION_SECONDS.get(normalized, 0.0)))
+
+# Decorative detail only. Never change launch/impact, targets or clock.
+var particle_percent := 100
+
+func detail_count(full: int) -> int:
+	return maxi(1, roundi(full * particle_percent / 100.0))
+
 var presentation_scale := 1.0
 # Optional anatomical stream width; endpoints and target impact retain their size.
 var emission_scale := 1.0

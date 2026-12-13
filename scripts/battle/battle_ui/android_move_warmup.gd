@@ -7,6 +7,9 @@ const BUDGET_MS := 1500
 # Only these paths have a checked reset contract. Other moves keep the ordinary factory.
 const REUSABLE := ["flamethrower", "thunderbolt", "rockslide", "dracometeor", "tackle"]
 const COMMON := ["tackle", "flamethrower", "thunderbolt"]
+const SAMPLE_POINTS := {"source": Vector3(-1, 1, 0), "target": Vector3(1, 1, 0), "radius": 0.8,
+		"actor_center": Vector3(-1, 1, 0), "actor_radius": 0.8, "actor_ground": Vector3(-1, 0.05, 0),
+		"target_ground": Vector3(1, 0.05, 0), "field": {"center": Vector3(0, 0.05, 0), "radius": 5.8}}
 var retained := {}
 var busy := false
 var generation := 0
@@ -14,13 +17,45 @@ var generation := 0
 static func allows(android: bool, experimental: bool, mobile: bool, local_trial := false) -> bool:
 	return android and experimental and mobile and local_trial
 
+static func _key(value: Variant) -> String:
+	var name := str(value.get("id", value.get("name", value.get("move", "")))) if value is Dictionary else str(value)
+	return Move.move_key(name)
+
+static func entry_key(available: Array) -> String:
+	for value in available:
+		if value is Dictionary and (value.get("disabled", false) or int(value.get("pp", 1)) <= 0):
+			continue
+		var key := _key(value)
+		if key in REUSABLE:
+			return key
+	return ""
+
+# Borrow one existing Android entry frame without waiting for more frames,
+# guessing moves or locking input. The longer trial stays behind its flag.
+func prepare_entry(stage: Control, key: String) -> void:
+	if busy or not retained.is_empty() or key not in REUSABLE or not _valid(stage, generation):
+		return
+	if not is_instance_valid(stage.world) or not is_instance_valid(stage.camera) or stage._preview_wants_3d():
+		return
+	# These five renderers have a checked reset contract. A single hidden
+	# impact sample creates the common materials and allocates reusable pieces.
+	var effect: Node3D = stage.new_move_effect(key)
+	effect.visible = false
+	effect.set_meta("battle_field_visual", true)
+	stage.world.add_child(effect)
+	effect.view_camera = stage.camera
+	effect.start(key, {"frames": 120.0, "launch_frame": 24.0, "impact_frame": 72.0},
+		{"show_impact": true}, func(): return 1.36, func(): return SAMPLE_POINTS, func(): return true)
+	effect.reset_prepared_cast()
+	effect.set_meta("android_prepared_cast", key)
+	retained[key] = effect
+
 static func selected_moves(available: Array) -> Array[String]:
 	var result: Array[String] = []
 	# Own currently available moves take priority; the small common set covers
 	# the physical, flame and electric paths measured on the phone.
 	for value in available + COMMON:
-		var name := str(value.get("id", value.get("name", value.get("move", "")))) if value is Dictionary else str(value)
-		var key := Move.move_key(name)
+		var key := _key(value)
 		if Move.supports(key) and not key in result: result.append(key)
 		if result.size() == LIMIT: break
 	return result
@@ -58,9 +93,7 @@ func prepare(stage: Control, available: Array = [], mode := "legacy") -> Diction
 	var owned := generation
 	var started := Time.get_ticks_msec()
 	var before: Array = stage._blocking_pipelines()
-	var points := {"source": Vector3(-1, 1, 0), "target": Vector3(1, 1, 0), "radius": 0.8,
-		"actor_center": Vector3(-1, 1, 0), "actor_radius": 0.8, "actor_ground": Vector3(-1, 0.05, 0),
-		"target_ground": Vector3(1, 0.05, 0), "field": {"center": Vector3(0, 0.05, 0), "radius": 5.8}}
+
 	for key in selected_moves(available):
 		if not _valid(stage, owned): break
 		if mode != "legacy" and key not in REUSABLE: continue
@@ -81,7 +114,7 @@ func prepare(stage: Control, available: Array = [], mode := "legacy") -> Diction
 		var seconds := maxf(Move.presentation_seconds(key), 1.0)
 		var sample := {"seconds": 0.0}
 		var timing := {"frames": seconds * 60.0, "launch_frame": seconds * 12.0, "impact_frame": seconds * 36.0}
-		var anchors := points.duplicate(true)
+		var anchors := SAMPLE_POINTS.duplicate(true)
 		if mode != "legacy" and stage.handles("p1") and stage.handles("p2"):
 			timing = stage.move_timing(key, "p1")
 			if timing.is_empty() or float(timing.get("frames", 0)) <= 0:

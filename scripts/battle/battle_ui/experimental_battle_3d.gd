@@ -210,6 +210,7 @@ static func sync_move_art(mode: String) -> void:
 			_loaded_art = load("res://scripts/battle/battle_ui/move_art_3d.gd")
 	else:
 		_loaded_art = null
+		MoveEffect.MoveResources.clear()
 
 
 func _ready() -> void:
@@ -671,10 +672,15 @@ func battle_download_progress() -> Dictionary:
 	return model_downloader.battle_download_progress()
 
 
-func await_prepared(render_under_cover := false, timeout_ms := 10000) -> void:
+func entry_effect_enabled() -> bool:
+	return OS.has_feature("android") and OS.has_feature("android_3d_experimental") \
+		and RenderingServer.get_current_rendering_method() == "mobile" and not move_preparation_enabled()
+
+func await_prepared(render_under_cover := false, timeout_ms := 10000, available: Array = []) -> void:
 	# Only the opaque screen host may temporarily expose hidden summon actors.
 	# Reuse these exact viewports/materials after reveal; do not rebuild them.
 	var entry_started := Time.get_ticks_usec()
+	var entry_key := android_move_warmup.entry_key(available) if not available.is_empty() and entry_effect_enabled() else ""
 	if render_under_cover:
 		warming_render = true
 	if _preview_wants_3d():
@@ -746,6 +752,9 @@ func await_prepared(render_under_cover := false, timeout_ms := 10000) -> void:
 		if requested.is_empty():
 			requested = OS.get_environment("POKEAETHER_3D_STAGE_REPORT")
 		if loaded_path == requested and not _models_pending() and not arena_preparing:
+			if not entry_key.is_empty() and active and _actors_resolved() and settings.battle_animations:
+				android_move_warmup.prepare_entry(self, entry_key)
+				entry_key = ""
 			if not render_under_cover and not warming_render:
 				await get_tree().process_frame
 				await get_tree().process_frame
@@ -1686,6 +1695,8 @@ func new_move_effect(move: String) -> Node3D:
 		effect = LeafMoveEffect.new()
 	else:
 		effect = SourceMoveEffect.new() if MoveEffect.move_key(move) in ["ember", "watergun"] else MoveEffect.new()
+	if OS.has_feature("android"):
+		effect.particle_percent = 50 if quality_preset == "low" else (75 if quality_preset == "medium" else 100)
 	return effect
 
 func create_move_effect(move: String, actor: String, target: String, options: Dictionary) -> Node:

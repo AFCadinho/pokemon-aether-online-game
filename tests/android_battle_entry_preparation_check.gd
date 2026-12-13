@@ -12,6 +12,7 @@ func _init() -> void:
 	super._init()
 
 func _trial_features() -> String:
+	if OS.get_environment("CHECK_SINGLE_MOVE") == "1": return "mobile,android,android_3d_experimental"
 	return "mobile,android,android_3d_experimental,android_3d_move_warmup"
 
 func _run() -> void:
@@ -37,17 +38,31 @@ func _run() -> void:
 	var pool := Pool.prepare(root, "", root.size, "stadium")
 	while not pool.ready_for_battle and not pool.failed: await process_frame
 	_check(pool.ready_for_battle, "real stadium pool prepared")
+	var single := OS.get_environment("CHECK_SINGLE_MOVE") == "1"
 	for kind in Entry.CASES + ["late_moves_wild"]:
 		var trial: RefCounted = Entry.new()
 		await trial.mount(self, kind, "Dragonite", "Garchomp", true)
-		_check(trial.stage.android_move_preparation_enabled(), "real Android/Mobile trial gate enabled")
+		_check(trial.stage.android_move_preparation_enabled() != single, "full trial gate")
+		_check(trial.stage.entry_effect_enabled() == single, "ordinary Android gate")
 		var row: Dictionary = await trial.finish(self)
 		print("ENTRY_CASE ", JSON.stringify(row))
 		_check(trial.errors.is_empty() and row.ready, "normal intro is ready: " + kind)
 		_check(row.available_keys == Entry.MOVE_KEYS, "authoritative request supplied real move IDs: " + kind)
 		_check(row.input_held_during_preparation and row.samples_hidden, "preparation preserves input/visibility: " + kind)
-		for key in Entry.MOVE_KEYS:
-			_check(row.prepared.has(key), "own move was prepared before first turn: " + kind + "/" + key)
+		if single:
+			_check(row.warmup.is_empty() and row.prepared.size() <= 1, "no waiting for diagnostic rounds")
+			if kind == "covered_wild":
+				_check(row.prepared.has("flamethrower"), "first available effect prepared")
+			if row.prepared.has("flamethrower"):
+				var prepared: Node = trial.stage.android_move_warmup.retained.flamethrower
+				_check(not prepared.visible and not prepared.is_processing(), "entry sample stays hidden")
+				trial.stage.start_move_action("p1", "Flamethrower")
+				var cast: Node = trial.stage.create_move_effect("Flamethrower", "p1", "p2", {"show_impact": true})
+				_check(cast == prepared and trial.stage.android_move_warmup.retained.is_empty(), "single handoff")
+				cast.cancel()
+		else:
+			for key in Entry.MOVE_KEYS:
+				_check(row.prepared.has(key), "own move was prepared before first turn: " + kind + "/" + key)
 		if kind == "early_wild": _check(row.early_visible_before_response, "early arena revealed before response")
 		if kind == "preview_trainer":
 			_check(row.previews_have_no_casts and row.selected_slot == 2, "real preview input selected changed lead without warming guessed moves")
@@ -63,8 +78,9 @@ func _run() -> void:
 		trial.close()
 		await process_frame
 		_check(pool.borrower == null, "entry releases shared arena")
-	await _check_warm_cancellation(false)
-	await _check_warm_cancellation(true)
+	if not single:
+		await _check_warm_cancellation(false)
+		await _check_warm_cancellation(true)
 	pool.free()
 	local.free()
 	root.add_child(original)

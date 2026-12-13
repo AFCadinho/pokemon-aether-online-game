@@ -1,4 +1,5 @@
 extends RefCounted
+const MoveResources = preload("res://scripts/battle/battle_ui/move_effect_resources.gd")
 ## Authored solid geometry; all motion and fades follow the native move clock.
 const KEYS := ["rocktomb","stoneedge","rockblast","ancientpower","bulldoze","precipiceblades"]
 const Rocks = preload("res://scripts/battle/battle_ui/rock_slide_forms_3d.gd")
@@ -11,8 +12,7 @@ var side := Vector3.RIGHT
 
 func _init() -> void:
 	# This material belongs to this effect; the approved Rock Slide stays untouched.
-	rocks.stone.shader = rocks.stone.shader.duplicate()
-	rocks.stone.shader.code = rocks.stone.shader.code.replace("uniform float opacity", "uniform vec3 tone = vec3(1.);\nuniform float opacity").replace("ROUGHNESS = .96;", "ALBEDO *= tone;\n ROUGHNESS = .96;")
+	rocks.stone.shader = MoveResources.program(rocks.stone.shader.code.replace("uniform float opacity", "uniform vec3 tone = vec3(1.);\nuniform float opacity").replace("ROUGHNESS = .96;", "ALBEDO *= tone;\n ROUGHNESS = .96;"))
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 5:

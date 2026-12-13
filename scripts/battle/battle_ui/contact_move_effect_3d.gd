@@ -119,8 +119,7 @@ func _build_claw() -> void:
 			surface.set_uv(Vector2((float(item[1])+1.0)*0.5, t))
 			surface.add_vertex(Vector3(sin(t * PI) * 0.16 + item[1] * width, 0.85 - t * 1.7, 0))
 	claw_mesh = surface.commit()
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never;
 uniform sampler2D flow_mask : filter_linear, repeat_enable;
@@ -133,7 +132,7 @@ void fragment() {
 	ALBEDO = mix(vec3(0.35, 0.66, 1.0), vec3(0.94, 0.98, 1.0), edge);
 	ALPHA = smoothstep(0.0, 0.45, edge) * (0.65 + flow * 0.35) * visible * opacity;
 }
-"""
+""")
 	claw_material = ShaderMaterial.new()
 	claw_material.shader = shader
 	claw_material.set_shader_parameter("flow_mask", preload("res://assets/battles/moves_3d/sv_contact/cpt_3_flow0017.png"))

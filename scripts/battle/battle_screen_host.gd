@@ -295,7 +295,10 @@ func _reveal_when_prepared(token: int) -> void:
 	entry_setup_wait_ms = Time.get_ticks_msec() - mounted_at_msec
 	if presenter != null:
 		# Once the arena is visible, hidden send-out actors must stay hidden.
-		await presenter.await_prepared(not early_arena_requested)
+		var entry_moves: Array = []
+		if settings.battle_presentation_mode == "3d" and presenter.entry_effect_enabled() and battle.battle_state != null:
+			entry_moves = battle.battle_state.get_available_moves(battle._get_local_state_player_id())
+		await presenter.await_prepared(not early_arena_requested, 10000, entry_moves)
 	if released or token != generation or not is_inside_tree():
 		return
 	if presenter != null and presenter.active and not presenter.preparation_cancelled:

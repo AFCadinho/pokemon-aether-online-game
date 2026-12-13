@@ -12,8 +12,7 @@ func _sprite_values(id: String) -> Array:
 
 func _bubble(point: Vector3, size: float, fade: float) -> void:
 	if bubble_material == null:
-		var shader := Shader.new()
-		shader.code = """
+		var shader := MoveResources.program("""
 shader_type spatial;
 render_mode unshaded, cull_back, blend_mix, depth_draw_never;
 uniform sampler2D bubble_mask : filter_linear, repeat_enable;
@@ -25,7 +24,7 @@ void fragment() {
 	ALBEDO = mix(vec3(0.12, 0.55, 0.83), vec3(0.84, 0.97, 1.0), max(rim, shine));
 	ALPHA = (0.13 + rim * 0.65 + shine * 0.25) * opacity;
 }
-"""
+""")
 		bubble_material = ShaderMaterial.new()
 		bubble_material.shader = shader
 		bubble_material.set_shader_parameter("bubble_mask", preload("res://assets/battles/moves_3d/sv_bubbles/cpt_0_bubble0202.png"))
@@ -44,7 +43,10 @@ func _draw_source_move(from: Vector3, to: Vector3, right: Vector3, up: Vector3) 
 			var direction := (to-origin).normalized()
 			var side := direction.cross(Vector3.UP if absf(direction.y)<0.95 else Vector3.RIGHT).normalized()
 			var vertical := side.cross(direction).normalized()
-			for i in (24 if beam else 9):
+			var full := 24 if beam else 9
+			var bubbles := detail_count(full)
+			for index in bubbles:
+				var i := roundi(index * float(full - 1) / (bubbles - 1))
 				var p := travel-float(i)*(0.045 if beam else 0.065)
 				if p < 0: continue
 				if beam:
@@ -59,8 +61,9 @@ func _draw_source_move(from: Vector3, to: Vector3, right: Vector3, up: Vector3) 
 				_bubble(point,size*emission_scale,fade)
 	if hit and after >= 0 and after < 1:
 		if beam: _source_sprite(to,0.95,"bubble_splash",after,fade*0.7,facing)
-		for i in (6 if beam else 3):
-			var angle := i*TAU/(6.0 if beam else 3.0)
+		var pops := detail_count(6 if beam else 3)
+		for i in pops:
+			var angle := i*TAU/pops
 			var offset := Vector3(cos(angle),sin(angle),sin(angle*2))*after*0.6
 			_source_sprite(to+offset,0.7,"bubble_pop",0.25+after*0.75,fade,facing,angle)
 	return true

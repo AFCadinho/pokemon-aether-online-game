@@ -49,8 +49,7 @@ func _build_leaf() -> void:
 					sin(uv.y * PI) * 0.12 + absf(uv.x - 0.5) * 0.14))
 	surface.generate_normals()
 	leaf_mesh = surface.commit()
-	var shader := Shader.new()
-	shader.code = """
+	var shader := MoveResources.program("""
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D leaf_texture : source_color, filter_linear, repeat_disable;
@@ -62,7 +61,7 @@ void fragment() {
 	ALPHA = leaf.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 }
-"""
+""")
 	leaf_material = ShaderMaterial.new()
 	leaf_material.shader = shader
 	leaf_material.set_shader_parameter("leaf_texture", preload("res://assets/battles/moves_3d/sv_razorleaf/cpt_0_obj0001.png"))
