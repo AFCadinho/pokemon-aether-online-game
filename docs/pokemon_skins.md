@@ -32,6 +32,19 @@ The catalog grants no items. Rarity, price and distribution are undecided.
   materials intact. Unavailable 3D models use the Summary's existing 2D
   fallback. Missing sheets fall back to the normal follower lookup.
 
+## Testing the Clone Collection
+
+On a test account with `items:generating`, open **My Powers → Developer Tools
+→ Add → Add Items → Pokémon skins**. This shortcut searches for `skin-`.
+Choose the skin for a party member, set the quantity and confirm. Use one
+copy to test removal and two to test trading a spare. Grants use the normal
+inventory and persist on the account.
+
+In **Bag → Cosmetics → Pokémon skins**, preview the skin on its matching
+party member, then equip it in Summary. Reopen Summary after reloading the
+party. Check the lead follower and remove the skin. The original appearance
+and the Bag count should return, including for a shiny Pokémon.
+
 ## Trading a skin
 
 Use **Add items** in a player trade and choose the number of copies to offer.
