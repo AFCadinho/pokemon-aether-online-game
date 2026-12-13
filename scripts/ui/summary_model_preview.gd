@@ -100,10 +100,11 @@ func _process(delta: float) -> void:
 	if player == null or player == configured_player:
 		return
 	configured_player = player
-	_apply_summary_skin()
 	base_transforms.clear()
 	for node in actor.find_children("*", "Node3D", true, false):
 		base_transforms[node] = node.transform
+	# Temporary skin attachments must not be reset after the skin is removed.
+	_apply_summary_skin()
 	selected_clip = "idle" if player.has_animation("idle") else String(player.get_animation_list()[0])
 	play_clip(selected_clip)
 	_fit_model()

@@ -1683,6 +1683,8 @@
   "ui.pokemon_summary.skins.failed": "Skin opslaan mislukt. Controleer je tas en probeer het opnieuw.",
   "ui.pokemon_summary.skins.original": "Origineel",
   "ui.pokemon_summary.skins.collection": "Clone-collectie",
+  "ui.pokemon_summary.skins.armor": "Pantser",
+  "ui.pokemon_summary.skins.mewtwo_armored": "Armored Mewtwo",
   "ui.pokemon_summary.skins.charizard": "Clone Charizard",
   "ui.pokemon_summary.skins.blastoise": "Clone Blastoise",
   "ui.pokemon_summary.skins.venusaur": "Clone Venusaur",

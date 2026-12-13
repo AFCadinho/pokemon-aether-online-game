@@ -1,4 +1,9 @@
 {
+  "skin-mewtwo-armored": {
+    "name": "Skin de Mewtwo Blindado",
+    "shortDesc": "Equipe esta armadura no Mewtwo. Remova a armadura para devolver a skin à sua Bolsa.",
+    "flavorText": "Equipe esta armadura no Mewtwo. Remova a armadura para devolver a skin à sua Bolsa."
+  },
   "skin-charizard-clone": {
     "name": "Skin de Charizard Clone",
     "shortDesc": "Coleção Clone. Equipe em Charizard. Remova a skin para devolvê-la à Bolsa.",

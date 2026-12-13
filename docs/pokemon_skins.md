@@ -18,6 +18,20 @@ Each redemption costs **2,000 Casino Tokens** and adds one tradeable skin
 to the Bag. You can redeem additional copies and equip a matching Pokémon
 later. The Pokémon prize counter still offers boxes.
 
+## Armored Mewtwo
+
+The skin `mewtwo-armored` uses item `skin-mewtwo-armored` and fits only
+base Mewtwo. It can be previewed in Summary. Player distribution is pending.
+Neither Celadon prize counter sells it. Authorized testers can grant the item
+through Add Items and use the same equip, removal and trading flows as Clone skins.
+
+The wearable skin reuses the story encounter's 3D armor and overworld sheet
+(`assets/npcs/story/armored_mewtwo.png`). Shiny Mewtwo keeps its green tail.
+Each actor owns its armor. Only scripted story battles can trigger an armor
+break. Normal 2D battle sprites and portraits stay unchanged.
+
+## Equipping skins
+
 - Leaving the tab cancels an unconfirmed choice. The server persists the
   equipped item on the Pokémon independently of held items and battle stats.
 - Equipping moves one copy out of the Bag. Swapping returns
@@ -34,7 +48,7 @@ later. The Pokémon prize counter still offers boxes.
   materials intact. Unavailable 3D models use the Summary's existing 2D
   fallback. Missing sheets fall back to the normal follower lookup.
 
-## Testing the Clone Collection
+## Testing skins
 
 On a test account with `items:generating`, open **My Powers → Developer Tools
 → Add → Add Items → Pokémon skins**. This shortcut searches for `skin-`.
@@ -51,7 +65,7 @@ and the Bag count should return, including for a shiny Pokémon.
 
 Use **Add items** in a player trade and choose the number of copies to offer.
 Both players can check the skin icon and quantity before confirming.
-In the **Aether Exchange** item tab, search for `clone` or the full item
+In the **Aether Exchange** item tab, search for the collection or full item
 name to buy a skin or request one. The Sell tab lists available copies.
 A direct trade reservation or an active listing prevents a second sale
 and prevents equipping that copy. Cancelling makes it available again.
@@ -98,10 +112,10 @@ the name and item in all four languages. Register matching metadata in
 per-instance `apply(actor, species, shiny)` and `restore` operations.
 Recheck UVs and material names for both variants when replacing a base model.
 
-Follower sheets live in `assets/pokemon_skins/<skin-id>.png`. Each has four
+Clone follower sheets live in `assets/pokemon_skins/<skin-id>.png`. Each has four
 64 px frames per direction, ordered down, left, right, up. The approved
 sheets are reproducible with `tools/clone_skin_preview/followers.gd`.
-For shiny followers, `shiny_follower` transfers only the marking colours
+For shiny Clone followers, `shiny_follower` transfers only the marking colours
 listed in `SHINY_INK` onto the shiny sheet. Reserve those colours for the
 markings and keep the same 2× pixel grid. The catalog caches normal and
 shiny frames separately.
@@ -113,7 +127,7 @@ Use the assigned slot and run `tests/pokemon_summary_skins_check.gd` with
 Godot through `ops/worktrees/slot-env`. Headless mode checks controls and
 sprites without model downloads. For the graphics check set
 `SUMMARY_MODEL_CATALOG` to an existing local runtime catalog containing all
-three normal models and shiny Charizard. Use the compatibility renderer.
+three normal Clone models, shiny Charizard and both Mewtwo variants. Use the compatibility renderer.
 Set `SKIN_CAPTURE` to an existing output directory to capture the cards.
 
 Run `tests/pokemon_skin_rendering_check.gd` headlessly for followers and

@@ -1,4 +1,9 @@
 {
+  "skin-mewtwo-armored": {
+    "name": "Armored Mewtwo Skin",
+    "shortDesc": "Equip this armor on Mewtwo. Remove it to return the skin to your Bag.",
+    "flavorText": "Equip this armor on Mewtwo. Remove it to return the skin to your Bag."
+  },
   "skin-charizard-clone": {
     "name": "Clone Charizard Skin",
     "shortDesc": "Clone Collection. Equip on Charizard or remove to return it to your Bag.",

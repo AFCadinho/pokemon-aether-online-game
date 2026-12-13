@@ -28,7 +28,8 @@ func setup(state: Session, subject: Pokemon, selection: String) -> void:
 	var skins := Catalog.for_species(pokemon.species)
 	var header := HBoxContainer.new()
 	add_child(header)
-	header.add_child(_label("collection" if not skins.is_empty() else "original", ACCENT))
+	var heading := "original" if skins.is_empty() else str(Catalog.SKINS[skins[0]].get("collection", "collection"))
+	header.add_child(_label(heading, ACCENT))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
