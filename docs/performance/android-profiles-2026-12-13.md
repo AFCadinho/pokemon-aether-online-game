@@ -3,8 +3,8 @@
 ## Instellingen
 
 Open **Instellingen → Beeld → Grafisch profiel**. Handmatig behoudt de
-eerdere instellingen en is standaard geselecteerd. Automatisch volgt het
-lokale advies. Je kunt ook direct een van de vier profielen kiezen.
+eerdere instellingen. Automatisch volgt het
+[lokale toesteladvies](android-advice-2026-12-13.md). Je kunt ook direct een van de vier profielen kiezen.
 
 | Profiel | FPS-limiet | Advies voor gevechten | 3D-kwaliteit | Spritecache | Weer buiten | Lichtstraal | Deeltjes in 2D-gevechten |
 | --- | ---: | --- | --- | ---: | ---: | ---: | ---: |
@@ -13,12 +13,10 @@ lokale advies. Je kunt ook direct een van de vier profielen kiezen.
 | Kwaliteit | 60 | 3D indien beschikbaar | Gemiddeld | 64 MiB | 100% | 100% | 80% |
 | Ultra | 60 | 3D indien beschikbaar | Ultra | 64 MiB | 100% | 100% | 100% |
 
-- Het advies gebruikt het fysieke werkgeheugen dat Android aan Godot meldt.
-  Als die waarde ontbreekt, leest de client indien mogelijk lokaal de eerste
-  regel van `/proc/meminfo` met het totale werkgeheugen.
-  Onder 5 GiB is dat Prestaties, van 5 tot 7 GiB Gebalanceerd en vanaf 7 GiB
-  Kwaliteit. Bij onbekende capaciteit is het Prestaties. Ultra is handmatig
-  te kiezen. De hoeveelheid RAM voorspelt de snelheid van een GPU niet.
+- Het fysieke werkgeheugen begrenst het advies. Onder 5 GiB is dat
+  Prestaties, van 5 tot 7 GiB maximaal Gebalanceerd en vanaf 7 GiB maximaal
+  Kwaliteit. Hardwarekenmerken en de korte 2D-test kunnen dit verlagen.
+  Ultra blijft handmatig te kiezen.
 - Het spel bewaart het profiel, de batterijstand en de losse keuzes lokaal
   in `user://settings.json`. Een expliciete FPS- of 3D-keuze binnen een
   profiel blijft ook bij het wisselen van profiel gelden. Kies **Volg profiel**

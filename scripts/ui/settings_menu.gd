@@ -36,6 +36,8 @@ const LOGOUT_CONFIRM_Z_INDEX := 2200
 @onready var terrain_effects_check_box: CheckBox = $MarginContainer/VBoxContainer/TerrainEffectsCheckBox
 var android_profile_options: OptionButton
 var android_profile_hint: Label
+var android_advice: Control
+var android_retest_button: Button
 var android_battery_toggle: CheckBox
 var android_quality_options: OptionButton
 var desktop_quality_options: OptionButton
@@ -214,6 +216,11 @@ func _configure_graphics_dropdowns() -> void:
 		LanguageSelectorStyle.configure(dropdown)
 
 
+func show_graphics_tab() -> void:
+	tab_container.current_tab = 2
+	_focus_active_navigation_button()
+
+
 func open(context: String = "game") -> void:
 	_apply_settings_to_controls()
 	DesktopAssetUsageService.request_refresh()
@@ -284,6 +291,8 @@ func show_impersonation_return_confirmation() -> void:
 
 
 func close() -> void:
+	if is_instance_valid(android_advice):
+		android_advice._cancel()
 	if storage_confirm_dialog != null:
 		storage_confirm_dialog.hide_dialog()
 	if account_details_dialog != null:
@@ -319,7 +328,9 @@ func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
 
-	if storage_confirm_dialog != null and storage_confirm_dialog.visible:
+	if is_instance_valid(android_advice):
+		android_advice._cancel()
+	elif storage_confirm_dialog != null and storage_confirm_dialog.visible:
 		storage_confirm_dialog.hide_dialog()
 	elif privacy_dialog != null and privacy_dialog.visible:
 		_hide_privacy_dialog()
@@ -526,7 +537,9 @@ func _setup_tabs() -> void:
 			battle_presentation_options.set_item_metadata(battle_presentation_options.item_count - 1, mode)
 		battle_presentation_options.item_selected.connect(func(index):
 			if not loading_controls:
-				SettingsManager.set_battle_presentation_mode(str(battle_presentation_options.get_item_metadata(index))))
+				SettingsManager.set_battle_presentation_mode(str(battle_presentation_options.get_item_metadata(index)))
+				if android_profile_options != null:
+					_refresh_android_profile_controls())
 		var presentation_hint := Label.new()
 		battle_presentation_hint = presentation_hint
 		presentation_hint.text = LocalizationManager.text("ui.visual_choice.android.settings_hint") if SettingsManager.is_android_3d_experimental() else "2.5D and 3D share models. If a model is unavailable, the battle uses 2D sprites."
@@ -1716,8 +1729,6 @@ func _refresh_localized_content() -> void:
 		for index in battle_presentation_options.item_count:
 			if battle_presentation_options.get_item_metadata(index) == "3d":
 				battle_presentation_options.set_item_text(index, LocalizationManager.text("ui.visual_choice.android.choose.3d"))
-		if battle_presentation_hint != null:
-			battle_presentation_hint.text = LocalizationManager.text("ui.visual_choice.android.settings_hint")
 	_refresh_localized_controls(self)
 	_refresh_tab_titles()
 	_refresh_navigation_state()
@@ -3231,6 +3242,12 @@ func _refresh_android_profile_controls() -> void:
 	android_battery_toggle.set_pressed_no_signal(saving)
 	var hint_key := "ui.settings.android.profile.hint" if SettingsManager.android_memory_known else "ui.settings.android.profile.unknown"
 	android_profile_hint.text = LocalizationManager.text("ui.settings.android.profile.saving" if saving else hint_key, {"recommended": recommended})
+	if SettingsManager.android_settings_heavy():
+		android_profile_hint.text += "\n" + LocalizationManager.text("ui.settings.android.advice.warning")
+	if SettingsManager.is_android_3d_experimental() and battle_presentation_hint != null:
+		battle_presentation_hint.text = LocalizationManager.text("ui.visual_choice.android.settings_hint")
+		if SettingsManager.android_recommendation == "performance":
+			battle_presentation_hint.text += "\n" + LocalizationManager.text("ui.settings.android.advice.warning")
 	var quality := SettingsManager.effective_android_quality()
 	var fps := SettingsManager.effective_android_fps()
 	for index in SettingsManager.AndroidQuality.PRESETS.size():
@@ -3249,6 +3266,16 @@ func _refresh_android_profile_controls() -> void:
 	android_quality_options.disabled = saving or not SettingsManager.supports_3d_presentation()
 
 
+func _retest_android() -> void:
+	if is_instance_valid(android_advice):
+		return
+	android_advice = preload("res://scenes/interface/aether_confirmation_dialog.tscn").instantiate()
+	android_advice.set_script(preload("res://scripts/ui/android_advice_dialog.gd"))
+	add_child(android_advice)
+	android_advice.confirmed.connect(_apply_settings_to_controls)
+	android_advice.start(false)
+
+
 func _create_android_quality_controls(graphics_tab: VBoxContainer) -> void:
 	var profile_label := Label.new()
 	_set_localized_text(profile_label, "ui.settings.android.profile")
@@ -3265,6 +3292,11 @@ func _create_android_quality_controls(graphics_tab: VBoxContainer) -> void:
 	android_profile_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	graphics_tab.add_child(_create_labeled_control_row(profile_label, android_profile_options, android_profile_hint))
 	LanguageSelectorStyle.configure(android_profile_options)
+	android_retest_button = Button.new()
+	android_retest_button.custom_minimum_size.y = 42
+	_set_localized_text(android_retest_button, "ui.settings.android.advice.retest")
+	android_retest_button.pressed.connect(_retest_android)
+	graphics_tab.add_child(android_retest_button)
 	android_battery_toggle = CheckBox.new()
 	android_battery_toggle.name = "AndroidBatterySaver"
 	android_battery_toggle.toggled.connect(func(enabled):
@@ -3284,7 +3316,8 @@ func _create_android_quality_controls(graphics_tab: VBoxContainer) -> void:
 	android_quality_options.set_item_metadata(android_quality_options.item_count - 1, "profile")
 	android_quality_options.item_selected.connect(func(index):
 		if not loading_controls:
-			SettingsManager.set_android_quality_preset(str(android_quality_options.get_item_metadata(index))))
+			SettingsManager.set_android_quality_preset(str(android_quality_options.get_item_metadata(index)))
+			_refresh_android_profile_controls())
 	var hint := Label.new()
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_set_localized_text(hint, "ui.settings.android.quality_hint")
@@ -3298,7 +3331,8 @@ func _create_android_quality_controls(graphics_tab: VBoxContainer) -> void:
 	android_fps_options.add_item("", 0)
 	android_fps_options.item_selected.connect(func(index):
 		if not loading_controls:
-			SettingsManager.set_android_fps_limit(android_fps_options.get_item_id(index)))
+			SettingsManager.set_android_fps_limit(android_fps_options.get_item_id(index))
+			_refresh_android_profile_controls())
 	graphics_tab.add_child(_create_labeled_control_row(fps_label, android_fps_options))
 	LanguageSelectorStyle.configure(android_quality_options)
 	LanguageSelectorStyle.configure(android_fps_options)

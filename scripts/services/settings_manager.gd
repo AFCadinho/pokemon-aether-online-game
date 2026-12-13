@@ -5,6 +5,7 @@ signal world_pixel_scale_changed(scale: float)
 signal mount_loadout_changed(movement_mode: String, mount_id: String)
 signal input_binding_changed(action: String, keycode: Key)
 
+const HardwareAdvice := preload("res://scripts/services/android_hardware_advice.gd")
 const AndroidProfile := preload("res://scripts/services/android_performance_profile.gd")
 const AndroidQuality := preload("res://scripts/services/android_quality_policy.gd")
 const BattleQuality := preload("res://scripts/services/battle_quality_policy.gd")
@@ -96,6 +97,9 @@ var android_override_fps := false
 var android_override_quality := false
 var android_recommendation := "performance"
 var android_memory_known := false
+var android_advice_seen := false
+var _android_saved_tier := ""
+var _android_ceiling := "performance"
 # Non-Android platforms always use the authored presentation.
 var active_android_profile := "manual"
 var desktop_battle_quality_preset := BattleQuality.DEFAULT_PRESET
@@ -137,9 +141,10 @@ func get_audio_output_bus(preferred_bus: String) -> String:
 
 func _ready() -> void:
 	if OS.has_feature("android"):
-		var ram := AndroidProfile.physical_memory_bytes()
-		android_memory_known = ram > 0
-		android_recommendation = AndroidProfile.recommend(ram)
+		var hardware := HardwareAdvice.inspect_device()
+		android_memory_known = hardware.memory_mib > 0
+		_android_ceiling = HardwareAdvice.ceiling(hardware)
+		android_recommendation = _android_ceiling
 	_ensure_audio_buses()
 	load_settings()
 	_apply_runtime_settings()
@@ -153,12 +158,21 @@ func _process(_delta: float) -> void:
 		settings_changed.emit()
 
 func load_settings() -> void:
+	android_advice_seen = false
+	_android_saved_tier = ""
+	android_recommendation = _android_ceiling
 	battle_visual_choice_completed = false
 	battle_visual_choice_version = 0
 	android_visual_choice_version = 0
 	if not supports_3d_presentation():
 		battle_presentation_mode = "2d"
 	if not FileAccess.file_exists(SETTINGS_PATH):
+		if OS.has_feature("android") and not OS.has_feature("web") and _android_ceiling == "performance":
+			# Safe from the first frame, even when onboarding is skipped.
+			android_profile = "performance"
+			android_override_fps = false
+			android_override_quality = false
+			_resolve_android_profile()
 		battle_presentation_mode = "2d"
 		locale = LocalizationManager.get_preferred_system_locale()
 		_apply_launcher_locale_argument()
@@ -193,6 +207,9 @@ func load_settings() -> void:
 		battle_presentation_mode = "2d"
 		crash_reporter.android_3d_recovered_this_session = true
 		data["battle_presentation_mode"] = "2d"
+		# Do not start a probe or stack another prompt over the recovery report.
+		data["android_advice_seen"] = true
+		data["android_advice_tier"] = "performance"
 		var recovery_file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 		if recovery_file != null:
 			recovery_file.store_string(JSON.stringify(data))
@@ -223,6 +240,12 @@ func load_settings() -> void:
 	android_quality_preset = AndroidQuality.validate_preset(data.get("android_quality_preset", AndroidQuality.DEFAULT_PRESET))
 	android_fps_limit = AndroidQuality.validate_fps(data.get("android_fps_limit", 60))
 	android_profile = AndroidProfile.validate(data.get("android_profile"))
+	if OS.has_feature("android"):
+		android_advice_seen = data.get("android_advice_seen") is bool and data.android_advice_seen
+		var tier: Variant = data.get("android_advice_tier")
+		if tier is String and tier in HardwareAdvice.TIERS:
+			_android_saved_tier = tier
+			android_recommendation = tier
 	android_battery_saver = data.get("android_battery_saver") is bool and data.android_battery_saver
 	android_override_fps = data.get("android_override_fps") is bool and data.android_override_fps
 	android_override_quality = data.get("android_override_quality") is bool and data.android_override_quality
@@ -373,6 +396,9 @@ func save_settings() -> bool:
 		"enabled_language_chats": enabled_language_chats,
 		"input_bindings": input_bindings,
 	}
+	if OS.has_feature("android"):
+		data["android_advice_seen"] = android_advice_seen
+		data["android_advice_tier"] = _android_saved_tier
 
 	var file: FileAccess = FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if file == null:
@@ -598,6 +624,51 @@ func set_desktop_fps_limit(value: int) -> void:
 	_save_and_emit()
 
 
+func needs_android_advice() -> bool:
+	return OS.has_feature("android") and not OS.has_feature("web") and not android_advice_seen
+
+
+func android_settings_heavy() -> bool:
+	if not OS.has_feature("android") or android_recommendation != "performance":
+		return false
+	return effective_android_fps() > 30 or active_android_profile in ["balanced", "quality", "ultra"] \
+		or battle_presentation_mode == "3d"
+
+
+func finish_android_advice(tier: String, apply: bool) -> bool:
+	if not OS.has_feature("android") or tier not in HardwareAdvice.TIERS:
+		return false
+	# Persist the complete decision in one write, before changing runtime budgets.
+	var previous := effective_android_quality()
+	var before := {}
+	for key in ["android_advice_seen", "_android_saved_tier", "android_recommendation", "android_profile",
+			"android_override_fps", "android_override_quality", "battle_presentation_mode",
+			"battle_visual_choice_completed", "battle_visual_choice_version", "android_visual_choice_version"]:
+		before[key] = get(key)
+	android_advice_seen = true
+	# Choosing manual setup must not change an existing automatic profile.
+	if apply or android_profile != "auto":
+		_android_saved_tier = tier
+		android_recommendation = tier
+	if apply:
+		android_profile = "auto"
+		android_override_fps = false
+		android_override_quality = false
+		battle_presentation_mode = "2d"
+		if supports_3d_presentation():
+			battle_visual_choice_completed = true
+			battle_visual_choice_version = BATTLE_VISUAL_CHOICE_VERSION
+			if is_android_3d_experimental():
+				android_visual_choice_version = ANDROID_VISUAL_CHOICE_VERSION
+	if not save_settings():
+		for key in before:
+			set(key, before[key])
+		return false
+	_update_android_budgets(previous)
+	settings_changed.emit()
+	return true
+
+
 func _resolve_android_profile() -> void:
 	active_android_profile = AndroidProfile.resolve(android_profile, android_recommendation, android_battery_saver) if OS.has_feature("android") else "manual"
 
@@ -643,6 +714,11 @@ func set_android_fps_limit(value: int) -> void:
 
 
 func _apply_android_preferences(previous_quality: String) -> void:
+	_update_android_budgets(previous_quality)
+	_save_and_emit()
+
+
+func _update_android_budgets(previous_quality: String) -> void:
 	_resolve_android_profile()
 	if OS.has_feature("android"):
 		_apply_frame_limit()
@@ -651,7 +727,6 @@ func _apply_android_preferences(previous_quality: String) -> void:
 			var pool := preload("res://scripts/battle/arenas/shared/environment_pool.gd").get_current()
 			if pool != null:
 				pool.discard_when_unused()
-	_save_and_emit()
 
 
 func set_share_android_performance(enabled: bool) -> void:

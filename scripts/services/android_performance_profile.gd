@@ -8,30 +8,44 @@ static func validate(value: Variant) -> String:
 	return value if value is String and value in CHOICES else "manual"
 
 static func physical_memory_bytes() -> int:
-	var physical := int(OS.get_memory_info().get("physical", 0))
-	if physical > 0 or OS.get_name() != "Android":
-		return physical
-	# Android's virtual /proc files report zero length. Read just MemTotal
+	return memory_snapshot().physical
+
+static func memory_snapshot() -> Dictionary:
+	var memory := OS.get_memory_info()
+	var physical := int(memory.get("physical", 0))
+	var result := {"physical": physical, "available": int(memory.get("available", 0))}
+	if (physical > 0 and result.available > 0) or OS.get_name() != "Android":
+		return result
+	# Android's virtual /proc files report zero length. Read the first few lines
 	# with a line reader instead of relying on the size reported to Godot.
 	if not Engine.has_singleton("JavaClassWrapper"):
-		return 0
+		return result
 	var wrapper := Engine.get_singleton("JavaClassWrapper")
 	var reader: Object = wrapper.call("wrap", "java.io.RandomAccessFile")
 	if wrapper.call("get_exception") != null or reader == null:
-		return 0
+		return result
 	var stream: Object = reader.call("RandomAccessFile", "/proc/meminfo", "r")
 	if wrapper.call("get_exception") != null or stream == null:
-		return 0
-	var line: Variant = stream.call("readLine")
-	var error: Variant = wrapper.call("get_exception")
+		return result
+	for index in 5:
+		var line: Variant = stream.call("readLine")
+		if wrapper.call("get_exception") != null or not line is String:
+			break
+		if line.begins_with("MemTotal:"):
+			result.physical = maxi(physical, parse_mem_total(line))
+		elif line.begins_with("MemAvailable:"):
+			result.available = _parse_kib(line, "MemAvailable:")
+			break
 	stream.call("close")
-	if wrapper.call("get_exception") != null or error != null or not line is String:
-		return 0
-	return parse_mem_total(line)
+	wrapper.call("get_exception")
+	return result
 
 static func parse_mem_total(line: String) -> int:
+	return _parse_kib(line, "MemTotal:")
+
+static func _parse_kib(line: String, key: String) -> int:
 	var parts := line.strip_edges().split(" ", false)
-	if parts.size() != 3 or parts[0] != "MemTotal:" or parts[2] != "kB" or not parts[1].is_valid_int():
+	if parts.size() != 3 or parts[0] != key or parts[2] != "kB" or not parts[1].is_valid_int():
 		return 0
 	return maxi(0, parts[1].to_int()) * 1024
 
