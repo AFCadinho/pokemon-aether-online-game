@@ -72,9 +72,9 @@ const SHINY_INK := {
 
 static func shiny_follower(sheet: Texture2D, species: String) -> Texture2D:
 	var path := "res://assets/followers_shiny/%s.png" % species.to_upper()
-	if not SHINY_INK.has(species) or not ResourceLoader.exists(path):
+	if not SHINY_INK.has(species):
 		return null
-	var original := load(path) as Texture2D
+	var original := FollowerSpriteService.load_sheet(path)
 	if original == null or sheet.get_size() != original.get_size():
 		return null
 	var marked := sheet.get_image()

@@ -26,7 +26,7 @@ static func load_icon(
 	var canonical_id := _canonical_item_id(item_id)
 	var skin := SkinCatalog.skin_for_item(canonical_id)
 	if not skin.is_empty():
-		var sheet := _load_texture(SkinCatalog.SKINS[skin].sheet)
+		var sheet := FollowerSpriteService.load_sheet(SkinCatalog.SKINS[skin].sheet)
 		if sheet != null:
 			var icon := AtlasTexture.new()
 			icon.atlas = sheet
