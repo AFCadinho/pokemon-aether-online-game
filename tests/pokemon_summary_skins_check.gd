@@ -8,6 +8,8 @@ class OfflineSprites extends "res://scripts/services/web_pokemon_sprite_service.
 var failed := false
 var ui
 var models := false
+var bag := []
+var reject := false
 
 
 func _initialize() -> void:
@@ -44,6 +46,11 @@ func _run() -> void:
 		p.current_hp = 150
 		save.party.append(p)
 		index += 1
+	ui.summary_skin_session.submit = _save_skin
+	for species in ["charizard", "blastoise", "venusaur"]:
+		bag.append({"itemId": "skin-" + species + "-clone", "category": "cosmetics",
+			"quantity": 1, "tradable": true, "useAction": "equip_pokemon_skin"})
+	ui.summary_skin_session.set_inventory(bag)
 	for slot in [0, 1, 2, 3]:
 		if models:
 			settings.battle_presentation_mode = "2.5d" if slot == 1 else "3d"
@@ -51,6 +58,7 @@ func _run() -> void:
 		ui._hide_pokemon_summary_popup()
 		await process_frame
 	if not models:
+		_check_bag()
 		_check_competing_cards()
 	locales.set_locale(old_locale)
 	ui.queue_free()
@@ -60,28 +68,80 @@ func _run() -> void:
 	quit(1 if failed else 0)
 
 
-func _check_competing_cards() -> void:
-	ui._show_pokemon_summary(0)
+func _save_skin(pokemon_id: int, item_id: String, previous: String) -> Dictionary:
+	var pokemon: Pokemon = root.get_node("PlayerSave").party[pokemon_id - 1]
+	_check(ui.summary_skin_session.pending, "Lock other cards until the server responds")
+	_check(pokemon.skin_item_id == previous, "Request includes current equipment")
+	if reject:
+		return {"success": false}
+	for row in bag:
+		if row.itemId == item_id:
+			row.quantity -= 1
+		if row.itemId == previous:
+			row.quantity += 1
+	var items := bag.filter(func(row): return row.quantity > 0)
+	pokemon.skin_item_id = item_id
+	ui.summary_skin_session.set_inventory(items)
+	return {"success": true, "inventory": items}
+
+
+func _check_bag() -> void:
+	var payload := {"species": "charizard", "skinItemId": "skin-charizard-clone"}
+	var loaded := PokemonFactory.create_pokemon_from_backend_payload(payload)
+	_check(ui.summary_skin_session.equipped(loaded) == "charizard-clone", "Skin restored from party payload")
+	ui._open_readonly_pokemon_summary(payload)
+	_check(ui._summary_skin_id(loaded) == "charizard-clone", "Read-only Summary respects equipped appearance")
+	_check(not ui._can_modify_summary_pokemon(), "Read-only Summary cannot change skins")
+	ui._hide_pokemon_summary_popup()
+	ui.bag_inventory_items = ui._normalize_bag_inventory_items(bag + [
+		{"itemId": "trainer-hat", "category": "cosmetics", "useAction": "unlock_appearance"}])
+	ui.bag_inventory_loaded = true
+	ui.active_bag_category = "cosmetics"
+	ui._refresh_bag_items()
+	_check(ui.bag_item_slots.size() == 4, "All cosmetics")
+	ui.bag_cosmetic_filters.get_node("trainer").pressed.emit()
+	_check(ui.bag_item_slots.size() == 1, "Trainer cosmetics")
+	ui.bag_cosmetic_filters.get_node("skins").pressed.emit()
+	_check(ui.bag_item_slots.size() == 3, "Skin filter")
+	var item: Dictionary = ui.bag_inventory_items[0]
+	_check(ItemIconResolver.load_icon(item.id) is AtlasTexture, "Skin icon")
+	_check(item.shortDesc.contains("Charizard"), "Localized compatibility hint")
+	_check(ui._bag_item_can_use_from_bag(item) and not ui._bag_item_can_assign_to_hotbar(item), "Preview only")
+	ui._on_bag_item_selected(item)
+	_check(ui.bag_item_use_party_list.get_child_count() == 2, "Two eligible Charizard")
+	ui._on_bag_item_use_pokemon_selected(0)
+	var tab = ui.pokemon_summary_content_stack.get_node("SummarySkins")
+	_check(tab.selected == "charizard-clone" and tab.pokemon.skin_item_id == "", "Bag opens preview")
+	reject = true
+	tab.action.pressed.emit()
+	reject = false
+	_check(tab.pokemon.skin_item_id == "" and not tab.action.disabled, "Failed request leaves state intact")
+	ui._hide_pokemon_summary_popup()
+
+
+func _card_tab(slot: int):
+	ui._show_pokemon_summary(slot)
 	ui.pokemon_summary_tab_buttons.skins.pressed.emit()
-	var first = ui.pokemon_summary_content_stack.get_node("SummarySkins")
+	return ui.pokemon_summary_content_stack.get_node("SummarySkins")
+
+
+func _check_competing_cards() -> void:
+	var first = _card_tab(0)
 	first.rows["charizard-clone"].pressed.emit()
 	first.action.pressed.emit()
-	ui._show_pokemon_summary(3)
-	ui.pokemon_summary_tab_buttons.skins.pressed.emit()
-	var second = ui.pokemon_summary_content_stack.get_node("SummarySkins")
+	var second = _card_tab(3)
 	second.rows["charizard-clone"].pressed.emit()
-	_check(second.action.disabled, "Second card can preview but cannot equip a reserved copy")
-	_check(not second.session.equip(second.pokemon, "charizard-clone"), "One copy per test skin")
-	_check(not second.session.equip(second.pokemon, "venusaur-clone"), "Species restriction")
-	first.action.pressed.emit()
+	_check(second.action.disabled, "Second card can preview but cannot equip the only copy")
+	_check(not second.session.can_change(second.pokemon, "charizard-clone"), "One copy")
+	_check(not second.session.can_change(second.pokemon, "venusaur-clone"), "Species restriction")
+	_card_tab(0).action.pressed.emit()
+	second = _card_tab(3)
 	_check(not second.action.disabled, "Removing a skin frees the copy on the other open card")
 	second.action.pressed.emit()
-	_check(first.selected == "" and second.selected == "charizard-clone", "Independent selection")
+	_check(_card_tab(0).selected == "" and _card_tab(3).selected == "charizard-clone", "Independent selection")
 	ui._hide_pokemon_summary_popup("interactive:owned:1")
 	ui._hide_pokemon_summary_popup("interactive:owned:4")
-	ui._show_pokemon_summary(4)
-	ui.pokemon_summary_tab_buttons.skins.pressed.emit()
-	var empty = ui.pokemon_summary_content_stack.get_node("SummarySkins")
+	var empty = _card_tab(4)
 	_check(empty.rows.size() == 1 and empty.action.disabled, "Unsupported species has only Original")
 	ui._hide_pokemon_summary_popup()
 
@@ -154,6 +214,7 @@ func _check_card(slot: int, pokemon: Pokemon) -> void:
 	tabs.skins.pressed.emit()
 	tab = ui.pokemon_summary_content_stack.get_node("SummarySkins")
 	tab.action.pressed.emit()
+	tab = ui.pokemon_summary_content_stack.get_node("SummarySkins")
 	_check(tab.selected == "" and tab.session.equipped(pokemon).is_empty(), "Remove restores Original")
 	_check(before == pokemon.to_battle_state_dict(), "Battle data unchanged")
 	if models:

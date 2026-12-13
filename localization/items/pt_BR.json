@@ -1,4 +1,19 @@
 {
+  "skin-charizard-clone": {
+    "name": "Skin de Charizard Clone",
+    "shortDesc": "Coleção Clone. Equipe em Charizard. Remova a skin para devolvê-la à Bolsa.",
+    "flavorText": "Coleção Clone. Equipe em Charizard. Remova a skin para devolvê-la à Bolsa."
+  },
+  "skin-blastoise-clone": {
+    "name": "Skin de Blastoise Clone",
+    "shortDesc": "Coleção Clone. Equipe em Blastoise. Remova a skin para devolvê-la à Bolsa.",
+    "flavorText": "Coleção Clone. Equipe em Blastoise. Remova a skin para devolvê-la à Bolsa."
+  },
+  "skin-venusaur-clone": {
+    "name": "Skin de Venusaur Clone",
+    "shortDesc": "Coleção Clone. Equipe em Venusaur. Remova a skin para devolvê-la à Bolsa.",
+    "flavorText": "Coleção Clone. Equipe em Venusaur. Remova a skin para devolvê-la à Bolsa."
+  },
   "safari-ticket-hour": {
     "name": "Ingresso da Zona Safari (1 hora)",
     "shortDesc": "Um ingresso para 1 hora na Zona Safari.",

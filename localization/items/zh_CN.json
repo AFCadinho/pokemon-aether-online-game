@@ -1,4 +1,19 @@
 {
+  "skin-charizard-clone": {
+    "name": "克隆喷火龙皮肤",
+    "shortDesc": "克隆系列。仅限喷火龙穿戴，卸下后会回到背包中。",
+    "flavorText": "克隆系列。仅限喷火龙穿戴，卸下后会回到背包中。"
+  },
+  "skin-blastoise-clone": {
+    "name": "克隆水箭龟皮肤",
+    "shortDesc": "克隆系列。仅限水箭龟穿戴，卸下后会回到背包中。",
+    "flavorText": "克隆系列。仅限水箭龟穿戴，卸下后会回到背包中。"
+  },
+  "skin-venusaur-clone": {
+    "name": "克隆妙蛙花皮肤",
+    "shortDesc": "克隆系列。仅限妙蛙花穿戴，卸下后会回到背包中。",
+    "flavorText": "克隆系列。仅限妙蛙花穿戴，卸下后会回到背包中。"
+  },
   "safari-ticket-hour": {
     "name": "狩猎地带门票（1小时）",
     "shortDesc": "可在狩猎地带停留1小时的门票。",

@@ -476,6 +476,30 @@ func rename_pokemon(pokemon_id: int, nickname: String) -> Dictionary:
 	return result
 
 
+func set_pokemon_skin(pokemon_id: int, item_id: String, previous: String) -> Dictionary:
+	if not AuthService.is_authenticated() or pokemon_id <= 0:
+		return {"success": false}
+	var token := AuthService.session_token
+	var base_url: String = await GatewayApiConfig.get_base_url()
+	if token != AuthService.session_token:
+		return {"success": false}
+	var response := await _request_json(
+		base_url + "/game/pokemon/%s/skin" % pokemon_id,
+		HTTPClient.METHOD_PUT, GatewayApiConfig.get_json_headers(),
+		JSON.stringify({
+			"itemId": item_id if not item_id.is_empty() else null,
+			"expectedSkinItemId": previous if not previous.is_empty() else null,
+		})
+	)
+	if token != AuthService.session_token:
+		return {"success": false}
+	var result := _pokemon_item_result_from_response(response)
+	if result.get("success", false):
+		InventoryService.apply_inventory_state(response.body.inventory)
+		_apply_party_response(result)
+	return result
+
+
 func give_pokemon_held_item(pokemon_id: int, item_id: String) -> Dictionary:
 	if not AuthService.is_authenticated():
 		return {
