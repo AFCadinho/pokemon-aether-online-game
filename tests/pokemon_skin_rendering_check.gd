@@ -1,5 +1,9 @@
 extends SceneTree
 
+const SKIN_IDS := {
+	"charizard": "charizard-clone", "blastoise": "blastoise-clone",
+	"venusaur": "venusaur-clone", "mewtwo": "mewtwo-armored",
+}
 const ITEM := "skin-charizard-clone"
 var failed := false
 
@@ -42,19 +46,22 @@ func _run() -> void:
 	stage.set_combatant(0, "Charizard-Mega-X", true, true, ITEM)
 	_check(stage._combatant_key(0).ends_with("@shiny") and stage.combatants[0].skin == "", "Unsupported forms keep own look")
 	if not catalog.is_empty():
-		stage.set_team_preview(team, [{"species": "Blastoise", "skinItemId": "skin-blastoise-clone"}])
+		stage.set_team_preview(team, [{"species": "Blastoise", "skinItemId": "skin-blastoise-clone"},
+			{"species": "Mewtwo", "skinItemId": "skin-mewtwo-armored"}])
 		await stage.await_prepared(true, 20000)
 		await process_frame
 		if is_instance_valid(stage.preview_visual):
 			var slots: Array = stage.preview_visual.slots
-			_check(slots.size() == 3 and not slots[0].actor.has_meta("pokemon_skin") and slots[1].actor.get_meta("pokemon_skin", "") == "charizard-clone" and slots[2].actor.get_meta("pokemon_skin", "") == "blastoise-clone", "Team Preview skins")
+			_check(slots.size() == 4 and not slots[0].actor.has_meta("pokemon_skin") and slots[1].actor.get_meta("pokemon_skin", "") == "charizard-clone" and slots[2].actor.get_meta("pokemon_skin", "") == "blastoise-clone", "Team Preview skins")
+			_check(slots.size() == 4 and slots[3].actor.get_meta("pokemon_skin", "") == "mewtwo-armored", "Armored Team Preview")
 		else:
 			_check(false, "Team Preview failed " + str(stage.reason))
 		stage.clear_team_preview()
-		for species: String in ["charizard", "blastoise", "venusaur"]:
+		for species: String in SKIN_IDS:
 			await _check_pair(stage, species)
 		settings.battle_presentation_mode = "2.5d"
 		await _check_pair(stage, "blastoise")
+		await _check_pair(stage, "mewtwo")
 	host.queue_free()
 	for frame in 8:
 		await process_frame
@@ -63,7 +70,7 @@ func _run() -> void:
 
 
 func _check_pair(stage: Node, species: String) -> void:
-	var skin := species + "-clone"
+	var skin: String = SKIN_IDS[species]
 	print("Battle pair ", species)
 	stage.set_combatant(0, species, true, true, "skin-" + skin)
 	stage.set_combatant(1, species, false, true)
@@ -74,6 +81,9 @@ func _check_pair(stage: Node, species: String) -> void:
 	var actor: Node = stage.actors[0]
 	_check(actor.get_meta("pokemon_skin", "") == skin, "Mask on " + species)
 	_check(not stage.actors[1].has_meta("pokemon_skin"), "Opponent remains original")
+	if species == "mewtwo":
+		_check(not is_instance_valid(stage._story_armor), "Cosmetic armor does not enable the story break")
+		_check(actor.get_child_count(true) == stage.actors[1].get_child_count(true) + 1, "One armor instance")
 	var original_id := actor.get_instance_id()
 	var shiny_key := species + "@shiny"
 	_check(stage.identities[0] == shiny_key, "Shiny model loaded for " + species)
@@ -100,8 +110,8 @@ func _check_followers() -> void:
 	player.add_child(player.feet_marker)
 	player._setup_pokemon_follower()
 	var follower = player.pokemon_follower
-	for species: String in ["charizard", "blastoise", "venusaur"]:
-		var id := "skin-" + species + "-clone"
+	for species: String in SKIN_IDS:
+		var id := "skin-" + str(SKIN_IDS[species])
 		var payload := {"species": species.capitalize(), "speciesId": species, "shiny": false}
 		save.replace_party_from_state([payload])
 		var unskinned: SpriteFrames = follower.sprite.sprite_frames
@@ -118,15 +128,18 @@ func _check_followers() -> void:
 		_check(dressed != base, "Stationary follower changed skin")
 		for node in [follower, remote.pokemon_follower]:
 			_check(node.visible and node.current_shiny, "Shiny follower visible")
-			_check(node.current_skin == species + "-clone" and node.sprite.sprite_frames == dressed, "Both players see the same skin")
+			_check(node.current_skin == SKIN_IDS[species] and node.sprite.sprite_frames == dressed, "Both players see the same skin")
 		payload.shiny = false
 		save.replace_party_from_state([payload])
 		var normal: SpriteFrames = follower.sprite.sprite_frames
 		_check(normal != dressed, "Normal and shiny have separate frames")
-		_check(normal != unskinned, "Normal follower shows Clone markings on " + species)
+		_check(normal != unskinned, "Normal follower shows skin on " + species)
 		var icon := ItemIconResolver.load_icon(id) as AtlasTexture
-		_check(icon != null and icon.region == Rect2(0, 0, 64, 64), "Clone icon on " + species)
-		_check_sheet(species, base, dressed, normal, unskinned)
+		_check(icon != null and icon.region == Rect2(0, 0, 64, 64), "Skin icon on " + species)
+		if species == "mewtwo":
+			_check_armored_sheet(normal, dressed)
+		else:
+			_check_sheet(species, base, dressed, normal, unskinned)
 		payload.shiny = true
 		save.replace_party_from_state([payload])
 		_check(follower.sprite.sprite_frames == dressed, "Shiny cache reused")
@@ -139,6 +152,26 @@ func _check_followers() -> void:
 	save.party.clear()
 	world.free()
 	remote.free()
+
+
+func _check_armored_sheet(normal: SpriteFrames, dressed: SpriteFrames) -> void:
+	var atlas: Texture2D = normal.get_frame_texture("walk_down", 0).atlas
+	var original := FollowerSpriteService.load_sheet("res://assets/npcs/story/armored_mewtwo.png")
+	var shiny: Image = dressed.get_frame_texture("walk_down", 0).atlas.get_image()
+	var regular := atlas.get_image()
+	_check(regular.get_data() == original.get_image().get_data(), "Story sprite remains unchanged")
+	var changed := {}
+	for y in 256:
+		for x in 256:
+			var before := regular.get_pixel(x, y)
+			var after := shiny.get_pixel(x, y)
+			if before == after:
+				continue
+			if before.a != after.a or after.g <= after.r or after.g <= after.b:
+				_check(false, "Only the exposed tail turns green")
+				return
+			changed[Vector2i(x >> 6, y >> 6)] = true
+	_check(changed.size() == 16, "Shiny tail visible in all armored frames")
 
 
 func _check_sheet(species: String, base: SpriteFrames, dressed: SpriteFrames, normal: SpriteFrames, unskinned: SpriteFrames) -> void:

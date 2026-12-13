@@ -1683,6 +1683,8 @@
   "ui.pokemon_summary.skins.failed": "Could not save this skin. Check your Bag and try again.",
   "ui.pokemon_summary.skins.original": "Original",
   "ui.pokemon_summary.skins.collection": "Clone Collection",
+  "ui.pokemon_summary.skins.armor": "Armor",
+  "ui.pokemon_summary.skins.mewtwo_armored": "Armored Mewtwo",
   "ui.pokemon_summary.skins.charizard": "Clone Charizard",
   "ui.pokemon_summary.skins.blastoise": "Clone Blastoise",
   "ui.pokemon_summary.skins.venusaur": "Clone Venusaur",

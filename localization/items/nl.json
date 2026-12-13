@@ -1,4 +1,9 @@
 {
+  "skin-mewtwo-armored": {
+    "name": "Armored Mewtwo-skin",
+    "shortDesc": "Rust Mewtwo uit met dit pantser. Als je het verwijdert, gaat de skin terug naar je tas.",
+    "flavorText": "Rust Mewtwo uit met dit pantser. Als je het verwijdert, gaat de skin terug naar je tas."
+  },
   "skin-charizard-clone": {
     "name": "Clone Charizard-skin",
     "shortDesc": "Clone-collectie. Geef deze skin aan Charizard. Bij verwijderen komt hij terug in je tas.",

@@ -1,4 +1,9 @@
 {
+  "skin-mewtwo-armored": {
+    "name": "装甲超梦皮肤",
+    "shortDesc": "给超梦穿上这套装甲。卸下后，皮肤会回到背包中。",
+    "flavorText": "给超梦穿上这套装甲。卸下后，皮肤会回到背包中。"
+  },
   "skin-charizard-clone": {
     "name": "克隆喷火龙皮肤",
     "shortDesc": "克隆系列。仅限喷火龙穿戴，卸下后会回到背包中。",

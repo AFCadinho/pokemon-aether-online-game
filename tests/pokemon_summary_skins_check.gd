@@ -49,11 +49,11 @@ func _run() -> void:
 	root.add_child(ui)
 	await process_frame
 	var index := 0
-	for species in ["charizard", "blastoise", "venusaur", "charizard", "pikachu"]:
+	for species in ["charizard", "blastoise", "venusaur", "charizard", "pikachu", "mewtwo"]:
 		var p := Pokemon.new(species, 50, "leftovers")
 		p.owned_pokemon_id = index + 1
 		p.shiny = index == 3
-		p.types = [["fire", "flying"], ["water"], ["grass", "poison"], ["fire"], ["electric"]][index]
+		p.types = [["fire", "flying"], ["water"], ["grass", "poison"], ["fire"], ["electric"], ["psychic"]][index]
 		p.max_hp = 150
 		p.current_hp = 150
 		save.party.append(p)
@@ -61,16 +61,29 @@ func _run() -> void:
 	ui.summary_skin_session.submit = _save_skin
 	if not models:
 		_check_prize_counter()
-	for species in ["charizard", "blastoise", "venusaur"]:
-		bag.append({"itemId": "skin-" + species + "-clone", "category": "cosmetics",
+		for locale in ["nl", "pt_BR", "zh_CN", "en"]:
+			locales.set_locale(locale)
+			var locked = _card_tab(5)
+			locked.rows["mewtwo-armored"].pressed.emit()
+			await process_frame
+			_check(locked.action.disabled and locked.selected == "mewtwo-armored", "Preview only until granted")
+			_check_choice_fits(locked.rows["mewtwo-armored"], locale)
+			ui._hide_pokemon_summary_popup()
+			await process_frame
+	for skin in ["charizard-clone", "blastoise-clone", "venusaur-clone", "mewtwo-armored"]:
+		bag.append({"itemId": "skin-" + skin, "category": "cosmetics",
 			"quantity": 1, "tradable": true, "useAction": "equip_pokemon_skin"})
 	ui.summary_skin_session.set_inventory(bag)
-	for slot in [0, 1, 2, 3]:
+	for slot in [0, 1, 2, 3, 5]:
 		if models:
 			settings.battle_presentation_mode = "2.5d" if slot == 1 else "3d"
 		await _check_card(slot, save.party[slot])
 		ui._hide_pokemon_summary_popup()
 		await process_frame
+	save.party[5].shiny = true
+	await _check_card(5, save.party[5])
+	ui._hide_pokemon_summary_popup()
+	await process_frame
 	if not models:
 		_check_bag()
 		_check_competing_cards()
@@ -129,11 +142,11 @@ func _check_bag() -> void:
 	ui.bag_inventory_loaded = true
 	ui.active_bag_category = "cosmetics"
 	ui._refresh_bag_items()
-	_check(ui.bag_item_slots.size() == 4, "All cosmetics")
+	_check(ui.bag_item_slots.size() == 5, "All cosmetics")
 	ui.bag_cosmetic_filters.get_node("trainer").pressed.emit()
 	_check(ui.bag_item_slots.size() == 1, "Trainer cosmetics")
 	ui.bag_cosmetic_filters.get_node("skins").pressed.emit()
-	_check(ui.bag_item_slots.size() == 3, "Skin filter")
+	_check(ui.bag_item_slots.size() == 4, "Skin filter")
 	var item: Dictionary = ui.bag_inventory_items[0]
 	_check(ItemIconResolver.load_icon(item.id) is AtlasTexture, "Skin icon")
 	_check(item.shortDesc.contains("Charizard"), "Localized compatibility hint")
@@ -177,11 +190,18 @@ func _check_competing_cards() -> void:
 	ui._hide_pokemon_summary_popup()
 
 
+func _check_choice_fits(button: Button, locale: String) -> void:
+	var font := button.get_theme_font("font")
+	var ink := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size"))
+	var status := button.get_node("Status") as Label
+	_check(ink.x + 50 < status.size.x - status.get_minimum_size().x, "Choice fits in " + locale + " " + button.text)
+
+
 func _check_card(slot: int, pokemon: Pokemon) -> void:
-	var skin_id := pokemon.species + "-clone"
+	var skin_id := "mewtwo-armored" if pokemon.species == "mewtwo" else pokemon.species + "-clone"
 	print("Checking ", skin_id, " slot ", slot)
 	var before := pokemon.to_battle_state_dict()
-	var locale: String = ["nl", "pt_BR", "zh_CN", "en"][slot]
+	var locale: String = "en" if slot == 5 else ["nl", "pt_BR", "zh_CN", "en"][slot]
 	root.get_node("LocalizationManager").set_locale(locale)
 	ui._show_pokemon_summary(slot)
 	var popup: PanelContainer = ui.pokemon_summary_popup
@@ -202,15 +222,12 @@ func _check_card(slot: int, pokemon: Pokemon) -> void:
 	_check(tab.rows[skin_id].get_global_rect().end.y <= tab.walkers.get_global_rect().position.y, "Visible rows")
 	_check(tabs.skins.get_global_rect().end.x <= popup.get_global_rect().end.x, "Last tab fits")
 	for button: Button in tab.rows.values():
-		var font := button.get_theme_font("font")
-		var ink := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size"))
-		var status := button.get_node("Status") as Label
-		_check(ink.x + 50 < status.size.x - status.get_minimum_size().x, "Choice fits")
+		_check_choice_fits(button, locale)
 	var expected := preload("res://scripts/services/pokemon_skin_catalog.gd").follower_frames(pokemon, skin_id)
 	for cell in tab.walkers.get_children():
 		var walk: AnimatedSprite2D = cell.get_child(0)
 		var frame := walk.sprite_frames.get_frame_texture(walk.animation, 0) as AtlasTexture
-		_check(walk.is_playing() and walk.sprite_frames == expected and frame != null, "Clone follower")
+		_check(walk.is_playing() and walk.sprite_frames == expected and frame != null, "Skin follower")
 	if models:
 		var preview = ui.pokemon_summary_sprite.get_parent().get_node("SummaryModelPreview")
 		await _wait_for_preview(preview)
@@ -223,8 +240,12 @@ func _check_card(slot: int, pokemon: Pokemon) -> void:
 			preview.set_zoom(2.0)
 			await RenderingServer.frame_post_draw
 			var pose = actor.transform
+			var armor = preview.skin_overrides[0] if pokemon.species == "mewtwo" and not preview.skin_overrides.is_empty() else null
 			tab.rows[""].pressed.emit()
 			_check(preview.skin_overrides.is_empty(), "Original restored")
+			if pokemon.species == "mewtwo":
+				_check(not is_instance_valid(armor), "Switching to Original detaches the armor")
+				preview.play_clip("idle")
 			tab.rows[skin_id].pressed.emit()
 			_check(preview.actor == actor and actor.transform == pose and preview.zoom_factor == 2.0, "Actor and zoom retained")
 			await RenderingServer.frame_post_draw
@@ -236,7 +257,8 @@ func _check_card(slot: int, pokemon: Pokemon) -> void:
 		RenderingServer.force_draw()
 		var area := root.get_final_transform() * popup.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, popup.size)
 		var shot := root.get_texture().get_image().get_region(Rect2i(area.grow(3)))
-		_check(shot.save_png(output.path_join(locale + ".png")) == OK, "Save preview")
+		var file := locale if slot != 5 else ("mewtwo-shiny" if pokemon.shiny else "mewtwo")
+		_check(shot.save_png(output.path_join(file + ".png")) == OK, "Save preview")
 	tabs.general.pressed.emit()
 	await process_frame
 	_check(ui._summary_skin_id(pokemon) == "", "Leaving preview cancels selection")

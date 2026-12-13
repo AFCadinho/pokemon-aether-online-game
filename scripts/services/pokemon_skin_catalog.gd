@@ -20,6 +20,13 @@ const SKINS := {
 		"sheet": "res://assets/pokemon_skins/venusaur-clone.png",
 		"model": Clone,
 	},
+	"mewtwo-armored": {
+		"species": "mewtwo", "item_id": "skin-mewtwo-armored",
+		"name_key": "ui.pokemon_summary.skins.mewtwo_armored",
+		"collection": "armor",
+		"sheet": "res://assets/npcs/story/armored_mewtwo.png",
+		"model": preload("res://scripts/services/armored_mewtwo_skin.gd"),
+	},
 }
 
 

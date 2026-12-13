@@ -1649,6 +1649,8 @@
   "ui.pokemon_summary.skins.failed": "皮肤保存失败。请检查背包后再试。",
   "ui.pokemon_summary.skins.original": "原始外观",
   "ui.pokemon_summary.skins.collection": "克隆系列",
+  "ui.pokemon_summary.skins.armor": "装甲",
+  "ui.pokemon_summary.skins.mewtwo_armored": "装甲超梦",
   "ui.pokemon_summary.skins.charizard": "克隆喷火龙",
   "ui.pokemon_summary.skins.blastoise": "克隆水箭龟",
   "ui.pokemon_summary.skins.venusaur": "克隆妙蛙花",
