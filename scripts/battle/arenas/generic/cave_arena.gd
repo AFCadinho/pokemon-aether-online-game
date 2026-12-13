@@ -85,6 +85,8 @@ func build() -> Node3D:
 		var theta := rng.randf_range(0, TAU)
 		var radius := rng.randf_range(10.5, 16)
 		var size := rng.randf_range(0.18, 0.65)
+		if android_quality == "low" and size < 0.4:
+			continue
 		_put(chamber, rocks[i % 7], lighter_stone, Vector3(sin(theta)*radius, size*0.25, cos(theta)*radius), Vector3(size*1.5, size*0.65, size), theta)
 	# Small worn stalagmites rather than fantasy crystals.
 	for i in 12:

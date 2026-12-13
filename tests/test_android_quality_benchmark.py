@@ -17,7 +17,7 @@ class AndroidQualityResultTests(unittest.TestCase):
                         "native_size": [2400, 1080], "phases": [],
                         "lifecycle": {"pauses": 1, "resumes": 1, "opt_out_cleared": True}}
         for i, preset in enumerate(ORDERS["descending"]):
-            size = {"low": [1200, 540], "medium": [1600, 720], "high": [2400, 1080], "ultra": [2400, 1080]}[preset]
+            size = {"low": [1067, 480], "medium": [1600, 720], "high": [2400, 1080], "ultra": [2400, 1080]}[preset]
             metric = {"count": 900, "p50": 16.7, "p95": 18.0, "max": 25.0}
             self.details["phases"].append({"index": i, "preset": preset, "seconds": 15.01,
                 "render_size": size, "response_size": size, "msaa": {"low": 0, "medium": 1, "high": 1, "ultra": 2}[preset],

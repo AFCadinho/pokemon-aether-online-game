@@ -15,7 +15,7 @@ static func validate_fps(value: Variant) -> int:
 
 static func dimensions(target: Vector2i, preset: String) -> Vector2i:
 	var native := target.max(Vector2i(2, 2))
-	var short_edge: int = {"low": 540, "medium": 720, "high": 1080, "ultra": 0}[validate_preset(preset)]
+	var short_edge: int = {"low": 480, "medium": 720, "high": 1080, "ultra": 0}[validate_preset(preset)]
 	if short_edge == 0 or mini(native.x, native.y) <= short_edge:
 		return native
 	var factor := float(short_edge) / mini(native.x, native.y)

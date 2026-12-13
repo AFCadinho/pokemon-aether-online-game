@@ -12,7 +12,7 @@ Android Graphics offers these budgets for the next 3D battle:
 
 | Preset | Maximum short render edge | MSAA | Shadows |
 | --- | ---: | ---: | --- |
-| Low | 540 px | Off | Off |
+| Low | 480 px | Off | Off |
 | Medium | 720 px | 2× | Authored |
 | High | 1080 px | 2× | Authored |
 | Ultra | Native | 4× | Authored |
@@ -25,6 +25,11 @@ models, textures, gameplay effects, battle rules, UI size, or the 2D/3D choice.
 The quality selector is disabled on builds without 3D presentation support.
 The separate 30/60 FPS limit applies immediately to the Android engine. These
 are target limits, not a promise of sustained performance.
+
+The [arena comparison](performance/android-arenas-2026-12-13.md) covers
+the reduced grass density on Low and Medium. Low also skips building scenery
+in the second pass, keeps the actor lighting and reduces stadium crowds and
+rock detail. Both passes still use the same raster for screen-space sampling.
 
 A borrowed environment retains its profile for its entire battle. Changing
 quality discards idle/prewarmed worlds and marks a borrowed pool for release

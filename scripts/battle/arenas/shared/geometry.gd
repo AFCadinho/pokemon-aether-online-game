@@ -1,6 +1,7 @@
 extends RefCounted
 ## Shared geometry helpers; no battle state or SceneTree ownership.
 var stage: Dictionary
+var android_quality := "ultra"
 
 func _init(world: Node3D) -> void:
 	stage = {"world": world}
@@ -29,8 +30,8 @@ func _stone(color: Color, floor_material := false) -> StandardMaterial3D:
 
 func _rock_mesh(seed_value: int) -> ArrayMesh:
 	var sphere := SphereMesh.new()
-	sphere.radial_segments = 20
-	sphere.rings = 12
+	sphere.radial_segments = 10 if android_quality == "low" else 20
+	sphere.rings = 6 if android_quality == "low" else 12
 	sphere.radius = 1.0
 	sphere.height = 2.0
 	var arrays := sphere.get_mesh_arrays()

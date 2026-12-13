@@ -2,6 +2,7 @@ extends RefCounted
 ## Arena presentation contract. No battle rules or species-specific offsets.
 const IDS := ["celadon_battle_stadium", "celadon_game_corner", "celadon_gym", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "pewter_city_gym", "cerulean_city_gym", "vermilion_city_gym", "fuchsia_gym", "classic", "forest", "cave", "sea", "stadium", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water", "safari_1", "safari_1_water", "safari_2", "safari_2_water", "safari_3", "safari_3_water", "safari_4", "safari_4_water"]
 const Framing = preload("res://scripts/battle/arenas/shared/framing.gd")
+const Grassland = preload("res://scripts/battle/arenas/shared/mesh_grassland.gd")
 const OutdoorLighting = preload("res://scripts/battle/arenas/shared/outdoor_lighting.gd")
 const CAMERA_FOV := Framing.CAMERA_FOV
 const SELECTION_IDS := ["auto", "classic", "forest", "cave", "sea", "stadium"]
@@ -131,14 +132,30 @@ static func uses_forest_assets(id: String) -> bool:
 static func uses_outdoor_lighting(id: String) -> bool:
 	return str(definition(id).get("lighting", "fallback")) == "outdoor"
 
-static func _apply_lighting(id: String, arena: Node3D) -> Node3D:
+static func _apply_lighting(id: String, arena: Node3D, lights_only := false) -> Node3D:
 	if arena != null and uses_outdoor_lighting(id):
 		var lighting := OutdoorLighting.new()
 		lighting.name = "OutdoorLighting"
+		lighting.lights_only = lights_only
 		arena.add_child(lighting)
 	return arena
 
-static func build(id: String, world: Node3D, camera: Camera3D = null) -> Node3D:
+static func _landscape(id: String, builder: RefCounted, camera: Camera3D, budget: String) -> Node3D:
+	builder.android_quality = budget
+	builder.grass_origin = battle_origin(id)
+	return _apply_lighting(id, builder.build(camera))
+
+static func build(id: String, world: Node3D, camera: Camera3D = null, preset := "ultra", response := false) -> Node3D:
+	# The owner passes its frozen preset, even if settings change between passes.
+	var budget := preset if OS.has_feature("android") else "ultra"
+	if response and budget == "low" and id != "classic" and not OS.has_feature("android_3d_full_response_scene"):
+		# No shadows on Low. Actor irradiance still needs the same camera, lights
+		# and outdoor clock, but no terrain, spectators or their animations.
+		var rig := Node3D.new()
+		rig.name = "ArenaLighting"
+		if uses_forest_assets(id):
+			Grassland.add_skylight(rig)
+		return _apply_lighting(id, rig, true)
 	if uses_forest_assets(id) and not Art.mounted_path.is_empty() and Art.error.is_empty():
 		for child in world.get_children():
 			if child is WorldEnvironment:
@@ -146,49 +163,51 @@ static func build(id: String, world: Node3D, camera: Camera3D = null) -> Node3D:
 		if id in ["pallet_town", "pallet_town_water"]:
 			var town = preload("res://scripts/battle/arenas/maps/pallet_town/arena.gd").new()
 			town.water_battle = id.ends_with("_water")
-			return _apply_lighting(id, town.build(camera))
+			return _landscape(id, town, camera, budget)
 		if id in ["viridian_city", "viridian_city_water"]:
 			var town = preload("res://scripts/battle/arenas/maps/viridian_city/arena.gd").new()
 			town.water_battle = id.ends_with("_water")
-			return _apply_lighting(id, town.build(camera))
+			return _landscape(id, town, camera, budget)
 		if id == "pewter_city":
 			var town = preload("res://scripts/battle/arenas/maps/pewter_city/arena.gd").new()
 			town.water_battle = id.ends_with("_water")
-			return _apply_lighting(id, town.build(camera))
+			return _landscape(id, town, camera, budget)
 		if id in ["route_1", "route_1_water"]:
 			var route = preload("res://scripts/battle/arenas/maps/route_1/arena.gd").new()
 			route.water_battle = id == "route_1_water"
-			return _apply_lighting(id, route.build(camera))
+			return _landscape(id, route, camera, budget)
 		if id in ["route_22", "route_22_water"]:
 			var route = preload("res://scripts/battle/arenas/maps/route_22/arena.gd").new()
 			route.water_battle = id == "route_22_water"
-			return _apply_lighting(id, route.build(camera))
+			return _landscape(id, route, camera, budget)
 		if id in ["route_2", "route_2_water"]:
 			var route = preload("res://scripts/battle/arenas/maps/route_2/arena.gd").new()
 			route.water_battle = id == "route_2_water"
-			return _apply_lighting(id, route.build(camera))
+			return _landscape(id, route, camera, budget)
 		if id in ["route_4", "route_4_water"]:
 			var route = preload("res://scripts/battle/arenas/maps/route_4/arena.gd").new()
 			route.water_battle = id == "route_4_water"
-			return _apply_lighting(id, route.build(camera))
+			return _landscape(id, route, camera, budget)
 		if id in ["cerulean_city", "cerulean_city_water"]:
 			var region = preload("res://scripts/battle/arenas/maps/cerulean_city/arena.gd").new()
 			region.water_battle = id.ends_with("_water")
-			return _apply_lighting(id, region.build(camera))
+			return _landscape(id, region, camera, budget)
 		if id in ["route_24", "route_24_water"]:
 			var region = preload("res://scripts/battle/arenas/maps/route_24/arena.gd").new()
 			region.water_battle = id.ends_with("_water")
-			return _apply_lighting(id, region.build(camera))
+			return _landscape(id, region, camera, budget)
 		if id.begins_with("safari_"):
 			var safari = preload("res://scripts/battle/arenas/maps/safari_zone/arena.gd").new(id)
-			return _apply_lighting(id, safari.build(camera))
+			return _landscape(id, safari, camera, budget)
 		if id in ["route_25", "route_25_water"]:
 			var region = preload("res://scripts/battle/arenas/maps/route_25/arena.gd").new()
 			region.water_battle = id.ends_with("_water")
-			return _apply_lighting(id, region.build(camera))
+			return _landscape(id, region, camera, budget)
 		if id == "route_3":
-			return _apply_lighting(id, preload("res://scripts/battle/arenas/maps/route_3/arena.gd").new().build(camera))
-		return _apply_lighting(id, preload("res://scripts/battle/arenas/generic/grassfield_arena.gd").new().build(camera))
+			return _landscape(id, preload("res://scripts/battle/arenas/maps/route_3/arena.gd").new(), camera, budget)
+		return _landscape(id, preload("res://scripts/battle/arenas/generic/grassfield_arena.gd").new(), camera, budget)
 	if not BUILDERS.has(id):
 		return null
-	return _apply_lighting(id, BUILDERS[id].new(world).build())
+	var builder = BUILDERS[id].new(world)
+	builder.android_quality = budget
+	return _apply_lighting(id, builder.build())
