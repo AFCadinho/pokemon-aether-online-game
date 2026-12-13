@@ -1,28 +1,29 @@
-extends Node
+extends "res://scripts/ui/orbit_camera_input.gd"
 var battle: Control
-var dragging := false
-var touches := {}
-var touch_active := false
-var pinch_distance := 0.0
 const CAMERA_CAPTURE_PATH := "user://battle_camera_capture.json"
 
 func _presenter() -> Node:
 	return battle.animation_router.model_presenter if is_instance_valid(battle) else null
 
-func _zoom_by(presenter: Node, factor: float) -> void:
+func _init() -> void:
+	orbit.connect(_rotate_by)
+	zoom.connect(_zoom_by)
+
+func _can_drag() -> bool:
+	var presenter := _presenter()
+	return is_instance_valid(presenter) and _may_rotate(presenter)
+
+func _zoom_by(factor: float) -> void:
+	var presenter := _presenter()
 	if not is_finite(factor) or factor <= 0.0: return
 	var limits: Vector2 = presenter.camera_zoom_limits()
 	presenter.user_camera_zoom = clampf(presenter.user_camera_zoom * factor, limits.x, limits.y)
 
-func _rotate_by(presenter: Node, delta: Vector2) -> void:
-	presenter.user_camera_yaw = wrapf(presenter.user_camera_yaw - delta.x * 0.006, -PI, PI)
-	presenter.user_camera_pitch = clampf(presenter.user_camera_pitch - delta.y * 0.004, -0.12, 0.65)
-
-func _clear_pointer() -> void:
-	dragging = false
-	touches.clear()
-	touch_active = false
-	pinch_distance = 0.0
+func _rotate_by(delta: Vector2) -> void:
+	var presenter := _presenter()
+	var next := angles(presenter.user_camera_yaw, presenter.user_camera_pitch, delta)
+	presenter.user_camera_yaw = next.x
+	presenter.user_camera_pitch = next.y
 
 func _may_rotate(presenter: Node) -> bool:
 	if get_node("/root/SettingsManager").battle_presentation_mode != "3d":
@@ -61,73 +62,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.shift_pressed and event.keycode == KEY_C:
 		_capture_camera()
 		return
-	if event is InputEventScreenTouch:
-		var owned := touch_active and touches.has(event.index)
-		dragging = false
-		if event.pressed and not event.canceled:
-			touches[event.index] = event.position
-			if touches.size() == 1:
-				touch_active = _can_start(event.position, false)
-			elif touches.size() == 2:
-				touch_active = touch_active and _can_start(event.position, false)
-				var positions: Array = touches.values()
-				pinch_distance = positions[0].distance_to(positions[1])
-			else:
-				touch_active = false
-				pinch_distance = 0.0
-		else:
-			touches.erase(event.index)
-			# Lifting either finger ends the gesture; the remaining one must not
-			# suddenly rotate the camera or turn a UI press into a camera drag.
-			touch_active = false
-			pinch_distance = 0.0
-		if owned or touch_active: get_viewport().set_input_as_handled()
-		return
-	if event is InputEventScreenDrag:
-		if not touches.has(event.index): return
-		var previous: Vector2 = touches[event.index]
-		touches[event.index] = event.position
-		var presenter = _presenter()
-		if not touch_active: return
-		if not is_instance_valid(presenter) or not _may_rotate(presenter) or not _can_start(event.position, false):
-			touch_active = false
-			return
-		if touches.size() == 1:
-			_rotate_by(presenter, event.position - previous)
-		elif touches.size() == 2:
-			var positions: Array = touches.values()
-			var distance: float = positions[0].distance_to(positions[1])
-			if pinch_distance >= 24.0 and distance >= 24.0:
-				_zoom_by(presenter, pinch_distance / distance)
-			pinch_distance = distance
-		get_viewport().set_input_as_handled()
-		return
-	# Godot also synthesizes mouse events for touches. Processing both would
-	# double the one-finger rotation and fight the two-finger zoom.
-	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
-		return
-	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		if not event.pressed or not _can_start(event.position):
-			return
-		var presenter = _presenter()
-		var step := 0.90 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 0.90
-		_zoom_by(presenter, step)
-		get_viewport().set_input_as_handled()
-		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if not event.pressed:
-			dragging = false
-		elif _can_start(event.position):
-			dragging = true
-	elif event is InputEventMouseMotion and dragging:
-		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-			dragging = false
-			return
-		var presenter = _presenter()
-		if not is_instance_valid(presenter) or not _may_rotate(presenter):
-			dragging = false
-			return
-		_rotate_by(presenter, event.relative)
+	if handle_pointer(event):
 		get_viewport().set_input_as_handled()
 
 func _capture_camera() -> bool:
@@ -169,7 +104,3 @@ func _capture_camera() -> bool:
 	print("DESKTOP_BATTLE_CAMERA_CAPTURE ", JSON.stringify(record))
 	get_viewport().set_input_as_handled()
 	return true
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_clear_pointer()

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Drag to orbit 3D Pokémon on summary cards, scroll or pinch to zoom, and reset the view with ↺.
+
+- Preview Clone skins and walking animations on party Summary cards in local debug builds.
+
+- Keep flying Pokémon like Charizard in view throughout their idle animation on 3D summary cards.
+
 - Block walls, scenery and map edges in Saffron City and Silph Co. while keeping stairs and warp panels accessible.
 
 - Reduce memory use in 2D battles by loading 3D attack art only for model battles and limiting the Android sprite cache.

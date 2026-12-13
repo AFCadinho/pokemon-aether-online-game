@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Pair = preload("res://scripts/services/model_pair_pack.gd")
-const CloneSkin = preload("res://tools/clone_skin_preview/model_skin.gd")
+const CloneSkin = preload("res://scripts/services/clone_model_skin.gd")
 # Camera centre, orthographic width, elevation in degrees.
 const SHOTS = {
 	"charizard": [Vector3(0, 1.63, -0.37), 3.68, 7.0],
