@@ -13,7 +13,10 @@ Previewing a skin leaves the Bag unchanged.
 | blastoise | blastoise-clone | skin-blastoise-clone |
 | venusaur | venusaur-clone | skin-venusaur-clone |
 
-The catalog grants no items. Rarity, price and distribution are undecided.
+Visit the **Item Prizes** counter on the right in Celadon Prize Corner.
+Each redemption costs **2,000 Casino Tokens** and adds one tradeable skin
+to the Bag. You can redeem additional copies and equip a matching Pokémon
+later. The Pokémon prize counter still offers boxes.
 
 - Leaving the tab cancels an unconfirmed choice. The server persists the
   equipped item on the Pokémon independently of held items and battle stats.

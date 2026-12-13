@@ -5,6 +5,18 @@ class OfflineSprites extends "res://scripts/services/web_pokemon_sprite_service.
 		return false
 
 
+class PrizeCounter extends "res://scripts/services/market_service.gd":
+	func purchase_item(market_id: String, item_id: String, quantity := 1, _request_id := "") -> Dictionary:
+		if market_id != "celadon_item_prizes" or item_id != "skin-charizard-clone" or quantity != 1:
+			return {"success": false}
+		return {
+			"success": true, "wallet": {"casino_tokens": 0},
+			"inventory": [{"itemId": item_id, "quantity": 1, "category": "cosmetics",
+				"useAction": "equip_pokemon_skin", "tradable": true}],
+			"purchase": {"itemId": item_id, "quantity": 1, "totalPrice": 2000, "currency": "casino_tokens"},
+		}
+
+
 var failed := false
 var ui
 var models := false
@@ -47,6 +59,8 @@ func _run() -> void:
 		save.party.append(p)
 		index += 1
 	ui.summary_skin_session.submit = _save_skin
+	if not models:
+		_check_prize_counter()
 	for species in ["charizard", "blastoise", "venusaur"]:
 		bag.append({"itemId": "skin-" + species + "-clone", "category": "cosmetics",
 			"quantity": 1, "tradable": true, "useAction": "equip_pokemon_skin"})
@@ -66,6 +80,23 @@ func _run() -> void:
 		await process_frame
 	print("Summary skin checks ", "FAILED" if failed else "passed")
 	quit(1 if failed else 0)
+
+
+func _check_prize_counter() -> void:
+	root.get_node("MarketService").set_script(PrizeCounter)
+	var save := root.get_node("PlayerSave")
+	save.casino_tokens = 2000
+	ui.open_market({"id": "celadon_item_prizes", "name": "Item Prizes", "items": [{
+		"itemId": "skin-charizard-clone", "name": "Clone Charizard Skin", "category": "cosmetics",
+		"maxPurchaseQuantity": 1, "costs": [{"currency": "casino_tokens", "amount": 2000}],
+	}]})
+	_check(ui.market_detail_icon.texture is AtlasTexture, "Prize counter shows the Clone icon")
+	_check(not ui.market_buy_button.disabled and ui.market_quantity_spinbox.max_value == 1, "One skin for 2000 tokens")
+	_check(not ui.summary_skin_session.available("charizard-clone"), "Skin starts unowned")
+	ui.market_buy_button.pressed.emit()
+	_check(save.casino_tokens == 0 and ui.market_buy_button.disabled, "Redeeming spends the exact token balance")
+	_check(ui.summary_skin_session.can_change(save.party[0], "charizard-clone"), "Prize can be equipped immediately")
+	ui._hide_market_popup()
 
 
 func _save_skin(pokemon_id: int, item_id: String, previous: String) -> Dictionary:

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Redeem 2,000 Casino Tokens for a tradeable Clone skin for Charizard, Blastoise or Venusaur at the Celadon Prize Corner item counter.
+
 - Cerulean Cave has new rock formations, crystal passages and lakes across all three floors. Surf beneath the wooden bridges on 1F.
 
 - Enter the Fighting Dojo and explore the Gym’s teleporter puzzle in Saffron City.
