@@ -111,6 +111,29 @@ def frames(cycles, scene, exact_p95=None):
                 over50=sum(bins[6:]), over100=sum(bins[7:]), histogram=bins)
 
 
+def world_metrics(data):
+    rows = data["entries"]
+    require(data["avatars"] == 25 and not data["failed"] and len(rows) == 3,
+            "Incomplete city or replay coverage")
+    require(all(row["battle"]["advanced"] and 0 < row["readyMs"] <= row["drawMs"]
+                and all(row[name]["durationMs"] >= 5000 for name in ("city", "battle")) for row in rows)
+            and data["hints"]["durationMs"] >= 5000, "Invalid city, replay or hint timing")
+    pss = data["pssMiB"]
+    require(set(pss) == {"scene", "city", "battle0", "battle1", "battle2", "return0", "return1", "return2"}
+            and all(math.isfinite(value) and value > 0 for value in pss.values()), "Missing world PSS")
+    result = {key: frames(rows, key) for key in ("city", "battle")}
+    result.update(hints=frames([data], "hints"), pssPeakMiB=round(max(pss.values()), 2),
+                  readyMedianMs=median(row["readyMs"] for row in rows),
+                  drawMedianMs=median(row["drawMs"] for row in rows))
+    result["review"] = [key for key in ("city", "battle", "hints")
+                        if result[key]["fps"] < 29.5 or result[key]["over100"]]
+    if result["pssPeakMiB"] >= 500:
+        result["review"].append("pssPeakMiB")
+    if any(row["drawMs"] >= 100 for row in rows):
+        result["review"].append("drawMs")
+    return result
+
+
 def soak(data, samples):
     rows = data["cycles"]
     require(data["platform"] == "Android" and data["renderer"] == "mobile" and data["limit"] == 30
@@ -256,12 +279,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--reference", type=Path, default=REFERENCE)
-    parser.add_argument("--soak", action="store_true")
+    workload = parser.add_mutually_exclusive_group()
+    workload.add_argument("--soak", action="store_true")
+    workload.add_argument("--world", action="store_true", help="Analyze the standalone city and HUD run")
     parser.add_argument("--strict", action="store_true", help="Exit 2 on review signals or missed soak targets")
     args = parser.parse_args()
     try:
-        result = analyze(args.folder, json.loads(args.reference.read_text()), args.soak)
-        result["review"] = review_reasons(result)
+        if args.world:
+            result = world_metrics(json.loads((args.folder / "world/result.json").read_text()))
+        else:
+            result = analyze(args.folder, json.loads(args.reference.read_text()), args.soak)
+            result["review"] = review_reasons(result)
     except (OSError, KeyError, IndexError, TypeError, ValueError, ZeroDivisionError) as error:
         parser.exit(1, f"Invalid benchmark input: {error}\n")
     print(json.dumps(result, indent=2))

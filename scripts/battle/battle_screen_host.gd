@@ -239,14 +239,25 @@ func mount(instance: Control, overworld_overlay: CanvasLayer = null, transition_
 	_reveal_when_prepared.call_deferred(generation)
 
 func _suspend_ui_input(node: Node) -> void:
-	saved_input.append({"node": weakref(node), "input": node.is_processing_input(),
-		"unhandled": node.is_processing_unhandled_input(),
-		"key": node.is_processing_unhandled_key_input(),
-		"shortcut": node.is_processing_shortcut_input()})
-	node.set_process_input(false)
-	node.set_process_unhandled_input(false)
-	node.set_process_unhandled_key_input(false)
-	node.set_process_shortcut_input(false)
+	# Most HUD descendants only display information. Avoid allocating thousands
+	# of dictionaries and weak references on every fullscreen handoff.
+	var input := node.is_processing_input()
+	var unhandled := node.is_processing_unhandled_input()
+	var key := node.is_processing_unhandled_key_input()
+	var shortcut := node.is_processing_shortcut_input()
+	if input or unhandled or key or shortcut:
+		saved_input.append({"node": weakref(node), "input": input, "unhandled": unhandled,
+			"key": key, "shortcut": shortcut})
+		if input:
+			node.set_process_input(false)
+		if unhandled:
+			node.set_process_unhandled_input(false)
+		if key:
+			node.set_process_unhandled_key_input(false)
+		if shortcut:
+			node.set_process_shortcut_input(false)
+	if node.get_child_count() == 0:
+		return
 	for child in node.get_children():
 		_suspend_ui_input(child)
 

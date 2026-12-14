@@ -4,6 +4,8 @@
 
 - Android prepares the HUD before the world, loads battle backgrounds alongside the controls and suspends rendering while the app is paused.
 
+- Android reuses animated route and door arrows to keep towns running smoothly. 2D players load fewer 3D assets, and the Skills and Mounts panels open on demand.
+
 - Android loads battle panels and Pokédex previews as needed. Performance mode uses still backgrounds for 2D battles to save memory and reduce stutter.
 
 - On Android, start a local performance test under Settings → Support. Review frame rates, stutters, memory and heat while playing and copy the summary if you want to share it.

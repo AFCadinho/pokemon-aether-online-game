@@ -118,6 +118,12 @@ func _check_world_handoff(settings: Node) -> void:
 	overlay.name = "UIOverlay"
 	world.add_child(overlay)
 	overlay.set_process_input(true)
+	var passive := Node.new()
+	overlay.add_child(passive)
+	var handler := Node.new()
+	passive.add_child(handler)
+	handler.set_process_shortcut_input(true)
+	handler.set_process_unhandled_input(true)
 	world.active_battle_kind = "wild"
 	world._begin_wild_encounter_transition()
 	var snapshot: Texture2D = transition.overworld_snapshot
@@ -127,11 +133,15 @@ func _check_world_handoff(settings: Node) -> void:
 	if snapshot != null:
 		_check(host.outgoing_snapshot.texture == snapshot, "World and battle share one outgoing snapshot")
 	_check(not overlay.visible and not overlay.is_processing_input(), "World UI stays locked during the handoff")
+	_check(host.saved_input.size() == 2 and not handler.is_processing_shortcut_input() and not handler.is_processing_unhandled_input(),
+		"Nested handlers suspend without retaining passive HUD nodes")
 	await world._reveal_prepared_wild_battle()
 	_check(not transition.visible and not host.get_node("Cover").visible, "Entry callback completes both transition layers")
 	_check(transition.overworld_snapshot == null and host.outgoing_snapshot.texture == null, "Both owners release the snapshot after entry")
 	world._clear_battle_ui_instance()
 	_check(overlay.visible and overlay.is_processing_input(), "Battle teardown restores the world UI")
+	_check(handler.is_processing_shortcut_input() and handler.is_processing_unhandled_input() and not handler.is_processing_input(),
+		"Restore only the original handler flags")
 	# An ended encounter must not make a replay/resume wait for an entry callback.
 	_check(world._mount_battle_ui())
 	_check(world.battle_screen_host.reveal_requested, "Inactive fade styles cannot block later mounts")
