@@ -78,6 +78,6 @@ func _run() -> void:
 	service.memory_budget_bytes = 0
 	for i in 100:
 		service._remember(str(i), _sheet(service))
-	_check(service._cache.size() == 96, "ordinary desktop and web limits remain intact")
+	_check(service._cache.size() == 96, "the desktop count limit remains intact without a byte budget")
 	print("android_memory_policy_check: ", "PASS" if failures == 0 else "FAIL")
 	quit(1 if failures else 0)

@@ -35,8 +35,15 @@ func _run() -> void:
 		await _isolate_panels()
 		quit(failures)
 		return
+	var session := false
 	var soak_ms := 0
 	if OS.has_feature("web"):
+		session = bool(JavaScriptBridge.eval("new URLSearchParams(location.search).has('session')", true))
+		if session:
+			await _compare_sprite_budgets()
+			if failures > 0:
+				quit(failures)
+				return
 		var minutes = JavaScriptBridge.eval("new URLSearchParams(location.search).get('soak')", true)
 		if minutes != null:
 			soak_ms = 60000 * (clampi(int(minutes), 1, 60) if str(minutes).is_valid_int() else 10)
@@ -44,7 +51,12 @@ func _run() -> void:
 	var cycles := 0
 	while true:
 		var cycle_start := Time.get_ticks_msec()
+		if session:
+			await _exercise_map(cycles)
+			await _check_battle_transition(true)
 		await _exercise_ui()
+		if session:
+			print("SESSION_WORK_MS ", Time.get_ticks_msec() - cycle_start)
 		cycles += 1
 		if soak_ms == 0 or failures > 0:
 			break
@@ -61,10 +73,57 @@ func _run() -> void:
 	print("desktop_web_performance_check: ", "PASS" if failures == 0 else "FAIL")
 	quit(failures)
 
-# Keep transition checks outside the timed UI and cleanup samples.
-func _check_battle_transition() -> void:
+# The local Playwright route supplies the same 96 real sheets to both policies.
+func _compare_sprite_budgets() -> void:
+	var service := root.get_node("WebPokemonSpriteService")
+	var budget: int = service.memory_budget_bytes
+	_check(budget == 96 * 1024 * 1024, "Expected the browser cache budget")
+	for limit: int in [0, budget]:
+		service._clear_frames()
+		service.memory_budget_bytes = limit
+		for i in 96:
+			# Keep a lead combatant hot while loading unrelated opponents.
+			if i > 0 and i % 8 == 0:
+				service.prefetch([{"species": "fixture0"}], true)
+			var result: Dictionary = await service.load_frames("fixture%d" % i, "front")
+			if result.get("frames") == null:
+				_check(false, "Missing local animation %d" % i)
+				service.memory_budget_bytes = budget
+				return
+		await process_frame
+		await process_frame
+		var stats: Dictionary = service.diagnostic_cache_stats()
+		if limit == 0:
+			_check(stats.entries == 96 and stats.estimatedRGBABytes > budget, "Control must exceed budget")
+		else:
+			_check(stats.estimatedRGBABytes <= budget and stats.entries < 96, "Decoded cache must stay bounded")
+			_check(not service.get_cached_frames("fixture0", "front").is_empty(), "Priority prefetch must refresh the lead")
+			_check(service.get_cached_frames("fixture1", "front").is_empty(), "Cold sheets must be evicted")
+		root.get_node("WebMemoryProbe").mark("after_control" if limit == 0 else "after_budget")
+
+
+func _exercise_map(cycle: int) -> void:
+	var city := "pewter_city" if cycle % 2 == 0 else "route_1"
+	var path := "res://generated/tiled_visuals/%s/%s.visual.tscn" % [city, city]
+	var map: Node = load(path).instantiate()
+	root.add_child(map)
+	await process_frame
+	await process_frame
+	map.free()
+	await process_frame
+	_check(not ResourceLoader.has_cached(path), "Map scene retained after leaving " + city)
+
+
+func _check_battle_transition(check_sprites := false) -> void:
 	var battle: Node = load("res://scenes/battle/battle.tscn").instantiate()
 	root.add_child(battle)
+	if check_sprites:
+		var box := battle.find_child("EnemySpriteBox")
+		var frames: SpriteFrames = await box.request_web_sprite_frames("fixture0", "front")
+		_check(frames != null, "Reopen the battle with a cached lead")
+		var key: String = box._sprite_cache_key("fixture0", "front", false)
+		_check(not box.sprite_frames_cache.has(key) and not box._shared_sprite_frames_cache.has(key),
+				"SpriteBox must not pin downloaded sheets outside the budget")
 	var capture := battle.find_child("CaptureBallAnimationPlayer")
 	var summon := battle.find_child("PokeballSummonAnimationPlayer")
 	for effect in ["Grassy", "Misty", "Psychic", "Electric"]:
@@ -90,14 +149,20 @@ func _check_battle_transition() -> void:
 	battle.free()
 
 
-# Repeat the panels separately, without the ten-second cadence of the soak.
+# Keep the original three panel runs first for comparison with previous probes.
 func _isolate_panels() -> void:
-	for phase in ["battle", "bag", "both"]:
+	for phase in ["battle", "bag", "both", "map", "environment"]:
 		for cycle in 12:
-			if phase != "battle":
-				await _exercise_overlay()
-			if phase != "bag":
-				_exercise_battle()
+			match phase:
+				"map":
+					await _exercise_map(cycle)
+				"environment":
+					await _check_battle_transition()
+				_:
+					if phase != "battle":
+						await _exercise_overlay()
+					if phase != "bag":
+						_exercise_battle()
 			await process_frame
 			await process_frame
 			root.get_node("WebMemoryProbe").mark("after_" + phase)
