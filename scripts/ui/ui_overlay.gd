@@ -283,10 +283,9 @@ const PLAYER_INTERACTION_COORDINATOR_SCRIPT: Script = preload("res://scripts/ui/
 const COOP_PARTY_POPUP_SCRIPT: Script = preload("res://scripts/ui/coop_party_popup.gd")
 const COOP_PARTY_HUD_SCRIPT: Script = preload("res://scripts/ui/coop_party_hud.gd")
 const QUEST_JOURNAL_VIEW_SCRIPT: Script = preload("res://scripts/ui/quest_journal_view.gd")
-const REMOTE_PLAYER_AVATAR_SCRIPT: Script = preload("res://scripts/world/remote_player_avatar.gd")
 const BATTLE_SUMMARY_SLOT_BG_TEXTURE: Texture2D = preload("res://assets/background/battle/pokemon_x_and_y_battle_background_11_by_phoenixoflight92_d843okx-414w-2x.jpg")
 const STATUS_ICON_SHEET: Texture2D = preload("res://assets/battles/status/icon_statuses.png")
-const PLAYER_PREVIEW_SCENE: PackedScene = preload("res://scenes/player.tscn")
+const PLAYER_PREVIEW_SCENE := "res://scenes/player.tscn"
 const DEFAULT_APPEARANCE_SLOT_LIMIT := 8
 const APPEARANCE_CATEGORIES := [
 	{"id": "body", "label_key": "ui.appearance.category.body"},
@@ -16089,7 +16088,7 @@ func _play_pvp_match_countdown_flash() -> void:
 	)
 
 func _create_player_status_avatar_visual() -> Node2D:
-	var source_player: Node2D = PLAYER_PREVIEW_SCENE.instantiate() as Node2D
+	var source_player := _optional_scene(PLAYER_PREVIEW_SCENE).instantiate() as Node2D
 	if source_player == null:
 		return null
 

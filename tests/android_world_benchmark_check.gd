@@ -78,8 +78,9 @@ func _run() -> void:
 	for index in 3:
 		var city := await _window(false)
 		var replay := preload("res://tests/fixtures/validation_replay.gd").recording()
+		var stages := {}
 		var mount := Time.get_ticks_usec()
-		if not world.start_battle_replay(replay, Callable()):
+		if not world.start_battle_replay(replay, Callable(), stages):
 			quit(1)
 			return
 		var ready := Time.get_ticks_usec()
@@ -101,7 +102,7 @@ func _run() -> void:
 			return
 		_sample("return%d" % index)
 		report.entries.append({"readyMs": (ready - mount) / 1000.0, "drawMs": (draw - mount) / 1000.0,
-			"city": city, "battle": battle})
+			"city": city, "battle": battle, "stagesUs": stages})
 		print("WORLD_ENTRY ", JSON.stringify(report.entries.back()))
 	report.hints = await _visible_hints()
 	report.failed = report.pssMiB.values().min() <= 0 or Engine.max_fps != 30 or not await _check_panels()
@@ -144,6 +145,8 @@ func _visible_hints() -> Dictionary:
 func _check_panels() -> bool:
 	var hud := world.get_node("UIOverlay")
 	for path in ["res://scenes/overworld/kanto/towns/pallet_town/players_house.tscn",
+			"res://scenes/interface/friendlist_popup.tscn",
+			"res://scenes/interface/guild_popup.tscn",
 			"res://assets/sprites/mugshots/dadinho_mugshot.png",
 			"res://assets/sprites/mugshots/cuttable_tree.png",
 			"res://assets/ui/maps/kanto_region_map_aether.png"]:

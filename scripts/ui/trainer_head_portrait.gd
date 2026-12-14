@@ -19,7 +19,6 @@ var head_only := true
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_resolve_size()
-	_set_up_viewport()
 	visible = not appearance_state.is_empty()
 	if visible:
 		set_appearance_state(appearance_state)
@@ -72,7 +71,7 @@ func _set_up_viewport() -> void:
 	viewport.name = "PortraitViewport"
 	viewport.transparent_bg = true
 	viewport.size = Vector2i(64, 64)
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(viewport)
 	var display := TextureRect.new()
 	display.name = "PortraitDisplay"

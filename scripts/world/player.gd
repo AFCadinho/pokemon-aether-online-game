@@ -623,7 +623,9 @@ func is_land_mount_activity_active() -> bool:
 	return land_mount_activity_active
 
 func sync_activity_state_for_current_tile() -> void:
-	refresh_map_layers()
+	# Battle entry/return reuse the current map. A map change still refreshes
+	# the layer references, and the water check below always reads the tile.
+	_ensure_map_layers()
 
 	if _is_water_tile_at(global_position):
 		# Reaching water is gated when the tile is entered. Once a persisted or

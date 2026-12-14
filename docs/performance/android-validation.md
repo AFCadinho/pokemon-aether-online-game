@@ -79,6 +79,24 @@ PSS-meetpunt ook de Godot-tellers in `resources`. Vergelijk
 Deze waarden kunnen overlappen met proces-PSS. Tel ze niet op. Rapporten
 uit fase 15 zonder deze tellers blijven bruikbaar.
 
+Vanaf [fase 17](android-startup-battle-2026-12-14.md) bevat elke
+herhaling ook `stagesUs` in microseconden. Het rapport toont de medianen
+per stap in milliseconden onder `stageMedianMs`.
+
+| Stap | Wat de proef meet |
+| --- | --- |
+| `instantiate` | De gevechtsscène aanmaken en als herhaling markeren |
+| `attach` | De interface koppelen, inclusief momentopname en eerste indeling |
+| `collect` | Het aangevraagde omgevingsprofiel ophalen na het koppelen |
+| `setup` | Signalen, muziekkeuze en initialisatie van de herhaling |
+| `lock` | De wereldinvoer blokkeren en de toestand van de speler bijwerken |
+| `nextDraw` | De tijd vanaf terugkeer uit de startfunctie tot het volgende getekende frame |
+
+De aanvraag van het omgevingsprofiel begint vóór `instantiate`. Het
+ophalen kan snel gaan doordat het laden al tijdens de opbouw gebeurt.
+Gebruik voor de volledige duur `readyMs` en `drawMs` uit dezelfde
+herhaling. Afzonderlijke medianen zijn niet optelbaar.
+
 De metingen eindigen voordat de test de optionele panelen opent. Daarna
 controleert de test het openen en hergebruiken van de interface, de
 vergrendeling van de regiokaart en het laden van het starthuis vanuit
