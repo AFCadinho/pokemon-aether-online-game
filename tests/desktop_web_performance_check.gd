@@ -14,9 +14,34 @@ func _check(ok: bool, message: String) -> void:
 func _run() -> void:
 	if OS.has_feature("web"):
 		var loader := root.get_node("WebAssetModuleService")
-		var result: Dictionary = await loader._download_and_mount("cache-fixture", "res://cache_fixture.tscn")
-		_check(result.success and ResourceLoader.exists("res://cache_fixture.tscn"), "Fixture pack should mount")
-		print("WEB_MAP_FIXTURE ", JSON.stringify(result))
+		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).has('kanto')", true)):
+			await _check_extended_maps(loader)
+		else:
+			var result: Dictionary = await loader._download_and_mount("cache-fixture", "res://cache_fixture.tscn")
+			_check(result.success and ResourceLoader.exists("res://cache_fixture.tscn"), "Fixture pack should mount")
+			print("WEB_MAP_FIXTURE ", JSON.stringify(result))
+	var soak := OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).has('soak')", true))
+	var started := Time.get_ticks_msec()
+	var cycles := 0
+	while true:
+		var cycle_start := Time.get_ticks_msec()
+		await _exercise_ui()
+		cycles += 1
+		if not soak or failures > 0:
+			break
+		await process_frame
+		await process_frame
+		root.get_node("WebMemoryProbe").mark("after_cleanup")
+		var remaining := 10000 - (Time.get_ticks_msec() - cycle_start)
+		if remaining > 0:
+			await create_timer(remaining / 1000.0).timeout
+		if Time.get_ticks_msec() - started >= 600000:
+			break
+	print("UI_CYCLES ", cycles, " elapsed_ms=", Time.get_ticks_msec() - started)
+	print("desktop_web_performance_check: ", "PASS" if failures == 0 else "FAIL")
+	quit(failures)
+
+func _exercise_ui() -> void:
 	var overlay: Node = load("res://scenes/interface/ui_overlay.tscn").instantiate()
 	var grid := GridContainer.new()
 	grid.columns = 5
@@ -44,8 +69,6 @@ func _run() -> void:
 	battle._ensure_party_hover_card()
 	_check(card != null and card == battle.party_hover_card, "The same card must serve subsequent hovers")
 	battle.free()
-	print("desktop_web_performance_check: ", "PASS" if failures == 0 else "FAIL")
-	quit(failures)
 
 func _exercise_bag(overlay: Node, grid: GridContainer) -> void:
 	for sample in 3:
@@ -96,3 +119,23 @@ func _exercise_bag(overlay: Node, grid: GridContainer) -> void:
 	for frame in 3:
 		await process_frame
 	_check(grid.get_child_count() == 1, "An outdated batch must not overwrite a newer result")
+
+
+# Serve the local extended module and its manifest at /modules/ for this run.
+func _check_extended_maps(loader: Node) -> void:
+	var ids := ["kanto_route_20", "kanto_saffron_fighting_dojo", "kanto_saffron_gym",
+		"kanto_seafoam_islands_1f", "kanto_seafoam_islands_b1f", "kanto_seafoam_islands_b2f",
+		"kanto_seafoam_islands_b3f", "kanto_seafoam_islands_b4f"]
+	for id in ids:
+		var path: String = loader.scene_for_map(id)
+		_check(not ResourceLoader.exists(path) and loader.module_for_scene(path) == loader.EXTENDED_MODULE_NAME,
+			"Expected an on-demand map outside the core: " + id)
+	var start := Time.get_ticks_msec()
+	var result: Dictionary = await loader.ensure_scene_available(loader.scene_for_map(ids[0]))
+	print("WEB_MAP_FIXTURE ", JSON.stringify(result), " elapsed_ms=", Time.get_ticks_msec() - start)
+	_check(result.success, "The local Kanto module should mount")
+	if result.success:
+		for id in ids:
+			var packed := load(loader.scene_for_map(id)) as PackedScene
+			_check(packed != null and packed.can_instantiate(), "Load map after mount: " + id)
+			await process_frame

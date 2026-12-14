@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The browser loads Route 20, Saffron Gym, the Fighting Dojo and all five Seafoam Islands floors with the extended Kanto download.
+
 - Desktop and browser now reuse Bag slots and load optional panels and battle artwork as needed. Desktop starts loading maps during fade-out. The browser reuses verified map downloads across sessions when local storage is available.
 
 - Fixed the wooden bridge junctions on Cerulean Cave 1F.

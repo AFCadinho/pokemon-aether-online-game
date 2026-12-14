@@ -13,11 +13,6 @@ const MISTY_MODULE_SCENE := "res://scenes/overworld/kanto/routes/kanto_route_3.t
 const MISTY_MAP_SCENES := {
 	"kanto_route_3": MISTY_MODULE_SCENE,
 	"kanto_route_3_pokemon_center": "res://scenes/overworld/kanto/routes/route_3_pokemon_center.tscn",
-	"kanto_seafoam_islands_1f": "res://scenes/overworld/kanto/caves/seafoam_islands/1f.tscn",
-	"kanto_seafoam_islands_b1f": "res://scenes/overworld/kanto/caves/seafoam_islands/b1f.tscn",
-	"kanto_seafoam_islands_b2f": "res://scenes/overworld/kanto/caves/seafoam_islands/b2f.tscn",
-	"kanto_seafoam_islands_b3f": "res://scenes/overworld/kanto/caves/seafoam_islands/b3f.tscn",
-	"kanto_seafoam_islands_b4f": "res://scenes/overworld/kanto/caves/seafoam_islands/b4f.tscn",
 	"kanto_mt_moon_1f": "res://scenes/overworld/kanto/caves/mt_moon/1f.tscn",
 	"kanto_mt_moon_b1f": "res://scenes/overworld/kanto/caves/mt_moon/b1f.tscn",
 	"kanto_mt_moon_b2f": "res://scenes/overworld/kanto/caves/mt_moon/b2f.tscn",
@@ -34,6 +29,11 @@ const MISTY_MAP_SCENES := {
 	"kanto_route_25_bills_house": "res://scenes/overworld/kanto/routes/route25/bills_house.tscn",
 }
 const EXTENDED_MAP_SCENES := {
+	"kanto_seafoam_islands_1f": "res://scenes/overworld/kanto/caves/seafoam_islands/1f.tscn",
+	"kanto_seafoam_islands_b1f": "res://scenes/overworld/kanto/caves/seafoam_islands/b1f.tscn",
+	"kanto_seafoam_islands_b2f": "res://scenes/overworld/kanto/caves/seafoam_islands/b2f.tscn",
+	"kanto_seafoam_islands_b3f": "res://scenes/overworld/kanto/caves/seafoam_islands/b3f.tscn",
+	"kanto_seafoam_islands_b4f": "res://scenes/overworld/kanto/caves/seafoam_islands/b4f.tscn",
 	"kanto_safari_1": "res://scenes/overworld/kanto/safari_zone/safari_1.tscn",
 	"kanto_safari_1_rest_house": "res://scenes/overworld/kanto/safari_zone/safari_1_rest_house.tscn",
 	"kanto_safari_2": "res://scenes/overworld/kanto/safari_zone/safari_2.tscn",

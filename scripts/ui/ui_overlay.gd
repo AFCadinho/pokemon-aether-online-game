@@ -1928,9 +1928,6 @@ func _ready() -> void:
 	_setup_item_dex_button()
 	_setup_pokedex_button()
 	_setup_town_map_popup()
-	if OS.get_name() != "Android":
-		_setup_mount_loadout_panel()
-		_setup_skills_panel()
 	_setup_wild_pokemon_popup()
 	_setup_pc_ui()
 	_apply_ui_z_index_policy()
