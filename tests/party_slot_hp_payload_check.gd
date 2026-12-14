@@ -72,7 +72,8 @@ func _init() -> void:
 	_check_equal(faint_style != ready_style, true, "Reviving resets fainted style")
 	visual_slot.set_pokemon_data({"species": "Pikachu", "hp": 55, "maxHp": 100})
 	_check_equal(visual_slot.get_theme_stylebox("normal"), ready_style, "Damage reuses matching style")
-	_check_equal(visual_slot.hp_bar.value, 55.0, "Damage still changes the HP bar")
+	_check_equal(visual_slot.hp_bar, null, "Icon-only slots omit hidden HP bars")
+	_check_equal(visual_slot.current_pokemon_data.hp, 55, "Icon-only slots retain current HP for hover")
 	visual_slot.set_empty()
 	visual_slot.set_empty()
 	_check_equal(visual_slot.visible, false, "Unused icon slot stays hidden")
@@ -100,6 +101,9 @@ func _check_rail_refresh() -> void:
 	_check_equal(slot.disabled, false, "Healthy slot selectable after unlock")
 	snapshots[1][0].hp = 99
 	_check_equal(rail.get_pokemon_data_for_visual_slot(1).hp, 70, "Observers receive independent copies")
+	party[0].hp = 55
+	rail.set_party(party)
+	_check_equal(slot.hp_bar.value, 55.0, "Damage still changes the full slot HP bar")
 	party[0].hp = 0
 	rail.set_party(party)
 	_check_equal(slot.disabled, true, "Changed HP disables a fainted slot")

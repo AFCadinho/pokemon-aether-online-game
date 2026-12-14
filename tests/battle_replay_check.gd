@@ -10,6 +10,10 @@ func _check(value: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
+func _hold(renderer: RefCounted, completed: Array, id: int) -> void:
+	await renderer._wait(30.0)
+	completed.append(id)
+
 func _run() -> void:
 	var timeline_script := load("res://scripts/battle/battle_replay_timeline.gd") as GDScript
 	_check(timeline_script != null and timeline_script.can_instantiate(), "Replay timeline compiles")
@@ -71,6 +75,18 @@ func _run() -> void:
 	await process_frame
 	await battle.stop_battle_replay()
 	_check(not controls.busy and controls.closing, "Closing drains the animated renderer before freeing the battle")
+	# A cancelled wait can finish after the next presentation has started.
+	var completed := []
+	_hold(battle.event_renderer, completed, 1)
+	battle.cancel_replay_render()
+	_hold(battle.event_renderer, completed, 2)
+	await process_frame
+	await process_frame
+	_check(completed == [1], "Only the cancelled wait finishes early")
+	battle.cancel_replay_render()
+	await process_frame
+	await process_frame
+	_check(completed == [1, 2], "Closing drains the replacement wait too")
 	battle.queue_free()
 	await process_frame
 	var npc_first := first.duplicate(true)

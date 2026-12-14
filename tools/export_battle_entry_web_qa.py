@@ -25,7 +25,7 @@ def rewrite_fixture_paths(source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     global CHECKS, FIXTURES
-    parser.add_argument("--suite", choices=["battle-entry", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-crowd", "android-stalls", "android-profiles", "android-advice", "android-arena-quality", "android-model-memory", "android-move-budget", "android-session", "android-validation", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
+    parser.add_argument("--suite", choices=["battle-entry", "web-performance", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-crowd", "android-stalls", "android-profiles", "android-advice", "android-arena-quality", "android-model-memory", "android-move-budget", "android-session", "android-validation", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--platform", choices=["web", "android"], default="web")
     parser.add_argument("--sdk", type=Path)
@@ -151,6 +151,12 @@ def main():
         app_name = "PokeAether Android Visual Choice Test"
         package = "com.pokeaether.androidvisualchoiceqa"
         report_name = "android-visual-choice-results.json"
+    if args.suite == "web-performance":
+        if args.platform != "web":
+            parser.error("Web performance QA requires the browser runtime")
+        CHECKS = ["desktop_web_performance_check"]
+        FIXTURES = []
+        title = "Web Performance QA"
     if android_moves:
         title = "Android Move Shader Probe"
         app_name = "PokeAether Move Shader Probe"
@@ -474,6 +480,10 @@ def main():
             editor_settings.write_text('[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "' + str(args.sdk.resolve()) + '"\nexport/android/java_sdk_path = "' + str(args.java.resolve()) + '"\n')
         presets.write_text(preset + "\n" + selected)
         with (output / "export.log").open("w") as log:
+            if args.suite == "web-performance":
+                subprocess.run(["godot", "--headless", "--log-file", str(output / "fixture.log"), "--path", str(ROOT),
+                                "--script", "res://tools/performance/web_map_fixture.gd", "--", str(output)],
+                               stdout=log, stderr=subprocess.STDOUT, check=True)
             if android_3d or mobile_hotbar:
                 scripts = ([paths[0]] if mobile_hotbar else (paths.copy() if android_pairs else [paths[0]]))
                 if android_pairs:

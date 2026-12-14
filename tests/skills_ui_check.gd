@@ -36,7 +36,16 @@ func _run() -> void:
 	root.add_child(overlay)
 	await process_frame
 	_check(overlay.get_node_or_null("Control/SkillsButton") is Button, "the runtime overlay exposes the Skills button")
-	_check(overlay.get("skills_panel") is Control, "the runtime overlay creates the Skills window")
+	_check(overlay.get("skills_panel") == null and overlay.get("mount_loadout_panel") == null, "Skills and Mounts wait for first use")
+	overlay.call("_on_skills_button_pressed")
+	var skills := overlay.get("skills_panel") as Control
+	_check(skills != null and skills.visible, "the runtime overlay creates the Skills window")
+	overlay.call("_on_mount_button_pressed")
+	var mounts := overlay.get("mount_loadout_panel") as Control
+	_check(mounts != null and mounts.visible and not skills.visible, "Mounts replaces Skills")
+	overlay.call("_on_skills_button_pressed")
+	_check(overlay.get("skills_panel") == skills and skills.visible and not mounts.visible, "Reopen reuses Skills")
+	overlay.call("_on_skills_button_pressed")
 	_check(
 		not bool(overlay.call("_has_visible_priority_overlay_panel")),
 		"a newly opened overworld has no priority overlay blockers"

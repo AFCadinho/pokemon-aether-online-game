@@ -54,9 +54,8 @@ const PROFILES: Dictionary = {
 }
 
 
-# Desktop and web keep the original eager loading. On Android keep only
-# the last arena warm for successive encounters and 3D arena lookups.
-static var _prepared := _prepare_profiles()
+# Keep the latest environment warm. The active battle owns its textures.
+static var _prepared := {}
 
 static func replay_id(recording: Dictionary) -> StringName:
 	var frames: Array = recording.get("frames", [])
@@ -69,7 +68,7 @@ static func replay_id(recording: Dictionary) -> StringName:
 # Begin only when the environment is known. Every successful request must
 # be collected once, even if mounting the battle UI fails.
 static func request_profile(id: StringName) -> StringName:
-	if OS.get_name() == "Android" and PROFILES.has(id) and not _prepared.has(id):
+	if not OS.has_feature("web") and PROFILES.has(id) and not _prepared.has(id):
 		if ResourceLoader.load_threaded_request(PROFILES[id]) == OK:
 			return id
 	return &""
@@ -82,14 +81,6 @@ static func collect_profile(ticket: StringName) -> void:
 	if profile != null:
 		_prepared.clear()
 		_prepared[ticket] = profile
-
-
-static func _prepare_profiles() -> Dictionary:
-	var profiles := {}
-	if OS.get_name() != "Android":
-		for id: StringName in PROFILES:
-			profiles[id] = load(PROFILES[id])
-	return profiles
 
 
 static func get_profile(

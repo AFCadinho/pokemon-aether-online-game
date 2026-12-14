@@ -3,7 +3,8 @@ extends Node
 ## Never changes shared font resources, Classic themes, sprites or render targets.
 var battle: Control
 var font: FontFile
-var labels: Array[Control] = []
+# Untyped keys allow a label to be freed between scans.
+var labels := {}
 var scan_due := 0.0
 var chat_originals: Dictionary = {}
 
@@ -21,8 +22,7 @@ func _scan(node: Node) -> void:
 	if node.has_meta("battle_preview_nameplates"):
 		return
 	if node is Label or node is RichTextLabel or node is BaseButton or node is LineEdit or node is ProgressBar:
-		if node not in labels:
-			labels.append(node)
+		labels[node] = _base_target(node as Control)
 	for child in node.get_children():
 		_scan(child)
 
@@ -66,12 +66,13 @@ func _process(delta: float) -> void:
 			card.scale = Vector2.ONE / maxf(0.1,parent_scale)
 	scan_due -= delta
 	if scan_due <= 0:
-		labels = labels.filter(func(control): return is_instance_valid(control))
+		labels.clear()
 		_scan(battle) # Picks up generated Bag rows, badges and popups.
 		scan_due = 0.2
+	var ui_scale := float(get_node("/root/SettingsManager").get("ui_scale")) / 100.0
 	for control in labels:
 		if is_instance_valid(control) and control.is_inside_tree():
-			apply_text(control,font,_target(control))
+			apply_text(control, font, roundi(labels[control] * ui_scale))
 	if battle.has_meta("battle_chat_bridge"):
 		var bridge = battle.get_meta("battle_chat_bridge")
 		_apply_chat(bridge.panel)
