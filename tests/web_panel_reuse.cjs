@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
+const hardware = process.argv.includes('--hardware');
 const shell = fs.readFileSync(path.join(__dirname, '../infrastructure/web/shell.html'), 'utf8');
 const bridge = shell.match(/<script id="pokeaether-memory-probe">([\s\S]*?)<\/script>/)[1];
 const origin = new URL(process.env.POKEAETHER_WEB_PREVIEW_URL || 'http://127.0.0.1:8061').origin;
@@ -21,6 +22,17 @@ async function measure(browser, mode) {
     await page.addInitScript({ content: bridge });
     await page.goto(origin + '/?memory-probe&panels=' + mode);
     await page.waitForFunction(() => window.battleEntryQA, null, { timeout: 240000 });
+    if (hardware) {
+      // Check the context Godot actually used, since Chromium can fall back to software.
+      const renderer = await page.evaluate(() => {
+        const gl = document.getElementById('canvas').getContext('webgl2');
+        const info = gl?.getExtension('WEBGL_debug_renderer_info');
+        return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+      });
+      console.log('WEBGL_RENDERER', browser.version(), renderer);
+      assert(renderer && !/swiftshader|llvmpipe|softpipe|software|lavapipe/i.test(renderer),
+        'Hardware WebGL2 could not be confirmed');
+    }
     const data = await page.evaluate(() => ({
       checks: window.battleEntryQA,
       report: window.pokeaetherPanelTrial,
@@ -47,9 +59,11 @@ async function measure(browser, mode) {
 
 async function run() {
   assert.equal(new URL(origin).hostname, '127.0.0.1');
+  const graphics = hardware ? ['--enable-gpu', '--use-angle=gl']
+    : ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'];
   const browser = await chromium.launch({
     executablePath: '/usr/bin/chromium', headless: true,
-    args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-background-timer-throttling'],
+    args: [...graphics, '--disable-background-timer-throttling'],
   });
   try {
     const full = await measure(browser, 'rebuild');
