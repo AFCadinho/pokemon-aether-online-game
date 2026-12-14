@@ -123,6 +123,20 @@ class AndroidValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "stages"):
             world_metrics(data)
 
+    def test_world_pvp_sample_counts_towards_peak_without_replacing_required_samples(self):
+        data, _, _ = self.world_session()
+        data["pssMiB"]["pvp"] = 523
+        with self.assertRaisesRegex(ValueError, "samples"):
+            world_metrics(data, endurance=True)
+        data["resources"]["pvp"] = data["resources"]["city"].copy()
+        result = world_metrics(data, endurance=True)
+        self.assertEqual(result["pvpPssMiB"], 523)
+        self.assertEqual(result["pssPeakMiB"], 523)
+        self.assertIn("pssPeakMiB", result["review"])
+        del data["pssMiB"]["city"]
+        with self.assertRaisesRegex(ValueError, "PSS"):
+            world_metrics(data, endurance=True)
+
     def test_world_memory_counters_have_matching_checkpoints_and_are_separate_from_pss(self):
         labels = ("scene", "city", "battle0", "battle1", "battle2", "return0", "return1", "return2")
         rows = [dict(city=window(5), battle=dict(window(5), advanced=True), readyMs=75, drawMs=90)
@@ -212,7 +226,8 @@ class AndroidValidationTests(unittest.TestCase):
 
     @patch("tools.run_android_validation.time.sleep")
     def test_world_startup_sampling_stops_at_city_without_backgrounding(self, _sleep):
-        logs = iter([b"WORLD_SAMPLE scene 401", b"WORLD_SAMPLE city 526", b"BATTLE_ENTRY_WEB_QA_COMPLETE"])
+        logs = iter([b"boot", b"WORLD_LOADING hud_script {}", b"WORLD_LOADING hud_script {}\nWORLD_LOADING world_scene {}",
+                     b"WORLD_SAMPLE city 526", b"BATTLE_ENTRY_WEB_QA_COMPLETE"])
 
         def adb(*args, **kwargs):
             self.assertNotIn("KEYCODE_HOME", args)
@@ -233,7 +248,8 @@ class AndroidValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             run_case(adb, "example.validation", "world", Path(folder), 30, startup_memory=True)
             samples = json.loads((Path(folder) / "world/startup.json").read_text())
-            self.assertEqual([(s["pssKiB"], s["swapKiB"]) for s in samples], [(512000, 32)])
+            self.assertEqual([s["stage"] for s in samples], ["startup", "hud_script", "world_scene"])
+            self.assertTrue(all((s["pssKiB"], s["swapKiB"]) == (512000, 32) and "host" in s for s in samples))
             self.assertTrue((Path(folder) / "world/result.json").is_file())
 
     def test_one_slow_grid_rebuild_is_visible_even_when_median_is_good(self):

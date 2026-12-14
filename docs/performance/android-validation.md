@@ -189,6 +189,21 @@ In dit geval stopt de extra meting bij het eerste signaal
 en maakt de stadsproef af zonder naar Home te gaan. Houd de resultaten
 apart van de gewone stadsproef vanwege de extra belasting van ADB.
 
+Sinds [fase 20](android-world-peak-2026-12-14.md) bevat elke steekproef
+ook de laatste bekende laadstap (`stage`) en, waar beschikbaar, de
+geheugendruk op de Linux-host (`host`). De stappen zijn bij benadering.
+Het proces kan al verder zijn terwijl ADB de meting uitvoert. Gebruik
+de regels `WORLD_LOADING` in `world/runtime.log` om te zien tussen welke
+twee meetpunten de cumulatieve geheugenpiek van Godot stijgt.
+`hud_script` markeert het begin van de scriptlading, `hud_scene` het
+einde daarvan en het begin van de interfacescène. Na de drie gevechten
+markeren `pvp_before` en `pvp_after` de eerste opening van de PvP-ruimte.
+De momentopname `WORLD_SAMPLE pvp` valt buiten de opstartmeting.
+De analyse met `--world` of `--world-soak` vermeldt deze waarde als
+`pvpPssMiB` en telt hem mee bij het bepalen van `pssPeakMiB`. Oudere
+metingen bevatten geen PvP-momentopname.
+Tel de interne Godot-tellers niet bij de proces-PSS op.
+
 ## Resultaten beoordelen
 
 De vergelijking met `android_validation.py --soak --strict` geeft code 0 bij een volledige meting zonder signalen,

@@ -29,6 +29,11 @@ func _sample(label: String) -> void:
 	}
 	print("WORLD_SAMPLE ", label, " ", report.pssMiB[label], " ", JSON.stringify(report.resources[label]))
 
+func _startup_stage(stage: String) -> void:
+	print("WORLD_LOADING ", stage, " ", JSON.stringify({
+		"ticksMs": Time.get_ticks_msec(), "staticBytes": OS.get_static_memory_usage(),
+		"peakStaticBytes": OS.get_static_memory_peak_usage()}))
+
 func _run() -> void:
 	if OS.get_name() != "Android" or root.get_node("AuthService").is_authenticated():
 		quit(1)
@@ -54,16 +59,18 @@ func _run() -> void:
 	var loader: Control = load("res://tests/fixtures/validation_loading_screen.gd").new()
 	root.add_child(loader)
 	var start := Time.get_ticks_usec()
-	var scene: PackedScene = await loader._load_world_scene_threaded()
+	var scene: PackedScene = await loader._load_world_scene_threaded(_startup_stage)
 	if scene == null:
 		quit(1)
 		return
 	loader.free()
+	_startup_stage("map")
 	_sample("scene")
 	var city_scene := load(CITY) as PackedScene
 	_seed_metadata(city_scene.get_state())
 	game.set_prepared_world_state({"hasSavedState": true, "mapScene": city_scene,
 		"savedState": {"mapScenePath": CITY, "position": {"x": 640, "y": 480}}})
+	_startup_stage("instantiate")
 	world = scene.instantiate()
 	root.add_child(world)
 	await RenderingServer.frame_post_draw
@@ -72,6 +79,7 @@ func _run() -> void:
 		push_error("Missing city or HUD")
 		quit(1)
 		return
+	_startup_stage("crowd")
 	var sprites := root.get_node("WebPokemonSpriteService")
 	for pair in [["eevee", "front"], ["pikachu", "back"]]:
 		var actor: Dictionary = await sprites.load_frames(pair[0], pair[1])
@@ -248,7 +256,13 @@ func _check_panels() -> bool:
 	hud._setup_pc_ui()
 	if pc == null or hud.pc_popup != pc:
 		return false
+	if ResourceLoader.has_cached("res://scripts/ui/ui_overlay_pvp.gd"):
+		push_error("PvP layout loaded before opening the room")
+		return false
+	_startup_stage("pvp_before")
 	await hud._open_pvp_popup_section("Tournaments")
+	_startup_stage("pvp_after")
+	_sample("pvp")
 	var room: Control = hud.pvp_room_popup
 	if room == null or not room.visible:
 		return false

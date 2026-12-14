@@ -113,7 +113,12 @@ def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory
             if startup_marker not in log:
                 if "BATTLE_ENTRY_WEB_QA_COMPLETE" in log:
                     raise RuntimeError("Missing startup marker")
-                samples.append(memory_sample(adb, pid, elapsed))
+                sample = memory_sample(adb, pid, elapsed)
+                if case == "world":
+                    # The last marker preceding dumpsys is an approximate phase.
+                    stages = re.findall(r"WORLD_LOADING (\w+) ", log)
+                    sample.update(stage=stages[-1] if stages else "startup", host=host_pressure())
+                samples.append(sample)
                 (folder / "startup.json").write_text(json.dumps(samples, indent=2))
                 time.sleep(0.2)
                 continue

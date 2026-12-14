@@ -10,7 +10,8 @@ func _run() -> void:
 	var viewport := SubViewport.new()
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(viewport)
-	var page := overlay.call("_create_ai_sparring_stats_page") as MarginContainer
+	var builder = load("res://scripts/ui/ui_overlay_pvp.gd").new(overlay)
+	var page := builder._create_ai_sparring_stats_page() as MarginContainer
 	var background := ColorRect.new()
 	background.color = Color("#080f19")
 	viewport.add_child(background)
