@@ -169,8 +169,6 @@ func _refresh() -> void:
 			child.hide()
 	var screen := root.size
 	var width := minf(440, screen.x * 0.23)
-	var row := tabs.get_node_or_null("TabRow") as Control
-	var natural_width := maxf(420, row.get_combined_minimum_size().x if row != null else tabs.get_combined_minimum_size().x)
 	var factor := minf(1.0,width / 420.0)
 	var top_limit := screen.y * 0.49
 	var height := clampf(preferred_height,220,maxf(220,screen.y - top_limit - 14))
@@ -183,28 +181,33 @@ func _refresh() -> void:
 			# party rail too. Shorten the log instead of covering the final slot.
 			header_y = minf(maxf(header_y, party_bottom + 44.0), screen.y - 244.0)
 			height = screen.y - header_y - 14.0
-	var channels_height := 36.0 if not log_selected else 0.0
-	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	panel.size = Vector2(width / factor,(height - 50 - channels_height) / factor)
-	panel.scale = Vector2.ONE * factor
-	panel.position = Vector2(12,header_y + 50 + channels_height)
-	panel.visible = not log_selected
-	panel.modulate.a = 1.0 # Only backgrounds are translucent; text remains crisp.
-	tabs.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	tabs.size.x = natural_width
-	tabs.scale = Vector2.ONE * minf(1,width / natural_width)
-	tabs.position = Vector2(12,header_y + 50)
-	tabs.visible = not log_selected
+	var calculator_open: bool = host.battle.calc_drawer.visible
+	panel.visible = not log_selected and not calculator_open
+	tabs.visible = panel.visible
+	if panel.visible:
+		# Resizing the hidden message list would lay out the entire history.
+		var row := tabs.get_node_or_null("TabRow") as Control
+		var natural_width := maxf(420, row.get_combined_minimum_size().x if row != null else tabs.get_combined_minimum_size().x)
+		panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		panel.size = Vector2(width / factor,(height - 86) / factor)
+		panel.scale = Vector2.ONE * factor
+		panel.position = Vector2(12,header_y + 86)
+		panel.modulate.a = 1.0 # Only backgrounds are translucent; text remains crisp.
+		tabs.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		tabs.size.x = natural_width
+		tabs.scale = Vector2.ONE * minf(1,width / natural_width)
+		tabs.position = Vector2(12,header_y + 50)
 	primary_tabs.position = Vector2(12,header_y + 14)
 	primary_tabs.size = Vector2(width,32)
 	resize_handle.position = Vector2(12,header_y)
 	resize_handle.size = Vector2(width,12)
 	calculator_button.position = Vector2(12,header_y - 36)
 	calculator_button.size = Vector2(width,32)
-	log_view.position = panel.position
-	log_view.size = panel.size
-	log_view.scale = panel.scale
-	log_view.visible = log_selected
+	log_view.visible = log_selected and not calculator_open
+	if log_view.visible:
+		log_view.position = Vector2(12,header_y + 50)
+		log_view.size = Vector2(width / factor,(height - 50) / factor)
+		log_view.scale = Vector2.ONE * factor
 	var content: String = host.battle.battle_log_panel.log_buffer
 	if content != last_log:
 		last_log = content
@@ -212,10 +215,6 @@ func _refresh() -> void:
 		if not log_selected:
 			log_tab.text = "Battle Log •"
 	host.battle.battle_log_rail.hide()
-	var calculator_open: bool = host.battle.calc_drawer.visible
-	for control in [panel,tabs,log_view,primary_tabs,resize_handle,calculator_button]:
-		if calculator_open:
-			control.hide()
 	primary_tabs.visible = not calculator_open
 	resize_handle.visible = not calculator_open
 	calculator_button.visible = not calculator_open

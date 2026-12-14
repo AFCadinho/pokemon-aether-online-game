@@ -1153,6 +1153,10 @@ var staff_chat_moderation_button: Button
 var staff_chat_translate_button: Button
 var staff_chat_translate_button_title: Label
 var staff_chat_translate_button_subtitle: Label
+# Only live chat rows share this budget. Private conversations have their own history.
+const ANDROID_CHAT_ROW_LIMIT := 120
+var chat_row_limit := ANDROID_CHAT_ROW_LIMIT if OS.has_feature("android") else 0
+var chat_scroll_queued := false
 var chat_ai_translation_controls: Dictionary = {}
 var staff_chat_moderation_popup: PanelContainer
 var staff_impersonate_popup: PanelContainer
@@ -1904,13 +1908,15 @@ func _ready() -> void:
 	keyboard_avoidance.layout_changed.connect(_on_chat_keyboard_layout_changed)
 	add_child(keyboard_avoidance)
 	_setup_chat_message_context_menus()
-	_setup_chat_moderation_popup()
+	if OS.get_name() != "Android":
+		_setup_chat_moderation_popup()
 	_setup_normal_ui_focus_groups()
 	_setup_chat_pokemon_attachment_preview()
 	_setup_ui_confirm_popup()
 	_setup_move_learn_popup()
 	_setup_evolution_prompt_popup()
-	_setup_evolution_overlay()
+	if OS.get_name() != "Android":
+		_setup_evolution_overlay()
 	_setup_dev_clear_menu_popup()
 	_setup_alpha_tools_popup()
 	_setup_content_creator_tools_popup()
@@ -5038,9 +5044,6 @@ func play_evolution_preview(old_species: String, new_species: String, shiny: boo
 	await play_evolution_overlay(payload)
 
 func play_evolution_overlay(evolution: Dictionary) -> void:
-	if evolution_overlay == null:
-		return
-
 	var old_species := str(evolution.get("oldSpecies", evolution.get("fromSpecies", ""))).strip_edges()
 	var new_species := str(evolution.get("newSpecies", evolution.get("toSpecies", ""))).strip_edges()
 	if old_species == "" or new_species == "":
@@ -5062,6 +5065,8 @@ func play_evolution_overlay(evolution: Dictionary) -> void:
 		))
 		return
 
+	if evolution_overlay == null:
+		_setup_evolution_overlay()
 	evolution_is_playing = true
 	evolution_old_sprite.texture = old_texture
 	evolution_silhouette_sprite.texture = old_texture
@@ -5159,6 +5164,9 @@ func _hide_evolution_overlay() -> void:
 	evolution_overlay_active_evolution.clear()
 	if evolution_overlay != null:
 		evolution_overlay.visible = false
+		evolution_old_sprite.texture = null
+		evolution_new_sprite.texture = null
+		evolution_silhouette_sprite.texture = null
 	_reset_evolution_visuals()
 
 # Polling may repeat a receipt, including while its choice request is in flight.
@@ -10797,15 +10805,8 @@ func _setup_staff_impersonation_tools() -> void:
 		Color("#60d3ff")
 	)
 
-	staff_chat_moderation_popup = CHAT_MODERATION_CENTER_SCRIPT.new() as PanelContainer
-	staff_chat_moderation_popup.name = "StaffChatModerationPopup"
-	staff_chat_moderation_popup.z_index = UI_BASE_Z_INDEX
-	staff_chat_moderation_popup.connect(
-		"moderation_requested",
-		_on_staff_chat_moderation_requested
-	)
-	staff_chat_moderation_popup.connect("closed", _on_staff_chat_moderation_closed)
-	root_control.add_child(staff_chat_moderation_popup)
+	if OS.get_name() != "Android":
+		_setup_staff_chat_moderation_popup()
 
 	staff_teleport_button = Button.new()
 	staff_teleport_button.pressed.connect(_on_staff_teleport_button_pressed)
@@ -35357,7 +35358,7 @@ func _apply_chat_tab_state() -> void:
 	_refresh_pm_tab_label()
 	_refresh_chat_context_selector()
 	_refresh_chat_translate_mode_ui()
-	_scroll_chat_to_bottom.call_deferred()
+	_queue_chat_scroll()
 
 func _help_chat_input_placeholder() -> String:
 	return LocalizationManager.text(
@@ -36855,9 +36856,23 @@ func _hide_staff_tools_popup() -> void:
 		_deactivate_ui_panel(staff_tools_popup)
 
 
-func _on_staff_chat_moderation_button_pressed() -> void:
-	if not _can_use_moderation_center() or staff_chat_moderation_popup == null:
+func _setup_staff_chat_moderation_popup() -> void:
+	if staff_chat_moderation_popup != null:
 		return
+	staff_chat_moderation_popup = CHAT_MODERATION_CENTER_SCRIPT.new() as PanelContainer
+	staff_chat_moderation_popup.name = "StaffChatModerationPopup"
+	staff_chat_moderation_popup.z_index = UI_BASE_Z_INDEX
+	staff_chat_moderation_popup.connect(
+		"moderation_requested",
+		_on_staff_chat_moderation_requested
+	)
+	staff_chat_moderation_popup.connect("closed", _on_staff_chat_moderation_closed)
+	root_control.add_child(staff_chat_moderation_popup)
+
+func _on_staff_chat_moderation_button_pressed() -> void:
+	if not _can_use_moderation_center():
+		return
+	_setup_staff_chat_moderation_popup()
 	_hide_staff_tools_popup()
 	staff_chat_moderation_popup.call("open_center")
 	_activate_ui_panel(staff_chat_moderation_popup)
@@ -52759,6 +52774,8 @@ func _show_chat_moderation_popup(action: String, user: Dictionary) -> void:
 		return
 	if target_user_id <= 0 or is_self:
 		return
+	if chat_moderation_popup == null:
+		_setup_chat_moderation_popup()
 	chat_moderation_action = action
 	chat_moderation_target = user.duplicate(true)
 	chat_moderation_in_flight = false
@@ -52860,13 +52877,27 @@ func _popup_chat_context_menu(menu: PopupMenu, global_position: Vector2) -> void
 	menu.popup()
 
 
+func _append_chat_row(row: Control) -> void:
+	message_list.add_child(row)
+	if chat_row_limit <= 0:
+		return
+	# Detach before queue_free so another message in the same frame evicts
+	# the next row. Never remove the hidden template used to build new rows.
+	while message_list.get_child_count() > chat_row_limit + 1:
+		var oldest := message_list.get_child(0)
+		if oldest == message_entry_template:
+			oldest = message_list.get_child(1)
+		message_list.remove_child(oldest)
+		oldest.queue_free()
+
+
 func _add_chat_message(
 	text: String,
 	use_bbcode: bool = false,
 	category: String = CHAT_CATEGORY_SYSTEM
 ) -> void:
 	var entry := message_entry_template.duplicate() as RichTextLabel
-	message_list.add_child(entry)
+	_append_chat_row(entry)
 	entry.set_meta("chat_category", category)
 	entry.visible = _should_show_chat_category(category)
 	entry.bbcode_enabled = true
@@ -52881,7 +52912,7 @@ func _add_chat_message(
 	entry.scroll_active = false
 	entry.set_meta("chat_message_context", _chat_message_context({}, "SYSTEM", text, ""))
 	_enable_chat_message_actions(entry, entry)
-	_scroll_chat_to_bottom.call_deferred()
+	_queue_chat_scroll()
 
 
 func add_system_message(text: String) -> void:
@@ -53236,7 +53267,7 @@ func add_system_pokemon_message(text: String, pokemon_attachments: Array = []) -
 	row.add_theme_constant_override("separation", 4)
 	row.set_meta("chat_category", CHAT_CATEGORY_SYSTEM)
 	row.visible = _should_show_chat_category(CHAT_CATEGORY_SYSTEM)
-	message_list.add_child(row)
+	_append_chat_row(row)
 
 	var system_label := message_entry_template.duplicate() as RichTextLabel
 	row.add_child(system_label)
@@ -53275,7 +53306,7 @@ func add_system_pokemon_message(text: String, pokemon_attachments: Array = []) -
 			_chat_message_context({}, "SYSTEM", message_text, "")
 		)
 		_enable_chat_message_actions(entry, entry)
-	_scroll_chat_to_bottom.call_deferred()
+	_queue_chat_scroll()
 
 
 func refresh_money_display() -> void:
@@ -53366,7 +53397,14 @@ func _exchange_item_request_mutation_messages(message: Dictionary) -> Array[Stri
 						result.append(_market_currency_received_message(payment, "money"))
 	return result
 
+func _queue_chat_scroll() -> void:
+	if not chat_scroll_queued:
+		chat_scroll_queued = true
+		_scroll_chat_to_bottom.call_deferred()
+
+
 func _scroll_chat_to_bottom() -> void:
+	chat_scroll_queued = false
 	var tree := get_tree()
 	if tree == null:
 		return
@@ -53871,7 +53909,7 @@ func _add_user_chat_message(
 		chat_category = channel
 	row.set_meta("chat_category", chat_category)
 	row.visible = _should_show_chat_category(chat_category)
-	message_list.add_child(row)
+	_append_chat_row(row)
 
 	var role_name := ""
 	if not role.is_empty():
@@ -53937,7 +53975,7 @@ func _add_user_chat_message(
 		if not shiny_hunt_attachment.is_empty():
 			attachment_row.add_child(_create_chat_shiny_hunt_button(shiny_hunt_attachment))
 	_apply_chat_row_emphasis(row)
-	_scroll_chat_to_bottom.call_deferred()
+	_queue_chat_scroll()
 
 
 func _create_chat_sender_message_line(
@@ -54106,12 +54144,19 @@ func _create_chat_ai_translation_button(
 	button.add_theme_color_override("font_color", Color("#d7b2ff"))
 	button.add_theme_color_override("font_hover_color", Color("#f0dcff"))
 	button.pressed.connect(_request_chat_ai_translation.bind(message_id))
+	button.tree_exiting.connect(_forget_chat_translation.bind(message_id, button))
 	chat_ai_translation_controls[message_id] = {
 		"entry": entry,
 		"badge": translation_badge,
 		"button": button,
 	}
 	return button
+
+
+func _forget_chat_translation(message_id: String, button: Button) -> void:
+	# A reconnect can have installed a newer button for this same message.
+	if chat_ai_translation_controls.get(message_id, {}).get("button") == button:
+		chat_ai_translation_controls.erase(message_id)
 
 
 func _request_chat_ai_translation(message_id: String) -> void:

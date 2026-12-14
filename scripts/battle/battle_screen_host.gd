@@ -196,17 +196,22 @@ func mount(instance: Control, overworld_overlay: CanvasLayer = null, transition_
 	var already_prepared := battle == instance and instance.get_parent() == content
 	process_mode = Node.PROCESS_MODE_INHERIT
 	show()
-	outgoing_snapshot.texture = snapshot if snapshot != null else WildEncounterTransition.capture_viewport(get_viewport())
 	$Cover.color.a = 0.0
 	loading_label.get_parent().hide()
 	loading_message_after_ms = Time.get_ticks_msec() + 500
 	var settings := get_node("/root/SettingsManager")
 	loading_entry_requested = transition_style == WildEncounterTransition.STYLE_FULLSCREEN_FADE and settings.battle_presentation_mode in ["2.5d", "3d"] and preload("res://scripts/battle/battle_ui/model_platform.gd").supported()
+	# Keep supplied transition art. For Performance 2D the locked world can
+	# remain under the fade without a GPU readback and a second fullscreen texture.
+	var fade_over_world: bool = is_instance_valid(overworld_overlay) \
+		and settings.active_android_profile == "performance" and settings.battle_presentation_mode == "2d"
+	outgoing_snapshot.texture = snapshot
+	if snapshot == null and not loading_entry_requested and not fade_over_world:
+		outgoing_snapshot.texture = WildEncounterTransition.capture_viewport(get_viewport())
 	loading_backdrop.visible = loading_entry_requested and snapshot == null
 	if loading_entry_requested and snapshot == null:
 		# Replace the lobby snapshot immediately, including local model validation
 		# and render warmup, then fade directly from this screen to the ready arena.
-		outgoing_snapshot.texture = null
 		loading_message_after_ms = Time.get_ticks_msec()
 		loading_label.text = LocalizationManager.text("ui.battle.preparing_battle")
 		loading_label.get_parent().show()
