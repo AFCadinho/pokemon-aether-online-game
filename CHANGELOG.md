@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On Android, start a local performance test under Settings → Support. Review frame rates, stutters, memory and heat while playing and copy the summary if you want to share it.
+
 - Android frees unused battle artwork and reuses Bag slots when items change order. Large inventory replacements now clear old slots over several frames.
 
 - Android uses less memory in 2D battles, starts loading maps during fade-out and refreshes the Bag faster when item counts change.

@@ -1405,6 +1405,10 @@ func _build_support_tab(support_tab: VBoxContainer) -> void:
 	support_report_status_label.add_theme_font_size_override("font_size", 12)
 	support_tab.add_child(support_report_status_label)
 	_refresh_support_report_state()
+	if OS.has_feature("android"):
+		var field_panel := preload("res://scripts/ui/android_field_panel.gd").new()
+		field_panel.menu = self
+		support_tab.add_child(field_panel)
 
 
 func _create_display_own_name_check_box() -> CheckBox:

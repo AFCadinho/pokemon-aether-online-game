@@ -20,11 +20,14 @@ CASES = {
     "model-memory": "android_model_memory_check",
     "move-budget": "android_move_budget_check",
     "session": "android_session_check",
+    "field": "android_field_session_check",
     "soak": "android_field_soak_check",
 }
 
 
 def captures(case):
+    if case == "field":
+        yield "android-field-report", "report"
     if case == "profiles":
         for prefix in ("", "field-"):
             for name in ("performance", "balanced", "quality", "ultra"):
@@ -73,7 +76,7 @@ def run_case(adb, package, case, output, stalls_fps, probe=False):
         (folder / "runtime.log").write_text(log)
         if "ERROR:" in log or "SCRIPT ERROR" in log:
             raise RuntimeError(f"{case}: engine error, see {folder}/runtime.log")
-        if case == "session" and "SESSION_LIVE" in log and not resumed:
+        if case in ("session", "field") and "SESSION_LIVE" in log and not resumed:
             focus = adb("shell", "dumpsys", "window").decode(errors="replace")
             if not any("mCurrentFocus" in line and package in line for line in focus.splitlines()):
                 raise RuntimeError("Test package does not have focus")
@@ -86,7 +89,7 @@ def run_case(adb, package, case, output, stalls_fps, probe=False):
             resumed = True
             print("session resumed", pid, flush=True)
         if "BATTLE_ENTRY_WEB_QA_COMPLETE" in log:
-            if case == "session" and not resumed:
+            if case in ("session", "field") and not resumed:
                 raise RuntimeError("Missing background/resume check")
             result = json.loads(adb("exec-out", "run-as", package, "cat", "files/android-validation-results.json"))
             if result != {CASES[case] + ".gd": 0}:

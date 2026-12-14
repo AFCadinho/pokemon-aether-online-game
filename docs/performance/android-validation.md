@@ -39,7 +39,8 @@ run_android_cases() {
   ops/worktrees/slot-env "$slot" -- python3 "$base/tools/run_android_validation.py" \
     --serial "$serial" --avd "$avd" "$@"
 }
-run_android_cases --output "$run/host" memory crowd stalls transitions profiles interface advice model-memory session
+run_android_cases --output "$run/host" memory crowd stalls transitions profiles interface advice model-memory session field
+python3 "$base/tools/performance/android_field_report.py" "$run/host/field/result.json"
 run_android_cases --output "$run/control60" --stalls-fps 60 stalls
 run_android_cases --output "$run/host" soak
 python3 "$base/tools/performance/android_validation.py" "$run/host" --soak --strict > "$run/comparison.json"
@@ -140,6 +141,9 @@ Controleer bij `session` dat de app na Home met dezelfde proces-ID hervat.
 
 ## Praktijkproef met vrijwilligers
 
+Zie [lokale sessiemeting en controle van de route](android-field-validation-2026-12-14.md)
+voor de betekenis van de meetwaarden, de offline controle en de beperkingen.
+
 Na afzonderlijke toestemming voor werving en distributie kan een vrijwilliger
 met een 3–4 GB-toestel deze route volgen op een goedgekeurde testversie.
 Gebruik de gewone app met een testaccount op de afgesproken testomgeving.
@@ -149,7 +153,9 @@ De offline diagnose-APK blijft op de emulator. Laat diagnostiek vrijwillig.
    lader aangesloten is. Begin met een afgekoeld toestel. Kies Performance,
    2D en 30 FPS. Controleer het advies en de opgeslagen keuzes na herstart.
 2. Meet vanaf het aantikken tot de speler kan lopen. Noteer eerste start,
-   volgende start en eventuele downloads apart. Loop minimaal tien minuten
+   volgende start en eventuele downloads apart. Kies in de wereld **Instellingen
+   → Hulp → Lokale prestatietest → Test starten** en sluit de instellingen.
+   Loop minimaal tien minuten
    door een drukke stad en wissel ten minste tien keer van kaart.
 3. Speel tien minuten opeenvolgende 2D-gevechten. Let op haperingen bij de
    eerste aanval, wissels en terugkeer naar de wereld. Open in de laatste
@@ -159,7 +165,10 @@ De offline diagnose-APK blijft op de emulator. Laat diagnostiek vrijwillig.
    merkbare pauzes, warmtewaarschuwingen, afgebroken sessies, accustand en
    eventuele herstarts. Stop bij een warmtewaarschuwing. 3D is optioneel.
    Controleer bij een apart begeleid toestel met toestemming het proces-PSS.
-5. Deel alleen samengevatte waarden zonder spelersnaam, chat, apparaat-ID,
+5. Kies na minstens 30 actieve minuten **Test stoppen** in hetzelfde menu.
+   Bekijk de meting vóór je de wereld verlaat. Met **Resultaten kopiëren**
+   zet je de samenvatting op het klembord. Delen is vrijwillig.
+   Deel alleen samengevatte waarden zonder spelersnaam, chat, apparaat-ID,
    accountinfo of ruwe logs. Vergelijk dezelfde route per apparaat en build.
    Pas na deze proef kan de speelbaarheid op echte goedkope toestellen worden
    beoordeeld. Een vrijwilliger hoeft geen extra meetsoftware te installeren.

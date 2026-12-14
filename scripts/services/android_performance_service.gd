@@ -5,6 +5,7 @@ const Quality := preload("res://scripts/services/android_quality_policy.gd")
 const WINDOW_USEC := 30000000
 const SEND_USEC := 60000000
 const MAX_QUEUED := 8
+signal native_sampled(sample: Dictionary)
 var window := FrameWindow.new()
 var context := {}
 var queue: Array[Dictionary] = []
@@ -181,6 +182,7 @@ func _context() -> Dictionary:
 	return current
 
 func _record_native(sample: Dictionary) -> void:
+	native_sampled.emit(sample)
 	# Preserve brief heat or memory spikes between sends. Never carry peaks
 	# across a scene change or invent a zero for an unsampled window.
 	for key in ["thermalStatus", "processPssBytes"]:
