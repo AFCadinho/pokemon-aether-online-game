@@ -14,6 +14,8 @@
 
 - The browser now limits memory used by cached battle animations during longer sessions.
 
+- The Bag on desktop and in the browser keeps unchanged item slots when items are added, removed or filtered.
+
 - Desktop uses less memory in 2D battles and loads older 3D model catalogs only when needed.
 
 - Explore the Pokémon Lab on Cinnabar Island, including its lounge, research room and experiment room.

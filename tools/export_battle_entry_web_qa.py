@@ -28,6 +28,7 @@ def main():
     parser.add_argument("--suite", choices=["battle-entry", "web-performance", "mobile-collapse", "mobile-hotbar", "coop-sprites", "android-3d", "android-moves", "android-gpu", "android-quality", "android-memory", "android-crowd", "android-stalls", "android-profiles", "android-advice", "android-arena-quality", "android-model-memory", "android-move-budget", "android-session", "android-validation", "android-arenas", "android-battle-budget", "android-textures", "android-model-pairs", "android-tab-benchmark", "android-visual-choice"], default="battle-entry")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--platform", choices=["web", "android"], default="web")
+    parser.add_argument("--web-release", action="store_true", help="Use the local Web release template for web-performance QA")
     parser.add_argument("--sdk", type=Path)
     parser.add_argument("--templates", type=Path, default=Path.home() / ".local/share/godot/export_templates/4.6.2.stable")
     parser.add_argument("--java", type=Path, default=Path("/usr/lib/jvm/java-26-openjdk"))
@@ -37,6 +38,8 @@ def main():
     parser.add_argument("--architecture", choices=["arm64-v8a", "x86_64"], default="arm64-v8a")
     parser.add_argument("--outdoor-colour-baseline", action="store_true", help="Disable the candidate ONLY inside a separate Compatibility battle diagnostic APK")
     args = parser.parse_args()
+    if args.web_release and (args.platform != "web" or args.suite != "web-performance"):
+        parser.error("--web-release requires --platform web --suite web-performance")
     mobile_hotbar = args.suite == "mobile-hotbar"
     mobile_collapse = args.suite in {"mobile-collapse", "mobile-hotbar"}
     coop_sprites = args.suite == "coop-sprites"
@@ -528,7 +531,7 @@ def main():
                 android_file = "android-model-memory.apk"
             if arena_quality:
                 android_file = "android-arena-quality.apk"
-            command += ["--export-debug", title, str(output / ("index.html" if args.platform == "web" else android_file))]
+            command += ["--export-release" if args.web_release else "--export-debug", title, str(output / ("index.html" if args.platform == "web" else android_file))]
             environment = os.environ.copy()
             if android_quality:
                 environment["JAVA_HOME"] = str(args.java.resolve())

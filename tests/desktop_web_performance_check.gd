@@ -28,6 +28,11 @@ func _run() -> void:
 			var result: Dictionary = await loader._download_and_mount("cache-fixture", "res://cache_fixture.tscn")
 			_check(result.success and ResourceLoader.exists("res://cache_fixture.tscn"), "Fixture pack should mount")
 			print("WEB_MAP_FIXTURE ", JSON.stringify(result))
+		var panels = JavaScriptBridge.eval("new URLSearchParams(location.search).get('panels')", true)
+		if panels in ["rebuild", "reuse"]:
+			await _panel_trial(panels == "reuse")
+			quit(failures)
+			return
 	var isolate := "--isolate" in OS.get_cmdline_user_args()
 	if OS.has_feature("web"):
 		isolate = bool(JavaScriptBridge.eval("new URLSearchParams(location.search).has('isolate')", true))
@@ -175,9 +180,7 @@ func _exercise_ui() -> void:
 	await _exercise_overlay()
 	_exercise_battle()
 
-func _exercise_overlay() -> void:
-	var overlay: Node = load("res://scenes/interface/ui_overlay.tscn").instantiate()
-	var old_overlay: WeakRef = weakref(overlay)
+func _inventory_fixture(overlay: Node) -> GridContainer:
 	var grid := GridContainer.new()
 	grid.columns = 5
 	root.add_child(grid)
@@ -192,11 +195,92 @@ func _exercise_overlay() -> void:
 			if overlay.bag_inventory_items.size() == COUNT:
 				break
 	_check(overlay.bag_inventory_items.size() == COUNT, "Missing inventory fixture icons")
+	return grid
+
+
+func _exercise_overlay() -> void:
+	var overlay: Node = load("res://scenes/interface/ui_overlay.tscn").instantiate()
+	var old_overlay: WeakRef = weakref(overlay)
+	var grid := _inventory_fixture(overlay)
 	if failures == 0:
 		await _exercise_bag(overlay, grid)
 	grid.free()
 	overlay.free()
 	_check(old_overlay.get_ref() == null, "Freed overlay must not survive the cycle")
+
+# Compare the same sequence in separate tabs. A retained battle here only
+# measures an idle shell. Never carry live combat state between matches.
+func _panel_trial(reuse: bool) -> void:
+	var probe := root.get_node("WebMemoryProbe")
+	var report := {"debug": OS.is_debug_build(), "reuse": reuse, "slots": 0, "bag_us": [], "battle_us": []}
+	var overlay: Node = load("res://scenes/interface/ui_overlay.tscn").instantiate()
+	var grid := _inventory_fixture(overlay)
+	if failures == 0:
+		overlay._refresh_bag_items()
+		await _wait_for_grid(grid, COUNT)
+		grid.child_entered_tree.connect(func(_slot: Node): report.slots += 1)
+		var first := grid.get_child(0)
+		var loan: Dictionary = overlay.bag_inventory_items[0].duplicate(true)
+		loan.merge({"borrowed": true, "loanAssetId": "trial"})
+		await process_frame
+		probe.mark("after_bag_start")
+		for cycle in 24:
+			var add := cycle % 2 == 0
+			if add:
+				overlay.bag_inventory_items.insert(2, loan)
+			else:
+				overlay.bag_inventory_items.remove_at(2)
+			var start := Time.get_ticks_usec()
+			if not reuse:
+				overlay._clear_bag_grid()
+			overlay._refresh_bag_items()
+			await _wait_for_grid(grid, COUNT + int(add))
+			report.bag_us.append(Time.get_ticks_usec() - start)
+			if reuse:
+				_check(grid.get_child(0) == first, "A loan update must preserve the owned slot")
+			_check(overlay.bag_item_slots.has("loan:trial") == add, "Loan must track inventory")
+			await process_frame
+			await process_frame
+			probe.mark("after_bag_update")
+		_check(report.slots == (12 if reuse else 12 * (2 * COUNT + 1)), "Unexpected slot creation count")
+	grid.free()
+	overlay.free()
+	await process_frame
+	probe.mark("after_bag_free")
+
+	var scene := load("res://scenes/battle/battle.tscn") as PackedScene
+	var battle: Node
+	for cycle in 24:
+		var start := Time.get_ticks_usec()
+		if battle == null:
+			battle = scene.instantiate()
+			root.add_child(battle)
+		battle.show()
+		battle._ensure_party_hover_card()
+		report.battle_us.append(Time.get_ticks_usec() - start)
+		await process_frame
+		battle.hide()
+		if not reuse:
+			battle.free()
+			battle = null
+		await process_frame
+		await process_frame
+		probe.mark("after_battle_close")
+	if battle != null:
+		battle.free()
+	await process_frame
+	await process_frame
+	probe.mark("after_battle_free")
+	JavaScriptBridge.eval("window.pokeaetherPanelTrial = " + JSON.stringify(report), true)
+
+
+func _wait_for_grid(grid: GridContainer, expected: int) -> void:
+	for frame in 180:
+		if grid.get_child_count() == expected:
+			return
+		await process_frame
+	_check(false, "Inventory did not finish in time")
+
 
 func _exercise_battle() -> void:
 	var battle: Node = load("res://scenes/battle/battle.tscn").instantiate()

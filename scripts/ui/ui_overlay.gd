@@ -24978,41 +24978,73 @@ func _dispose_bag_slots() -> void:
 			if is_instance_valid(slot):
 				slot.queue_free()
 
+func _bag_slot_matches(slot: HotbarBagItemSlot, item: Dictionary) -> bool:
+	if slot.hotbar_item == item:
+		return true
+	# Tap and drag share this isolated snapshot. Only a quantity change can
+	# update it in place. Other changes require new bindings and artwork.
+	if not item.has("quantity") or slot.quantity_label == null:
+		return false
+	var updated := slot.hotbar_item.duplicate()
+	updated.quantity = item.quantity
+	if updated != item:
+		return false
+	slot.hotbar_item.quantity = item.quantity
+	slot.quantity_label.text = _bag_item_quantity_marker(item)
+	return true
+
+
 func _reuse_bag_grid(items: Array[Dictionary]) -> bool:
-	# Slots bind their own item snapshots for drag, tap, tooltip and quantities.
-	# Verify the full payload, including loan IDs and nested metadata.
-	if bag_item_slots.size() != items.size() or bag_item_grid.get_child_count() != items.size():
+	if bag_item_slots.is_empty() or bag_item_slots.size() != bag_item_grid.get_child_count():
 		return false
 	if _bag_grid_locale != LocalizationManager.current_locale or _bag_grid_gender != PlayerSave.gender:
 		return false
-	if _bag_grid_selection != _bag_item_key(bag_selected_item):
+	var selection := _bag_item_key(bag_selected_item)
+	# Android retires old controls in batches. Keep that path for replacements.
+	var partial := bag_build_budget_usec == 0
+	if not partial and (bag_item_slots.size() != items.size() or selection != _bag_grid_selection):
 		return false
+
 	var ordered: Array[HotbarBagItemSlot] = []
-	var available := bag_item_slots.duplicate()
-	for item in items:
+	var missing: Array[int] = []
+	var obsolete := bag_item_slots.duplicate()
+	var seen := {}
+	for index in items.size():
+		var item := items[index]
 		var key := _bag_item_key(item)
-		var slot := available.get(key) as HotbarBagItemSlot
-		if slot == null or not slot.visible:
+		if seen.has(key):
 			return false
-		available.erase(key)
-		ordered.append(slot)
-		if slot.hotbar_item == item:
+		seen[key] = true
+		var slot := bag_item_slots.get(key) as HotbarBagItemSlot
+		if slot == null or not slot.visible or not _bag_slot_matches(slot, item):
+			if not partial:
+				return false
+			missing.append(index)
 			continue
-		# A consumption or pickup only changes the counter. Change the
-		# isolated snapshot in place so the bound tap and drag data agree.
-		if not item.has("quantity") or slot.quantity_label == null:
-			return false
-		var updated := slot.hotbar_item.duplicate()
-		updated.quantity = item.quantity
-		if updated != item:
-			return false
-		slot.hotbar_item.quantity = item.quantity
-		slot.quantity_label.text = _bag_item_quantity_marker(item)
-	# Reorder existing controls only after checking every binding.
+		obsolete.erase(key)
+		ordered.append(slot)
+
+	if ordered.is_empty():
+		return false
+	# Remove stale input targets before any incremental work can yield.
+	for key in obsolete:
+		var old: Control = obsolete[key]
+		bag_item_slots.erase(key)
+		bag_item_grid.remove_child(old)
+		old.queue_free()
 	for index in ordered.size():
 		if ordered[index].get_index() != index:
 			bag_item_grid.move_child(ordered[index], index)
+	if selection != _bag_grid_selection:
+		for key in [_bag_grid_selection, selection]:
+			var slot := bag_item_slots.get(key) as HotbarBagItemSlot
+			if slot != null:
+				_apply_bag_item_slot_style(slot, slot.hotbar_item)
+		_bag_grid_selection = selection
+	if not missing.is_empty():
+		_populate_bag_grid(items, _bag_build_generation, missing)
 	return true
+
 
 func _refresh_bag_items() -> void:
 	_bag_build_generation += 1
@@ -25124,7 +25156,7 @@ func _refresh_bag_items() -> void:
 	_refresh_hotbar_ui()
 
 # Search, inventory updates and closing the bag supersede pending batches.
-func _populate_bag_grid(items: Array[Dictionary], generation: int) -> void:
+func _populate_bag_grid(items: Array[Dictionary], generation: int, missing: Array[int] = []) -> void:
 	# Leave small desktop/web lists synchronous. Large replacements can use
 	# the available frame time without inheriting the phone's ten-slot cap.
 	var timed := bag_build_budget_usec == 0 and items.size() > 15
@@ -25144,18 +25176,24 @@ func _populate_bag_grid(items: Array[Dictionary], generation: int) -> void:
 	# The first batch shares its frame with filtering and hiding the old grid.
 	var deadline := Time.get_ticks_usec() + mini(budget, 5000)
 	var batch_size := 0
-	var batch_limit := items.size() if timed else 5
-	for index in items.size():
-		bag_item_grid.add_child(_create_bag_item_slot(items[index]))
+	var count := items.size() if missing.is_empty() else missing.size()
+	var batch_limit := count if timed else 5
+	for index in count:
+		var position := index if missing.is_empty() else missing[index]
+		var slot := _create_bag_item_slot(items[position])
+		bag_item_grid.add_child(slot)
+		# Inserting in ascending order keeps each target index valid.
+		if not missing.is_empty() and slot.get_index() != position:
+			bag_item_grid.move_child(slot, position)
 		batch_size += 1
 		# Leave room for layout, texture uploads and drawing after this batch.
-		if incremental and index + 1 < items.size() and (batch_size >= batch_limit or Time.get_ticks_usec() >= deadline):
+		if incremental and index + 1 < count and (batch_size >= batch_limit or Time.get_ticks_usec() >= deadline):
 			await bag_item_grid.get_tree().process_frame
 			if generation != _bag_build_generation or not is_instance_valid(bag_item_grid) or not bag_item_grid.is_inside_tree():
 				return
 			deadline = Time.get_ticks_usec() + budget
 			batch_size = 0
-			batch_limit = items.size() if timed else 10
+			batch_limit = count if timed else 10
 
 func _create_bag_empty_state(text: String) -> Control:
 	var panel := PanelContainer.new()
