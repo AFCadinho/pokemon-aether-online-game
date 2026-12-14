@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Desktop and browser now reuse Bag slots and load optional panels and battle artwork as needed. Desktop starts loading maps during fade-out. The browser reuses verified map downloads across sessions when local storage is available.
+
 - Fixed the wooden bridge junctions on Cerulean Cave 1F.
 
 - Android prepares the HUD before the world, loads battle backgrounds alongside the controls and suspends rendering while the app is paused.

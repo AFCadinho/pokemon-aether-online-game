@@ -46,8 +46,7 @@ var localization_manager: Node
 
 func _ready() -> void:
 	# The twelve battlefield icons never draw the separate name/HP column.
-	# Keep it in full party controls and in the desktop/browser layout.
-	if not icon_only_mode or not OS.has_feature("android"):
+	if not icon_only_mode:
 		details_column = preload("res://scenes/battle/party_slot_details.tscn").instantiate()
 		slot_row.add_child(details_column)
 		name_row = details_column.get_node("NameRow")

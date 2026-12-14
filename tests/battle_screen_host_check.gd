@@ -195,6 +195,7 @@ func _check_party_clicks(battle: Control) -> bool:
 	battle._set_battle_actions_ready(true)
 	assert(grid.is_slot_selectable(2))
 	assert(not grid.is_slot_selectable(1) and not grid.is_slot_selectable(3))
+	battle._ensure_party_hover_card()
 	var card: PartyHoverCard = battle.party_hover_card
 	card.move_to_front()
 	card.show_for_pokemon(reserve)

@@ -51,6 +51,7 @@ func _run() -> void:
 		var viewport_size := root.get_visible_rect().size
 		host.size = viewport_size
 		host._fit_battle()
+		battle._ensure_party_hover_card()
 		battle.party_hover_card.show_for_pokemon(pokemon)
 		for frame in 20:
 			await process_frame

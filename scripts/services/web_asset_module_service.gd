@@ -4,6 +4,7 @@ extends Node
 ## Desktop already has these resources in its normal PCK.
 
 const MODULE_NAME := "aether-clash-maps"
+const MAX_PACK_BYTES := 64 * 1024 * 1024
 const MANIFEST_PATH := "/modules/manifest.json"
 const MODULE_SCENE := "res://scenes/overworld/aether_clash/aether_clash_duel.tscn"
 const MISTY_MODULE_NAME := "kanto-through-misty-maps"
@@ -228,21 +229,9 @@ func _download_and_mount(module_name: String, required_scene: String) -> Diction
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(module_dir)) != OK:
 		return _failure("Could not prepare browser module storage.")
 	var pack_path := "%s/%s-%s.pck" % [module_dir, module_name, expected_hash]
-	var request := HTTPRequest.new()
-	request.timeout = REQUEST_TIMEOUT_SECONDS
-	request.body_size_limit = 64 * 1024 * 1024
-	request.download_file = pack_path
-	add_child(request)
-	var start_error := request.request(origin + str(validated.download_path))
-	if start_error != OK:
-		request.queue_free()
-		return _failure("Could not start the map download. Please try again.")
-	var completed: Array = await request.request_completed
-	request.queue_free()
-	if int(completed[0]) != HTTPRequest.RESULT_SUCCESS or int(completed[1]) != 200:
-		return _failure("Could not download the map module. Please try again.")
-	if FileAccess.get_sha256(pack_path) != expected_hash:
-		return _failure("The map module failed its integrity check.")
+	var prepared := await _prepare_pack(origin + str(validated.download_path), pack_path, expected_hash)
+	if not prepared.success:
+		return prepared
 	var file := FileAccess.open(pack_path, FileAccess.READ)
 	if file == null:
 		return _failure("Could not read the downloaded map module.")
@@ -252,7 +241,76 @@ func _download_and_mount(module_name: String, required_scene: String) -> Diction
 		return _failure("Could not mount the map module.")
 	if not ResourceLoader.exists(required_scene):
 		return _failure("The map module is missing the requested scene.")
-	return {"success": true, "bytes": pack_size, "version": version}
+	_retire_previous_packs(module_dir, module_name, pack_path.get_file())
+	return {"success": true, "bytes": pack_size, "version": version, "cached": prepared.cached}
+
+
+func _prepare_pack(url: String, pack_path: String, expected_hash: String) -> Dictionary:
+	var cached := await _verified_pack(pack_path, expected_hash)
+	if not cached:
+		var download := await _download_pack(url, pack_path)
+		if not download.success:
+			return download
+		if not await _verified_pack(pack_path, expected_hash):
+			return _failure("The map module failed its integrity check.")
+	return {"success": true, "cached": cached}
+
+
+# Always use the hash from the requested manifest. Even a matching filename is untrusted until
+# verified. Bound the work per frame on the single-threaded web runtime.
+func _verified_pack(pack_path: String, expected_hash: String) -> bool:
+	if not FileAccess.file_exists(pack_path):
+		return false
+	var file := FileAccess.open(pack_path, FileAccess.READ)
+	if file == null:
+		return false
+	var remaining := file.get_length()
+	if remaining <= 0 or remaining > MAX_PACK_BYTES:
+		return false
+	var digest := HashingContext.new()
+	if digest.start(HashingContext.HASH_SHA256) != OK:
+		return false
+	var deadline := Time.get_ticks_usec() + 4000
+	while remaining > 0:
+		var size := mini(256 * 1024, remaining)
+		var chunk := file.get_buffer(size)
+		if chunk.size() != size or digest.update(chunk) != OK:
+			return false
+		remaining -= size
+		if remaining > 0 and Time.get_ticks_usec() >= deadline:
+			await get_tree().process_frame
+			deadline = Time.get_ticks_usec() + 4000
+	return digest.finish().hex_encode() == expected_hash
+
+
+func _retire_previous_packs(directory: String, module_name: String, current: String) -> void:
+	var prefix := module_name + "-"
+	var cache := DirAccess.open(directory)
+	if cache == null:
+		return
+	for name in cache.get_files():
+		if name == current or not name.begins_with(prefix) or not name.ends_with(".pck"):
+			continue
+		var digest := name.trim_prefix(prefix).trim_suffix(".pck")
+		if digest.length() == 64 and digest.is_valid_hex_number(false):
+			cache.remove(name)
+
+
+func _download_pack(url: String, pack_path: String) -> Dictionary:
+	var request := HTTPRequest.new()
+	request.timeout = REQUEST_TIMEOUT_SECONDS
+	request.body_size_limit = MAX_PACK_BYTES
+	request.download_file = pack_path
+	add_child(request)
+	var start_error := request.request(url)
+	if start_error != OK:
+		request.queue_free()
+		return _failure("Could not start the map download. Please try again.")
+	var completed: Array = await request.request_completed
+	request.queue_free()
+	if int(completed[0]) != HTTPRequest.RESULT_SUCCESS or int(completed[1]) != 200:
+		return _failure("Could not download the map module. Please try again.")
+	return {"success": true}
 
 
 func _request_bytes(url: String) -> Dictionary:

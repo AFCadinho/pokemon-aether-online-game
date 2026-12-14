@@ -1538,7 +1538,7 @@ func _cover_and_load_map(scene_path: String) -> PackedScene:
 	# The target is already validated. Read its resources during the fade,
 	# keeping instantiation and all gameplay changes behind the existing cover.
 	var started := false
-	if OS.has_feature("android") and not OS.has_feature("web"):
+	if not OS.has_feature("web"):
 		started = ResourceLoader.load_threaded_request(scene_path, "PackedScene") == OK
 	await _fade_map_transition(MAP_TRANSITION_COVER_ALPHA, MAP_FADE_OUT_SECONDS)
 	return await _load_map_scene_threaded(scene_path, started)

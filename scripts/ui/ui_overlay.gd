@@ -1329,6 +1329,7 @@ var trainer_card_drag_offset := Vector2.ZERO
 var trainer_card_drag_popup: PanelContainer
 var bag_popup: PanelContainer
 var bag_item_grid: GridContainer
+var _bag_loading_state: Control
 var bag_search_input: LineEdit
 var bag_category_buttons: Dictionary = {}
 var bag_item_slots: Dictionary = {}
@@ -1851,26 +1852,8 @@ func _notification(what: int) -> void:
 			pokedex_sprite_loader.free()
 
 
-# Keep the desktop/browser scenes ready. Use base Control references for
-# optional panels so resolving custom types does not compile their scripts
-# while Android is still loading this HUD.
-static var _resident_panels := {}
-
-static func _static_init() -> void:
-	if not OS.has_feature("android"):
-		for path in [
-			MOUNT_LOADOUT_PANEL_SCENE, SKILLS_PANEL_SCENE, FRIENDLIST_POPUP_SCENE,
-			GUILD_POPUP_SCENE, AETHER_EXCHANGE_POPUP_SCENE, DEV_BADGE_PROGRESS_POPUP_SCENE,
-			DONATOR_STORE_POPUP_SCENE, AETHER_ATELIER_POPUP_SCENE, BANK_POPUP_SCENE,
-			MOVE_MENTOR_POPUP_SCENE, AETHERING_POPUP_SCENE, MOVE_DELETER_POPUP_SCENE,
-			SHINY_TRACKER_POPUP_SCENE,
-		]:
-			_resident_panels[path] = load(path)
-
-
+# Resolve optional panels when first opened. Their instances stay on the HUD.
 static func _optional_scene(path: String) -> PackedScene:
-	if _resident_panels.has(path):
-		return _resident_panels[path]
 	return load(path) as PackedScene
 
 
@@ -12665,10 +12648,6 @@ func _setup_pokedex_popup() -> void:
 	pokedex_sprite_panel.add_theme_stylebox_override("panel", sprite_stage_style)
 	pokedex_sprite_panel.gui_input.connect(_on_pokedex_sprite_panel_gui_input)
 	sprite_stack.add_child(pokedex_sprite_panel)
-
-	# The empty Android browser needs no rendering surfaces before selection.
-	if not OS.has_feature("android"):
-		_ensure_pokedex_preview()
 
 	var stats_panel := PanelContainer.new()
 	stats_panel.custom_minimum_size = Vector2(220, 0)
@@ -24987,7 +24966,7 @@ func _dispose_bag_slots() -> void:
 func _reuse_bag_grid(items: Array[Dictionary]) -> bool:
 	# Slots bind their own item snapshots for drag, tap, tooltip and quantities.
 	# Verify the full payload, including loan IDs and nested metadata.
-	if bag_build_budget_usec <= 0 or bag_item_slots.size() != items.size() or bag_item_grid.get_child_count() != items.size():
+	if bag_item_slots.size() != items.size() or bag_item_grid.get_child_count() != items.size():
 		return false
 	if _bag_grid_locale != LocalizationManager.current_locale or _bag_grid_gender != PlayerSave.gender:
 		return false
@@ -25033,12 +25012,25 @@ func _refresh_bag_items() -> void:
 	_refresh_bag_mount_filters(search_text)
 	_refresh_bag_cosmetic_filters()
 
+	if _bag_loading_state != null:
+		_bag_loading_state.queue_free()
+		_bag_loading_state.hide()
+		_bag_loading_state = null
+		bag_item_grid.show()
 	if bag_inventory_loading:
-		_clear_bag_grid()
 		bag_selected_item = {}
 		_refresh_bag_detail()
 		_set_bag_summary(LocalizationManager.text("ui.bag.loading_inventory"))
-		bag_item_grid.add_child(_create_bag_empty_state(LocalizationManager.text("ui.bag.loading")))
+		var loading := _create_bag_empty_state(LocalizationManager.text("ui.bag.loading"))
+		if bag_build_budget_usec == 0 and not bag_item_slots.is_empty() and bag_item_grid.is_inside_tree():
+			# Keep the old grid inaccessible during the request. Revalidate every
+			# binding below before drawing it again, including on a failed request.
+			bag_item_grid.hide()
+			_bag_loading_state = loading
+			bag_item_grid.get_parent().add_child(loading)
+		else:
+			_clear_bag_grid()
+			bag_item_grid.add_child(loading)
 		return
 
 	if not bag_inventory_loaded:
@@ -25118,18 +25110,26 @@ func _refresh_bag_items() -> void:
 
 # Search, inventory updates and closing the bag supersede pending batches.
 func _populate_bag_grid(items: Array[Dictionary], generation: int) -> void:
-	var incremental := bag_build_budget_usec > 0 and bag_item_grid.is_inside_tree()
+	# Leave small desktop/web lists synchronous. Large replacements can use
+	# the available frame time without inheriting the phone's ten-slot cap.
+	var timed := bag_build_budget_usec == 0 and items.size() > 15
+	var incremental := (timed or bag_build_budget_usec > 0) and bag_item_grid.is_inside_tree()
 	if incremental and bag_popup != null and not bag_popup.visible:
 		return
-	# At 30 FPS a frame has twice the time. Use up to 10 ms for construction
-	# while keeping the same ten-slot cap and room for layout and rendering.
 	var budget := bag_build_budget_usec
-	if budget == ANDROID_BAG_BUILD_USEC and Engine.max_fps == 30:
+	if timed:
+		# Browsers normally have no explicit FPS cap. Reserve most of each
+		# observed frame for layout and rendering, even on high-refresh screens.
+		var fps := float(Engine.max_fps)
+		if fps <= 0 or OS.has_feature("web"):
+			fps = Engine.get_frames_per_second()
+		budget = clampi(roundi(420000.0 / (fps if fps > 0 else 60.0)), 3500, 12000)
+	elif budget == ANDROID_BAG_BUILD_USEC and Engine.max_fps == 30:
 		budget = 10000
 	# The first batch shares its frame with filtering and hiding the old grid.
 	var deadline := Time.get_ticks_usec() + mini(budget, 5000)
 	var batch_size := 0
-	var batch_limit := 5
+	var batch_limit := items.size() if timed else 5
 	for index in items.size():
 		bag_item_grid.add_child(_create_bag_item_slot(items[index]))
 		batch_size += 1
@@ -25140,7 +25140,7 @@ func _populate_bag_grid(items: Array[Dictionary], generation: int) -> void:
 				return
 			deadline = Time.get_ticks_usec() + budget
 			batch_size = 0
-			batch_limit = 10
+			batch_limit = items.size() if timed else 10
 
 func _create_bag_empty_state(text: String) -> Control:
 	var panel := PanelContainer.new()

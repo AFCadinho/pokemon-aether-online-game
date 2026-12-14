@@ -16,8 +16,10 @@ var gpu: Array[float] = []
 var field_intervals := PackedInt32Array()
 var battle_intervals := PackedInt32Array()
 
+var desktop := OS.has_feature("pc") and "--desktop" in OS.get_cmdline_user_args()
+
 func _init() -> void:
-	if OS.get_name() != "Android":
+	if not desktop and OS.get_name() != "Android":
 		ProjectSettings.set_setting("_custom_features", "android")
 	_run.call_deferred()
 
@@ -26,14 +28,17 @@ func _run() -> void:
 	var settings := root.get_node("SettingsManager")
 	var saved := FileAccess.get_file_as_string(settings.SETTINGS_PATH)
 	settings.battle_presentation_mode = "2d"
-	settings.set_android_profile("performance")
-	settings.set_android_fps_limit(30)
+	if desktop:
+		Engine.max_fps = 60
+	else:
+		settings.set_android_profile("performance")
+		settings.set_android_fps_limit(30)
 	var quick := OS.get_name() != "Android" and "--quick" in OS.get_cmdline_user_args()
-	var probe := FileAccess.file_exists("user://validation-quick")
+	var probe := not desktop and FileAccess.file_exists("user://validation-quick")
 	var seconds := 4 if quick else (24 if probe else 60)
 	var report := {"platform": OS.get_name(), "renderer": RenderingServer.get_current_rendering_method(),
 		"gpu": RenderingServer.get_video_adapter_name(), "cycles": [], "avatars": COUNT,
-		"limit": Engine.max_fps, "profile": settings.active_android_profile}
+		"limit": Engine.max_fps, "profile": "desktop" if desktop else settings.active_android_profile}
 	report.workload = "probe" if probe or quick else "2d_replay_v1"
 	viewport = root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(viewport, true)
@@ -57,12 +62,13 @@ func _run() -> void:
 	RenderingServer.viewport_set_measure_render_time(viewport, false)
 	report.field_p95_ms = _p95_ms(field_intervals)
 	report.battle_p95_ms = _p95_ms(battle_intervals)
-	var file := FileAccess.open(settings.SETTINGS_PATH, FileAccess.WRITE)
-	file.store_string(saved)
-	file.close()
-	settings.load_settings()
+	if not desktop:
+		var prefs := FileAccess.open(settings.SETTINGS_PATH, FileAccess.WRITE)
+		prefs.store_string(saved)
+		prefs.close()
+		settings.load_settings()
 	report.failed = failed
-	file = FileAccess.open("user://android-soak-details.json", FileAccess.WRITE)
+	var file := FileAccess.open("user://desktop-soak-details.json" if desktop else "user://android-soak-details.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(report))
 	file.close()
 	quit(1 if failed else 0)
@@ -168,7 +174,7 @@ func _p95_ms(intervals: PackedInt32Array) -> float:
 
 func _record(stats: Stats, intervals: PackedInt32Array) -> void:
 	var now := Time.get_ticks_usec()
-	stats.record(now - previous, 30)
+	stats.record(now - previous, 60 if desktop else 30)
 	intervals.append(now - previous)
 	previous = now
 	if stats.count % 15 == 0:
