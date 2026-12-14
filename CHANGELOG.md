@@ -24,7 +24,7 @@
 
 - Android uses less memory when entering a saved map. The PC, PvP room, region map and overworld settings tabs now load when first opened.
 
-- Android also waits until you open the PvP room to load the code that builds its menus and AI Sparring tabs.
+- Android starts loading the PvP room in the background when you open the mode menu so you spend less time waiting after choosing a mode.
 
 - Android keeps the latest 120 messages in the shared live chat to limit memory use. Private conversations keep their own history. Performance mode also skips an extra screen capture when entering 2D battles without a prepared transition.
 

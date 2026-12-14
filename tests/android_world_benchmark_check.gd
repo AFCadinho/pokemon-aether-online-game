@@ -10,6 +10,12 @@ var report := {"entries": [], "pssMiB": {}, "resources": {}}
 var endurance := false
 var city_intervals := PackedInt32Array()
 var battle_intervals := PackedInt32Array()
+var pvp_step_start: int
+
+func _pvp_step(name: String) -> void:
+	var now := Time.get_ticks_usec()
+	report.pvpUs[name] = now - pvp_step_start
+	pvp_step_start = now
 
 func _init() -> void:
 	_run.call_deferred()
@@ -259,16 +265,39 @@ func _check_panels() -> bool:
 	if ResourceLoader.has_cached("res://scripts/ui/ui_overlay_pvp.gd"):
 		push_error("PvP layout loaded before opening the room")
 		return false
+	report.pvpUs = {}
+	pvp_step_start = Time.get_ticks_usec()
+	hud._on_pvp_button_pressed()
+	_pvp_step("menu")
+	await RenderingServer.frame_post_draw
+	_pvp_step("menuDraw")
+	if not hud.pvp_mode_menu.visible or hud.pvp_room_popup != null:
+		return false
+	# Measure the worst frame while choosing, separate from the first draw.
+	var until := Time.get_ticks_usec() + 250000
+	var longest := 0
+	while Time.get_ticks_usec() < until:
+		var before := Time.get_ticks_usec()
+		await RenderingServer.frame_post_draw
+		longest = maxi(longest, Time.get_ticks_usec() - before)
+	report.pvpUs.choiceMaxFrame = longest
 	_startup_stage("pvp_before")
-	await hud._open_pvp_popup_section("Tournaments")
+	pvp_step_start = Time.get_ticks_usec()
+	await hud._open_pvp_popup_section("Tournaments", _pvp_step)
+	_pvp_step("show")
+	await RenderingServer.frame_post_draw
+	_pvp_step("draw")
 	_startup_stage("pvp_after")
 	_sample("pvp")
 	var room: Control = hud.pvp_room_popup
-	if room == null or not room.visible:
+	if room == null or not room.visible or hud._current_pvp_section_name() != "Tournaments":
 		return false
 	hud._hide_pvp_room_popup()
+	pvp_step_start = Time.get_ticks_usec()
 	await hud._open_pvp_popup_section("Custom / Casual")
-	if room != hud.pvp_room_popup or not room.visible:
+	_pvp_step("reopen")
+	print("WORLD_PVP_US ", JSON.stringify(report.pvpUs))
+	if room != hud.pvp_room_popup or not room.visible or hud._current_pvp_section_name() != "Custom / Casual":
 		return false
 	hud._hide_pvp_room_popup()
 	if hud.skills_panel != null or hud.mount_loadout_panel != null:

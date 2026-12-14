@@ -21,7 +21,11 @@ func _run() -> void:
 	var packed := load("res://scenes/interface/ui_overlay.tscn") as PackedScene
 	_expect(not ResourceLoader.has_cached("res://scripts/ui/ui_overlay_pvp.gd"),
 		"Loading the HUD scene does not compile the PvP room builder")
+	if OS.get_cmdline_user_args().is_empty():
+		_check_pvp_preparation(packed)
 	var overlay := packed.instantiate()
+	# The live tab check advances frames. Keep the unrelated queue poll offline.
+	overlay.set("pvp_ranked_queue_availability_in_flight", true)
 	root.add_child(overlay)
 	if OS.get_name() != "Android":
 		var room: Control = overlay.get("pvp_room_popup")
@@ -35,6 +39,8 @@ func _run() -> void:
 		await process_frame
 		quit(1 if failed else 0)
 		return
+	if OS.get_name() != "Android":
+		await _check_pvp_live_tab(overlay)
 	for entry: Array in WINDOWS:
 		_expect(overlay.get(entry[0]) == null, "%s is absent after actual HUD startup" % entry[0])
 	var inventory: Node = root.get_node("InventoryService")
@@ -69,6 +75,43 @@ func _run() -> void:
 	await process_frame
 	print("startup_lazy_popups_check: %s" % ("FAIL" if failed else "PASS"))
 	quit(1 if failed else 0)
+
+func _check_pvp_live_tab(hud: Node) -> void:
+	# Simulate a cached response so this test never needs a live match service.
+	hud.set("pvp_live_loaded", true)
+	var label: Label = hud.get("pvp_live_status_label")
+	label.text = "pending"
+	await process_frame
+	await process_frame
+	_expect(label.text == "pending", "Building the room leaves the hidden live list alone")
+	var tabs: TabContainer = hud.get("pvp_ranked_tabs")
+	var battles := tabs.get_node("Battles") as Control
+	tabs.current_tab = tabs.get_tab_idx_from_control(battles)
+	await process_frame
+	await process_frame
+	_expect(label.text != "pending", "Selecting Battles refreshes the live list")
+	tabs.current_tab = 0
+
+
+func _check_pvp_preparation(packed: PackedScene) -> void:
+	# Keep the HUD detached to exercise the Android path before desktop _ready.
+	var hud := packed.instantiate()
+	hud.set("root_control", hud.get_node("Control"))
+	hud.call("_request_pvp_builder")
+	hud.call("_request_pvp_builder")
+	_expect(hud.get("pvp_builder_pending") and hud.get("pvp_room_popup") == null,
+		"Repeated menu visits prepare the script without constructing the room")
+	hud.call("_exit_tree")
+	_expect(not hud.get("pvp_builder_pending") and hud.call("_take_pvp_builder") == null,
+		"Leaving without choosing a mode drains the request")
+	hud.call("_request_pvp_builder")
+	hud.call("_setup_pvp_room_popup")
+	_expect(not hud.get("pvp_builder_pending") and hud.get("pvp_room_popup") != null,
+		"Immediate selection consumes the pending script")
+	hud.call("_request_pvp_builder")
+	_expect(not hud.get("pvp_builder_pending"), "An existing room needs no further preparation")
+	hud.free()
+
 
 func _chat_nodes(node: Node) -> int:
 	var total := 1

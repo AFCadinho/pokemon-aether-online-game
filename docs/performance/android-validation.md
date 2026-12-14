@@ -204,6 +204,27 @@ De analyse met `--world` of `--world-soak` vermeldt deze waarde als
 metingen bevatten geen PvP-momentopname.
 Tel de interne Godot-tellers niet bij de proces-PSS op.
 
+Vanaf [fase 21](android-memory-breakdown-2026-12-15.md) neemt
+`--world` ook `world/startup.json` mee als dat bestand aanwezig is.
+`startupPeak` bevat de hoogste bemonsterde proces-PSS met de gelijktijdige
+swap-PSS en de PSS-kolom uit Androids App Summary voor zover beschikbaar.
+Ontbrekende categorieën blijven afwezig. Tel de swap of de categorieën
+niet bij het totaal op. De categorie Native Heap omvat ook geheugen van
+de engine. Je kunt daaruit geen afzonderlijke Godot-allocaties afleiden.
+
+De korte en lange stadsproef meten na de gevechten de eerste opening
+van de PvP-ruimte via het keuzemenu. `pvpMs.menuFirstDraw` loopt tot het
+eerste getekende menu. `choiceMaxFrame` is de langste tijd tussen twee
+frames tijdens een keuzeperiode van circa 250 ms. `firstDraw` loopt
+vanaf de keuze voor Tournaments tot het eerste getekende frame van de
+ruimte. Dit omvat wachten op het script, opbouw, vertaling, tonen en
+tekenen. `script` meet alleen de tijd die de selecterende speler dan
+nog wacht. `reopen` meet de aanroep voor Custom / Casual zonder te
+wachten op een nieuw frame. De analyse signaleert vanaf 100 ms voor elk
+van deze vier tijdmetingen en vanaf 500 MiB voor de opstartpiek.
+Oudere resultaten blijven leesbaar zonder de nieuwe tijden. In fase 20
+eindigde de eerste meting al vóór het tekenen en ontbrak het keuzemenu.
+
 ## Resultaten beoordelen
 
 De vergelijking met `android_validation.py --soak --strict` geeft code 0 bij een volledige meting zonder signalen,

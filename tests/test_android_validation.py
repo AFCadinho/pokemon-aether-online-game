@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from tools.performance.android_validation import (
     REFERENCE, analyze, bag_timings, check_2d_resources, compare, frames, interface_metrics, review_reasons, soak, world_metrics,
-    world_soak,
+    world_soak, world_startup,
 )
 from tools.run_android_validation import CASES, host_pressure, memory_sample, run_case
 
@@ -137,6 +137,21 @@ class AndroidValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "PSS"):
             world_metrics(data, endurance=True)
 
+    def test_pvp_first_draw_excludes_mode_choice_and_reopening(self):
+        data, _, _ = self.world_session()
+        data["pvpUs"] = dict(menu=200, menuDraw=20000, choiceMaxFrame=101000, script=0, build=70000,
+                             localize=6000, show=1000, draw=23000, reopen=412)
+        result = world_metrics(data, endurance=True)
+        self.assertEqual(result["pvpMs"]["firstDraw"], 100)
+        self.assertEqual(result["pvpMs"]["menuFirstDraw"], 20.2)
+        self.assertEqual(result["review"], ["pvp.choiceMaxFrame", "pvp.firstDraw"])
+        data["pvpUs"]["draw"] = -1
+        with self.assertRaisesRegex(ValueError, "PvP"):
+            world_metrics(data, endurance=True)
+        del data["pvpUs"]["draw"]
+        with self.assertRaisesRegex(ValueError, "PvP"):
+            world_metrics(data, endurance=True)
+
     def test_world_memory_counters_have_matching_checkpoints_and_are_separate_from_pss(self):
         labels = ("scene", "city", "battle0", "battle1", "battle2", "return0", "return1", "return2")
         rows = [dict(city=window(5), battle=dict(window(5), advanced=True), readyMs=75, drawMs=90)
@@ -183,6 +198,32 @@ class AndroidValidationTests(unittest.TestCase):
         self.assertIsNone(memory_sample(lambda *_: b"TOTAL PSS: 2", "111", 1)["swapKiB"])
         with self.assertRaisesRegex(RuntimeError, "Missing Android PSS"):
             memory_sample(lambda *_: b"No process found", "111", 1)
+
+    def test_world_peak_keeps_matching_summary_and_ignores_rss_and_heap_table(self):
+        raw = b""" Native Heap   900001  900000
+ App Summary
+                    Pss(KB)   Rss(KB)
+         Java Heap:  4096      10000
+       Native Heap:  512000    611000
+              Code:  5120      38912
+             Stack:  512       600
+          Graphics:  0         987
+     Private Other:  10240
+            System:  8192
+           Unknown:            312
+         TOTAL PSS: 540160    TOTAL RSS: 661809    TOTAL SWAP PSS: 4096"""
+        peak = memory_sample(lambda *_: raw, "111", 3.2, breakdown=True)
+        peak["stage"] = "hud_script"
+        other = dict(pssKiB=520000, seconds=4.2, swapKiB=8000, appPssKiB={"Code": 90120})
+        result = world_startup([peak, other])
+        self.assertEqual(result["stage"], "hud_script")
+        self.assertEqual(result["swapMiB"], 4)
+        self.assertEqual(result["appPssMiB"], {"Java Heap": 4, "Native Heap": 500, "Code": 5,
+                                               "Stack": .5, "Graphics": 0, "Private Other": 10, "System": 8})
+        self.assertEqual(result["pssMiB"], 527.5)
+        self.assertNotIn("appPssMiB", world_startup([dict(pssKiB=100, seconds=1)]))
+        with self.assertRaisesRegex(ValueError, "startup PSS"):
+            world_startup([])
 
     @patch("tools.run_android_validation.time.sleep")
     def test_startup_sampling_does_not_hide_resume_failure(self, _sleep):

@@ -43,13 +43,22 @@ def captures(case):
                 yield name, name
 
 
-def memory_sample(adb, pid, elapsed):
+def memory_sample(adb, pid, elapsed, *, breakdown=False):
     memory = adb("shell", "dumpsys", "meminfo", pid).decode()
     pss = re.search(r"TOTAL PSS:\s+(\d+)", memory)
     swap = re.search(r"TOTAL SWAP PSS:\s+(\d+)", memory)
     if not pss:
         raise RuntimeError("Missing Android PSS measurement")
-    return dict(seconds=elapsed, pssKiB=int(pss[1]), swapKiB=int(swap[1]) if swap else None)
+    sample = dict(seconds=elapsed, pssKiB=int(pss[1]), swapKiB=int(swap[1]) if swap else None)
+    if breakdown:
+        # App Summary groups PSS differently from the detailed heap table.
+        # Keep the first column only. Unknown on Android 13 is RSS-only.
+        summary = memory.partition("App Summary")[2].partition("TOTAL PSS:")[0]
+        fields = re.findall(r"^[ \t]*(Java Heap|Native Heap|Code|Stack|Graphics|Private Other|System):[ \t]+(\d+)",
+                            summary, re.MULTILINE)
+        if fields:
+            sample["appPssKiB"] = {name: int(value) for name, value in fields}
+    return sample
 
 
 def host_pressure(path=Path("/proc/pressure/memory")):
@@ -113,7 +122,7 @@ def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory
             if startup_marker not in log:
                 if "BATTLE_ENTRY_WEB_QA_COMPLETE" in log:
                     raise RuntimeError("Missing startup marker")
-                sample = memory_sample(adb, pid, elapsed)
+                sample = memory_sample(adb, pid, elapsed, breakdown=case == "world")
                 if case == "world":
                     # The last marker preceding dumpsys is an approximate phase.
                     stages = re.findall(r"WORLD_LOADING (\w+) ", log)
