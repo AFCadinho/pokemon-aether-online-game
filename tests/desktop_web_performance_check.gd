@@ -133,7 +133,9 @@ func _exercise_bag(overlay: Node, grid: GridContainer) -> void:
 func _check_extended_maps(loader: Node) -> void:
 	var ids := ["kanto_route_20", "kanto_saffron_fighting_dojo", "kanto_saffron_gym",
 		"kanto_seafoam_islands_1f", "kanto_seafoam_islands_b1f", "kanto_seafoam_islands_b2f",
-		"kanto_seafoam_islands_b3f", "kanto_seafoam_islands_b4f"]
+		"kanto_seafoam_islands_b3f", "kanto_seafoam_islands_b4f",
+		"kanto_cinnabar_lab_entrance", "kanto_cinnabar_lab_experiment_room",
+		"kanto_cinnabar_lab_lounge", "kanto_cinnabar_lab_research_room"]
 	for id in ids:
 		var path: String = loader.scene_for_map(id)
 		_check(not ResourceLoader.exists(path) and loader.module_for_scene(path) == loader.EXTENDED_MODULE_NAME,
