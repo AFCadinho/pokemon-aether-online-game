@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explore the Pokémon Lab on Cinnabar Island, including its lounge, research room and experiment room.
+
 - Android uses less memory when entering a saved map. The PC, PvP room, region map and overworld settings tabs now load when first opened.
 
 - The browser loads Route 20, Saffron Gym, the Fighting Dojo and all five Seafoam Islands floors with the extended Kanto download.

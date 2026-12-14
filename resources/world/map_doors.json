@@ -864,18 +864,20 @@
         32,
         96
       ],
-      "arrivals": [],
+      "arrivals": [
+        "FromPokemonLab"
+      ],
       "bounds": [
         448,
         1848,
         32,
         36
       ],
-      "enabled": false,
-      "exit": "",
+      "enabled": true,
+      "exit": "Exits/ToPokemonLab",
       "id": "Door71",
       "kind": "hinge",
-      "label": "UnlinkedLab",
+      "label": "ToPokemonLab",
       "layers": [
         "Objects",
         "Doors"
