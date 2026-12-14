@@ -5,7 +5,8 @@ const BattleSpriteRenderScale := preload("res://scripts/battle/battle_ui/battle_
 const PokemonAssets := preload("res://scripts/data/pokemon_assets.gd")
 const MAX_RESPONSE_BYTES := 4 * 1024 * 1024
 const CACHE_LIMIT := 96
-# Budget for decoded, reusable Android sheets only. The disk cache is independent.
+# Only decoded reusable sheets count towards these budgets. Live sprites own their frames.
+const WEB_CACHE_BYTES := 96 * 1024 * 1024
 const ANDROID_CACHE_BYTES := 64 * 1024 * 1024
 const DOWNLOAD_ATTEMPTS := 3
 const DOWNLOAD_RETRY_SECONDS := 0.35
@@ -33,7 +34,9 @@ var _disk_cache := DesktopSpriteDiskCache.new()
 
 
 func _ready() -> void:
-	if OS.has_feature("android"):
+	if OS.has_feature("web"):
+		memory_budget_bytes = WEB_CACHE_BYTES
+	elif OS.has_feature("android"):
 		var settings := get_node("/root/SettingsManager")
 		settings.settings_changed.connect(_refresh_android_budget)
 		_refresh_android_budget()
@@ -125,7 +128,12 @@ func prefetch(entries: Array, prioritize := false) -> void:
 			str(entry.get("style", "animated"))
 		)
 		var cache_key := str(identity.get("cache_key", ""))
-		if cache_key == "" or _cache.has(cache_key) or _in_flight.has(cache_key):
+		if cache_key == "" or _in_flight.has(cache_key):
+			continue
+		if _cache.has(cache_key):
+			# Keep imminent battle participants ahead of speculative map prefetch.
+			if prioritize and OS.has_feature("web"):
+				_lookup(cache_key)
 			continue
 		if _prefetch_queued_keys.has(cache_key):
 			if prioritize:
@@ -269,7 +277,7 @@ func _load_candidate_frames(
 		return {}
 	# A batch of downloads can complete together. On Android give each
 	# decode, bounds scan and texture upload its own frame.
-	if memory_budget_bytes > 0 and is_inside_tree():
+	if memory_budget_bytes > 0 and not OS.has_feature("web") and is_inside_tree():
 		while _last_sheet_frame == Engine.get_process_frames():
 			await get_tree().process_frame
 			if not is_inside_tree():
@@ -478,7 +486,7 @@ func _calculate_visual_bounds(metadata: Dictionary, image: Image) -> Rect2:
 func _lookup(key: String) -> Dictionary:
 	var result: Dictionary = _cache.get(key, {})
 	if memory_budget_bytes > 0 and not result.is_empty():
-		# Dictionaries preserve insertion order. Only actual reads refresh recency.
+		# Dictionaries preserve insertion order. Refresh reads and explicit browser battle priorities.
 		_cache.erase(key)
 		_cache[key] = result
 	return result

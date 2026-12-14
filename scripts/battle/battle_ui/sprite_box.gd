@@ -1433,7 +1433,7 @@ func _prepare_rendered_sprite_frames(rendered: SpriteFrames) -> SpriteFrames:
 	return rendered
 
 func _remember_downloaded_frames(cache_key: String, frames: SpriteFrames) -> void:
-	# A second owner here would keep Android sheets alive after LRU eviction.
+	# A second owner here would keep Android and browser sheets alive after LRU eviction.
 	# The service is consulted first, and live sprites retain the displayed frames.
 	if WebPokemonSpriteService.memory_budget_bytes > 0:
 		return

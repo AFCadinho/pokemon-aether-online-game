@@ -10,6 +10,8 @@
 
 - Desktop and browser clients load fewer effects when entering battle and prepare map layers faster during transitions.
 
+- The browser now limits memory used by cached battle animations during longer sessions.
+
 - Desktop uses less memory in 2D battles and loads older 3D model catalogs only when needed.
 
 - Explore the Pokémon Lab on Cinnabar Island, including its lounge, research room and experiment room.
