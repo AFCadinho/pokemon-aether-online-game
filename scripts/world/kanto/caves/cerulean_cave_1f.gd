@@ -7,13 +7,15 @@ const LANDINGS := [Vector2i(67, 11), Vector2i(33, 23), Vector2i(84, 33), Vector2
 # The artwork includes railings. Only the marked deck connects the landings.
 @onready var deck: TileMapLayer = $Tiles/BridgeDeck
 @onready var water: TileMapLayer = $Tiles/Water
-@onready var bridge_layer: TileMapLayer = get_node_or_null("Visual/Bridges - Upper Level") as TileMapLayer
+@onready var bridge_layer: TileMapLayer = $"Visual/Bridges - Upper Level"
+@onready var junctions: TileMapLayer = $"Visual/Bridges - Junctions"
 
 
 func _ready() -> void:
-	if bridge_layer != null:
-		bridge_layer.z_as_relative = false
-		bridge_layer.z_index = BRIDGE_Z
+	# Keep Tiled's draw order for the junctions above the continuous span.
+	for layer: TileMapLayer in [bridge_layer, junctions]:
+		layer.z_as_relative = false
+		layer.z_index = BRIDGE_Z
 	super._ready()
 
 
@@ -64,7 +66,7 @@ func _nearest_exposed_water(world_position: Vector2) -> Vector2:
 		var tile: Vector2i = queue[next_index]
 		next_index += 1
 		var center := to_global(Vector2(tile) * TILE_SIZE + Vector2.ONE * TILE_SIZE * 0.5)
-		if bridge_layer.get_cell_source_id(tile) == -1:
+		if bridge_layer.get_cell_source_id(tile) == -1 and junctions.get_cell_source_id(tile) == -1:
 			return center
 		for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 			var neighbor: Vector2i = tile + direction
