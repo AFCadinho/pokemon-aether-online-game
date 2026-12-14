@@ -153,8 +153,49 @@ func _run() -> void:
 	if OS.has_feature("android"):
 		archive.close_fixture()
 	report.sheet_build = _summary(times)
+	if OS.get_name() == "Android":
+		report.deferred_art = await _check_deferred_art()
+		if not report.deferred_art:
+			push_error("Unexpected battle art residency or missing terrain sheet")
+			quit(1)
+			return
 	var output := FileAccess.open("user://android-memory-details.json", FileAccess.WRITE)
 	output.store_string(JSON.stringify(report, "  "))
 	output.close()
 	print("ANDROID_MEMORY_RESULT ", JSON.stringify(report))
 	quit()
+
+# Run after the measured scenarios. Verify that the exported paths resolve
+# and the active visual releases its reference even on rapid switches.
+func _check_deferred_art() -> bool:
+	var catalog := load("res://scripts/battle/battle_environment_catalog.gd") as Script
+	for id in [&"water", &"cave", &"pvp_stadium"]:
+		if ResourceLoader.has_cached(catalog.PROFILES[id]) or not catalog.get_profile(id).is_valid():
+			return false
+	var scene := load("res://scenes/battle/battle.tscn") as PackedScene
+	var battle := scene.instantiate()
+	var passed := true
+	for name in ["Misty", "Psychic", "Electric"]:
+		var visual := battle.find_child(name + "TerrainVisual") as TerrainFieldVisual
+		if visual == null or visual.sheet_path.is_empty() or ResourceLoader.has_cached(visual.sheet_path):
+			passed = false
+			break
+		visual.owner = null
+		visual.get_parent().remove_child(visual)
+		visual.hide()
+		root.add_child(visual)
+		visual.show()
+		visual.hide()
+		visual.show()
+		for i in 180:
+			if not visual._loading:
+				break
+			await process_frame
+		if visual.source_texture == null or visual.source_texture.resource_path != visual.sheet_path:
+			passed = false
+		visual.hide()
+		if visual.source_texture != null:
+			passed = false
+		visual.free()
+	battle.free()
+	return passed

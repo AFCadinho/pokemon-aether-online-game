@@ -111,10 +111,13 @@ func _bag() -> void:
 			if overlay.bag_inventory_items.size() == COUNT:
 				break
 	report.items = overlay.bag_inventory_items.size()
-	# Rotate the list to measure real rebuilds, even with slot reuse.
+	# Keep the same icon cohort. Different names invalidate every binding
+	# even when the new client can reorder the same set of controls.
 	for i in 3:
 		if i > 0:
 			overlay.bag_inventory_items.append(overlay.bag_inventory_items.pop_front())
+			for item: Dictionary in overlay.bag_inventory_items:
+				item.name = item.id.to_upper() if i == 1 else item.id
 		await process_frame
 		_start()
 		var start := previous
@@ -123,14 +126,17 @@ func _bag() -> void:
 		for tick in 180:
 			await process_frame
 			_sample()
-			if first_rows == 0 and grid.get_child_count() >= 15:
+			if first_rows == 0 and overlay.bag_item_slots.size() >= 15:
 				first_rows = previous - start
-			if grid.get_child_count() == COUNT:
+			if overlay.bag_item_slots.size() == COUNT and grid.get_child_count() == COUNT:
 				break
 		_finish("bag_%d" % i)
 		report["bag_%d" % i].first_15_us = first_rows
-		if grid.get_child_count() != COUNT:
+		if grid.get_child_count() != COUNT or overlay.bag_item_slots.size() != COUNT:
 			failed = true
+			grid.free()
+			overlay.free()
+			return
 	var first := grid.get_child(0)
 	var refresh := Time.get_ticks_usec()
 	overlay._refresh_bag_items()
@@ -143,6 +149,15 @@ func _bag() -> void:
 	report.quantity_bag_us = Time.get_ticks_usec() - refresh
 	if grid.get_child(0) != first or first.hotbar_item.quantity != 8 or first.quantity_label.text != overlay._bag_item_quantity_marker(first.hotbar_item):
 		failed = true
+	overlay.bag_inventory_items.append(overlay.bag_inventory_items.pop_front())
+	refresh = Time.get_ticks_usec()
+	overlay._refresh_bag_items()
+	report.reorder_bag_us = Time.get_ticks_usec() - refresh
+	if grid.get_child(COUNT - 1) != first:
+		failed = true
+	for index in COUNT:
+		if grid.get_child(index).hotbar_item != overlay.bag_inventory_items[index]:
+			failed = true
 	grid.free()
 	overlay.free()
 

@@ -71,6 +71,13 @@ func _ready() -> void:
 	_apply_interaction_state()
 
 func set_party(party: Array) -> void:
+	# Rewind and reconciliation often deliver the same snapshot. Object
+	# parties can mutate in place and must always go through set_pokemon.
+	if not party.is_empty() and party == current_party_data and party.all(_is_snapshot):
+		_apply_interaction_state()
+		if party_changed.has_connections():
+			party_changed.emit(current_party_data.duplicate(true))
+		return
 	current_party_data = party.duplicate(true)
 	var slots: Array[Node] = get_children()
 
@@ -90,7 +97,11 @@ func set_party(party: Array) -> void:
 
 	_capture_intrinsic_disabled_states()
 	_apply_interaction_state()
-	party_changed.emit(current_party_data.duplicate(true))
+	if party_changed.has_connections():
+		party_changed.emit(current_party_data.duplicate(true))
+
+func _is_snapshot(value: Variant) -> bool:
+	return value == null or value is Dictionary
 
 func clear_party() -> void:
 	current_party_data.clear()
@@ -155,14 +166,14 @@ func _capture_intrinsic_disabled_states() -> void:
 	for slot in get_children():
 		if slot is Button:
 			var button: Button = slot as Button
-			var key := str(button.get_path())
+			var key := button.get_instance_id()
 			intrinsic_disabled_by_slot[key] = button.disabled
 
 func _apply_interaction_state() -> void:
 	for slot in get_children():
 		if slot is Button:
 			var button: Button = slot as Button
-			var key := str(button.get_path())
+			var key := button.get_instance_id()
 			var intrinsically_disabled := bool(intrinsic_disabled_by_slot.get(key, true))
 			button.disabled = input_disabled or ((not selection_enabled) and not hover_enabled) or intrinsically_disabled
 

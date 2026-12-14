@@ -1338,6 +1338,7 @@ var _bag_build_generation := 0
 var _bag_grid_locale := ""
 var _bag_grid_gender := ""
 var _bag_grid_selection := ""
+var _retired_bag_slots: Array[Control] = []
 var bag_summary_label: Label
 var bag_detail_icon: TextureRect
 var bag_detail_name_label: Label
@@ -24965,25 +24966,51 @@ func _setup_bag_item_use_popup() -> void:
 	action_row.add_child(bag_item_use_confirm_button)
 
 func _clear_bag_grid() -> void:
-	for child: Node in bag_item_grid.get_children():
-		bag_item_grid.remove_child(child)
-		child.queue_free()
+	# Hide old controls immediately so they cannot receive input. Keep them
+	# parented until disposal, including when a search or close cancels a build.
+	var spread := bag_build_budget_usec > 0 and bag_item_grid.is_inside_tree() and bag_item_grid.get_child_count() > 10
+	var draining := not _retired_bag_slots.is_empty()
+	for child: Control in bag_item_grid.get_children():
+		if spread:
+			if child.visible:
+				child.hide()
+				_retired_bag_slots.append(child)
+		else:
+			bag_item_grid.remove_child(child)
+			child.queue_free()
 	bag_item_slots.clear()
+	if not draining and not _retired_bag_slots.is_empty():
+		_dispose_bag_slots()
+
+func _dispose_bag_slots() -> void:
+	while not _retired_bag_slots.is_empty():
+		await bag_item_grid.get_tree().process_frame
+		if not is_instance_valid(bag_item_grid) or not bag_item_grid.is_inside_tree():
+			_retired_bag_slots.clear()
+			return
+		for i in mini(10, _retired_bag_slots.size()):
+			var slot: Control = _retired_bag_slots.pop_back()
+			if is_instance_valid(slot):
+				slot.queue_free()
 
 func _reuse_bag_grid(items: Array[Dictionary]) -> bool:
 	# Slots bind their own item snapshots for drag, tap, tooltip and quantities.
-	# Check the entire ordered payload, including loan IDs and nested metadata.
-	if bag_build_budget_usec <= 0 or bag_item_grid.get_child_count() != items.size():
+	# Verify the full payload, including loan IDs and nested metadata.
+	if bag_build_budget_usec <= 0 or bag_item_slots.size() != items.size() or bag_item_grid.get_child_count() != items.size():
 		return false
 	if _bag_grid_locale != LocalizationManager.current_locale or _bag_grid_gender != PlayerSave.gender:
 		return false
 	if _bag_grid_selection != _bag_item_key(bag_selected_item):
 		return false
-	for index in items.size():
-		var slot := bag_item_grid.get_child(index) as HotbarBagItemSlot
-		if slot == null:
+	var ordered: Array[HotbarBagItemSlot] = []
+	var available := bag_item_slots.duplicate()
+	for item in items:
+		var key := _bag_item_key(item)
+		var slot := available.get(key) as HotbarBagItemSlot
+		if slot == null or not slot.visible:
 			return false
-		var item := items[index]
+		available.erase(key)
+		ordered.append(slot)
 		if slot.hotbar_item == item:
 			continue
 		# A consumption or pickup only changes the counter. Change the
@@ -24996,6 +25023,10 @@ func _reuse_bag_grid(items: Array[Dictionary]) -> bool:
 			return false
 		slot.hotbar_item.quantity = item.quantity
 		slot.quantity_label.text = _bag_item_quantity_marker(item)
+	# Reorder existing controls only after checking every binding.
+	for index in ordered.size():
+		if ordered[index].get_index() != index:
+			bag_item_grid.move_child(ordered[index], index)
 	return true
 
 func _refresh_bag_items() -> void:
@@ -25104,18 +25135,21 @@ func _populate_bag_grid(items: Array[Dictionary], generation: int) -> void:
 	var budget := bag_build_budget_usec
 	if budget == ANDROID_BAG_BUILD_USEC and Engine.max_fps == 30:
 		budget = 10000
-	var deadline := Time.get_ticks_usec() + budget
+	# The first batch shares its frame with filtering and hiding the old grid.
+	var deadline := Time.get_ticks_usec() + mini(budget, 5000)
 	var batch_size := 0
+	var batch_limit := 5
 	for index in items.size():
 		bag_item_grid.add_child(_create_bag_item_slot(items[index]))
 		batch_size += 1
 		# Leave room for layout, texture uploads and drawing after this batch.
-		if incremental and index + 1 < items.size() and (batch_size >= 10 or Time.get_ticks_usec() >= deadline):
+		if incremental and index + 1 < items.size() and (batch_size >= batch_limit or Time.get_ticks_usec() >= deadline):
 			await bag_item_grid.get_tree().process_frame
 			if generation != _bag_build_generation or not is_instance_valid(bag_item_grid) or not bag_item_grid.is_inside_tree():
 				return
 			deadline = Time.get_ticks_usec() + budget
 			batch_size = 0
+			batch_limit = 10
 
 func _create_bag_empty_state(text: String) -> Control:
 	var panel := PanelContainer.new()

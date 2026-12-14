@@ -17,16 +17,20 @@ var _catalog_retry_at := 0.0
 var _files: Dictionary = {}
 var _visible: Array[Dictionary] = []
 var _visibility_elapsed := 0.0
+var _placeholder: Image
 
 func get_icon(species: String, shiny := false, cropped := false) -> Texture2D:
 	var key := "%s|%s" % [species.strip_edges().to_lower(), str(shiny)]
 	if not _cache.has(key):
 		if _cache.size() >= CACHE_LIMIT:
 			_cache.erase(_cache.keys()[0])
-		var placeholder := PokemonAssets.load_unknown_icon().get_image()
-		placeholder.resize(64, 64, Image.INTERPOLATE_LANCZOS)
-		var entry := {"species": species, "shiny": shiny, "full": ImageTexture.create_from_image(placeholder),
-			"party": ImageTexture.create_from_image(placeholder), "loading": false, "ready": false, "retry_at": 0.0}
+		# One GPU readback and resize per session. Each entry still needs
+		# independent mutable textures for the eventual full and cropped art.
+		if _placeholder == null:
+			_placeholder = PokemonAssets.load_unknown_icon().get_image()
+			_placeholder.resize(64, 64, Image.INTERPOLATE_LANCZOS)
+		var entry := {"species": species, "shiny": shiny, "full": ImageTexture.create_from_image(_placeholder),
+			"party": ImageTexture.create_from_image(_placeholder), "loading": false, "ready": false, "retry_at": 0.0}
 		_cache[key] = entry
 	var entry: Dictionary = _cache[key]
 	if not entry.loading and not entry.ready and _now() >= float(entry.retry_at):

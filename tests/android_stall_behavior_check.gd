@@ -81,6 +81,31 @@ func _bag() -> void:
 	overlay._hide_bag_popup()
 	await process_frame
 	_check(grid.get_child_count() == 1, "Closing stops grid creation")
+	overlay.bag_build_budget_usec = 10000
+	overlay.bag_inventory_items.clear()
+	for i in 36:
+		overlay.bag_inventory_items.append({"id": "potion", "quantity": 1, "borrowed": true, "loanAssetId": str(i)})
+	overlay._refresh_bag_items()
+	for tick in 40:
+		if grid.get_child_count() == 36:
+			break
+		await process_frame
+	var loan := grid.get_child(0)
+	overlay.bag_inventory_items.reverse()
+	overlay._refresh_bag_items()
+	_check(grid.get_child(35) == loan and overlay.bag_item_slots["loan:0"] == loan, "Reordering retains each distinct loan")
+	overlay.bag_inventory_items[1].gameplay = {"effect": "changed"}
+	overlay._refresh_bag_items()
+	_check(not loan.visible, "Obsolete controls cannot receive input")
+	overlay.bag_inventory_items.clear()
+	overlay.bag_inventory_items.append({"id": "antidote", "quantity": 2})
+	overlay._refresh_bag_items()
+	overlay._hide_bag_popup()
+	for tick in 10:
+		await process_frame
+	_check(not is_instance_valid(loan) and grid.get_child_count() == 1 and grid.get_child(0).hotbar_item.id == "antidote",
+		"Replacement and close cancel creation but finish disposing hidden controls")
+	overlay.bag_inventory_items[0].quantity = 4
 	overlay._refresh_bag_items()
 	grid.free()
 	await process_frame

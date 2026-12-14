@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from tools.performance.android_validation import (
-    REFERENCE, analyze, check_2d_resources, compare, frames, interface_metrics, review_reasons, soak,
+    REFERENCE, analyze, bag_timings, check_2d_resources, compare, frames, interface_metrics, review_reasons, soak,
 )
 from tools.run_android_validation import CASES, run_case
 
@@ -26,6 +26,30 @@ def fixture():
 
 
 class AndroidValidationTests(unittest.TestCase):
+    def test_one_slow_grid_rebuild_is_visible_even_when_median_is_good(self):
+        data = {f"bag_{i}": dict(frames=15, over_50ms=0, max_us=50000) for i in range(3)}
+        data.update(unchanged_bag_us=200, quantity_bag_us=400, reorder_bag_us=850)
+        report = {"validation": {"repeat": []}, "bag": bag_timings(data)}
+        self.assertEqual(review_reasons(report), [])
+        data["bag_2"].update(over_50ms=1, max_us=53125)
+        report["bag"] = bag_timings(data)
+        self.assertEqual(report["bag"]["peakMs"], 53.125)
+        self.assertEqual(report["bag"]["reorderMs"], 0.85)
+        self.assertEqual(review_reasons(report), ["bag.peakMs"])
+        data["bag_2"]["over_50ms"] = 0
+        with self.assertRaisesRegex(ValueError, "bag stall"):
+            bag_timings(data)
+
+    def test_extra_memory_headroom_is_a_separate_target(self):
+        data, samples = fixture()
+        samples[0]["pssKiB"] = 450 * 1024
+        for sample in samples[1:]:
+            sample["pssKiB"] = 440 * 1024
+        self.assertFalse(soak(data, samples)["pssBelow450"])
+        self.assertTrue(soak(data, samples)["pssBelow500"])
+        samples[0]["pssKiB"] -= 1
+        self.assertTrue(soak(data, samples)["pssBelow450"])
+
     def test_metadata_must_stay_out_of_2d_at_every_stage(self):
         data = {stage: dict(move_png_cached=0) for stage in (
             "initial", "world_script", "battle_0", "battle_1", "battle_2",

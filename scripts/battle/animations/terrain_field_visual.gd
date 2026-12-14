@@ -4,6 +4,7 @@ class_name TerrainFieldVisual
 
 @export_enum("grassy", "misty", "psychic", "electric") var terrain_type := "grassy"
 @export var source_texture: Texture2D
+@export_file("*.png") var sheet_path := ""
 
 const TILE_SIZE := Vector2(192.0, 192.0)
 const PLAYER_FIELD_POINTS := [
@@ -44,7 +45,38 @@ var _points: Array[Vector2] = []
 
 func _ready() -> void:
 	_settings = get_node_or_null("/root/SettingsManager")
+	if sheet_path.is_empty() or source_texture != null:
+		return
+	if OS.get_name() != "Android":
+		source_texture = load(sheet_path)
+		return
+	visibility_changed.connect(_sync_sheet)
+	_sync_sheet()
 
+var _loading := false
+
+func _sync_sheet() -> void:
+	if not is_visible_in_tree():
+		source_texture = null
+	elif not _loading and source_texture == null:
+		_loading = true
+		_load_sheet(get_tree(), weakref(self), sheet_path)
+
+# Collect the ticket even when a battle closes while decoding the sheet.
+static func _load_sheet(tree: SceneTree, target: WeakRef, path: String) -> void:
+	var texture: Texture2D
+	if ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
+		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await tree.process_frame
+		texture = ResourceLoader.load_threaded_get(path) as Texture2D
+	else:
+		texture = load(path) as Texture2D
+	var visual := target.get_ref() as TerrainFieldVisual
+	if visual != null:
+		visual._loading = false
+		if visual.is_visible_in_tree():
+			visual.source_texture = texture
+			visual.queue_redraw()
 
 
 func _process(delta: float) -> void:
