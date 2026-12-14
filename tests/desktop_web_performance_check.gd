@@ -57,8 +57,38 @@ func _run() -> void:
 		if Time.get_ticks_msec() - started >= soak_ms:
 			break
 	print("UI_CYCLES ", cycles, " elapsed_ms=", Time.get_ticks_msec() - started)
+	await _check_battle_transition()
 	print("desktop_web_performance_check: ", "PASS" if failures == 0 else "FAIL")
 	quit(failures)
+
+# Keep transition checks outside the timed UI and cleanup samples.
+func _check_battle_transition() -> void:
+	var battle: Node = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(battle)
+	var capture := battle.find_child("CaptureBallAnimationPlayer")
+	var summon := battle.find_child("PokeballSummonAnimationPlayer")
+	for effect in ["Grassy", "Misty", "Psychic", "Electric"]:
+		var visual := battle.find_child(effect + "TerrainVisual")
+		_check(visual.source_texture == null and not visual._loading, "Unused terrain loaded: " + effect)
+	var platform: Node = battle.player_battle_platform
+	_check(platform.get_platform_texture() == null, "Battle should wait for its environment")
+	battle._apply_battle_environment(&"pvp_stadium")
+	_check(platform.get_platform_texture() != null and platform.get_platform_texture() == battle.enemy_battle_platform.get_platform_texture(), "Both platforms need the chosen environment")
+	var grassy := battle.find_child("GrassyTerrainVisual")
+	var layer := grassy.get_parent() as CanvasItem
+	layer.show()
+	layer.hide()
+	layer.show()
+	while grassy._loading:
+		await process_frame
+	_check(grassy.source_texture != null, "Reopened terrain must display its sheet")
+	layer.hide()
+	_check(grassy.source_texture == null, "Hidden terrain should release its sheet")
+	if capture.sheet.loading:
+		await capture.sheet.completed
+	_check(capture.sheet.texture != null and capture.sheet.texture == summon.sheet.texture, "Ball animations share a ready texture")
+	battle.free()
+
 
 # Repeat the panels separately, without the ten-second cadence of the soak.
 func _isolate_panels() -> void:

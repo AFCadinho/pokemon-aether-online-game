@@ -56,11 +56,19 @@ static func build(visuals: Node) -> TileMapLayer:
 	water_mask.set_meta(GENERATED_MASK_META, true)
 	visuals.add_child(water_mask)
 
-	var water_tiles := _classify_water_tiles(ground)
+	var water_tiles := {}
+	var images := {}
+	var compact := int(ground.tile_set.get_meta("tiled_compact_atlas_version", 0)) > 0
 	for cell: Vector2i in ground.get_used_cells():
 		var source_id := ground.get_cell_source_id(cell)
 		var atlas_coords := ground.get_cell_atlas_coords(cell)
-		if not water_tiles.has(_tile_key(source_id, atlas_coords)):
+		var key := Vector3i(source_id, atlas_coords.x, atlas_coords.y)
+		if not water_tiles.has(key):
+			if compact:
+				water_tiles[key] = _is_compact_water_tile(ground.tile_set, source_id, atlas_coords, images)
+			else:
+				water_tiles[key] = _is_water_tile(source_id, atlas_coords)
+		if not water_tiles[key]:
 			continue
 		water_mask.set_cell(
 			cell,
@@ -71,42 +79,21 @@ static func build(visuals: Node) -> TileMapLayer:
 	return water_mask
 
 
-static func _tile_key(source_id: int, coords: Vector2i) -> String:
-	return "%d/%d/%d" % [source_id, coords.x, coords.y]
-
-
-static func _classify_water_tiles(ground: TileMapLayer) -> Dictionary:
-	var water := {}
-	var visited := {}
-	var images := {}
-	var compact := int(ground.tile_set.get_meta("tiled_compact_atlas_version", 0)) > 0
-	for cell: Vector2i in ground.get_used_cells():
-		var id := ground.get_cell_source_id(cell)
-		var coords := ground.get_cell_atlas_coords(cell)
-		var key := _tile_key(id, coords)
-		if visited.has(key):
-			continue
-		visited[key] = true
-		if not compact:
-			if _is_water_tile(id, coords):
-				water[key] = true
-			continue
-		var source := ground.tile_set.get_source(id) as TileSetAtlasSource
-		if source == null or source.texture == null:
-			continue
-		if not images.has(id):
-			var image := source.texture.get_image()
-			if image == null:
-				continue
-			image.convert(Image.FORMAT_RGBA8)
-			images[id] = image
-		var image: Image = images[id]
-		var hash := HashingContext.new()
-		hash.start(HashingContext.HASH_SHA256)
-		hash.update(image.get_region(source.get_tile_texture_region(coords, 0)).get_data())
-		if WATER_PIXEL_SHA256.has(hash.finish().hex_encode()):
-			water[key] = true
-	return water
+static func _is_compact_water_tile(tile_set: TileSet, id: int, coords: Vector2i, images: Dictionary) -> bool:
+	var source := tile_set.get_source(id) as TileSetAtlasSource
+	if source == null or source.texture == null:
+		return false
+	if not images.has(id):
+		var image := source.texture.get_image()
+		if image == null:
+			return false
+		image.convert(Image.FORMAT_RGBA8)
+		images[id] = image
+	var image: Image = images[id]
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_SHA256)
+	hash.update(image.get_region(source.get_tile_texture_region(coords, 0)).get_data())
+	return WATER_PIXEL_SHA256.has(hash.finish().hex_encode())
 
 
 static func _apply_visual_layer_semantics(visuals: Node) -> void:

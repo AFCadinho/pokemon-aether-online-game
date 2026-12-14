@@ -27,6 +27,18 @@ func _init() -> void:
 	_check(Depth.get_tall_grass_overlap_z_floor(rows, decoration, [Vector2i.ZERO], -4096, 50) == 50, "maximum depth remains clamped")
 	_check(Depth.get_tall_grass_overlap_z_floor(rows, decoration, [Vector2i(100, 100)], -4096, 4096) == -4096, "non-overlapping cells preserve minimum depth")
 	_check(Depth.get_tall_grass_overlap_z_floor([], decoration, [Vector2i.ZERO], -4096, 4096) == -4096, "maps without grass need no per-tile lookup")
+	var depths := Depth.index_grass_depths(rows)
+	_check(depths.get(Vector2i.ZERO) == 100, "index preserves hidden first match")
+	decoration.position.x += 32
+	var shifted: Array[Vector2i] = [Vector2i.LEFT]
+	_check(Depth.get_tall_grass_overlap_z_floor(rows, decoration, shifted, -4096, 4096, depths) == 101, "index converts structure cells to grass coordinates")
+	_check(Depth.get_tall_grass_overlap_z_floor(rows, decoration, shifted, -4096, 50, depths) == 50, "indexed depth is clamped")
+	_check(Depth.get_tall_grass_overlap_z_floor(rows, decoration, [Vector2i.ZERO], -4096, 4096, depths) == -4096, "index preserves gaps")
+	second.position.x += 32
+	depths = Depth.index_grass_depths(rows)
+	_check(depths.is_empty(), "different row grids require live lookup")
+	_check(Depth.get_tall_grass_overlap_z_floor(rows, decoration, [Vector2i.ZERO], -4096, 4096, depths) == 201, "offset row still matches")
+	second.position.x -= 32
 	map.remove_child(first)
 	first.free()
 	rows = Grass.collect_depth_rows(map)

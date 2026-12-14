@@ -2778,6 +2778,7 @@ func _build_structure_top_visual_depth_groups(map: Node) -> void:
 	# Grass rows are already built and remain fixed throughout this pass.
 	# Keep the lookup local so map reloads/rebuilds cannot retain stale layers.
 	var grass_rows := TallGrassDepthSortingScript.collect_depth_rows(map)
+	var grass_depths := MapDepthSortingScript.index_grass_depths(grass_rows)
 
 	for structure_layer: TileMapLayer in structure_layers:
 		if bool(structure_layer.get_meta(STRUCTURE_TOP_DEPTH_GROUPS_BUILT_META, false)):
@@ -2834,7 +2835,8 @@ func _build_structure_top_visual_depth_groups(map: Node) -> void:
 					structure_layer,
 					group,
 					TREE_LAYER_Z_MIN,
-					TREE_LAYER_Z_MAX
+					TREE_LAYER_Z_MAX,
+					grass_depths
 				)
 			)
 			# Compute depth per tree first, then share native layers at equal depth.
@@ -2941,8 +2943,9 @@ func _build_connected_tile_groups(cells: Array[Vector2i]) -> Array[Array]:
 		Vector2i.DOWN,
 	]
 
-	while not remaining.is_empty():
-		var first_cell: Vector2i = remaining.keys()[0]
+	for first_cell: Vector2i in cells:
+		if not remaining.has(first_cell):
+			continue
 		var group: Array[Vector2i] = []
 		var stack: Array[Vector2i] = [first_cell]
 		remaining.erase(first_cell)

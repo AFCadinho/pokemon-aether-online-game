@@ -47,9 +47,6 @@ func _ready() -> void:
 	_settings = get_node_or_null("/root/SettingsManager")
 	if sheet_path.is_empty() or source_texture != null:
 		return
-	if OS.get_name() != "Android":
-		source_texture = load(sheet_path)
-		return
 	visibility_changed.connect(_sync_sheet)
 	_sync_sheet()
 
@@ -65,7 +62,7 @@ func _sync_sheet() -> void:
 # Collect the ticket even when a battle closes while decoding the sheet.
 static func _load_sheet(tree: SceneTree, target: WeakRef, path: String) -> void:
 	var texture: Texture2D
-	if ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
+	if not OS.has_feature("web") and ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
 		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			await tree.process_frame
 		texture = ResourceLoader.load_threaded_get(path) as Texture2D
