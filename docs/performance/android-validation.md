@@ -90,9 +90,20 @@ Controleer bij `session` dat de app na Home met dezelfde proces-ID hervat.
   duur als de uitfade. Hij wisselt de volgorde over vier paren. Vergelijk
   de medianen in `transitions/result.json`. Het plaatsen van de kaart en
   de serverreactie vallen buiten deze meting.
-- `stalls` varieert de volgorde van de 120 items om steeds een volledige
-  opbouw te meten. `unchanged_bag_us` en `quantity_bag_us` meten apart
-  hoe snel het bestaande raster wordt bijgewerkt.
+- `stalls` wisselt bij twee vervangingen van de 120 items de volgorde én
+  het hoofdlettergebruik van de namen. Zo blijft de lijst met iconen
+  gelijk en moeten alle vakjes opnieuw worden opgebouwd. Het meetvenster
+  eindigt als alle nieuwe vakjes er zijn en de oude zijn verwijderd.
+  `bag.peakMs` toont het langste interval van de drie opbouwen. Eén
+  interval boven 50 ms levert een signaal op. De hergebruikproeven in
+  `bag.unchangedMs`, `bag.quantityMs` en `bag.reorderMs` meten alleen
+  de synchrone verwerking van de wijziging.
+- `memory.deferred_art` controleert na de tijdmetingen of de app in 2D
+  achtergronden en extra terreineffecten op aanvraag kan laden. De test
+  schakelt ook tijdens het laden snel tussen tonen en verbergen.
+- `soak.pssBelow450` toont de extra geheugenreserve uit fase 11. De grens
+  voor de bestaande strenge controle blijft 500 MiB. Beide velden gebruiken
+  de hoogste ongeronde steekproef.
 - In de duurtest is `p95Ms` het 95e percentiel van alle frame-intervallen
   per spelonderdeel. Voor oude metingen blijft dat veld leeg. De bestaande
   beoordeling via `p95UpperMs` gebruikt nog steeds dezelfde klassen.

@@ -3051,9 +3051,17 @@ func _sync_story_armor() -> bool:
 			return false
 	return true
 
+var _idle_2d := false
+
 func _process(delta: float) -> void:
-	_sync_render_size()
 	var settings := get_tree().root.get_node("SettingsManager")
+	# After handing the stage back to 2D once, avoid clearing the model
+	# cache and reapplying sprite visibility on every idle 2D frame.
+	if _idle_2d and settings.battle_presentation_mode == "2d" and not active and viewport == null \
+			and not entry_arena_requested and not is_instance_valid(model_downloader) and not _models_pending():
+		return
+	_idle_2d = false
+	_sync_render_size()
 	if _android_environment_pending():
 		_set_active(false)
 		return
@@ -3103,6 +3111,7 @@ func _process(delta: float) -> void:
 				viewport = null
 				world = null
 				camera = null
+		_idle_2d = settings.battle_presentation_mode == "2d"
 		return
 	var path: String = settings.get_battle_3d_catalog_path()
 	if path.is_empty():

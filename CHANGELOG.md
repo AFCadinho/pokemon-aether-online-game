@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android frees unused battle artwork and reuses Bag slots when items change order. Large inventory replacements now clear old slots over several frames.
+
 - Android uses less memory in 2D battles, starts loading maps during fade-out and refreshes the Bag faster when item counts change.
 
 - Preview Armored Mewtwo on normal and shiny Mewtwo in Summary. The skin will be distributed later.

@@ -6417,9 +6417,10 @@ func _update_hud_panels(include_team_data := true) -> void:
 			JSON.stringify(_summarize_team_for_order_debug(player_display_team)),
 			JSON.stringify(_summarize_team_for_order_debug(enemy_display_team)),
 		])
-	_debug_trainer_team_display("party rail set_team_data", {
-		"enemyTeam": _debug_summarize_display_team(enemy_display_team),
-	})
+	if DEBUG_TRAINER_TEAM_DISPLAY:
+		_debug_trainer_team_display("party rail set_team_data", {
+			"enemyTeam": _debug_summarize_display_team(enemy_display_team),
+		})
 	_mark_active_party_slot(player_display_team, "p1")
 	_mark_active_party_slot(enemy_display_team, "p2")
 	_set_display_party_grids(player_display_team, enemy_display_team)
@@ -10558,13 +10559,14 @@ func _render_battle_events(
 		)
 	)
 	ordered_events = BATTLE_GEM_EVENT_ORDER.before_moves(ordered_events)
-	_debug_battle_start("render.begin source=%s renderTurns=%s input=%s ordered=%s lastRenderedSeq=%d" % [
-		source,
-		str(render_turn_headers),
-		_summarize_battle_events(events),
-		_summarize_battle_events(ordered_events),
-		last_rendered_event_seq,
-	])
+	if DEBUG_BATTLE_START_EVENTS:
+		_debug_battle_start("render.begin source=%s renderTurns=%s input=%s ordered=%s lastRenderedSeq=%d" % [
+			source,
+			str(render_turn_headers),
+			_summarize_battle_events(events),
+			_summarize_battle_events(ordered_events),
+			last_rendered_event_seq,
+		])
 	var has_explicit_item_events := _events_have_explicit_item_events(ordered_events)
 	var should_play_switch_ball_animations := source != "initial_battle_events"
 	_prewarm_battle_event_animations(ordered_events)
@@ -10734,7 +10736,7 @@ func _render_battle_events(
 		)
 		if event_type == "fieldEffect" and not defer_field_effect_end:
 			_apply_field_presentation_event(event_data)
-		if event_type == "damage" or event_type == "heal" or event_type == "faint":
+		if DEBUG_BATTLE_PRESENTATION_ORDER and event_type in ["damage", "heal", "faint"]:
 			_debug_battle_presentation_order("render_event.before type=%s event=%s" % [
 				event_type,
 				_summarize_hp_event_for_order_debug(event_data),
@@ -10770,7 +10772,7 @@ func _render_battle_events(
 		if event_type == "pokemonEffect":
 			await _apply_substitute_presentation_event(event_data)
 			_apply_volatile_condition_event(event_data)
-		if event_type == "damage" or event_type == "heal" or event_type == "faint":
+		if DEBUG_BATTLE_PRESENTATION_ORDER and event_type in ["damage", "heal", "faint"]:
 			_debug_battle_presentation_order("render_event.after type=%s event=%s" % [
 				event_type,
 				_summarize_hp_event_for_order_debug(event_data),
@@ -10853,11 +10855,12 @@ func _render_battle_events(
 	_update_party_slots()
 	_update_vs_panel_names()
 	_sync_player_save_from_battle_state()
-	_debug_battle_start("render.end source=%s lastRenderedSeq=%d active=%s" % [
-		source,
-		last_rendered_event_seq,
-		_summarize_active_battle_state(),
-	])
+	if DEBUG_BATTLE_START_EVENTS:
+		_debug_battle_start("render.end source=%s lastRenderedSeq=%d active=%s" % [
+			source,
+			last_rendered_event_seq,
+			_summarize_active_battle_state(),
+		])
 
 
 func _ensure_spectator_active_pokemon_for_event(event_data: Dictionary) -> void:
@@ -12160,7 +12163,8 @@ func _rewind_active_hud_hp_for_events(events: Array) -> void:
 	var normalized_events := hp_event_helper.normalize_damage_event_continuity(ordered_events)
 	events.clear()
 	events.append_array(normalized_events)
-	_debug_battle_presentation_order("rewind_active_hud_hp.begin events=%s" % JSON.stringify(_summarize_events_for_order_debug(events)))
+	if DEBUG_BATTLE_PRESENTATION_ORDER:
+		_debug_battle_presentation_order("rewind_active_hud_hp.begin events=%s" % JSON.stringify(_summarize_events_for_order_debug(events)))
 	var rewound_player_ids: Dictionary = {}
 
 	for event_value in events:
@@ -12181,16 +12185,19 @@ func _rewind_active_hud_hp_for_events(events: Array) -> void:
 		rewound_player_ids[player_id] = true
 
 func _rewind_party_slots_for_events(events: Array) -> void:
-	_debug_battle_presentation_order("rewind_party_slots.begin events=%s" % JSON.stringify(_summarize_events_for_order_debug(events)))
+	if DEBUG_BATTLE_PRESENTATION_ORDER:
+		_debug_battle_presentation_order("rewind_party_slots.begin events=%s" % JSON.stringify(_summarize_events_for_order_debug(events)))
 	var player_team: Array = rewind_helper.get_rewound_team_data_for_events("p1", _get_display_team_data("p1"), events)
 	if not player_team.is_empty():
-		_debug_battle_presentation_order("rewind_party_slots.apply p1=%s" % JSON.stringify(_summarize_team_for_order_debug(player_team)))
+		if DEBUG_BATTLE_PRESENTATION_ORDER:
+			_debug_battle_presentation_order("rewind_party_slots.apply p1=%s" % JSON.stringify(_summarize_team_for_order_debug(player_team)))
 		_mark_active_party_slot(player_team, "p1")
 		player_party_grid.set_party(player_team)
 
 	var enemy_team: Array = rewind_helper.get_rewound_team_data_for_events("p2", _get_display_team_data("p2"), events)
 	if not enemy_team.is_empty():
-		_debug_battle_presentation_order("rewind_party_slots.apply p2=%s" % JSON.stringify(_summarize_team_for_order_debug(enemy_team)))
+		if DEBUG_BATTLE_PRESENTATION_ORDER:
+			_debug_battle_presentation_order("rewind_party_slots.apply p2=%s" % JSON.stringify(_summarize_team_for_order_debug(enemy_team)))
 		_mark_active_party_slot(enemy_team, "p2")
 		_set_opponent_party_grid(enemy_team)
 		opponent_party_grid.set_selection_enabled(false)
@@ -12312,6 +12319,8 @@ func _debug_battle_start_response(label: String, response: Dictionary) -> void:
 	])
 
 func _debug_battle_start_active_snapshot(label: String) -> void:
+	if not DEBUG_BATTLE_START_EVENTS:
+		return
 	_debug_battle_start("%s active=%s lastRenderedSeq=%d" % [
 		label,
 		_summarize_active_battle_state(),
@@ -12319,6 +12328,8 @@ func _debug_battle_start_active_snapshot(label: String) -> void:
 	])
 
 func _should_debug_battle_start_event(event_data: Dictionary) -> bool:
+	if not DEBUG_BATTLE_START_EVENTS:
+		return false
 	match str(event_data.get("type", "")):
 		"turn", "switch", "drag", "ability", "statChange", "transform", "mega", "primal", "fieldEffect", "pokemonEffect", "move":
 			return true
@@ -17855,22 +17866,21 @@ func _update_battle_presentation_before_event_render(events: Array) -> void:
 			str(_events_have_switch_like_event(events)),
 			JSON.stringify(_summarize_events_for_order_debug(events)),
 		])
-	if not _events_have_switch_like_event(events):
-		_update_battle_status_panels()
+	var switching := _events_have_switch_like_event(events)
+	_update_battle_status_panels()
+	if not switching:
 		_update_active_sprites("sprite_refresh", events)
-		_update_move_slots()
+	# Replay transport replaces move selection, mechanics and the calculator.
+	# No interactive requests or damage projections are needed during playback.
+	if replay_mode:
 		_update_vs_panel_names()
-		_update_mechanic_button_states()
-		_refresh_damage_calc_results()
-		_debug_battle_presentation_order("pre_event_presentation.end no_switch_like")
 		return
 
-	_update_battle_status_panels()
 	_update_move_slots()
 	_update_vs_panel_names()
 	_update_mechanic_button_states()
 	_refresh_damage_calc_results()
-	_debug_battle_presentation_order("pre_event_presentation.end switch_like")
+	_debug_battle_presentation_order("pre_event_presentation.end switch_like" if switching else "pre_event_presentation.end no_switch_like")
 
 func _update_vs_panel_names() -> void:
 	if vs_panel_container != null:

@@ -32,9 +32,6 @@
 [ext_resource type="Script" uid="uid://b1hsg2htund1y" path="res://scripts/battle/battle_ui/battle_stage_viewport.gd" id="44_stage"]
 [ext_resource type="Script" uid="uid://gdi4f4hyqhq1" path="res://scripts/battle/animations/terrain_field_visual.gd" id="45_terrain_visual"]
 [ext_resource type="Texture2D" uid="uid://cdara3t7peet1" path="res://assets/battles/animations/grassyterrain/PRAS- Grass.png" id="46_grassy_terrain_sheet"]
-[ext_resource type="Texture2D" uid="uid://3sbmdo3n8kqu" path="res://assets/battles/animations/mistyterrain/PRAS- Orbs.png" id="47_misty_terrain_sheet"]
-[ext_resource type="Texture2D" uid="uid://ctx3v2w13r8kg" path="res://assets/battles/animations/psychicterrain/PRAS- Mirror Coat.png" id="48_psychic_terrain_sheet"]
-[ext_resource type="Texture2D" uid="uid://c3084hqqvasl4" path="res://assets/battles/animations/electricterrain/PRAS- Electric.png" id="49_electric_terrain_sheet"]
 [ext_resource type="PackedScene" path="res://scenes/battle/battle_trainer_sprite.tscn" id="50_trainer_sprite"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_battle_shell"]
@@ -1464,7 +1461,7 @@ polygon = PackedVector2Array(158, 492, 233, 452, 358, 430, 493, 452, 583, 500, 5
 [node name="MistyTerrainVisual" type="Node2D" parent="HBoxContainer/CenterColumn/BattleFrame/MarginContainer/BattleStageViewport/BattleStage/MistyTerrainLayer" unique_id=1503072641]
 script = ExtResource("45_terrain_visual")
 terrain_type = "misty"
-source_texture = ExtResource("47_misty_terrain_sheet")
+sheet_path = "res://assets/battles/animations/mistyterrain/PRAS- Orbs.png"
 
 [node name="PsychicTerrainLayer" type="Control" parent="HBoxContainer/CenterColumn/BattleFrame/MarginContainer/BattleStageViewport/BattleStage" unique_id=1401285031]
 unique_name_in_owner = true
@@ -1488,7 +1485,7 @@ polygon = PackedVector2Array(158, 492, 233, 452, 358, 430, 493, 452, 583, 500, 5
 [node name="PsychicTerrainVisual" type="Node2D" parent="HBoxContainer/CenterColumn/BattleFrame/MarginContainer/BattleStageViewport/BattleStage/PsychicTerrainLayer" unique_id=1353561936]
 script = ExtResource("45_terrain_visual")
 terrain_type = "psychic"
-source_texture = ExtResource("48_psychic_terrain_sheet")
+sheet_path = "res://assets/battles/animations/psychicterrain/PRAS- Mirror Coat.png"
 
 [node name="ElectricTerrainLayer" type="Control" parent="HBoxContainer/CenterColumn/BattleFrame/MarginContainer/BattleStageViewport/BattleStage" unique_id=1282446147]
 unique_name_in_owner = true
@@ -1512,7 +1509,7 @@ polygon = PackedVector2Array(158, 492, 233, 452, 358, 430, 493, 452, 583, 500, 5
 [node name="ElectricTerrainVisual" type="Node2D" parent="HBoxContainer/CenterColumn/BattleFrame/MarginContainer/BattleStageViewport/BattleStage/ElectricTerrainLayer" unique_id=425077759]
 script = ExtResource("45_terrain_visual")
 terrain_type = "electric"
-source_texture = ExtResource("49_electric_terrain_sheet")
+sheet_path = "res://assets/battles/animations/electricterrain/PRAS- Electric.png"
 
 [node name="CaptureBallAnimationPlayer" type="Control" parent="HBoxContainer/CenterColumn/BattleFrame/MarginContainer/BattleStageViewport/BattleStage" unique_id=1852018222]
 unique_name_in_owner = true

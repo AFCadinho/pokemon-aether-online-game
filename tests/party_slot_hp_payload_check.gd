@@ -79,7 +79,32 @@ func _init() -> void:
 	visual_slot.set_empty_visible(true)
 	_check_equal(visual_slot.visible, true, "Preview can reveal an empty slot")
 	visual_slot.queue_free()
+	_check_rail_refresh()
 	quit(1 if failed else 0)
+
+
+func _check_rail_refresh() -> void:
+	var rail := PartyGrid.new()
+	var slot := PartySlotScene.instantiate() as Button
+	rail.add_child(slot)
+	root.add_child(rail)
+	var party := [{"species": "Pikachu", "hp": 70, "maxHp": 100}]
+	var snapshots := []
+	rail.party_changed.connect(func(snapshot: Array) -> void: snapshots.append(snapshot))
+	rail.set_selection_enabled(true)
+	rail.set_party(party)
+	rail.set_input_disabled(true)
+	rail.set_party(party)
+	_check_equal(slot.disabled, true, "Identical party refresh respects input lock")
+	rail.set_input_disabled(false)
+	_check_equal(slot.disabled, false, "Healthy slot selectable after unlock")
+	snapshots[1][0].hp = 99
+	_check_equal(rail.get_pokemon_data_for_visual_slot(1).hp, 70, "Observers receive independent copies")
+	party[0].hp = 0
+	rail.set_party(party)
+	_check_equal(slot.disabled, true, "Changed HP disables a fainted slot")
+	_check_equal(snapshots[0][0].hp, 70, "Previously emitted state stays isolated")
+	rail.free()
 
 
 func _check_equal(actual: Variant, expected: Variant, label: String) -> void:

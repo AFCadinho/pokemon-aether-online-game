@@ -134,6 +134,7 @@ def soak(data, samples):
         "battle": frames(rows, "battle", data.get("battle_p95_ms")),
         "pssSamples": len(values), "pssPeakMiB": round(max(values), 2),
         "pssMedianMiB": round(median(values), 2), "pssBelow500": max(values) < 500,
+        "pssBelow450": max(values) < 450,
         "pssFirst10MedianMiB": round(median(values[:10]), 2),
         "pssLast10MedianMiB": round(median(values[-10:]), 2),
         "pssLateDeltaMiB": round(median(values[-10:]) - median(values[10:20]), 2),
@@ -159,6 +160,20 @@ def check_2d_resources(memory):
                 "Unexpected 3D metadata in 2D or incomplete measurements")
 
 
+def bag_timings(stalls):
+    rows = [stalls[f"bag_{i}"] for i in range(3)]
+    for row in rows:
+        require(0 <= row["over_50ms"] <= row["frames"] and
+                (row["over_50ms"] > 0) == (row["max_us"] > 50000), "Invalid bag stall count")
+    result = {"peakMs": max(r["max_us"] for r in rows) / 1000,
+              "over50": sum(r["over_50ms"] for r in rows)}
+    for key in ("unchanged", "quantity", "reorder"):
+        elapsed = stalls[f"{key}_bag_us"]
+        require(math.isfinite(elapsed) and elapsed > 0, "Invalid bag refresh timing")
+        result[key + "Ms"] = elapsed / 1000
+    return result
+
+
 def analyze(folder, reference, include_soak):
     def read(name):
         return json.loads((folder / name / "result.json").read_text())
@@ -179,6 +194,9 @@ def analyze(folder, reference, include_soak):
     current = metrics(memory, crowd, stalls)
     current.update(interface_metrics(read("interface")))
     result = {"gpu": memory["gpu"], "metrics": current}
+    if "reorder_bag_us" in stalls:
+        require(memory.get("deferred_art") is True, "Missing Android battle art check")
+        result["bag"] = bag_timings(stalls)
     advice = read("advice")
     device = advice["device"]
     require(not advice["failures"] and device["gpu"] == memory["gpu"]
@@ -214,6 +232,8 @@ def soak_metrics(sample):
 
 def review_reasons(result):
     issues = ["incomparable"] if "incomparable" in result else list(result["validation"]["repeat"])
+    if result.get("bag", {}).get("over50"):
+        issues.append("bag.peakMs")
     if "soak" in result:
         issues.extend(result.get("soakComparison", {}).get("repeat", []))
         sample = result["soak"]
