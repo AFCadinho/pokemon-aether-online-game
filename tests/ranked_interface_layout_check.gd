@@ -6,10 +6,10 @@ var failed := false
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH) + "\n" + FileAccess.get_file_as_string("res://scripts/ui/ui_overlay_pvp.gd")
 
 	_check(source.contains('"ui.pvp.popup.ranked_subtitle"'), "Ranked header explains its active competitive format")
-	_check(source.contains('var ranked_shell_style := _make_glass_panel_style(14)') and not source.contains('pvp_room_popup.add_theme_stylebox_override("panel", _make_gold_panel_style'), "Ranked uses the shared modern glass shell")
+	_check(source.contains('var ranked_shell_style: StyleBoxFlat = hud._make_glass_panel_style(14)') and not source.contains('pvp_room_popup.add_theme_stylebox_override("panel", hud._make_gold_panel_style'), "Ranked uses the shared modern glass shell")
 	_check(source.contains('var play_tab_page := _create_pvp_ranked_tab_page("Play")'), "Ranked keeps a dedicated Play destination")
 	_check(source.contains('var leaderboard_tab_page := _create_pvp_ranked_tab_page("Leaderboard")'), "Ranked keeps a dedicated Leaderboard destination")
 	_check(source.contains('var rewards_tab_page := _create_pvp_ranked_tab_page("Rewards")'), "Ranked keeps a dedicated Rewards destination")
@@ -18,10 +18,10 @@ func _init() -> void:
 	_check(source.contains('"ui.pvp.rewards.status_active"') and source.contains('"ui.pvp.rewards.status_inactive"'), "Rewards distinguishes active and inactive server states")
 	_check(source.contains('"ui.pvp.rewards.battle.win_value"') and source.contains('"ui.pvp.rewards.battle.loss_value"'), "Rewards previews the planned per-battle Battle Point amounts")
 	_check(source.contains('"RankedPlacementRewardCard"') and source.contains('"RankedObjectivesRewardCard"') and source.contains('"RankedSeasonRewardCard"'), "Rewards reserves clear sections for placements, objectives and season rewards")
-	_check(source.contains('pvp_ranked_objectives_filter = OptionButton.new()') and source.contains('_apply_pvp_ranked_dropdown_style(pvp_ranked_objectives_filter, true)'), "Objective periods use a compact filter inside the Objectives subtab")
+	_check(source.contains('pvp_ranked_objectives_filter = OptionButton.new()') and source.contains('_apply_pvp_ranked_dropdown_style(hud.pvp_ranked_objectives_filter, true)'), "Objective periods use a compact filter inside the Objectives subtab")
 	_check(source.contains('"ui.pvp.leaderboard.title"'), "Leaderboard clearly names the active ladder")
-	_check(source.contains('"ui.pvp.leaderboard.period"') and source.contains("_apply_pvp_leaderboard_scope_style(pvp_leaderboard_scope_select)"), "Leaderboard period filter is presented as a compact control")
-	_check(source.contains("_apply_pvp_ranked_dropdown_style(pvp_queue_select)"), "Play format uses the shared Ranked dropdown style")
+	_check(source.contains('"ui.pvp.leaderboard.period"') and source.contains("_apply_pvp_leaderboard_scope_style(hud.pvp_leaderboard_scope_select)"), "Leaderboard period filter is presented as a compact control")
+	_check(source.contains("_apply_pvp_ranked_dropdown_style(hud.pvp_queue_select)"), "Play format uses the shared Ranked dropdown style")
 	_check(source.contains('_create_pvp_leaderboard_header_label("ui.pvp.leaderboard.column.rank", 54') and source.contains('_create_pvp_leaderboard_header_label("ui.pvp.leaderboard.column.rating", 96') and source.contains('_create_pvp_leaderboard_header_label("ui.pvp.leaderboard.column.record", 104') and source.contains('_create_pvp_leaderboard_header_label("ui.pvp.leaderboard.column.win_rate", 86'), "Leaderboard columns prioritize rank, Elo rating, record and win rate")
 	_check(source.contains("func _pvp_leaderboard_rank_color(rank: int)") and source.contains('return Color("#ffd45a")') and source.contains('return Color("#d3deea")') and source.contains('return Color("#e0a06c")'), "Top three ladder ranks have distinct medal colors")
 	_check(source.contains("var is_current_player := _is_current_auth_user(entry)") and source.contains('"ui.pvp.leaderboard.you"'), "Leaderboard highlights the signed-in player")

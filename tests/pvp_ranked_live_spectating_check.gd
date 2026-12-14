@@ -7,7 +7,7 @@ var failed := false
 
 
 func _init() -> void:
-	var ui_source := FileAccess.get_file_as_string(UI_PATH)
+	var ui_source := FileAccess.get_file_as_string(UI_PATH) + "\n" + FileAccess.get_file_as_string("res://scripts/ui/ui_overlay_pvp.gd")
 	var api_source := FileAccess.get_file_as_string(API_PATH)
 
 	_check(
@@ -18,7 +18,7 @@ func _init() -> void:
 		"Ranked live discovery and match spectate endpoints are exposed to the client"
 	)
 	_check(
-		ui_source.contains("pvp_ranked_battles_tabs.tab_changed.connect(_on_pvp_ranked_battles_tab_changed)") \
+		ui_source.contains("pvp_ranked_battles_tabs.tab_changed.connect(hud._on_pvp_ranked_battles_tab_changed)") \
 			and ui_source.contains("func _refresh_pvp_live_battles(force: bool = false) -> void:") \
 			and ui_source.contains("BattleApiClient.get_live_ranked_pvp_matches("),
 		"The Ranked Battles Live tab lazily loads ongoing battles"
@@ -29,7 +29,7 @@ func _init() -> void:
 			and ui_source.contains("matchup_label.text = _pvp_live_players_label(entry)") \
 			and ui_source.contains('watch_button.text = "▶  %s" % LocalizationManager.text("ui.pvp.room.spectate")') \
 			and ui_source.contains("_apply_pvp_spectate_action_style(watch_button)") \
-			and ui_source.contains("_apply_pvp_live_refresh_button_style(pvp_live_refresh_button)") \
+			and ui_source.contains("_apply_pvp_live_refresh_button_style(hud.pvp_live_refresh_button)") \
 			and ui_source.contains("BattleApiClient.spectate_ranked_pvp_match(") \
 			and ui_source.contains("func _pvp_live_watch_blocked() -> bool:") \
 			and ui_source.contains('or pvp_active_queue_entry_id != ""'),

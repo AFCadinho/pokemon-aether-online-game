@@ -313,10 +313,14 @@ func _load_saved_map_scene_threaded(scene_path: String) -> PackedScene:
 	return null
 
 
-static func prepare_android_overlay(tree: SceneTree) -> PackedScene:
+static func prepare_android_overlay(tree: SceneTree, stage: Callable = Callable()) -> PackedScene:
 	# Compile the HUD before the scene loads its textures and child scenes.
 	# Keep both dependencies alive until their parent has taken ownership.
+	if stage.is_valid():
+		stage.call("hud_script")
 	var _script := await _prepare_resource(tree, OVERLAY_SCRIPT_PATH, "GDScript")
+	if stage.is_valid():
+		stage.call("hud_scene")
 	return await _prepare_resource(tree, OVERLAY_SCENE_PATH, "PackedScene") as PackedScene
 
 
@@ -329,12 +333,14 @@ static func _prepare_resource(tree: SceneTree, path: String, type: String) -> Re
 	return ResourceLoader.load_threaded_get(path)
 
 
-func _load_world_scene_threaded() -> PackedScene:
+func _load_world_scene_threaded(stage: Callable = Callable()) -> PackedScene:
 	# Keep a strong reference until the world load finishes. If preparation
 	# fails, let the normal loader resolve the dependency and report errors.
 	var _overlay: PackedScene
 	if OS.get_name() == "Android":
-		_overlay = await prepare_android_overlay(get_tree())
+		_overlay = await prepare_android_overlay(get_tree(), stage)
+	if stage.is_valid():
+		stage.call("world_scene")
 	var request_error: Error = ResourceLoader.load_threaded_request(WORLD_SCENE_PATH, "PackedScene")
 	if request_error != OK and request_error != ERR_BUSY:
 		push_error(

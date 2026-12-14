@@ -121,12 +121,15 @@ def world_metrics(data, *, endurance=False):
             and data["hints"]["durationMs"] >= 5000, "Invalid city, replay or hint timing")
     pss = data["pssMiB"]
     labels = {"scene", "city"} | {f"{kind}{i}" for i in range(count) for kind in ("battle", "return")}
-    require(set(pss) == labels
+    # Older captures end before opening the PvP room.
+    require(set(pss) in (labels, labels | {"pvp"})
             and all(math.isfinite(value) and value > 0 for value in pss.values()), "Missing world PSS")
     result = {key: frames(rows, key, data[key + "P95Ms"] if endurance else None) for key in ("city", "battle")}
     result.update(hints=frames([data], "hints"), pssPeakMiB=round(max(pss.values()), 2),
                   readyMedianMs=median(row["readyMs"] for row in rows),
                   drawMedianMs=median(row["drawMs"] for row in rows))
+    if "pvp" in pss:
+        result["pvpPssMiB"] = round(pss["pvp"], 2)
     # Older captures have only the outer timers. Never infer missing stages.
     if any("stagesUs" in row for row in rows):
         keys = ("instantiate", "attach", "collect", "setup", "lock")

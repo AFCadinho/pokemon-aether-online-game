@@ -19,8 +19,15 @@ func _init() -> void:
 
 func _run() -> void:
 	var packed := load("res://scenes/interface/ui_overlay.tscn") as PackedScene
+	_expect(not ResourceLoader.has_cached("res://scripts/ui/ui_overlay_pvp.gd"),
+		"Loading the HUD scene does not compile the PvP room builder")
 	var overlay := packed.instantiate()
 	root.add_child(overlay)
+	if OS.get_name() != "Android":
+		var room: Control = overlay.get("pvp_room_popup")
+		overlay.call("_setup_pvp_room_popup")
+		_expect(room != null and overlay.get("pvp_room_popup") == room,
+			"Desktop HUD still builds the PvP room once at startup")
 	var args := OS.get_cmdline_user_args()
 	if "--chat-android" in args or "--chat-unlimited" in args:
 		await _measure_chat(overlay, "--chat-android" in args)
