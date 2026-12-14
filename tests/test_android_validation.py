@@ -95,6 +95,32 @@ class AndroidValidationTests(unittest.TestCase):
             samples = json.loads((Path(folder) / "field/startup.json").read_text())
             self.assertEqual([s["pssKiB"] for s in samples], [512000])
 
+    @patch("tools.run_android_validation.time.sleep")
+    def test_world_startup_sampling_stops_at_city_without_backgrounding(self, _sleep):
+        logs = iter([b"WORLD_SAMPLE scene 401", b"WORLD_SAMPLE city 526", b"BATTLE_ENTRY_WEB_QA_COMPLETE"])
+
+        def adb(*args, **kwargs):
+            self.assertNotIn("KEYCODE_HOME", args)
+            if args[:2] == ("shell", "pidof"):
+                return b"111"
+            if args[:3] == ("shell", "dumpsys", "meminfo"):
+                return b"TOTAL PSS: 512000 TOTAL SWAP PSS: 32"
+            if args[0] == "logcat":
+                return next(logs)
+            if args[0] == "exec-out":
+                if args[-1].endswith("validation-results.json"):
+                    return json.dumps({CASES["world"] + ".gd": 0}).encode()
+                if args[-1].endswith(".png"):
+                    return b"\x89PNG\r\n\x1a\n"
+                return b"{}"
+            return b""
+
+        with tempfile.TemporaryDirectory() as folder:
+            run_case(adb, "example.validation", "world", Path(folder), 30, startup_memory=True)
+            samples = json.loads((Path(folder) / "world/startup.json").read_text())
+            self.assertEqual([(s["pssKiB"], s["swapKiB"]) for s in samples], [(512000, 32)])
+            self.assertTrue((Path(folder) / "world/result.json").is_file())
+
     def test_one_slow_grid_rebuild_is_visible_even_when_median_is_good(self):
         data = {f"bag_{i}": dict(frames=15, over_50ms=0, max_us=50000) for i in range(3)}
         data.update(unchanged_bag_us=200, quantity_bag_us=400, reorder_bag_us=850)

@@ -72,6 +72,22 @@ of een overgang vanaf 100 ms. `readyMs` eindigt bij terugkeer uit
 Dat frame kan nog de overgang tonen. De acht PSS-metingen zijn losse
 steekproeven. De proef meet geen live serververkeer of opstartpiek.
 
+Vanaf [fase 16](android-world-memory-2026-12-14.md) staan bij elk
+PSS-meetpunt ook de Godot-tellers in `resources`. Vergelijk
+`staticMiB` (actueel), `peakStaticMiB` (hoogste waarde sinds de start),
+`textureMiB`, `nodes` en `resources` op hetzelfde moment in de proef.
+Deze waarden kunnen overlappen met proces-PSS. Tel ze niet op. Rapporten
+uit fase 15 zonder deze tellers blijven bruikbaar.
+
+De metingen eindigen voordat de test de optionele panelen opent. Daarna
+controleert de test het openen en hergebruiken van de interface, de
+vergrendeling van de regiokaart en het laden van het starthuis vanuit
+de geëxporteerde wereldscène. De test vraagt geen PC-opslag of
+PvP-teams op bij een server. Voor controle op wisselruimte kun je tijdens
+een aparte herhaling het testproces bemonsteren met
+`adb -s "$serial" shell dumpsys meminfo com.pokeaether.validation.slot_b`.
+Kies het pakket van het gebruikte slot en noteer ook de swap-PSS.
+
 ## Geheugen tijdens het opstarten
 
 Voer de volgende opdracht apart uit voor de [opstartproef van fase 14](android-startup-stability-2026-12-14.md).
@@ -90,6 +106,17 @@ metingen bij het eerste signaal `SESSION_LIVE`. De hoogste steekproef
 per proces kan een korte piek missen. Meet frametijden altijd in aparte
 processen zonder deze optie. De route gaat na het laden nog naar Home
 en controleert de hervatting.
+
+Gebruik voor de volledige wereldscène een eigen proces per herhaling.
+
+```sh
+run_android_cases --output "$run/city-startup" --startup-memory world
+```
+
+In dit geval stopt de extra meting bij het eerste signaal
+`WORLD_SAMPLE city`. De runner bewaart de metingen in `world/startup.json`
+en maakt de stadsproef af zonder naar Home te gaan. Houd de resultaten
+apart van de gewone stadsproef vanwege de extra belasting van ADB.
 
 ## Resultaten beoordelen
 
