@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Enter Cinnabar Gym and follow the path past the lava pools to the podium.
+
 - Desktop and browser clients spend less time updating stationary players and their followers in crowded areas.
 
 - Desktop uses less memory in 2D battles and loads older 3D model catalogs only when needed.
