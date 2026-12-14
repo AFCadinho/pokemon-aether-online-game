@@ -29,6 +29,8 @@ const MISTY_MAP_SCENES := {
 	"kanto_route_25_bills_house": "res://scenes/overworld/kanto/routes/route25/bills_house.tscn",
 }
 const EXTENDED_MAP_SCENES := {
+	"kanto_route_22_league_gate": "res://scenes/overworld/kanto/transition_buildings/route_22_league_gate.tscn",
+	"kanto_pokemon_league_approach": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
 	"kanto_seafoam_islands_1f": "res://scenes/overworld/kanto/caves/seafoam_islands/1f.tscn",
 	"kanto_seafoam_islands_b1f": "res://scenes/overworld/kanto/caves/seafoam_islands/b1f.tscn",
 	"kanto_seafoam_islands_b2f": "res://scenes/overworld/kanto/caves/seafoam_islands/b2f.tscn",

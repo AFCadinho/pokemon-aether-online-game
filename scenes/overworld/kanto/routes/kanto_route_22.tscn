@@ -17,7 +17,6 @@
 [ext_resource type="SpriteFrames" uid="uid://uqldn2vhcla4" path="res://assets/npcs/classes/lass_frames.tres" id="14_lass"]
 [ext_resource type="PackedScene" uid="uid://bdi2qbau6f5eo" path="res://scenes/npcs/overworld_pokemon.tscn" id="15_pokemon"]
 [ext_resource type="Script" uid="uid://bbl2ecb3px31p" path="res://scripts/world/story/story_hook.gd" id="16_story_hook"]
-[ext_resource type="PackedScene" uid="uid://csmsqlujka4ma" path="res://scenes/world/interactables/locked_door_interactable.tscn" id="17_victory_road_lock"]
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="18_mfvq1"]
 [ext_resource type="PackedScene" path="res://scenes/world/interactables/overworld_item.tscn" id="19_overworld_item"]
 
@@ -25,7 +24,7 @@
 size = Vector2(64, 176)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0ycmc"]
-size = Vector2(160, 42)
+size = Vector2(126, 30)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ahsa7"]
 texture = ExtResource("5_0ycmc")
@@ -466,21 +465,13 @@ position = Vector2(2416, 432)
 sign_id = "kanto_route_22_route_sign"
 sign_type = "road"
 
-[node name="VictoryRoadPostLock" parent="Entities/Interactables" unique_id=277994020 instance=ExtResource("17_victory_road_lock")]
-position = Vector2(352, 304)
-fallback_locked_dialogue_lines = Array[String](["The Victory Road checkpoint is closed for now.", "Victory Road will become accessible in a future update."])
-interactable_id = "kanto_route_22_victory_road_post_lock"
-display_name = "Victory Road"
-blocked_tile_offset = Vector2i(-1, 0)
-blocked_tile_footprint = Vector2i(3, 1)
-
 [node name="Spawns" type="Node2D" parent="." unique_id=1642080505]
 
 [node name="FromViridianCity" type="Marker2D" parent="Spawns" unique_id=317183969]
 position = Vector2(2656, 480)
 
 [node name="FromVictoryRoadPost" type="Marker2D" parent="Spawns" unique_id=857622116]
-position = Vector2(352, 352)
+position = Vector2(368, 400)
 
 [node name="Exits" type="Node2D" parent="." unique_id=1557337054]
 
@@ -501,16 +492,19 @@ tile_footprint = Vector2i(2, 4)
 flow_direction = "right"
 
 [node name="ToVictoryRoadPost" type="Area2D" parent="Exits" unique_id=287530800]
-position = Vector2(336, 304)
+position = Vector2(352, 336)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/kanto/transition_buildings/route_22_league_gate.tscn"
+target_spawn_name = "FromSouth"
+transition_id = "kanto_route_22__to_league_gate"
+transition_facing_direction = "up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToVictoryRoadPost" unique_id=962321375]
-position = Vector2(16, 11)
 shape = SubResource("RectangleShape2D_0ycmc")
 
 [node name="RouteTransitionHint" parent="Exits/ToVictoryRoadPost" unique_id=726245146 instance=ExtResource("4_route_hint")]
 z_as_relative = false
-position = Vector2(16, -5)
-tile_footprint = Vector2i(3, 2)
+tile_footprint = Vector2i(4, 1)
 
 [node name="Collision" type="TileMapLayer" parent="." unique_id=1113342710]
 visible = false
@@ -589,3 +583,4 @@ tile_map_data = PackedByteArray("AAAeABsAAAABAAEAAAAeABwAAAABAAEAAAAeABoAAAABAAE
 tile_set = SubResource("TileSet_er5h0")
 
 [connection signal="body_entered" from="Exits/ToViridianCity" to="Exits/ToViridianCity" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToVictoryRoadPost" to="Exits/ToVictoryRoadPost" method="_on_body_entered"]

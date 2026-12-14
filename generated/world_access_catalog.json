@@ -3287,6 +3287,29 @@
 			},
 			"weatherProfile": "disabled"
 		},
+		"kanto_pokemon_league_approach": {
+			"areaType": "exterior",
+			"defaultMode": "open",
+			"label": "Pokémon League Approach",
+			"locationGroupId": "kanto_route_22",
+			"locationGroupLabel": "Route 22",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
+			"spawnPoints": {
+				"from_route_22_gate": {
+					"facingDirection": "down",
+					"label": "Route 22 Gate",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromRoute22Gate",
+					"tile": {
+						"x": 18,
+						"y": 22
+					}
+				}
+			},
+			"weatherProfile": "outdoor"
+		},
 		"kanto_pokemon_mansion_1f": {
 			"areaType": "interior",
 			"defaultMode": "open",
@@ -4996,7 +5019,7 @@
 					"spawnMarker": "FromVictoryRoadPost",
 					"tile": {
 						"x": 11,
-						"y": 11
+						"y": 12
 					}
 				},
 				"viridian_city_entrance": {
@@ -5011,6 +5034,39 @@
 				}
 			},
 			"weatherProfile": "outdoor"
+		},
+		"kanto_route_22_league_gate": {
+			"areaType": "transition",
+			"defaultMode": "open",
+			"label": "Route 22 Gate",
+			"locationGroupId": "kanto_route_22",
+			"locationGroupLabel": "Route 22",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/transition_buildings/route_22_league_gate.tscn",
+			"spawnPoints": {
+				"from_north": {
+					"facingDirection": "down",
+					"label": "North",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromNorth",
+					"tile": {
+						"x": 10,
+						"y": 8
+					}
+				},
+				"from_south": {
+					"facingDirection": "down",
+					"label": "South",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromSouth",
+					"tile": {
+						"x": 10,
+						"y": 17
+					}
+				}
+			},
+			"weatherProfile": "disabled"
 		},
 		"kanto_route_24": {
 			"areaType": "route",
@@ -11875,6 +11931,20 @@
 			"destinationAreaId": "kanto_pallet_town",
 			"sourceMapId": "kanto_players_house"
 		},
+		"kanto_pokemon_league_approach__to_route22_gate": {
+			"destination": {
+				"mapId": "kanto_route_22_league_gate",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/transition_buildings/route_22_league_gate.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 272.0
+				},
+				"spawnMarker": "FromNorth"
+			},
+			"destinationAreaId": "kanto_route_22_league_gate",
+			"sourceMapId": "kanto_pokemon_league_approach"
+		},
 		"kanto_pokemon_mansion_1f__cellar_to_b1f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_b1f",
@@ -13448,6 +13518,20 @@
 			"destinationAreaId": "kanto_pallet_town",
 			"sourceMapId": "kanto_route_21"
 		},
+		"kanto_route_22__to_league_gate": {
+			"destination": {
+				"mapId": "kanto_route_22_league_gate",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/transition_buildings/route_22_league_gate.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 560.0
+				},
+				"spawnMarker": "FromSouth"
+			},
+			"destinationAreaId": "kanto_route_22_league_gate",
+			"sourceMapId": "kanto_route_22"
+		},
 		"kanto_route_22__to_viridian_city": {
 			"destination": {
 				"mapId": "kanto_viridian_city",
@@ -13463,6 +13547,36 @@
 			},
 			"destinationAreaId": "kanto_viridian_city",
 			"sourceMapId": "kanto_route_22"
+		},
+		"kanto_route_22_league_gate__to_approach": {
+			"destination": {
+				"mapId": "kanto_pokemon_league_approach",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
+				"position": {
+					"x": 592.0,
+					"y": 720.0
+				},
+				"spawnMarker": "FromRoute22Gate"
+			},
+			"destinationAreaId": "kanto_pokemon_league_approach",
+			"sourceMapId": "kanto_route_22_league_gate"
+		},
+		"kanto_route_22_league_gate__to_route22": {
+			"destination": {
+				"mapId": "kanto_route_22",
+				"mapSceneAliases": [
+					"uid://5tm2o5wa0335"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/routes/kanto_route_22.tscn",
+				"position": {
+					"x": 368.0,
+					"y": 400.0
+				},
+				"spawnMarker": "FromVictoryRoadPost"
+			},
+			"destinationAreaId": "kanto_route_22",
+			"sourceMapId": "kanto_route_22_league_gate"
 		},
 		"kanto_route_24__to_cerulean_city_bridge": {
 			"destination": {
