@@ -161,7 +161,7 @@ func restore_replay_position(timeline: RefCounted, index: int) -> void:
 	mini_battle_feed.clear()
 	_restore_battle_log_from_history_response({"events": events})
 	_update_battle_status_panels()
-	_update_hud_panels()
+	_update_hud_panels(false)
 	_update_party_slots()
 	_update_vs_panel_names()
 	_update_active_sprites("snapshot_reconciliation")
@@ -4907,12 +4907,11 @@ func _update_party_slots() -> void:
 
 
 func _set_display_party_grids(player_display_team: Array, opponent_display_team: Array) -> void:
-	# Keep the drawer grids and the always-visible stage rails in one explicit
-	# update path. The signal bridge is useful for ordinary party changes, but a
-	# spectator perspective swap changes both owners synchronously and must not
-	# depend on deferred signal delivery.
+	# The normal party_changed connection updates the rail synchronously.
+	# Also handle a detached bridge during a perspective or layout change.
 	player_party_grid.set_party(player_display_team)
-	player_stage_party_grid.set_party(player_display_team)
+	if not player_party_grid.party_changed.is_connected(player_stage_party_grid.set_party):
+		player_stage_party_grid.set_party(player_display_team)
 	_set_opponent_party_grid(opponent_display_team)
 
 
@@ -6413,10 +6412,11 @@ func _update_hud_panels(include_team_data := true) -> void:
 
 	var player_display_team := _get_display_team_data("p1")
 	var enemy_display_team := _get_display_team_data("p2")
-	_debug_battle_presentation_order("update_party_rails.set_team_data p1=%s p2=%s" % [
-		JSON.stringify(_summarize_team_for_order_debug(player_display_team)),
-		JSON.stringify(_summarize_team_for_order_debug(enemy_display_team)),
-	])
+	if DEBUG_BATTLE_PRESENTATION_ORDER:
+		_debug_battle_presentation_order("update_party_rails.set_team_data p1=%s p2=%s" % [
+			JSON.stringify(_summarize_team_for_order_debug(player_display_team)),
+			JSON.stringify(_summarize_team_for_order_debug(enemy_display_team)),
+		])
 	_debug_trainer_team_display("party rail set_team_data", {
 		"enemyTeam": _debug_summarize_display_team(enemy_display_team),
 	})
@@ -10783,14 +10783,15 @@ func _render_battle_events(
 			battle_state.apply_event_conditions([event_data])
 			if enemy_sprite_box._showing_story_armor and StoryArmor.breaks_on(event_data, hp_event_helper, true):
 				await _break_story_armor(suppress_presentation_waits)
-			_debug_battle_presentation_order("apply_event_conditions.after p1=%s p2=%s" % [
-				JSON.stringify(_summarize_team_for_order_debug(_get_display_team_data("p1"))),
-				JSON.stringify(_summarize_team_for_order_debug(_get_display_team_data("p2"))),
-			])
+			if DEBUG_BATTLE_PRESENTATION_ORDER:
+				_debug_battle_presentation_order("apply_event_conditions.after p1=%s p2=%s" % [
+					JSON.stringify(_summarize_team_for_order_debug(_get_display_team_data("p1"))),
+					JSON.stringify(_summarize_team_for_order_debug(_get_display_team_data("p2"))),
+				])
 		if event_type == "status":
 			battle_state.apply_event_conditions([event_data])
 			_release_pending_status_condition_overlay(event_data)
-			_update_hud_panels()
+			_update_hud_panels(false)
 			_update_party_slots()
 		if event_type == "switch" or event_type == "drag":
 			var switch_player_id := _get_switch_event_player_id(event_data)
@@ -10848,7 +10849,7 @@ func _render_battle_events(
 	_prune_inactive_field_condition_ability_modifiers(_get_display_field_effects())
 	_update_battle_status_panels()
 	pending_status_condition_overlay_players.clear()
-	_update_hud_panels()
+	_update_hud_panels(false)
 	_update_party_slots()
 	_update_vs_panel_names()
 	_sync_player_save_from_battle_state()
@@ -16914,7 +16915,7 @@ func _restore_pvp_authoritative_presentation(
 	# Cursor-safe snapshot reconciliation remains the recovery/reconnect path
 	# that is allowed to replace the complete presentation field.
 	_update_battle_status_panels()
-	_update_hud_panels()
+	_update_hud_panels(false)
 	_update_party_slots()
 
 func _reapply_rendered_condition_events(events: Array) -> void:
@@ -16987,7 +16988,7 @@ func _restore_non_pvp_presentation(response: Dictionary, rendered_events: Array)
 	# Reconcile only after the events finish; never replay historical switches.
 	action_flow.restore_http_response(response, last_rendered_event_seq)
 	_reapply_rendered_condition_events(rendered_events)
-	_update_hud_panels()
+	_update_hud_panels(false)
 	_update_party_slots()
 
 func _prepare_switch_in_presentation_for_events(events: Array) -> void:
@@ -17844,16 +17845,16 @@ func _update_battle_presentation(sprite_context := "sprite_refresh") -> void:
 	_update_hud_panels()
 	_update_active_sprites(sprite_context)
 	_update_move_slots()
-	_update_party_slots()
 	_update_vs_panel_names()
 	_update_mechanic_button_states()
 	_refresh_damage_calc_results()
 
 func _update_battle_presentation_before_event_render(events: Array) -> void:
-	_debug_battle_presentation_order("pre_event_presentation.begin switch_like=%s events=%s" % [
-		str(_events_have_switch_like_event(events)),
-		JSON.stringify(_summarize_events_for_order_debug(events)),
-	])
+	if DEBUG_BATTLE_PRESENTATION_ORDER:
+		_debug_battle_presentation_order("pre_event_presentation.begin switch_like=%s events=%s" % [
+			str(_events_have_switch_like_event(events)),
+			JSON.stringify(_summarize_events_for_order_debug(events)),
+		])
 	if not _events_have_switch_like_event(events):
 		_update_battle_status_panels()
 		_update_active_sprites("sprite_refresh", events)

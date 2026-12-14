@@ -7,6 +7,7 @@ const HeldItemDropTarget := preload("res://scripts/ui/held_item_drop_target_butt
 
 var hotbar_item: Dictionary = {}
 var icon_texture: Texture2D
+var quantity_label: Label
 
 
 func _get_drag_data(_position: Vector2) -> Variant:

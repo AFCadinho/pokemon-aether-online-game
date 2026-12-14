@@ -6,6 +6,7 @@ signal world_pixel_scale_changed(scale: float)
 signal mount_loadout_changed(movement_mode: String, mount_id: String)
 signal input_binding_changed(action: String, keycode: Key)
 
+const ModelMetadata := preload("res://scripts/services/battle_model_metadata.gd")
 const ModelCache := preload("res://scripts/battle/battle_ui/model_resource_cache.gd")
 var _model_cache_timer: Timer
 
@@ -175,8 +176,10 @@ func _refresh_model_cache() -> void:
 	var enabled := battle_presentation_mode == "3d"
 	ModelCache.configure_android(effective_android_quality(), enabled)
 	if not enabled:
+		ModelMetadata.configure(get_tree(), false)
 		_model_cache_timer.stop()
 	elif _model_cache_timer.is_stopped():
+		ModelMetadata.configure(get_tree(), true)
 		_model_cache_timer.start()
 
 

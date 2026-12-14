@@ -41,6 +41,8 @@ const VERY_LONG_NAME_FONT_SIZE := 11
 
 var current_pokemon_data: Dictionary = {}
 var empty_visible := false
+var _empty_drawn := false
+var _last_style: Array = []
 var localization_manager: Node
 
 func _ready() -> void:
@@ -101,6 +103,7 @@ func _ignore_child_mouse_input(node: Node) -> void:
 		_ignore_child_mouse_input(child)
 
 func set_pokemon(pokemon: Pokemon) -> void:
+	_empty_drawn = false
 	current_pokemon_data = pokemon.to_battle_dict()
 	var is_fainted := pokemon.current_hp <= 0
 	var is_active := bool(current_pokemon_data.get("active", false))
@@ -119,6 +122,7 @@ func set_pokemon(pokemon: Pokemon) -> void:
 	_apply_icon_only_condition_badge("", is_fainted)
 
 func set_pokemon_data(pokemon_data: Dictionary) -> void:
+	_empty_drawn = false
 	current_pokemon_data = pokemon_data.duplicate(true)
 	if bool(pokemon_data.get("unrevealed", false)):
 		_set_unrevealed()
@@ -348,8 +352,13 @@ func _get_status_modulate(status: String) -> Color:
 	return POISON_STATUS_MODULATE
 
 func set_empty() -> void:
+	var show_empty := not icon_only_mode or empty_visible
+	if _empty_drawn and visible == show_empty:
+		disabled = true
+		return
+	_empty_drawn = true
 	current_pokemon_data = {}
-	visible = not icon_only_mode or empty_visible
+	visible = show_empty
 	disabled = true
 	modulate = NORMAL_MODULATE
 
@@ -368,6 +377,7 @@ func set_empty() -> void:
 	if visible:
 		_set_color(EMPTY_BACKGROUND, EMPTY_BORDER, false)
 	else:
+		_last_style.clear()
 		remove_theme_stylebox_override("normal")
 		remove_theme_stylebox_override("hover")
 		remove_theme_stylebox_override("pressed")
@@ -391,6 +401,11 @@ func _apply_slot_style(species: String, is_fainted: bool, is_active: bool, types
 	_set_color(PARTY_BACKGROUND, ICON_PARTY_BORDER if icon_only_mode else PARTY_BORDER, false)
 
 func _set_color(background: Color, border: Color, is_active: bool) -> void:
+	# HP, status and text update independently of the button's three styles.
+	var style := [background, border, is_active, icon_only_mode]
+	if style == _last_style:
+		return
+	_last_style = style
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = background
 	normal.border_color = border

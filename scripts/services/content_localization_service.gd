@@ -137,7 +137,7 @@ func search_terms(
 
 
 func get_catalog(locale: String) -> Dictionary:
-	return (catalogs.get(_normalized_locale(locale), {}) as Dictionary).duplicate(true)
+	return _catalog_for(_normalized_locale(locale)).duplicate(true)
 
 
 func normalize_id(content_id: String) -> String:
@@ -148,7 +148,7 @@ func normalize_id(content_id: String) -> String:
 
 
 func _catalog_entry(locale: String, kind: String, content_id: String) -> Dictionary:
-	var catalog: Dictionary = catalogs.get(locale, {})
+	var catalog: Dictionary = _catalog_for(locale)
 	var kind_catalog_value: Variant = catalog.get(kind, {})
 	if not kind_catalog_value is Dictionary:
 		return {}
@@ -182,12 +182,19 @@ func _load_catalogs() -> void:
 	catalogs.clear()
 	for locale_value: Variant in CATALOG_PATHS.keys():
 		var locale := str(locale_value)
+		if not OS.has_feature("android") or locale == DEFAULT_LOCALE:
+			_catalog_for(locale)
+
+
+func _catalog_for(locale: String) -> Dictionary:
+	if not catalogs.has(locale):
 		var merged_catalog: Dictionary = {}
 		var paths_value: Variant = CATALOG_PATHS.get(locale, [])
 		var paths: Array = paths_value if paths_value is Array else [paths_value]
 		for path_value: Variant in paths:
 			_merge_catalog(merged_catalog, _load_catalog(locale, str(path_value)))
 		catalogs[locale] = merged_catalog
+	return catalogs[locale]
 
 
 func _merge_catalog(target: Dictionary, source: Dictionary) -> void:

@@ -111,7 +111,10 @@ func _bag() -> void:
 			if overlay.bag_inventory_items.size() == COUNT:
 				break
 	report.items = overlay.bag_inventory_items.size()
+	# Rotate the list to measure real rebuilds, even with slot reuse.
 	for i in 3:
+		if i > 0:
+			overlay.bag_inventory_items.append(overlay.bag_inventory_items.pop_front())
 		await process_frame
 		_start()
 		var start := previous
@@ -128,6 +131,18 @@ func _bag() -> void:
 		report["bag_%d" % i].first_15_us = first_rows
 		if grid.get_child_count() != COUNT:
 			failed = true
+	var first := grid.get_child(0)
+	var refresh := Time.get_ticks_usec()
+	overlay._refresh_bag_items()
+	report.unchanged_bag_us = Time.get_ticks_usec() - refresh
+	if grid.get_child_count() != COUNT or grid.get_child(0) != first:
+		failed = true
+	overlay.bag_inventory_items[0].quantity = 8
+	refresh = Time.get_ticks_usec()
+	overlay._refresh_bag_items()
+	report.quantity_bag_us = Time.get_ticks_usec() - refresh
+	if grid.get_child(0) != first or first.hotbar_item.quantity != 8 or first.quantity_label.text != overlay._bag_item_quantity_marker(first.hotbar_item):
+		failed = true
 	grid.free()
 	overlay.free()
 

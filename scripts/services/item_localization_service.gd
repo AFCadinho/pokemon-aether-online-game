@@ -107,12 +107,12 @@ func localize_items(items: Array, locale: String = "") -> Array:
 
 func has_translation(item_id: String, locale: String = "") -> bool:
 	var normalized_locale := _normalized_locale(locale)
-	var catalog: Dictionary = catalogs.get(normalized_locale, {})
+	var catalog: Dictionary = _catalog_for(normalized_locale)
 	return catalog.has(_normalize_item_id(item_id))
 
 
 func get_catalog(locale: String) -> Dictionary:
-	return (catalogs.get(_normalized_locale(locale), {}) as Dictionary).duplicate(true)
+	return _catalog_for(_normalized_locale(locale)).duplicate(true)
 
 
 func _localized_field(
@@ -137,7 +137,7 @@ func _localized_field(
 
 
 func _catalog_entry(locale: String, item_id: String) -> Dictionary:
-	var catalog: Dictionary = catalogs.get(locale, {})
+	var catalog: Dictionary = _catalog_for(locale)
 	var value: Variant = catalog.get(item_id, {})
 	return value as Dictionary if value is Dictionary else {}
 
@@ -182,12 +182,19 @@ func _load_catalogs() -> void:
 	catalogs.clear()
 	for locale_value: Variant in CATALOG_PATHS.keys():
 		var locale := str(locale_value)
+		if not OS.has_feature("android") or locale == DEFAULT_LOCALE:
+			_catalog_for(locale)
+
+
+func _catalog_for(locale: String) -> Dictionary:
+	if not catalogs.has(locale):
 		var merged_catalog: Dictionary = {}
 		var paths_value: Variant = CATALOG_PATHS.get(locale, [])
 		var paths: Array = paths_value if paths_value is Array else [paths_value]
 		for path_value: Variant in paths:
 			merged_catalog.merge(_load_catalog(locale, str(path_value)), true)
 		catalogs[locale] = merged_catalog
+	return catalogs[locale]
 
 
 func _load_catalog(locale: String, path: String) -> Dictionary:

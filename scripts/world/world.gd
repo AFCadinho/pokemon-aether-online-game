@@ -1001,8 +1001,7 @@ func apply_authorized_teleport_state(state: Dictionary) -> Dictionary:
 				"success": false,
 				"error": "Teleport map does not exist: %s" % target_scene_path,
 			}
-		await _fade_map_transition(MAP_TRANSITION_COVER_ALPHA, MAP_FADE_OUT_SECONDS)
-		var target_scene := await _load_map_scene_threaded(target_scene_path)
+		var target_scene := await _cover_and_load_map(target_scene_path)
 		if target_scene == null:
 			await _fade_map_transition(0.0, MAP_FADE_IN_SECONDS)
 			_mark_authorized_teleport_apply_failed()
@@ -1373,9 +1372,7 @@ func load_map(target_scene_path: String, target_spawn_name: String) -> void:
 		if player.has_method("get_active_land_mount_id") \
 		else ""
 
-	await _fade_map_transition(MAP_TRANSITION_COVER_ALPHA, MAP_FADE_OUT_SECONDS)
-
-	var target_scene := await _load_map_scene_threaded(target_scene_path)
+	var target_scene := await _cover_and_load_map(target_scene_path)
 	if target_scene == null:
 		push_error("World.load_map failed: could not load scene %s" % target_scene_path)
 		await _fade_map_transition(0.0, MAP_FADE_IN_SECONDS)
@@ -1536,13 +1533,23 @@ func _capture_map_transition_snapshot() -> bool:
 	return true
 
 
-func _load_map_scene_threaded(scene_path: String) -> PackedScene:
+func _cover_and_load_map(scene_path: String) -> PackedScene:
+	# The target is already validated. Read its resources during the fade,
+	# keeping instantiation and all gameplay changes behind the existing cover.
+	var started := false
+	if OS.has_feature("android") and not OS.has_feature("web"):
+		started = ResourceLoader.load_threaded_request(scene_path, "PackedScene") == OK
+	await _fade_map_transition(MAP_TRANSITION_COVER_ALPHA, MAP_FADE_OUT_SECONDS)
+	return await _load_map_scene_threaded(scene_path, started)
+
+
+func _load_map_scene_threaded(scene_path: String, started := false) -> PackedScene:
 	# Web exports can run without thread support. A threaded request may then
 	# fail even though the scene is present, after the server already committed
 	# the player's destination.
 	if OS.has_feature("web"):
 		return ResourceLoader.load(scene_path, "PackedScene") as PackedScene
-	var request_error := ResourceLoader.load_threaded_request(scene_path, "PackedScene")
+	var request_error := OK if started else ResourceLoader.load_threaded_request(scene_path, "PackedScene")
 	if request_error != OK and request_error != ERR_BUSY:
 		push_error("World: could not start threaded map load for %s: %s" % [scene_path, error_string(request_error)])
 		return null
@@ -2134,8 +2141,7 @@ func _apply_web_demo_transition_state(state: Dictionary) -> Dictionary:
 		if player.has_method("get_active_land_mount_id") \
 		else ""
 	if changes_map:
-		await _fade_map_transition(MAP_TRANSITION_COVER_ALPHA, MAP_FADE_OUT_SECONDS)
-		var packed_scene := await _load_map_scene_threaded(target_scene_path)
+		var packed_scene := await _cover_and_load_map(target_scene_path)
 		if packed_scene == null:
 			await _fade_map_transition(0.0, MAP_FADE_IN_SECONDS)
 			cancel_authorized_teleport_effect()

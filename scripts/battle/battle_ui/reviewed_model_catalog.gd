@@ -1,6 +1,9 @@
 extends RefCounted
 ## Checked-in approval, not metadata supplied by a local catalog or Settings.
-const DATA = preload("res://scripts/battle/battle_ui/reviewed_model_catalog.json")
+const Metadata = preload("res://scripts/services/battle_model_metadata.gd")
+static var DATA: JSON = null if OS.get_name() == "Android" else Metadata.read(Metadata.MODELS):
+	get:
+		return DATA if DATA != null else Metadata.read(Metadata.MODELS)
 const SCREENED = preload("res://scripts/battle/battle_ui/screened_model_catalog.json")
 const SharedForms = preload("res://scripts/battle/battle_ui/shared_form_models.gd")
 const PairPilot = preload("res://scripts/services/model_pair_pilot.gd")
