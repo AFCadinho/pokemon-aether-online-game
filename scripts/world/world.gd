@@ -13,6 +13,7 @@ const MAP_TRANSITION_INDICATOR_SCRIPT: Script = preload("res://scripts/ui/map_tr
 const OutdoorMapMaskScript := preload("res://scripts/world/outdoor_map_mask.gd")
 const MapLayerResolverScript := preload("res://scripts/world/map_layer_resolver.gd")
 const BattleEnvironmentResolverScript := preload("res://scripts/battle/battle_environment_resolver.gd")
+const Environments := preload("res://scripts/battle/battle_environment_catalog.gd")
 const TrainerBattleMusicResolverScript := preload("res://scripts/world/npcs/trainer_battle_music_resolver.gd")
 const TallGrassDepthSortingScript := preload("res://scripts/world/tall_grass_depth_sorting.gd")
 const AetherClashJailDepthScript := preload("res://scripts/world/aether_clash_jail_depth.gd")
@@ -91,7 +92,7 @@ var coop_wild_step_pending := false
 func start_battle_replay(recording: Dictionary, return_callback: Callable) -> bool:
 	if is_in_battle or wild_battle_resume_pending:
 		return false
-	if not _mount_battle_ui():
+	if not _mount_battle_ui(false, Environments.replay_id(recording)):
 		return false
 	# Replays have their own close path and never enter reward/forfeit handling.
 	battle_instance.battle_ended.disconnect(_on_battle_ended)
@@ -3977,16 +3978,18 @@ func create_trainer_battle_response(trainer_id: String, is_rematch := false, pos
 	return response
 
 
-func _mount_battle_ui(force_immersive := false) -> bool:
-	if not _instantiate_battle_ui():
-		return false
-	return _attach_battle_ui(force_immersive)
+func _mount_battle_ui(force_immersive := false, environment_id: StringName = &"") -> bool:
+	var ticket := Environments.request_profile(environment_id)
+	var mounted := _instantiate_battle_ui() and _attach_battle_ui(force_immersive)
+	Environments.collect_profile(ticket)
+	return mounted
 
 
 func _begin_pending_wild_entry(encounter_type: String, started_at_msec: int) -> bool:
-	if not _mount_prepared_wild_battle_ui(started_at_msec):
+	var environment := _resolve_battle_environment_id("wild", {}, encounter_type)
+	if not _mount_pending_entry(started_at_msec, environment):
 		return false
-	battle_instance.prepare_pending_entry(_resolve_battle_environment_id("wild", {}, encounter_type))
+	battle_instance.prepare_pending_entry(environment)
 	if is_instance_valid(battle_screen_host):
 		battle_screen_host.reveal_pending_entry()
 	elif is_instance_valid(classic_wild_backdrop):
@@ -3995,11 +3998,19 @@ func _begin_pending_wild_entry(encounter_type: String, started_at_msec: int) -> 
 	return true
 
 
+func _mount_pending_entry(started_at_msec: int, environment: StringName) -> bool:
+	var ticket := Environments.request_profile(environment)
+	var mounted := _mount_prepared_wild_battle_ui(started_at_msec)
+	Environments.collect_profile(ticket)
+	return mounted
+
+
 func _begin_pending_trainer_entry(trainer_data: Dictionary, started_at_msec: int) -> bool:
-	if not _mount_prepared_wild_battle_ui(started_at_msec):
+	var environment := _resolve_battle_environment_id("trainer", trainer_data)
+	if not _mount_pending_entry(started_at_msec, environment):
 		return false
 	battle_instance.prepare_pending_entry(
-		_resolve_battle_environment_id("trainer", trainer_data),
+		environment,
 		battle_instance.BattleType.TRAINER,
 		trainer_data
 	)
@@ -4677,14 +4688,14 @@ func start_training_ai_battle_from_response(response: Dictionary) -> bool:
 	await _prefetch_web_battle_sprites(response)
 	await _wait_for_wild_encounter_cover(transition_started_at_msec)
 
-	if not _mount_battle_ui():
+	var battle_environment_id := _resolve_battle_environment_id("pvp", response)
+	if not _mount_battle_ui(false, battle_environment_id):
 		push_error("World.start_training_ai_battle_from_response could not load the battle scene.")
 		await _cancel_wild_encounter_transition()
 		_abort_battle_start()
 		return false
 
 	_prepare_battle_instance_reveal()
-	var battle_environment_id := _resolve_battle_environment_id("pvp", response)
 	await battle_instance.setup_trainer_battle_from_response(
 		player_lead_pokemon,
 		trainer_data,
@@ -4735,16 +4746,16 @@ func start_pvp_battle_from_response(response: Dictionary) -> bool:
 
 	if trace_nearby:
 		_trace_nearby_pve_spectate("world_mount_started")
-	if not _mount_battle_ui():
+	var spectator_source_kind := str(response.get("sourceBattleKind", "")).strip_edges().to_lower()
+	var environment_battle_kind := spectator_source_kind if spectator_source_kind in ["wild", "trainer"] else "pvp"
+	var battle_environment_id := _resolve_battle_environment_id(environment_battle_kind, response)
+	if not _mount_battle_ui(false, battle_environment_id):
 		push_error("World.start_pvp_battle_from_response failed: could not load battle scene.")
 		await cancel_pvp_battle_transition()
 		_abort_battle_start()
 		return false
 
 	_prepare_battle_instance_reveal()
-	var spectator_source_kind := str(response.get("sourceBattleKind", "")).strip_edges().to_lower()
-	var environment_battle_kind := spectator_source_kind if spectator_source_kind in ["wild", "trainer"] else "pvp"
-	var battle_environment_id := _resolve_battle_environment_id(environment_battle_kind, response)
 	if trace_nearby:
 		_trace_nearby_pve_spectate("world_setup_started")
 	await battle_instance.setup_pvp_battle_from_response(

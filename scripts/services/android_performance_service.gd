@@ -12,6 +12,8 @@ var queue: Array[Dictionary] = []
 var in_flight: Array[Dictionary] = []
 var request: HTTPRequest
 var foreground := true
+var _paused := false
+var _unfocused := false
 var last_tick := 0
 var next_context := 0
 var next_native := 0
@@ -73,14 +75,22 @@ func _platform_metadata() -> Dictionary:
 	return metadata
 
 func _notification(what: int) -> void:
-	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
-		foreground = false
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED: _paused = true
+		NOTIFICATION_APPLICATION_RESUMED: _paused = false
+		NOTIFICATION_APPLICATION_FOCUS_OUT: _unfocused = true
+		NOTIFICATION_APPLICATION_FOCUS_IN: _unfocused = false
+		_: return
+	var active := not _paused and not _unfocused
+	if foreground == active:
+		return
+	foreground = active
+	if not foreground:
 		# Pause/focus time must never become a slow gameplay frame.
 		_reset_window()
 		context = {}
 		context_started = 0
-	elif what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
-		foreground = true
+	else:
 		last_tick = 0
 		next_context = 0
 		next_native = 0

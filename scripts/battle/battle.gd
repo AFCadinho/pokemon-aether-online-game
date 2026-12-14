@@ -38,8 +38,7 @@ func setup_battle_replay(recording: Dictionary) -> bool:
 	# AI Sparring was fought in the stadium; NPC recordings use the regular
 	# trainer environment instead of inheriting Sparring's presentation. Wild
 	# encounters retain their normal field and do not pretend to be trainer fights.
-	var replay_environment: StringName = BATTLE_ENVIRONMENT_CATALOG.PVP_STADIUM_ENVIRONMENT_ID \
-		if replay_kind == "ai_sparring" else BATTLE_ENVIRONMENT_CATALOG.DEFAULT_ENVIRONMENT_ID
+	var replay_environment := BATTLE_ENVIRONMENT_CATALOG.replay_id(recording)
 	var wild_opponent: Pokemon = null
 	if replay_is_wild_battle:
 		var wild_team: Array = first.get("trainerTeam", [])

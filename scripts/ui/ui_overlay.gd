@@ -188,8 +188,8 @@ const AI_SPARRING_OPPONENT_STEP_MIN_HEIGHT := 385.0
 const AI_SPARRING_TAB_MIN_HEIGHT := 595.0
 const AI_SPARRING_TEAM_SEARCH_RESULT_LIMIT := 12
 const TOWN_MAP_POPUP_SCRIPT := preload("res://scripts/ui/town_map_popup.gd")
-const MOUNT_LOADOUT_PANEL_SCENE: PackedScene = preload("res://scenes/interface/mount_loadout_panel.tscn")
-const SKILLS_PANEL_SCENE: PackedScene = preload("res://scenes/interface/skills_panel.tscn")
+const MOUNT_LOADOUT_PANEL_SCENE := "res://scenes/interface/mount_loadout_panel.tscn"
+const SKILLS_PANEL_SCENE := "res://scenes/interface/skills_panel.tscn"
 const AETHER_CONFIRMATION_DIALOG_SCENE: PackedScene = preload("res://scenes/interface/aether_confirmation_dialog.tscn")
 const OVERWORLD_MOVE_ACTION_ICON := preload("res://assets/ui/icons/overworld_move_action.svg")
 const POKEMON_SUMMARY_COPY_ICON: Texture2D = preload("res://assets/ui/icons/clipboard_copy.svg")
@@ -274,11 +274,11 @@ const PVP_MATCH_COUNTDOWN_SECONDS := 10.0
 const PVP_LEADERBOARD_SCOPES: Array[Dictionary] = [
 	{"id": "season", "label_key": "ui.pvp.leaderboard.scope.season"},
 ]
-const FRIENDLIST_POPUP_SCENE: PackedScene = preload("res://scenes/interface/friendlist_popup.tscn")
-const GUILD_POPUP_SCENE: PackedScene = preload("res://scenes/interface/guild_popup.tscn")
-const AETHER_EXCHANGE_POPUP_SCENE: PackedScene = preload("res://scenes/interface/aether_exchange_popup.tscn")
-const DEV_BADGE_PROGRESS_POPUP_SCENE: PackedScene = preload("res://scenes/interface/dev_badge_progress_popup.tscn")
-const DONATOR_STORE_POPUP_SCENE: PackedScene = preload("res://scenes/interface/donator_store_popup.tscn")
+const FRIENDLIST_POPUP_SCENE := "res://scenes/interface/friendlist_popup.tscn"
+const GUILD_POPUP_SCENE := "res://scenes/interface/guild_popup.tscn"
+const AETHER_EXCHANGE_POPUP_SCENE := "res://scenes/interface/aether_exchange_popup.tscn"
+const DEV_BADGE_PROGRESS_POPUP_SCENE := "res://scenes/interface/dev_badge_progress_popup.tscn"
+const DONATOR_STORE_POPUP_SCENE := "res://scenes/interface/donator_store_popup.tscn"
 const PLAYER_INTERACTION_COORDINATOR_SCRIPT: Script = preload("res://scripts/ui/player_interaction_coordinator.gd")
 const COOP_PARTY_POPUP_SCRIPT: Script = preload("res://scripts/ui/coop_party_popup.gd")
 const COOP_PARTY_HUD_SCRIPT: Script = preload("res://scripts/ui/coop_party_hud.gd")
@@ -545,13 +545,13 @@ const BAG_ICON_ROOT := "res://assets/items/icons/"
 const REWARD_NOTIFICATION_STACK_SCRIPT := preload("res://scripts/ui/reward_notification_stack.gd")
 const BAG_INTERFACE_ICON: Texture2D = preload("res://assets/ui/bag-icon.svg")
 const MARKET_INTERFACE_ICON: Texture2D = preload("res://assets/ui/market_shop.svg")
-const AETHER_ATELIER_POPUP_SCENE := preload("res://scenes/interface/aether_atelier_popup.tscn")
-const BANK_POPUP_SCENE := preload("res://scenes/interface/bank_popup.tscn")
-const MOVE_MENTOR_POPUP_SCENE := preload("res://scenes/interface/move_mentor_popup.tscn")
-const AETHERING_POPUP_SCENE := preload("res://scenes/interface/aethering_popup.tscn")
-const MOVE_DELETER_POPUP_SCENE := preload("res://scenes/interface/move_deleter_popup.tscn")
+const AETHER_ATELIER_POPUP_SCENE := "res://scenes/interface/aether_atelier_popup.tscn"
+const BANK_POPUP_SCENE := "res://scenes/interface/bank_popup.tscn"
+const MOVE_MENTOR_POPUP_SCENE := "res://scenes/interface/move_mentor_popup.tscn"
+const AETHERING_POPUP_SCENE := "res://scenes/interface/aethering_popup.tscn"
+const MOVE_DELETER_POPUP_SCENE := "res://scenes/interface/move_deleter_popup.tscn"
 const GIFT_VOUCHER_BALANCE_DIALOG_SCENE := preload("res://scenes/interface/gift_voucher_balance_dialog.tscn")
-const SHINY_TRACKER_POPUP_SCENE := preload("res://scenes/interface/shiny_tracker_popup.tscn")
+const SHINY_TRACKER_POPUP_SCENE := "res://scenes/interface/shiny_tracker_popup.tscn"
 const ITEM_DEX_ICON := preload("res://assets/ui/item_dex.svg")
 const BAG_CATEGORIES := [
 	{"id": "all", "labelKey": "ui.bag.category.all", "iconItemId": ""},
@@ -620,7 +620,7 @@ enum DevPokemonPopupMode {
 @onready var personal_buffs_summary_button: Button = $Control/PersonalBuffsPanel/MarginContainer/Row/ActiveSummaryButton
 @onready var personal_buff_slots: VBoxContainer = $Control/PersonalBuffsPanel/MarginContainer/Row/BuffSlots
 @onready var donator_store_button: Button = $Control/DonatorStoreButton
-var donator_store_popup: DonatorStorePopup
+var donator_store_popup: Control
 @onready var settings_button: Button = $Control/SettingsButton
 @onready var my_powers_button: Button = $Control/MyPowersButton
 @onready var global_buff_details_panel: PanelContainer = $Control/GlobalBuffDetailsPanel
@@ -708,12 +708,12 @@ var donator_store_popup: DonatorStorePopup
 @onready var socials_loans_button: Button = $Control/SocialsMenu/MarginContainer/VBoxContainer/LoansButton
 @onready var socials_mail_button: Button = $Control/SocialsMenu/MarginContainer/VBoxContainer/MailButton
 @onready var socials_close_button: Button = $Control/SocialsMenu/MarginContainer/VBoxContainer/Header/CloseButton
-var friendlist_popup: FriendlistPopup
+var friendlist_popup: Control
 var coop_party_popup: Control
 var coop_party_hud: Button
 var coop_wild_notice_at_msec: Dictionary = {}
-var guild_popup: GuildPopup
-var aether_exchange_popup: AetherExchangePopup
+var guild_popup: Control
+var aether_exchange_popup: Control
 var aether_exchange_pokemon_hover_card: PartyHoverCard
 var guild_teleport_in_flight := false
 var player_interaction_coordinator: PlayerInteractionCoordinator
@@ -1384,15 +1384,15 @@ var trainer_name_change_display_name_input: LineEdit
 var trainer_name_change_status_label: Label
 var trainer_name_change_confirm_button: Button
 var trainer_name_change_in_progress := false
-var aether_atelier_popup: AetherAtelierPopup
-var bank_popup: BankPopup
+var aether_atelier_popup: Control
+var bank_popup: Control
 var nature_specialist_popup
 var daycare_popup
 var move_mentor_popup
 var move_deleter_popup
 var aethering_popup
 var gift_voucher_balance_dialog: GiftVoucherBalanceDialog
-var shiny_tracker_popup: ShinyTrackerPopup
+var shiny_tracker_popup: Control
 var market_popup: PanelContainer
 var market_title_label: Label
 var market_subtitle_label: Label
@@ -1653,7 +1653,7 @@ var dev_open_pc_button: Button
 var dev_badge_progress_button: Button
 var dev_trainer_rematch_mode_button: Button
 var dev_overworld_resets_button: Button
-var dev_badge_progress_popup: DevBadgeProgressPopup
+var dev_badge_progress_popup: Control
 var dev_item_catalog: Array[Dictionary] = []
 var dev_trainer_rematch_mode_enabled := false
 var dev_trainer_rematch_mode_request_active := false
@@ -1849,6 +1849,29 @@ func _notification(what: int) -> void:
 			pokemon_summary_sprite_loader.free()
 		if is_instance_valid(pokedex_sprite_loader):
 			pokedex_sprite_loader.free()
+
+
+# Keep the desktop/browser scenes ready. Use base Control references for
+# optional panels so resolving custom types does not compile their scripts
+# while Android is still loading this HUD.
+static var _resident_panels := {}
+
+static func _static_init() -> void:
+	if not OS.has_feature("android"):
+		for path in [
+			MOUNT_LOADOUT_PANEL_SCENE, SKILLS_PANEL_SCENE, FRIENDLIST_POPUP_SCENE,
+			GUILD_POPUP_SCENE, AETHER_EXCHANGE_POPUP_SCENE, DEV_BADGE_PROGRESS_POPUP_SCENE,
+			DONATOR_STORE_POPUP_SCENE, AETHER_ATELIER_POPUP_SCENE, BANK_POPUP_SCENE,
+			MOVE_MENTOR_POPUP_SCENE, AETHERING_POPUP_SCENE, MOVE_DELETER_POPUP_SCENE,
+			SHINY_TRACKER_POPUP_SCENE,
+		]:
+			_resident_panels[path] = load(path)
+
+
+static func _optional_scene(path: String) -> PackedScene:
+	if _resident_panels.has(path):
+		return _resident_panels[path]
+	return load(path) as PackedScene
 
 
 func _ready() -> void:
@@ -11830,7 +11853,7 @@ func _setup_town_map_popup() -> void:
 
 
 func _setup_mount_loadout_panel() -> void:
-	mount_loadout_panel = MOUNT_LOADOUT_PANEL_SCENE.instantiate() as Control
+	mount_loadout_panel = _optional_scene(MOUNT_LOADOUT_PANEL_SCENE).instantiate() as Control
 	if mount_loadout_panel == null:
 		push_warning("UIOverlay: mount loadout panel could not be created.")
 		return
@@ -11886,7 +11909,7 @@ func _position_mount_loadout_panel() -> void:
 
 
 func _setup_skills_panel() -> void:
-	skills_panel = SKILLS_PANEL_SCENE.instantiate() as Control
+	skills_panel = _optional_scene(SKILLS_PANEL_SCENE).instantiate() as Control
 	if skills_panel == null:
 		push_warning("UIOverlay: skills panel could not be created.")
 		return
@@ -15660,7 +15683,7 @@ func _hide_global_buff_details() -> void:
 func _setup_donator_store_popup() -> void:
 	if donator_store_popup != null:
 		return
-	donator_store_popup = DONATOR_STORE_POPUP_SCENE.instantiate() as DonatorStorePopup
+	donator_store_popup = _optional_scene(DONATOR_STORE_POPUP_SCENE).instantiate() as Control
 	if donator_store_popup == null:
 		return
 	donator_store_popup.z_index = UI_BASE_Z_INDEX
@@ -23640,7 +23663,7 @@ func _hide_market_popup() -> void:
 func _setup_aether_atelier_popup() -> void:
 	if aether_atelier_popup != null:
 		return
-	aether_atelier_popup = AETHER_ATELIER_POPUP_SCENE.instantiate() as AetherAtelierPopup
+	aether_atelier_popup = _optional_scene(AETHER_ATELIER_POPUP_SCENE).instantiate() as Control
 	if aether_atelier_popup == null:
 		return
 	root_control.add_child(aether_atelier_popup)
@@ -23651,7 +23674,7 @@ func _setup_aether_atelier_popup() -> void:
 func _setup_bank_popup() -> void:
 	if bank_popup != null:
 		return
-	bank_popup = BANK_POPUP_SCENE.instantiate() as BankPopup
+	bank_popup = _optional_scene(BANK_POPUP_SCENE).instantiate() as Control
 	if bank_popup == null:
 		return
 	root_control.add_child(bank_popup)
@@ -23662,7 +23685,7 @@ func _setup_bank_popup() -> void:
 func _setup_move_mentor_popup() -> void:
 	if move_mentor_popup != null:
 		return
-	move_mentor_popup = MOVE_MENTOR_POPUP_SCENE.instantiate()
+	move_mentor_popup = _optional_scene(MOVE_MENTOR_POPUP_SCENE).instantiate()
 	if move_mentor_popup == null:
 		return
 	root_control.add_child(move_mentor_popup)
@@ -23672,7 +23695,7 @@ func _setup_move_mentor_popup() -> void:
 func _setup_move_deleter_popup() -> void:
 	if move_deleter_popup != null:
 		return
-	move_deleter_popup = MOVE_DELETER_POPUP_SCENE.instantiate()
+	move_deleter_popup = _optional_scene(MOVE_DELETER_POPUP_SCENE).instantiate()
 	if move_deleter_popup == null:
 		return
 	root_control.add_child(move_deleter_popup)
@@ -23682,7 +23705,7 @@ func _setup_move_deleter_popup() -> void:
 func _setup_aether_exchange_popup() -> void:
 	if aether_exchange_popup != null:
 		return
-	aether_exchange_popup = AETHER_EXCHANGE_POPUP_SCENE.instantiate() as AetherExchangePopup
+	aether_exchange_popup = _optional_scene(AETHER_EXCHANGE_POPUP_SCENE).instantiate() as Control
 	if aether_exchange_popup == null:
 		return
 	root_control.add_child(aether_exchange_popup)
@@ -23764,7 +23787,7 @@ func _hide_gift_voucher_balance() -> void:
 func _setup_shiny_tracker_popup() -> void:
 	if shiny_tracker_popup != null:
 		return
-	shiny_tracker_popup = SHINY_TRACKER_POPUP_SCENE.instantiate() as ShinyTrackerPopup
+	shiny_tracker_popup = _optional_scene(SHINY_TRACKER_POPUP_SCENE).instantiate() as Control
 	if shiny_tracker_popup == null:
 		return
 	root_control.add_child(shiny_tracker_popup)
@@ -36714,7 +36737,7 @@ func _on_dev_badge_progress_button_pressed() -> void:
 	if not _can_use_dev_tools():
 		return
 	if dev_badge_progress_popup == null:
-		dev_badge_progress_popup = DEV_BADGE_PROGRESS_POPUP_SCENE.instantiate() as DevBadgeProgressPopup
+		dev_badge_progress_popup = _optional_scene(DEV_BADGE_PROGRESS_POPUP_SCENE).instantiate() as Control
 		$Control.add_child(dev_badge_progress_popup)
 		if not dev_badge_progress_popup.closed.is_connected(_on_dev_badge_progress_popup_closed):
 			dev_badge_progress_popup.closed.connect(_on_dev_badge_progress_popup_closed)
@@ -42967,7 +42990,7 @@ func _on_player_interaction_social_overview_updated(_overview: Dictionary) -> vo
 
 func _open_friendlist_popup() -> void:
 	if friendlist_popup == null:
-		friendlist_popup = FRIENDLIST_POPUP_SCENE.instantiate() as FriendlistPopup
+		friendlist_popup = _optional_scene(FRIENDLIST_POPUP_SCENE).instantiate() as Control
 		$Control.add_child(friendlist_popup)
 		if not friendlist_popup.closed.is_connected(_on_friendlist_popup_closed):
 			friendlist_popup.closed.connect(_on_friendlist_popup_closed)
@@ -46685,7 +46708,7 @@ func _on_guild_button_pressed() -> void:
 
 func _open_guild_popup() -> void:
 	if guild_popup == null:
-		guild_popup = GUILD_POPUP_SCENE.instantiate() as GuildPopup
+		guild_popup = _optional_scene(GUILD_POPUP_SCENE).instantiate() as Control
 		$Control.add_child(guild_popup)
 		if not guild_popup.closed.is_connected(_on_guild_popup_closed):
 			guild_popup.closed.connect(_on_guild_popup_closed)
@@ -55238,7 +55261,7 @@ func _trace_nearby_pve_spectate(event: String, fields: Dictionary = {}) -> void:
 
 func open_aethering() -> void:
 	if aethering_popup == null:
-		aethering_popup = AETHERING_POPUP_SCENE.instantiate()
+		aethering_popup = _optional_scene(AETHERING_POPUP_SCENE).instantiate()
 		root_control.add_child(aethering_popup)
 		_set_ui_panel_base_z(aethering_popup)
 		aethering_popup.closed.connect(func(): _deactivate_ui_panel(aethering_popup))

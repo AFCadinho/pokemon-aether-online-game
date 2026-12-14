@@ -121,10 +121,13 @@ func _cycle(map_name: String, seconds: int) -> Dictionary:
 	var canvas := CanvasLayer.new()
 	root.add_child(canvas)
 	var mount := Time.get_ticks_usec()
+	var recording := preload("res://tests/fixtures/validation_replay.gd").recording()
+	var ticket := BattleEnvironmentCatalog.request_profile(BattleEnvironmentCatalog.replay_id(recording))
 	var battle: Node = load("res://scenes/battle/battle.tscn").instantiate()
 	canvas.add_child(battle)
 	await process_frame
-	if not battle.setup_battle_replay(preload("res://tests/fixtures/validation_replay.gd").recording()):
+	BattleEnvironmentCatalog.collect_profile(ticket)
+	if not battle.setup_battle_replay(recording):
 		failed = true
 	var attached := Time.get_ticks_usec()
 	previous = attached

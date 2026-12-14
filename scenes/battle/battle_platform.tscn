@@ -1,10 +1,6 @@
 [gd_scene format=3 uid="uid://bt1b4mxyftlk7"]
 
 [ext_resource type="Script" uid="uid://df0if3qvwsnl7" path="res://scripts/battle/battle_ui/battle_platform.gd" id="1_um0dl"]
-[ext_resource type="Texture2D" path="res://assets/background/hazards/stealth_rock_field.png" id="2_vchu0"]
-[ext_resource type="Texture2D" path="res://assets/background/hazards/sticky_webs_field.png" id="2_vllko"]
-[ext_resource type="Texture2D" path="res://assets/background/hazards/spikes_field.png" id="3_7758y"]
-[ext_resource type="Texture2D" path="res://assets/background/hazards/toxic_spikes_field.png" id="4_sluh8"]
 [ext_resource type="Texture2D" path="res://assets/background/screens/light_screen_field.png" id="7_1jvj1"]
 [ext_resource type="Texture2D" path="res://assets/background/screens/aurora_veil_field.png" id="7_cuh4d"]
 [ext_resource type="Texture2D" path="res://assets/background/screens/reflect_field.png" id="8_cy83y"]
@@ -41,7 +37,6 @@ offset_left = -70.0
 offset_top = 47.0
 offset_right = 667.0
 offset_bottom = 347.0
-texture = ExtResource("2_vllko")
 expand_mode = 3
 stretch_mode = 5
 
@@ -51,7 +46,6 @@ offset_left = -78.0
 offset_top = 34.0
 offset_right = 659.0
 offset_bottom = 334.0
-texture = ExtResource("2_vchu0")
 expand_mode = 3
 stretch_mode = 5
 
@@ -61,7 +55,6 @@ offset_left = -84.0
 offset_top = 72.0
 offset_right = 653.0
 offset_bottom = 372.0
-texture = ExtResource("3_7758y")
 expand_mode = 3
 stretch_mode = 5
 
@@ -71,7 +64,6 @@ offset_left = -65.0
 offset_top = 75.0
 offset_right = 672.0
 offset_bottom = 375.0
-texture = ExtResource("4_sluh8")
 expand_mode = 3
 stretch_mode = 5
 

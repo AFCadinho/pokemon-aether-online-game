@@ -48,7 +48,28 @@ run_android_cases --output "$run/host" soak
 python3 "$base/tools/performance/android_validation.py" "$run/host" --soak --strict > "$run/comparison.json"
 ```
 
-De laatste opdracht geeft code 0 bij een volledige meting zonder signalen,
+## Geheugen tijdens het opstarten
+
+Voer de volgende opdracht apart uit voor de [opstartproef van fase 14](android-startup-stability-2026-12-14.md).
+Gebruik dezelfde offline APK en dezelfde functie als hierboven.
+
+```sh
+for attempt in 1 2 3; do
+  run_android_cases --output "$run/startup-$attempt" --startup-memory field
+done
+```
+
+In elke map bevat `field/startup.json` de verstreken seconden, proces-PSS
+en indien beschikbaar swap-PSS in KiB. De runner leest het geheugen van
+het gestarte proces via ADB, wacht telkens 200 ms en stopt de extra
+metingen bij het eerste signaal `SESSION_LIVE`. De hoogste steekproef
+per proces kan een korte piek missen. Meet frametijden altijd in aparte
+processen zonder deze optie. De route gaat na het laden nog naar Home
+en controleert de hervatting.
+
+## Resultaten beoordelen
+
+De vergelijking met `android_validation.py --soak --strict` geeft code 0 bij een volledige meting zonder signalen,
 1 bij ongeldige invoer en 2 bij een aandachtspunt. Bij 2 staat het rapport
 al op schijf. Zonder `--soak` volstaan memory, crowd, stalls, profiles,
 interface en advice als snelle controle. Zonder `--strict` blijven de signalen in de

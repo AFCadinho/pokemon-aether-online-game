@@ -1110,6 +1110,7 @@ polygon = PackedVector2Array(850, 0, 915, 0, 975, 390, 975, 545)
 unique_name_in_owner = true
 visible = false
 position = Vector2(480, 245)
+emitting = false
 amount = 70
 lifetime = 2.4
 preprocess = 2.4
@@ -1281,6 +1282,7 @@ color = Color(0.5, 0.86, 1, 0.045)
 unique_name_in_owner = true
 visible = false
 position = Vector2(390, 250)
+emitting = false
 amount = 420
 lifetime = 1.85
 preprocess = 1.85
@@ -1291,6 +1293,7 @@ process_material = SubResource("ParticleProcessMaterial_delta_stream")
 unique_name_in_owner = true
 visible = false
 position = Vector2(480, -12)
+emitting = false
 amount = 980
 lifetime = 2.35
 preprocess = 2.35
@@ -1301,6 +1304,7 @@ process_material = SubResource("ParticleProcessMaterial_8eh2s")
 unique_name_in_owner = true
 visible = false
 position = Vector2(480, -24)
+emitting = false
 amount = 430
 lifetime = 2.6
 preprocess = 2.6
@@ -1311,6 +1315,7 @@ process_material = SubResource("ParticleProcessMaterial_snow")
 unique_name_in_owner = true
 visible = false
 position = Vector2(555, 245)
+emitting = false
 amount = 560
 lifetime = 1.4
 preprocess = 1.4
@@ -1330,6 +1335,7 @@ mouse_filter = 2
 
 [node name="Swirl1" type="GPUParticles2D" parent="HBoxContainer/CenterColumn/BattleFrame/MarginContainer/BattleStageViewport/BattleStage/WeatherLayer/SandstormSwirls" unique_id=1073769643]
 position = Vector2(245, 455)
+emitting = false
 amount = 95
 lifetime = 1.6
 preprocess = 1.6
@@ -1338,6 +1344,7 @@ process_material = SubResource("ParticleProcessMaterial_sandstorm_swirl")
 
 [node name="Swirl2" type="GPUParticles2D" parent="HBoxContainer/CenterColumn/BattleFrame/MarginContainer/BattleStageViewport/BattleStage/WeatherLayer/SandstormSwirls" unique_id=369620609]
 position = Vector2(505, 315)
+emitting = false
 amount = 75
 lifetime = 1.45
 preprocess = 1.45
@@ -1346,6 +1353,7 @@ process_material = SubResource("ParticleProcessMaterial_sandstorm_swirl")
 
 [node name="Swirl3" type="GPUParticles2D" parent="HBoxContainer/CenterColumn/BattleFrame/MarginContainer/BattleStageViewport/BattleStage/WeatherLayer/SandstormSwirls" unique_id=1462631029]
 position = Vector2(760, 405)
+emitting = false
 amount = 90
 lifetime = 1.7
 preprocess = 1.7

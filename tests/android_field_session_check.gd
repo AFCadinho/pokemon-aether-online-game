@@ -56,7 +56,11 @@ func _run() -> void:
 	settings.settings_changed.emit()
 	var service := root.get_node("AndroidPerformanceService")
 	var replay_scene: PackedScene
+	var prepared_overlay: PackedScene
 	if OS.get_name() == "Android":
+		var loader := load("res://scripts/ui/loading_screen.gd") as GDScript
+		prepared_overlay = await loader.prepare_android_overlay(root.get_tree())
+		_check(prepared_overlay != null, "Threaded HUD preparation")
 		# The real world holds BATTLE_SCENE from startup. Loading the file on
 		# the first battle frame instead would add startup work to that frame.
 		replay_scene = load("res://scenes/battle/battle.tscn")
@@ -69,7 +73,10 @@ func _run() -> void:
 	world.add_to_group("world")
 	root.add_child(world)
 	# Only mount the controls. The real overlay's ready callback requests account data.
-	var overlay: Node = load("res://scenes/interface/ui_overlay.tscn").instantiate()
+	var overlay_scene := load("res://scenes/interface/ui_overlay.tscn") as PackedScene
+	if OS.get_name() == "Android":
+		_check(overlay_scene == prepared_overlay, "Reuse the prepared HUD")
+	var overlay: Node = overlay_scene.instantiate()
 	var control: Control = overlay.get_node("Control")
 	overlay.remove_child(control)
 	control.owner = null
@@ -117,19 +124,25 @@ func _run() -> void:
 		var canvas := CanvasLayer.new()
 		root.add_child(canvas)
 		var started := Time.get_ticks_usec()
+		var replay := preload("res://tests/fixtures/validation_replay.gd").recording()
+		var ticket := BattleEnvironmentCatalog.request_profile(BattleEnvironmentCatalog.replay_id(replay))
+		var requested := Time.get_ticks_usec()
 		var battle: Node = replay_scene.instantiate()
 		var created := Time.get_ticks_usec()
 		canvas.add_child(battle)
 		var mounted := Time.get_ticks_usec()
 		await process_frame
 		var frame := Time.get_ticks_usec()
-		var replay := preload("res://tests/fixtures/validation_replay.gd").recording()
+		BattleEnvironmentCatalog.collect_profile(ticket)
+		var collected := Time.get_ticks_usec()
 		if not battle.setup_battle_replay(replay):
 			push_error("Missing field replay")
 			quit(1)
 			return
-		print("FIELD_ENTRY_US ", JSON.stringify({"instantiate": created - started, "attach": mounted - created,
-			"nextFrame": frame - mounted, "setupReplay": Time.get_ticks_usec() - frame}))
+		print("FIELD_ENTRY_US ", JSON.stringify({"request": requested - started,
+			"instantiate": created - requested, "attach": mounted - created, "nextFrame": frame - mounted,
+			"collect": collected - frame, "setupReplay": Time.get_ticks_usec() - collected,
+			"total": Time.get_ticks_usec() - started}))
 		print("SESSION_LIVE field")
 		var start := Time.get_ticks_msec()
 		var active_before: int = panel.session.active_usec
@@ -142,6 +155,7 @@ func _run() -> void:
 			await process_frame
 		_check(advanced, "Offline replay advanced")
 		_check(panel.session.resumes == 1, "Home and resume counted once")
+		_check(RenderingServer.render_loop_enabled and settings.android_session.foreground(), "Rendering active on return")
 		var active_ms: float = (panel.session.active_usec - active_before) / 1000.0
 		_check(Time.get_ticks_msec() - start - active_ms >= 2500, "Home time excluded from active duration")
 		await battle.stop_battle_replay()

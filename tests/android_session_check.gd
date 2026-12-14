@@ -122,12 +122,22 @@ func _run() -> void:
 	_check(stage.viewport.size == full and weather.rain_particles.amount == 560 and Engine.max_fps == 60, "Opt-out restores immediately")
 	stage.free()
 	weather.free()
+	var rendering := RenderingServer.render_loop_enabled
 	session._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check(RenderingServer.render_loop_enabled == rendering, "Focus loss alone leaves visible dialogs rendering")
 	session._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	session._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	_check(not RenderingServer.render_loop_enabled, "Paused app stops rendering")
 	settings.set_android_battery_saver(true)
 	session._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	_check(RenderingServer.render_loop_enabled == rendering, "Restore original rendering state once")
 	_check(Engine.max_fps == 10 and not session.is_processing(), "Still unfocused after resume")
 	session._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	RenderingServer.render_loop_enabled = false
+	session._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	session._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	_check(not RenderingServer.render_loop_enabled, "Preserve an external render suspension")
+	RenderingServer.render_loop_enabled = rendering
 	_check(Engine.max_fps == 30 and session.is_processing(), "Restore current preference on focus")
 	var world := TestWorld.new()
 	root.add_child(world)

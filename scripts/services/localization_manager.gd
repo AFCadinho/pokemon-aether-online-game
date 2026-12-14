@@ -215,11 +215,12 @@ func _register_translation(locale: String, catalog: Dictionary) -> void:
 
 
 func _localize_control_property(control: Control, property_name: String) -> void:
+	# Skip catalog work for controls with no tooltip or static text.
 	var metadata_key := "i18n_source_%s" % property_name
 	var source_key := str(control.get_meta(metadata_key, ""))
 	if source_key.is_empty():
 		var current_value := str(control.get(property_name))
-		if not has_key(current_value, DEFAULT_LOCALE):
+		if current_value.is_empty() or not catalogs[DEFAULT_LOCALE].has(current_value):
 			return
 		source_key = current_value
 		control.set_meta(metadata_key, source_key)

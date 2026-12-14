@@ -49,6 +49,18 @@ func _run() -> void:
 				failures += 1
 			panel.hide()
 		report[key] = samples
+	# Check the exported paths after the timing windows. The optional
+	# panels are not mounted here because they can request account data.
+	if OS.get_name() == "Android":
+		for path in [overlay.DONATOR_STORE_POPUP_SCENE, overlay.SHINY_TRACKER_POPUP_SCENE,
+				overlay.BANK_POPUP_SCENE, overlay.AETHER_EXCHANGE_POPUP_SCENE]:
+			if ResourceLoader.has_cached(path):
+				push_error("Optional panel loaded during HUD startup: " + path)
+				failures += 1
+			var popup: Node = overlay._optional_scene(path).instantiate()
+			if not popup is Control or popup.get_script() == null:
+				failures += 1
+			popup.free()
 	menu.free()
 	overlay.free()
 	control.free()

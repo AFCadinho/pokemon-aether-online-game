@@ -170,12 +170,14 @@ func _run() -> void:
 func _check_deferred_art() -> bool:
 	var catalog := load("res://scripts/battle/battle_environment_catalog.gd") as Script
 	for id in [&"water", &"cave", &"pvp_stadium"]:
+		print("ART profile ", id)
 		if ResourceLoader.has_cached(catalog.PROFILES[id]) or not catalog.get_profile(id).is_valid():
 			return false
 	var scene := load("res://scenes/battle/battle.tscn") as PackedScene
 	var battle := scene.instantiate()
 	var passed := true
 	for name in ["Grassy", "Misty", "Psychic", "Electric"]:
+		print("ART terrain ", name)
 		var visual := battle.find_child(name + "TerrainVisual") as TerrainFieldVisual
 		if visual == null or visual.sheet_path.is_empty() or ResourceLoader.has_cached(visual.sheet_path):
 			passed = false
@@ -193,17 +195,45 @@ func _check_deferred_art() -> bool:
 			await process_frame
 		if visual.source_texture == null or visual.source_texture.resource_path != visual.sheet_path:
 			passed = false
+		await RenderingServer.frame_post_draw
 		visual.hide()
 		if visual.source_texture != null:
 			passed = false
 		visual.free()
 	battle.free()
-	return passed and _check_battle_controls(scene)
+	if not passed:
+		return false
+	return await _check_battle_controls(scene)
 
 func _check_battle_controls(scene: PackedScene) -> bool:
+	print("ART party")
 	var battle := scene.instantiate()
 	root.add_child(battle)
 	var ok: bool = battle.calc_panel.content.get_child_count() == 0
+	var icon_slot: Node = battle.player_stage_party_grid.get_child(0)
+	var full_slot: Node = battle.player_party_grid.get_child(0)
+	ok = ok and icon_slot.details_column == null and full_slot.details_column != null
+	for slot: Node in [icon_slot, full_slot]:
+		slot.set_pokemon_data({"species": "Pikachu", "hp": 42, "maxHp": 100, "status": "psn"})
+	# Exercise the new visuals across a draw before clearing their state.
+	await RenderingServer.frame_post_draw
+	ok = ok and icon_slot.icon_status_badge.visible and not icon_slot.icon_status_badge.text.is_empty()
+	ok = ok and full_slot.hp_bar.value == 42 and full_slot.status_icon.texture != null
+	icon_slot.set_empty()
+	ok = ok and not icon_slot.icon_status_badge.visible
+	var platform: Node = battle.player_battle_platform
+	var hazards := {"spikes": platform.spikes_image, "toxicspikes": platform.toxic_spikes_image,
+		"stealthrock": platform.stealth_rock_image, "stickyweb": platform.sticky_webs_image}
+	for effect in hazards:
+		print("ART hazard ", effect)
+		var icon: TextureRect = hazards[effect]
+		ok = ok and icon.texture == null
+		platform.set_side_effects([{"effect": effect}])
+		await RenderingServer.frame_post_draw
+		ok = ok and icon.texture != null and icon.visible
+		platform.clear_side_effect_visuals()
+		ok = ok and not icon.visible
+	print("ART controls")
 	for path in ["mechanics/tera-icon.png", "mechanics/z-move.png", "effect/spikes.png", "special_move.png"]:
 		ok = ok and not ResourceLoader.has_cached("res://assets/battles/" + path)
 	ok = ok and battle.party_hover_card == null and battle.move_hover_card == null and battle.pokemon_hover_card == null
@@ -223,6 +253,7 @@ func _check_battle_controls(scene: PackedScene) -> bool:
 	battle.calc_drawer.show()
 	ok = ok and battle.calc_panel.content.get_child_count() > 0
 	var settings := root.get_node("SettingsManager")
+	print("ART video")
 	var original: String = settings.active_android_profile
 	settings.active_android_profile = "performance"
 	battle._apply_battle_environment(&"pvp_stadium")
