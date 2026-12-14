@@ -39,7 +39,7 @@ run_android_cases() {
   ops/worktrees/slot-env "$slot" -- python3 "$base/tools/run_android_validation.py" \
     --serial "$serial" --avd "$avd" "$@"
 }
-run_android_cases --output "$run/host" memory crowd stalls profiles interface advice model-memory session
+run_android_cases --output "$run/host" memory crowd stalls transitions profiles interface advice model-memory session
 run_android_cases --output "$run/control60" --stalls-fps 60 stalls
 run_android_cases --output "$run/host" soak
 python3 "$base/tools/performance/android_validation.py" "$run/host" --soak --strict > "$run/comparison.json"
@@ -52,6 +52,17 @@ interface en advice als snelle controle. Zonder `--strict` blijven de signalen i
 JSON zichtbaar. Voer de unittests uit met
 `python3 -m unittest discover -s tests -p test_android_validation.py` vanuit
 de frontend van het slot.
+
+Voor een korte diagnose kun je in een aparte map twee rondes van 24 seconden
+met vijf seconden tussen de geheugenmetingen draaien.
+
+```sh
+run_android_cases --output "$run/probe" --soak-probe soak
+```
+
+De runner verwijdert de markering voor deze proef bij de volgende gewone
+duurtest. Het vergelijkingsscript weigert de verkorte proef. Alleen de
+volledige duurtest telt voor het geheugen- en framedoel.
 
 Voor arena's en effecten herstart je de eigen AVD met `-gpu swiftshader`
 en dezelfde overige opties. Controleer de naam, installeer dezelfde APK
@@ -71,6 +82,20 @@ Controleer bij `session` dat de app na Home met dezelfde proces-ID hervat.
 
 ## Interpretatie
 
+- `memory` controleert ook of de tabellen voor goedgekeurde modellen en
+  3D-aanvalspunten buiten alle 2D-meetmomenten blijven. `static_bytes` is
+  Godot-geheugen. Gebruik Android-PSS uit de duurtest voor de procesgrens.
+- `transitions` vergelijkt de oude volgorde met gelijktijdig uitfaden en
+  laden. De test gebruikt de echte kaartlader met een timer van dezelfde
+  duur als de uitfade. Hij wisselt de volgorde over vier paren. Vergelijk
+  de medianen in `transitions/result.json`. Het plaatsen van de kaart en
+  de serverreactie vallen buiten deze meting.
+- `stalls` varieert de volgorde van de 120 items om steeds een volledige
+  opbouw te meten. `unchanged_bag_us` en `quantity_bag_us` meten apart
+  hoe snel het bestaande raster wordt bijgewerkt.
+- In de duurtest is `p95Ms` het 95e percentiel van alle frame-intervallen
+  per spelonderdeel. Voor oude metingen blijft dat veld leeg. De bestaande
+  beoordeling via `p95UpperMs` gebruikt nog steeds dezelfde klassen.
 - `tools/performance/android_reference.json` bevat de historische voor- en
   nametingen per deelproef en een referentie bij 30 FPS uit fase 9.
   Controleer buiten de tool ook CPU, systeemimage, resolutie, Godot-versie,

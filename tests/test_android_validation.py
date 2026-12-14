@@ -4,7 +4,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools.performance.android_validation import REFERENCE, analyze, compare, frames, interface_metrics, review_reasons, soak
+from tools.performance.android_validation import (
+    REFERENCE, analyze, check_2d_resources, compare, frames, interface_metrics, review_reasons, soak,
+)
 from tools.run_android_validation import CASES, run_case
 
 
@@ -24,6 +26,20 @@ def fixture():
 
 
 class AndroidValidationTests(unittest.TestCase):
+    def test_metadata_must_stay_out_of_2d_at_every_stage(self):
+        data = {stage: dict(move_png_cached=0) for stage in (
+            "initial", "world_script", "battle_0", "battle_1", "battle_2",
+            "after_battles", "sheets_32", "sheets_64", "sheets_96")}
+        check_2d_resources(dict(data, move_png_total=2))  # Phase 9
+        for sample in data.values():
+            sample.update(models_cached=False, attachments_cached=False)
+        check_2d_resources(dict(data, move_png_total=2))
+        for field in ("models_cached", "attachments_cached"):
+            for value in (True, None):
+                with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, "metadata"):
+                    sample = dict(data["battle_1"], **{field: value})
+                    check_2d_resources(dict(data, move_png_total=2, battle_1=sample))
+
     @patch("tools.run_android_validation.time.sleep")
     def test_session_rejects_restart_even_if_log_says_complete(self, _sleep):
         pids = iter([b"111", b"222"])
@@ -76,6 +92,14 @@ class AndroidValidationTests(unittest.TestCase):
                 (path / "result.json").write_text('{"cohort":"different"}')
             with self.assertRaisesRegex(ValueError, "cohorts"):
                 analyze(Path(folder), json.loads(REFERENCE.read_text()), False)
+
+    def test_exact_p95_must_agree_with_histogram(self):
+        data, samples = fixture()
+        data.update(field_p95_ms=33.5, battle_p95_ms=33.9)
+        self.assertEqual(soak(data, samples)["battle"]["p95Ms"], 33.9)
+        data["battle_p95_ms"] = 34.1
+        with self.assertRaisesRegex(ValueError, "p95"):
+            soak(data, samples)
 
     def test_soak_keeps_pss_peak_and_counts_stalls(self):
         data, samples = fixture()

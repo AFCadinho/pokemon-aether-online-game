@@ -103,6 +103,16 @@ func _run() -> void:
 	Cache.clear()
 	_check(active.material_override.albedo_texture == shared, "Active actor remains intact")
 	active.free()
+	if OS.get_name() == "Android":
+		var metadata := preload("res://scripts/services/battle_model_metadata.gd")
+		while not metadata._pending.is_empty():
+			await process_frame
+		_check(metadata._resources.size() == 2, "3D selection prepares both tables")
+		_check(preload("res://scripts/battle/battle_ui/reviewed_model_catalog.gd").supports("pikachu"), "Approved model available")
+		_check(not preload("res://scripts/battle/battle_ui/move_attachments_3d.gd").CALIBRATED.data.profiles.is_empty(), "Move data available")
+		settings.battle_presentation_mode = "2d"
+		settings.settings_changed.emit()
+		_check(metadata._resources.is_empty(), "Returning to 2D releases metadata")
 	report.failures = failures
 	var file := FileAccess.open("user://android-model-memory-details.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(report))

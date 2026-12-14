@@ -66,6 +66,18 @@ func _init() -> void:
 		"fainted Pokemon silhouette uses a readable grayscale treatment"
 	)
 	_check_equal(pokemon_icon.self_modulate.a < 1.0, true, "fainted Pokemon silhouette remains visibly subdued")
+	var faint_style: StyleBox = visual_slot.get_theme_stylebox("normal")
+	visual_slot.set_pokemon_data({"species": "Pikachu", "hp": 70, "maxHp": 100})
+	var ready_style: StyleBox = visual_slot.get_theme_stylebox("normal")
+	_check_equal(faint_style != ready_style, true, "Reviving resets fainted style")
+	visual_slot.set_pokemon_data({"species": "Pikachu", "hp": 55, "maxHp": 100})
+	_check_equal(visual_slot.get_theme_stylebox("normal"), ready_style, "Damage reuses matching style")
+	_check_equal(visual_slot.hp_bar.value, 55.0, "Damage still changes the HP bar")
+	visual_slot.set_empty()
+	visual_slot.set_empty()
+	_check_equal(visual_slot.visible, false, "Unused icon slot stays hidden")
+	visual_slot.set_empty_visible(true)
+	_check_equal(visual_slot.visible, true, "Preview can reveal an empty slot")
 	visual_slot.queue_free()
 	quit(1 if failed else 0)
 

@@ -83,7 +83,7 @@ def interface_metrics(data):
     return result
 
 
-def frames(cycles, scene):
+def frames(cycles, scene, exact_p95=None):
     windows = [row[scene] for row in cycles]
     bins = [0] * len(BOUNDS)
     for window in windows:
@@ -96,6 +96,9 @@ def frames(cycles, scene):
     total = sum(bins)
     duration = sum(w["durationMs"] for w in windows)
     p95 = next(bound for i, bound in enumerate(BOUNDS) if sum(bins[:i + 1]) >= total * .95)
+    if exact_p95 is not None:
+        lower = max((bound for bound in BOUNDS if bound < p95), default=0)
+        require(lower < exact_p95 <= p95, "Exact p95 does not match frame histogram")
     viewport = {}
     for key in ("viewportCpuMs", "viewportGpuMs"):
         observed = [w[key] for w in windows if w.get(key)]
@@ -104,7 +107,7 @@ def frames(cycles, scene):
                                  medianOfMedians=round(median(o["median"] for o in observed), 3),
                                  medianOfP95=round(median(o["p95"] for o in observed), 3))
     return dict(viewport=viewport, frames=total, seconds=round(duration / 1000, 2), fps=round(total * 1000 / duration, 2),
-                p95UpperMs=p95, maxMs=max(w["maxFrameMs"] for w in windows),
+                p95UpperMs=p95, p95Ms=exact_p95, maxMs=max(w["maxFrameMs"] for w in windows),
                 over50=sum(bins[6:]), over100=sum(bins[7:]), histogram=bins)
 
 
@@ -127,7 +130,8 @@ def soak(data, samples):
     return {
         "elapsedSeconds": round(rows[-1]["elapsed_ms"] / 1000, 2),
         "swapPssPeakMiB": round(max(swap), 2) if swap else None,
-        "field": frames(rows, "field"), "battle": frames(rows, "battle"),
+        "field": frames(rows, "field", data.get("field_p95_ms")),
+        "battle": frames(rows, "battle", data.get("battle_p95_ms")),
         "pssSamples": len(values), "pssPeakMiB": round(max(values), 2),
         "pssMedianMiB": round(median(values), 2), "pssBelow500": max(values) < 500,
         "pssFirst10MedianMiB": round(median(values[:10]), 2),
@@ -143,6 +147,18 @@ def soak(data, samples):
     }
 
 
+def check_2d_resources(memory):
+    stages = ("initial", "world_script", "battle_0", "battle_1", "battle_2",
+              "after_battles", "sheets_32", "sheets_64", "sheets_96")
+    require(memory["move_png_total"] > 0 and all(memory[key]["move_png_cached"] == 0 for key in stages),
+            "Unexpected 3D art in 2D")
+    # Older captures have neither metadata field. Reject partially instrumented captures.
+    fields = ("models_cached", "attachments_cached")
+    if any(field in memory[key] for key in stages for field in fields):
+        require(all(memory[key].get(field) is False for key in stages for field in fields),
+                "Unexpected 3D metadata in 2D or incomplete measurements")
+
+
 def analyze(folder, reference, include_soak):
     def read(name):
         return json.loads((folder / name / "result.json").read_text())
@@ -150,8 +166,7 @@ def analyze(folder, reference, include_soak):
     memory, crowd, stalls = map(read, ("memory", "crowd", "stalls"))
     require(memory["cohort"] == reference["memoryCohort"] and stalls["cohort"] == reference["stallCohort"],
             "Sprite cohorts changed. Re-establish the reference before comparing")
-    require(memory["move_png_total"] > 0 and all(memory[key]["move_png_cached"] == 0 for key in (
-        "world_script", "battle_0", "battle_1", "battle_2", "after_battles", "sheets_96")), "Unexpected 3D art in 2D")
+    check_2d_resources(memory)
     profiles = read("profiles")
     require(not profiles["failures"] and set(profiles["profiles"]) == {"performance", "balanced", "quality", "ultra"},
             "Missing quality profiles")

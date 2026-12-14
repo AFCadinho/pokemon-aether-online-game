@@ -78,6 +78,8 @@ func _run() -> void:
 	menu.tab_container.current_tab = 2
 	for locale in ["en", "pt_BR", "zh_CN", "nl"]:
 		localization.set_locale(locale)
+		_check(not root.get_node("ItemLocalization").get_catalog(locale).is_empty(), "Items available in " + locale)
+		_check(not root.get_node("ContentLocalization").get_catalog(locale).is_empty(), "Content available in " + locale)
 		await process_frame
 		_check(menu.android_profile_options.text == localization.text("ui.settings.android.profile.performance"), "Profile translation " + locale)
 		_check(not menu.android_profile_hint.text.contains("{recommended}"), "Localized recommendation")

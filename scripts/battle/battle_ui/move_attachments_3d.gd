@@ -1,7 +1,10 @@
 extends RefCounted
 ## Anatomical emitters, independent of a move's physical/special damage category.
 ## Offsets use each named bone's local units; rigs may have different scales.
-const CALIBRATED = preload("res://data/battle_move_attachments_3d.json")
+const Metadata = preload("res://scripts/services/battle_model_metadata.gd")
+static var CALIBRATED: JSON = null if OS.get_name() == "Android" else Metadata.read(Metadata.ATTACHMENTS):
+	get:
+		return CALIBRATED if CALIBRATED != null else Metadata.read(Metadata.ATTACHMENTS)
 const Catalog = preload("res://scripts/battle/battle_ui/reviewed_model_catalog.gd")
 const Recipes = preload("res://scripts/battle/battle_ui/move_recipe_3d.gd")
 const MOVE_PARTS := {

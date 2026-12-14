@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android uses less memory in 2D battles, starts loading maps during fade-out and refreshes the Bag faster when item counts change.
+
 - Preview Armored Mewtwo on normal and shiny Mewtwo in Summary. The skin will be distributed later.
 
 - Redeem 2,000 Casino Tokens for a tradeable Clone skin for Charizard, Blastoise or Venusaur at the Celadon Prize Corner item counter.

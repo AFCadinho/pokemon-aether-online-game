@@ -11,6 +11,10 @@ var previous := 0
 var viewport: RID
 var cpu: Array[float] = []
 var gpu: Array[float] = []
+# The regular histogram groups all intervals between 34 and 50 ms together.
+# Keep raw intervals in this offline test only, about 216 KiB for 30 minutes.
+var field_intervals := PackedInt32Array()
+var battle_intervals := PackedInt32Array()
 
 func _init() -> void:
 	if OS.get_name() != "Android":
@@ -25,11 +29,12 @@ func _run() -> void:
 	settings.set_android_profile("performance")
 	settings.set_android_fps_limit(30)
 	var quick := OS.get_name() != "Android" and "--quick" in OS.get_cmdline_user_args()
-	var seconds := 4 if quick else 60
+	var probe := FileAccess.file_exists("user://validation-quick")
+	var seconds := 4 if quick else (24 if probe else 60)
 	var report := {"platform": OS.get_name(), "renderer": RenderingServer.get_current_rendering_method(),
 		"gpu": RenderingServer.get_video_adapter_name(), "cycles": [], "avatars": COUNT,
 		"limit": Engine.max_fps, "profile": settings.active_android_profile}
-	report.workload = "2d_replay_v1"
+	report.workload = "probe" if probe or quick else "2d_replay_v1"
 	viewport = root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(viewport, true)
 	if OS.get_name() == "Android":
@@ -41,7 +46,7 @@ func _run() -> void:
 				failed = true
 				break
 	var start := Time.get_ticks_usec()
-	for index in (2 if quick else 30):
+	for index in (2 if quick or probe else 30):
 		if failed:
 			break
 		var name: String = CITIES[index % 2]
@@ -50,6 +55,8 @@ func _run() -> void:
 		report.cycles.append(row)
 		print("FIELD_CYCLE ", index + 1, " ", JSON.stringify(row))
 	RenderingServer.viewport_set_measure_render_time(viewport, false)
+	report.field_p95_ms = _p95_ms(field_intervals)
+	report.battle_p95_ms = _p95_ms(battle_intervals)
 	var file := FileAccess.open(settings.SETTINGS_PATH, FileAccess.WRITE)
 	file.store_string(saved)
 	file.close()
@@ -91,7 +98,7 @@ func _cycle(map_name: String, seconds: int) -> Dictionary:
 	var field := Stats.new()
 	var combat := Stats.new()
 	var ready := Time.get_ticks_usec()
-	if seconds >= 60:
+	if seconds >= 24:
 		print("FIELD_READY ", Time.get_ticks_msec())
 	var next_move := ready
 	var step := 1
@@ -105,7 +112,7 @@ func _cycle(map_name: String, seconds: int) -> Dictionary:
 			next_move = now + 500000
 		queue.drain()
 		await process_frame
-		_record(field)
+		_record(field, field_intervals)
 	if world.remote_player_avatars.size() != COUNT:
 		failed = true
 	var field_result := _summary(field)
@@ -123,10 +130,15 @@ func _cycle(map_name: String, seconds: int) -> Dictionary:
 	previous = attached
 	while not failed and Time.get_ticks_usec() - attached < seconds * 250000:
 		var controls: Node = battle.replay_controls
-		if not controls.playing and not controls.busy:
+		var restart: bool = not controls.playing and not controls.busy
+		var stage: int = controls.index
+		if restart:
 			controls._toggle()
+		var sync_us := Time.get_ticks_usec() - previous
 		await process_frame
-		_record(combat)
+		if seconds == 24 and Time.get_ticks_usec() - previous > 50000:
+			print("REPLAY_SLOW ", stage, " -> ", controls.index, " restart=", restart, " sync_us=", sync_us, " interval=", Time.get_ticks_usec() - previous)
+		_record(combat, battle_intervals)
 	var old_city: WeakRef = weakref(city)
 	var old_battle: WeakRef = weakref(battle)
 	game.current_map = null
@@ -145,9 +157,16 @@ func _cycle(map_name: String, seconds: int) -> Dictionary:
 		"static_bytes": Performance.get_monitor(Performance.MEMORY_STATIC),
 		"texture_bytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)}
 
-func _record(stats: Stats) -> void:
+func _p95_ms(intervals: PackedInt32Array) -> float:
+	if intervals.is_empty():
+		return 0.0
+	intervals.sort()
+	return intervals[ceili(0.95 * intervals.size()) - 1] / 1000.0
+
+func _record(stats: Stats, intervals: PackedInt32Array) -> void:
 	var now := Time.get_ticks_usec()
 	stats.record(now - previous, 30)
+	intervals.append(now - previous)
 	previous = now
 	if stats.count % 15 == 0:
 		var c := RenderingServer.viewport_get_measured_render_time_cpu(viewport)

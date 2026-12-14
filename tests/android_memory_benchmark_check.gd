@@ -27,6 +27,9 @@ func _snapshot(label: String) -> void:
 			resident += 1
 	report[label] = {
 		"move_png_cached": resident,
+		"static_bytes": Performance.get_monitor(Performance.MEMORY_STATIC),
+		"models_cached": ResourceLoader.has_cached("res://scripts/battle/battle_ui/reviewed_model_catalog.json"),
+		"attachments_cached": ResourceLoader.has_cached("res://data/battle_move_attachments_3d.json"),
 		"texture_bytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
 		"sprite_cache": service.diagnostic_cache_stats(),
 	}

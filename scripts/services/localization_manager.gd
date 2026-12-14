@@ -48,6 +48,8 @@ func _add_font_fallback(font: Font, fallback_font: Font) -> void:
 
 func set_locale(locale: String) -> String:
 	var normalized_locale := normalize_locale(locale)
+	# Install the translation before the locale change reaches UI listeners.
+	_catalog_for(normalized_locale)
 	var changed := current_locale != normalized_locale
 	current_locale = normalized_locale
 	_apply_locale_font(current_locale)
@@ -125,12 +127,12 @@ func plural(one_key: String, many_key: String, count: int, values: Dictionary = 
 
 func has_key(key: String, locale: String = "") -> bool:
 	var normalized_locale := current_locale if locale.strip_edges().is_empty() else normalize_locale(locale)
-	var catalog: Dictionary = catalogs.get(normalized_locale, {})
+	var catalog: Dictionary = _catalog_for(normalized_locale)
 	return catalog.has(key)
 
 
 func get_catalog(locale: String) -> Dictionary:
-	return (catalogs.get(normalize_locale(locale), {}) as Dictionary).duplicate()
+	return _catalog_for(normalize_locale(locale)).duplicate()
 
 
 func localize_tree(root: Node) -> void:
@@ -150,12 +152,20 @@ func localize_tree(root: Node) -> void:
 
 func _load_catalogs() -> void:
 	catalogs.clear()
+	for translation in registered_translations:
+		TranslationServer.remove_translation(translation)
 	registered_translations.clear()
-
 	for locale: String in SUPPORTED_LOCALES:
+		if not OS.has_feature("android") or locale == DEFAULT_LOCALE:
+			_catalog_for(locale)
+
+
+func _catalog_for(locale: String) -> Dictionary:
+	if not catalogs.has(locale):
 		var catalog := _load_catalog(locale, str(CATALOG_PATHS.get(locale, "")))
 		catalogs[locale] = catalog
 		_register_translation(locale, catalog)
+	return catalogs[locale]
 
 
 func _load_catalog(locale: String, path: String) -> Dictionary:

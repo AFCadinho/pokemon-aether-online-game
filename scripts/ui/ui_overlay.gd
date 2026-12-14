@@ -1335,6 +1335,9 @@ var bag_item_slots: Dictionary = {}
 const ANDROID_BAG_BUILD_USEC := 6000
 var bag_build_budget_usec := ANDROID_BAG_BUILD_USEC if OS.has_feature("android") else 0
 var _bag_build_generation := 0
+var _bag_grid_locale := ""
+var _bag_grid_gender := ""
+var _bag_grid_selection := ""
 var bag_summary_label: Label
 var bag_detail_icon: TextureRect
 var bag_detail_name_label: Label
@@ -24961,14 +24964,44 @@ func _setup_bag_item_use_popup() -> void:
 	_apply_button_style(bag_item_use_confirm_button, "primary")
 	action_row.add_child(bag_item_use_confirm_button)
 
-func _refresh_bag_items() -> void:
-	_bag_build_generation += 1
-	if bag_item_grid == null:
-		return
+func _clear_bag_grid() -> void:
 	for child: Node in bag_item_grid.get_children():
 		bag_item_grid.remove_child(child)
 		child.queue_free()
 	bag_item_slots.clear()
+
+func _reuse_bag_grid(items: Array[Dictionary]) -> bool:
+	# Slots bind their own item snapshots for drag, tap, tooltip and quantities.
+	# Check the entire ordered payload, including loan IDs and nested metadata.
+	if bag_build_budget_usec <= 0 or bag_item_grid.get_child_count() != items.size():
+		return false
+	if _bag_grid_locale != LocalizationManager.current_locale or _bag_grid_gender != PlayerSave.gender:
+		return false
+	if _bag_grid_selection != _bag_item_key(bag_selected_item):
+		return false
+	for index in items.size():
+		var slot := bag_item_grid.get_child(index) as HotbarBagItemSlot
+		if slot == null:
+			return false
+		var item := items[index]
+		if slot.hotbar_item == item:
+			continue
+		# A consumption or pickup only changes the counter. Change the
+		# isolated snapshot in place so the bound tap and drag data agree.
+		if not item.has("quantity") or slot.quantity_label == null:
+			return false
+		var updated := slot.hotbar_item.duplicate()
+		updated.quantity = item.quantity
+		if updated != item:
+			return false
+		slot.hotbar_item.quantity = item.quantity
+		slot.quantity_label.text = _bag_item_quantity_marker(item)
+	return true
+
+func _refresh_bag_items() -> void:
+	_bag_build_generation += 1
+	if bag_item_grid == null:
+		return
 	_refresh_bag_category_buttons()
 
 	var search_text := ""
@@ -24979,6 +25012,7 @@ func _refresh_bag_items() -> void:
 	_refresh_bag_cosmetic_filters()
 
 	if bag_inventory_loading:
+		_clear_bag_grid()
 		bag_selected_item = {}
 		_refresh_bag_detail()
 		_set_bag_summary(LocalizationManager.text("ui.bag.loading_inventory"))
@@ -24986,6 +25020,7 @@ func _refresh_bag_items() -> void:
 		return
 
 	if not bag_inventory_loaded:
+		_clear_bag_grid()
 		bag_selected_item = {}
 		_refresh_bag_detail()
 		_set_bag_summary(LocalizationManager.text("ui.bag.inventory_not_loaded"))
@@ -25019,6 +25054,7 @@ func _refresh_bag_items() -> void:
 	if active_bag_category == "mounts":
 		category_label += " / " + LocalizationManager.text("ui.bag.mounts.tab_" + bag_mount_tab)
 	if visible_items.is_empty():
+		_clear_bag_grid()
 		bag_selected_item = {}
 		_refresh_bag_detail()
 		_set_bag_summary(LocalizationManager.text("ui.bag.no_results", {"category": category_label}))
@@ -25042,7 +25078,12 @@ func _refresh_bag_items() -> void:
 	if not selected_is_visible:
 		bag_selected_item = visible_items[0].duplicate(true)
 
-	_populate_bag_grid(visible_items, _bag_build_generation)
+	if not _reuse_bag_grid(visible_items):
+		_clear_bag_grid()
+		_bag_grid_locale = LocalizationManager.current_locale
+		_bag_grid_gender = PlayerSave.gender
+		_bag_grid_selection = _bag_item_key(bag_selected_item)
+		_populate_bag_grid(visible_items, _bag_build_generation)
 
 	var summary_prefix := (
 		LocalizationManager.plural("ui.bag.result_one", "ui.bag.result_many", visible_items.size())
@@ -25058,7 +25099,12 @@ func _populate_bag_grid(items: Array[Dictionary], generation: int) -> void:
 	var incremental := bag_build_budget_usec > 0 and bag_item_grid.is_inside_tree()
 	if incremental and bag_popup != null and not bag_popup.visible:
 		return
-	var deadline := Time.get_ticks_usec() + bag_build_budget_usec
+	# At 30 FPS a frame has twice the time. Use up to 10 ms for construction
+	# while keeping the same ten-slot cap and room for layout and rendering.
+	var budget := bag_build_budget_usec
+	if budget == ANDROID_BAG_BUILD_USEC and Engine.max_fps == 30:
+		budget = 10000
+	var deadline := Time.get_ticks_usec() + budget
 	var batch_size := 0
 	for index in items.size():
 		bag_item_grid.add_child(_create_bag_item_slot(items[index]))
@@ -25068,7 +25114,7 @@ func _populate_bag_grid(items: Array[Dictionary], generation: int) -> void:
 			await bag_item_grid.get_tree().process_frame
 			if generation != _bag_build_generation or not is_instance_valid(bag_item_grid) or not bag_item_grid.is_inside_tree():
 				return
-			deadline = Time.get_ticks_usec() + bag_build_budget_usec
+			deadline = Time.get_ticks_usec() + budget
 			batch_size = 0
 
 func _create_bag_empty_state(text: String) -> Control:
@@ -25112,7 +25158,7 @@ func _create_bag_item_slot(item: Dictionary) -> Control:
 	if _is_mega_stone_bag_item(item):
 		slot.tooltip_text += "\n%s" % _mega_stone_provenance_label(item)
 	slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	TouchContextGesture.attach(slot, _on_bag_item_slot_gui_input.bind(item.duplicate(true), slot))
+	TouchContextGesture.attach(slot, _on_bag_item_slot_gui_input.bind(slot.hotbar_item, slot))
 	slot.mouse_entered.connect(_on_bag_item_slot_hover_changed.bind(slot, true))
 	slot.mouse_exited.connect(_on_bag_item_slot_hover_changed.bind(slot, false))
 	slot.set_meta("bag_hovered", false)
@@ -25177,6 +25223,7 @@ func _create_bag_item_slot(item: Dictionary) -> Control:
 
 	var quantity_label := Label.new()
 	quantity_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.quantity_label = quantity_label
 	quantity_label.text = _bag_item_quantity_marker(item)
 	quantity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quantity_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -25255,6 +25302,7 @@ func _on_bag_item_slot_gui_input(event: InputEvent, item: Dictionary, slot: Hotb
 func _select_bag_item(item: Dictionary) -> void:
 	var previous := _bag_item_key(bag_selected_item)
 	bag_selected_item = item.duplicate(true)
+	_bag_grid_selection = _bag_item_key(item)
 	for item_id: String in [previous, _bag_item_key(item)]:
 		var slot := bag_item_slots.get(item_id) as HotbarBagItemSlot
 		if slot != null:

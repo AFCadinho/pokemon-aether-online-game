@@ -12,6 +12,7 @@ CASES = {
     "memory": "android_memory_benchmark_check",
     "crowd": "android_crowd_benchmark_check",
     "stalls": "android_frame_stall_check",
+    "transitions": "android_map_overlap_check",
     "interface": "android_interface_check",
     "profiles": "android_profile_check",
     "advice": "android_hardware_advice_check",
@@ -35,12 +36,15 @@ def captures(case):
                 yield name, name
 
 
-def run_case(adb, package, case, output, stalls_fps):
+def run_case(adb, package, case, output, stalls_fps, probe=False):
     folder = output / case
     folder.mkdir()
     adb("shell", "am", "force-stop", package)
     adb("shell", f"run-as {package} mkdir -p files")
     adb("shell", f"run-as {package} sh -c 'echo {case} > files/validation-case.txt'")
+    if case == "soak":
+        marker = ["touch"] if probe else ["rm", "-f"]
+        adb("shell", "run-as", package, *marker, "files/validation-quick")
     if case == "stalls":
         adb("shell", f"run-as {package} sh -c 'echo {stalls_fps} > files/validation-fps.txt'")
     # A previous launch may have left results on this isolated debug package.
@@ -109,7 +113,7 @@ def run_case(adb, package, case, output, stalls_fps):
                 raise RuntimeError("Missing Android PSS measurement")
             samples.append(dict(seconds=elapsed, pssKiB=int(pss[1]), swapKiB=int(swap[1]) if swap else None))
             (folder / "memory.json").write_text(json.dumps(samples, indent=2))
-            next_sample += 30
+            next_sample += 5 if probe else 30
             cycles = log.count("FIELD_CYCLE")
             print("soak", elapsed, "cycles", cycles, "PSS MiB", round(int(pss[1]) / 1024, 1), flush=True)
         time.sleep(5 if case == "soak" else 2)
@@ -121,6 +125,7 @@ def main():
     parser.add_argument("--serial", required=True)
     parser.add_argument("--avd", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--soak-probe", action="store_true", help="Two short diagnostic cycles, excluded from validation")
     parser.add_argument("--stalls-fps", type=int, choices=(30, 60), default=30)
     parser.add_argument("cases", choices=CASES, nargs="+")
     args = parser.parse_args()
@@ -145,7 +150,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     for case in args.cases:
         try:
-            run_case(adb, package, case, args.output, args.stalls_fps)
+            run_case(adb, package, case, args.output, args.stalls_fps, args.soak_probe)
         finally:
             adb("shell", "am", "force-stop", package)
 
