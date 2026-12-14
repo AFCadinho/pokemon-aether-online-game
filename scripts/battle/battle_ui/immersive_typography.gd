@@ -8,12 +8,27 @@ var labels := {}
 var scan_due := 0.0
 var chat_originals: Dictionary = {}
 
+# Only the font and its glyph atlas survive Android handoffs. Each battle
+# still owns its label list, chat overrides and per-control font sizes.
+static var _android_font: FontFile
+
+static func release_android_font() -> void:
+	_android_font = null
+
+static func _battle_font(android: bool) -> FontFile:
+	if android and _android_font != null:
+		return _android_font
+	var face := load("res://assets/fonts/DejaVuSans.ttf").duplicate() as FontFile
+	face.multichannel_signed_distance_field = true
+	face.fallbacks = [load("res://assets/fonts/NotoSansCJKsc-Regular.otf")]
+	if android:
+		_android_font = face
+	return face
+
 func _ready() -> void:
 	process_priority = 200
-	font = load("res://assets/fonts/DejaVuSans.ttf").duplicate()
-	font.multichannel_signed_distance_field = true
-	font.fallbacks = [load("res://assets/fonts/NotoSansCJKsc-Regular.otf")]
-	_scan(battle)
+	font = _battle_font(OS.get_name() == "Android")
+	# The first layout scans after the other controls have finished _ready.
 
 func _scan(node: Node) -> void:
 	if node is SubViewport or node is Node3D:

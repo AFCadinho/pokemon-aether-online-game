@@ -125,6 +125,19 @@ def world_metrics(data):
     result.update(hints=frames([data], "hints"), pssPeakMiB=round(max(pss.values()), 2),
                   readyMedianMs=median(row["readyMs"] for row in rows),
                   drawMedianMs=median(row["drawMs"] for row in rows))
+    # Older captures have only the outer timers. Never infer missing stages.
+    if any("stagesUs" in row for row in rows):
+        keys = ("instantiate", "attach", "collect", "setup", "lock")
+        for row in rows:
+            parts = row.get("stagesUs")
+            require(isinstance(parts, dict) and set(parts) == set(keys)
+                    and all(type(value) is int and value >= 0 for value in parts.values())
+                    and 0 < sum(parts.values()) <= round(row["readyMs"] * 1000),
+                    "Invalid replay stages")
+        result["stageMedianMs"] = {
+            key: median(row["stagesUs"][key] for row in rows) / 1000 for key in keys
+        }
+        result["stageMedianMs"]["nextDraw"] = round(median(row["drawMs"] - row["readyMs"] for row in rows), 3)
     # Phase 15 recordings only have PSS. Keep them comparable with new runs.
     if "resources" in data:
         samples = data["resources"]

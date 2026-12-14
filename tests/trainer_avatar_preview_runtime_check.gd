@@ -25,6 +25,10 @@ func _run() -> void:
 
 	var host := Control.new()
 	root.add_child(host)
+	var empty := preload("res://scripts/ui/trainer_head_portrait.gd").new()
+	host.add_child(empty)
+	_check(empty.viewport == null and empty.avatar == null, "empty trainer slots skip their render target")
+	empty.free()
 	var preview = TRAINER_AVATAR_PREVIEW_SCRIPT.new()
 	preview.size = Vector2(46, 46)
 	preview.set_trainer_state({

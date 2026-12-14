@@ -26,6 +26,22 @@ def fixture():
 
 
 class AndroidValidationTests(unittest.TestCase):
+    def test_world_replay_stages_need_three_complete_non_overlapping_samples(self):
+        rows = [dict(city=window(5), battle=dict(window(5), advanced=True), readyMs=75, drawMs=90,
+                     stagesUs=dict(instantiate=10000, attach=t, collect=0, setup=25000, lock=500))
+                for t in (32000, 12000, 21000)]
+        labels = ("scene", "city", "battle0", "battle1", "battle2", "return0", "return1", "return2")
+        data = dict(entries=rows, hints=window(5), avatars=25, failed=False, pssMiB=dict.fromkeys(labels, 450))
+        stages = world_metrics(data)["stageMedianMs"]
+        self.assertEqual(stages, dict(instantiate=10, attach=21, collect=0, setup=25, lock=.5, nextDraw=15))
+        for invalid in (-1, 99999, float("nan")):
+            rows[1]["stagesUs"]["attach"] = invalid
+            with self.assertRaisesRegex(ValueError, "stages"):
+                world_metrics(data)
+        del rows[1]["stagesUs"]
+        with self.assertRaisesRegex(ValueError, "stages"):
+            world_metrics(data)
+
     def test_world_memory_counters_have_matching_checkpoints_and_are_separate_from_pss(self):
         labels = ("scene", "city", "battle0", "battle1", "battle2", "return0", "return1", "return2")
         rows = [dict(city=window(5), battle=dict(window(5), advanced=True), readyMs=75, drawMs=90)
