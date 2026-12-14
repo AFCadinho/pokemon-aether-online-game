@@ -53,6 +53,22 @@ func _run() -> void:
 	for scene_path: String in MAP_SCENES:
 		_check_scene_uses_tile_footprints(scene_path)
 
+	# Exercise the Android path on headless runners as well.
+	for hint: Node2D in [route_hint, door_hint]:
+		var cache := preload("res://scripts/world/transition_chevrons.gd").new()
+		hint.set("_chevrons", cache)
+		hint.position = Vector2(-2000, -2000)
+		hint.call("_process", 0.1)
+		_check(cache._items.is_empty(), "Offscreen hints need no geometry")
+		hint.position = Vector2(32, 32)
+		hint.call("_process", 0.1)
+		var items := cache._items.duplicate()
+		_check(items.size() == (6 if hint == route_hint else 3), "Three chevrons per visible lane")
+		hint.call("_process", 0.1)
+		_check(items == cache._items, "Animation reuses the same geometry")
+		root.remove_child(hint)
+		_check(cache._items.is_empty(), "Detached hints release rendering handles")
+
 	route_hint.queue_free()
 	door_hint.queue_free()
 	quit(1 if failed else 0)

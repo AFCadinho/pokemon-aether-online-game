@@ -168,6 +168,15 @@ func _run() -> void:
 # Run after the measured scenarios. Verify that the exported paths resolve
 # and the active visual releases its reference even on rapid switches.
 func _check_deferred_art() -> bool:
+	for path in [
+		"res://scripts/battle/arenas/generic/grassfield_layout.gd",
+		"res://scripts/battle/arenas/shared/animated_spectator.gd",
+		"res://assets/models/battle/substitute/substitute_doll.fbx",
+		"res://assets/models/battle/pokeball/openable_pokeball.fbx",
+	]:
+		if ResourceLoader.has_cached(path):
+			push_error("Unexpected 3D resource in 2D: " + path)
+			return false
 	var catalog := load("res://scripts/battle/battle_environment_catalog.gd") as Script
 	for id in [&"water", &"cave", &"pvp_stadium"]:
 		print("ART profile ", id)

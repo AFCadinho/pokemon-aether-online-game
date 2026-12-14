@@ -18,12 +18,20 @@ func _init() -> void:
 	var resolver = preload("res://scripts/battle/battle_environment_resolver.gd")
 	for context in [{"battle_kind":"pvp"},{"battle_kind":"wild","map_id":"aether_clash_lobby"},{"battle_kind":"trainer","explicit_environment_id":"pvp_stadium"}]:
 		assert(Arenas.resolve("auto",resolver.resolve(context))=="stadium")
+	assert(Arenas._last_builder == null, "Selection and placement must not load a 3D builder")
+	assert(Arenas._builder_script("bogus") == null)
 	for id in Arenas.IDS:
 		assert(Arenas.validate(id)==id)
 		var entry := Arenas.definition(id)
 		assert(entry.scope == ("map" if (id in ["celadon_battle_stadium", "celadon_game_corner", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city"] or id.ends_with("_gym") or id.begins_with("safari_") or id.begins_with("route_") or id.begins_with("cerulean_city")) else "generic"))
 		if id != "classic":
 			assert(ResourceLoader.exists("res://scripts/battle/arenas/" + entry.builder))
+			var script := Arenas._builder_script(id)
+			assert(script != null and script.can_instantiate() and script == Arenas._builder_script(id))
+			assert(script.resource_path == "res://scripts/battle/arenas/" + entry.builder)
+			if Arenas.uses_forest_assets(id):
+				var region = script.new(id) if id.begins_with("safari_") else script.new()
+				assert(id.begins_with("safari_") or id in ["route_3", "forest"] or "water_battle" in region)
 		if entry.scope == "map":
 			assert(entry.map_id == {"ss_anne": "kanto_ss_anne_3f", "pokemon_tower": "kanto_lavender_town_pokemon_tower", "rocket_hideout": "kanto_rocket_hideout_b1f"}.get(id, "kanto_" + id.trim_suffix("_water")))
 		assert((Arenas.camera_home(id) - Arenas.battle_origin(id)).is_equal_approx(Vector3(2.5, 5, 16) if id == "stadium" else Vector3(4, 5.5, 12)))
@@ -33,6 +41,7 @@ func _init() -> void:
 	assert(Arenas.spawn(1) == Vector3(2.8, 0, -1.5))
 	assert(Arenas.spawn(0)!=Arenas.spawn(1))
 	assert(not Arenas.prepare_forest("").is_empty())
+	assert(Arenas.Art.resource_paths().size() > 10)
 	assert(not ClassDB.class_exists("Terrain3D"),"Ordinary client startup must not load the native forest addon")
 	print("BATTLE_ARENA_CONTRACT_OK")
 	quit()

@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from tools.performance.android_validation import (
-    REFERENCE, analyze, bag_timings, check_2d_resources, compare, frames, interface_metrics, review_reasons, soak,
+    REFERENCE, analyze, bag_timings, check_2d_resources, compare, frames, interface_metrics, review_reasons, soak, world_metrics,
 )
 from tools.run_android_validation import CASES, memory_sample, run_case
 
@@ -26,6 +26,23 @@ def fixture():
 
 
 class AndroidValidationTests(unittest.TestCase):
+    def test_world_reports_first_draw_separately_and_checks_samples(self):
+        rows = [dict(city=window(5), battle=dict(window(5), advanced=True), readyMs=75, drawMs=90)
+                for _ in range(3)]
+        pss = dict.fromkeys(("scene", "city", "battle0", "battle1", "battle2", "return0", "return1", "return2"), 450)
+        data = dict(entries=rows, hints=window(5), avatars=25, failed=False, pssMiB=pss)
+        self.assertEqual(world_metrics(data)["review"], [])
+        rows[0]["drawMs"] = 110
+        pss["battle1"] = 500
+        self.assertEqual(world_metrics(data)["review"], ["pssPeakMiB", "drawMs"])
+        rows[0]["battle"]["advanced"] = False
+        with self.assertRaisesRegex(ValueError, "timing"):
+            world_metrics(data)
+        rows[0]["battle"]["advanced"] = True
+        del pss["city"]
+        with self.assertRaisesRegex(ValueError, "PSS"):
+            world_metrics(data)
+
     def test_android_pss_is_for_the_started_pid_and_swap_is_optional(self):
         def adb(*args):
             self.assertEqual(args, ("shell", "dumpsys", "meminfo", "111"))

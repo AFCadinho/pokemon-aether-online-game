@@ -95,21 +95,19 @@ const DEFINITIONS := {
 static func definition(id: String) -> Dictionary:
 	return DEFINITIONS.get(validate(id), DEFINITIONS.classic).duplicate(true)
 
-const BUILDERS := {
-	"celadon_battle_stadium": preload("res://scripts/battle/arenas/maps/celadon_battle_stadium/arena.gd"),
-	"celadon_game_corner": preload("res://scripts/battle/arenas/maps/celadon_game_corner/arena.gd"),
-	"vermilion_city_gym": preload("res://scripts/battle/arenas/maps/vermilion_city_gym/arena.gd"),
-	"fuchsia_gym": preload("res://scripts/battle/arenas/maps/fuchsia_gym/arena.gd"),
-	"celadon_gym": preload("res://scripts/battle/arenas/maps/celadon_gym/arena.gd"),
-	"pokemon_tower": preload("res://scripts/battle/arenas/maps/pokemon_tower/arena.gd"),
-	"rocket_hideout": preload("res://scripts/battle/arenas/maps/rocket_hideout/arena.gd"),
-	"ss_anne": preload("res://scripts/battle/arenas/maps/ss_anne/arena.gd"),
-	"pewter_city_gym": preload("res://scripts/battle/arenas/maps/pewter_city_gym/arena.gd"),
-	"cerulean_city_gym": preload("res://scripts/battle/arenas/maps/cerulean_city_gym/arena.gd"),
-	"cave": preload("res://scripts/battle/arenas/generic/cave_arena.gd"),
-	"sea": preload("res://scripts/battle/arenas/generic/water_arena.gd"),
-	"stadium": preload("res://scripts/battle/arenas/generic/stadium_arena.gd"),
-}
+# Settings and 2D summaries also use this catalog. Only a 3D build needs
+# the builder script, which can pull in spectator rigs or the forest layout.
+# Keep the latest script for the second pass and repeated encounters.
+static var _last_builder: GDScript
+
+static func _builder_script(id: String) -> GDScript:
+	var relative := str(definition(id).get("builder", ""))
+	if relative.is_empty():
+		return null
+	var path := "res://scripts/battle/arenas/" + relative
+	if _last_builder == null or _last_builder.resource_path != path:
+		_last_builder = load(path) as GDScript
+	return _last_builder
 
 static func validate(id: String) -> String:
 	return id if id in IDS else "classic"
@@ -156,58 +154,24 @@ static func build(id: String, world: Node3D, camera: Camera3D = null, preset := 
 		if uses_forest_assets(id):
 			Grassland.add_skylight(rig)
 		return _apply_lighting(id, rig, true)
-	if uses_forest_assets(id) and not Art.mounted_path.is_empty() and Art.error.is_empty():
+	if uses_forest_assets(id):
+		if Art.mounted_path.is_empty() or not Art.error.is_empty():
+			return null
 		for child in world.get_children():
 			if child is WorldEnvironment:
 				child.environment.background_color = Color("b4cad6")
-		if id in ["pallet_town", "pallet_town_water"]:
-			var town = preload("res://scripts/battle/arenas/maps/pallet_town/arena.gd").new()
-			town.water_battle = id.ends_with("_water")
-			return _landscape(id, town, camera, budget)
-		if id in ["viridian_city", "viridian_city_water"]:
-			var town = preload("res://scripts/battle/arenas/maps/viridian_city/arena.gd").new()
-			town.water_battle = id.ends_with("_water")
-			return _landscape(id, town, camera, budget)
-		if id == "pewter_city":
-			var town = preload("res://scripts/battle/arenas/maps/pewter_city/arena.gd").new()
-			town.water_battle = id.ends_with("_water")
-			return _landscape(id, town, camera, budget)
-		if id in ["route_1", "route_1_water"]:
-			var route = preload("res://scripts/battle/arenas/maps/route_1/arena.gd").new()
-			route.water_battle = id == "route_1_water"
-			return _landscape(id, route, camera, budget)
-		if id in ["route_22", "route_22_water"]:
-			var route = preload("res://scripts/battle/arenas/maps/route_22/arena.gd").new()
-			route.water_battle = id == "route_22_water"
-			return _landscape(id, route, camera, budget)
-		if id in ["route_2", "route_2_water"]:
-			var route = preload("res://scripts/battle/arenas/maps/route_2/arena.gd").new()
-			route.water_battle = id == "route_2_water"
-			return _landscape(id, route, camera, budget)
-		if id in ["route_4", "route_4_water"]:
-			var route = preload("res://scripts/battle/arenas/maps/route_4/arena.gd").new()
-			route.water_battle = id == "route_4_water"
-			return _landscape(id, route, camera, budget)
-		if id in ["cerulean_city", "cerulean_city_water"]:
-			var region = preload("res://scripts/battle/arenas/maps/cerulean_city/arena.gd").new()
-			region.water_battle = id.ends_with("_water")
-			return _landscape(id, region, camera, budget)
-		if id in ["route_24", "route_24_water"]:
-			var region = preload("res://scripts/battle/arenas/maps/route_24/arena.gd").new()
-			region.water_battle = id.ends_with("_water")
-			return _landscape(id, region, camera, budget)
+		var landscape := _builder_script(id)
+		if landscape == null:
+			return null
 		if id.begins_with("safari_"):
-			var safari = preload("res://scripts/battle/arenas/maps/safari_zone/arena.gd").new(id)
-			return _landscape(id, safari, camera, budget)
-		if id in ["route_25", "route_25_water"]:
-			var region = preload("res://scripts/battle/arenas/maps/route_25/arena.gd").new()
+			return _landscape(id, landscape.new(id), camera, budget)
+		var region = landscape.new()
+		if id not in ["route_3", "forest"]:
 			region.water_battle = id.ends_with("_water")
-			return _landscape(id, region, camera, budget)
-		if id == "route_3":
-			return _landscape(id, preload("res://scripts/battle/arenas/maps/route_3/arena.gd").new(), camera, budget)
-		return _landscape(id, preload("res://scripts/battle/arenas/generic/grassfield_arena.gd").new(), camera, budget)
-	if not BUILDERS.has(id):
+		return _landscape(id, region, camera, budget)
+	var script := _builder_script(id)
+	if script == null:
 		return null
-	var builder = BUILDERS[id].new(world)
+	var builder = script.new(world)
 	builder.android_quality = budget
 	return _apply_lighting(id, builder.build())

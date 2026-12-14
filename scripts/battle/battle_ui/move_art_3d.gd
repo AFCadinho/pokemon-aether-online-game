@@ -14,3 +14,5 @@ const BattlefieldMoveEffect = preload("res://scripts/battle/battle_ui/battlefiel
 const DracoMeteorEffect = preload("res://scripts/battle/battle_ui/draco_meteor_effect_3d.gd")
 const BatchFourMoveEffect = preload("res://scripts/battle/battle_ui/batch_four_move_effect_3d.gd")
 const LeafMoveEffect = preload("res://scripts/battle/battle_ui/leaf_move_effect_3d.gd")
+const BallEffect = preload("res://scripts/battle/battle_ui/pokeball_effect_3d.gd")
+const SubstituteModel = preload("res://scripts/battle/battle_ui/substitute_model_3d.gd")

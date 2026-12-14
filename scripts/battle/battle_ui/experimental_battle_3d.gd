@@ -6,7 +6,8 @@ const ModelPlatform = preload("res://scripts/battle/battle_ui/model_platform.gd"
 ## Desktop presentation: explicit combatants/actions/transitions from battle host.
 ## Missing reviewed models fall back as a whole battle; Substitute has a bundled 3D model.
 
-const BallEffect = preload("res://scripts/battle/battle_ui/pokeball_effect_3d.gd")
+static var BallEffect: GDScript:
+	get: return _move_art.BallEffect
 var ball_effects: Array = [null, null, null, null]
 var ball_restore: Array = [{}, {}, {}, {}]
 var actor_transition_offsets := [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
@@ -70,7 +71,8 @@ var contact_yaws := [0.0, 0.0, 0.0, 0.0]
 const StatusEffect = preload("res://scripts/battle/battle_ui/status_effect_3d.gd")
 var status_conditions := ["", "", "", ""]
 var status_effects: Array = [null, null, null, null]
-const SubstituteModel = preload("res://scripts/battle/battle_ui/substitute_model_3d.gd")
+static var SubstituteModel: GDScript:
+	get: return _move_art.SubstituteModel
 var substitute_models: Array = [null, null, null, null]
 var fallback_effect_bounds := {}
 const ModelPlacement = preload("res://scripts/battle/battle_ui/model_placement.gd")
@@ -1224,7 +1226,7 @@ func _sync_substitute_models() -> void:
 			substitute_models[index] = null
 			continue
 		if not is_instance_valid(substitute_models[index]):
-			var doll := SubstituteModel.new()
+			var doll : Node3D = SubstituteModel.new()
 			world.add_child(doll)
 			doll.build(_effect_bounds(index).height, common_effect_speed)
 			substitute_models[index] = doll
@@ -2002,7 +2004,7 @@ func _play_ball(ident: String, kind: String, item_id: String, shakes := 0, caugh
 	var original_lifecycle: String = lifecycle[index]
 	ball_restore[index] = {"shown": original_shown, "lifecycle": original_lifecycle}
 	lifecycle[index] = kind
-	var effect := BallEffect.new()
+	var effect : Node3D = BallEffect.new()
 	world.add_child(effect)
 	ball_effects[index] = effect
 	effect.build(start, center, ground, item_id, common_effect_speed, func(amount: float, offset: Vector3):
