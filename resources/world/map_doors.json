@@ -814,18 +814,20 @@
         32.0,
         96.0
       ],
-      "arrivals": [],
+      "arrivals": [
+        "FromPokemonMansion"
+      ],
       "bounds": [
         320.0,
         1402.0,
         32.0,
         36.0
       ],
-      "enabled": false,
-      "exit": "",
+      "enabled": true,
+      "exit": "Exits/ToPokemonMansion",
       "id": "Door69",
       "kind": "hinge",
-      "label": "tile_[10, 43]",
+      "label": "ToPokemonMansion",
       "layers": [
         "Objects",
         "Doors"

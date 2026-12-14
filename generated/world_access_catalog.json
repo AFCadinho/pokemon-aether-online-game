@@ -1681,6 +1681,16 @@
 						"y": 60
 					}
 				},
+				"from_pokemon_mansion": {
+					"facingDirection": "down",
+					"label": "Pokemon Mansion",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPokemonMansion",
+					"tile": {
+						"x": 10,
+						"y": 46
+					}
+				},
 				"from_route_20": {
 					"facingDirection": "down",
 					"label": "Route 20",
@@ -3272,6 +3282,188 @@
 					"tile": {
 						"x": 11,
 						"y": 7
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_pokemon_mansion_1f": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Pokémon Mansion 1F",
+			"locationGroupId": "kanto_pokemon_mansion",
+			"locationGroupLabel": "Pokémon Mansion",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_1f.tscn",
+			"spawnPoints": {
+				"from_cellar": {
+					"facingDirection": "down",
+					"label": "Cellar",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromCellar",
+					"tile": {
+						"x": 27,
+						"y": 31
+					}
+				},
+				"from_cinnabar_island": {
+					"facingDirection": "down",
+					"label": "Cinnabar Island",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromCinnabarIsland",
+					"tile": {
+						"x": 10,
+						"y": 33
+					}
+				},
+				"from_gallery": {
+					"facingDirection": "down",
+					"label": "Gallery",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromGallery",
+					"tile": {
+						"x": 21,
+						"y": 24
+					}
+				},
+				"from_main": {
+					"facingDirection": "down",
+					"label": "Main",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromMain",
+					"tile": {
+						"x": 11,
+						"y": 17
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_pokemon_mansion_2f": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Pokémon Mansion 2F",
+			"locationGroupId": "kanto_pokemon_mansion",
+			"locationGroupLabel": "Pokémon Mansion",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
+			"spawnPoints": {
+				"from_east": {
+					"facingDirection": "down",
+					"label": "East",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromEast",
+					"tile": {
+						"x": 34,
+						"y": 22
+					}
+				},
+				"from_gallery": {
+					"facingDirection": "down",
+					"label": "Gallery",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromGallery",
+					"tile": {
+						"x": 26,
+						"y": 22
+					}
+				},
+				"from_main": {
+					"facingDirection": "down",
+					"label": "Main",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromMain",
+					"tile": {
+						"x": 11,
+						"y": 7
+					}
+				},
+				"from_study": {
+					"facingDirection": "down",
+					"label": "Study",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromStudy",
+					"tile": {
+						"x": 10,
+						"y": 16
+					}
+				},
+				"from_west": {
+					"facingDirection": "down",
+					"label": "West",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromWest",
+					"tile": {
+						"x": 7,
+						"y": 16
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_pokemon_mansion_3f": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Pokémon Mansion 3F",
+			"locationGroupId": "kanto_pokemon_mansion",
+			"locationGroupLabel": "Pokémon Mansion",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_3f.tscn",
+			"spawnPoints": {
+				"from_east": {
+					"facingDirection": "down",
+					"label": "East",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromEast",
+					"tile": {
+						"x": 34,
+						"y": 22
+					}
+				},
+				"from_study": {
+					"facingDirection": "down",
+					"label": "Study",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromStudy",
+					"tile": {
+						"x": 10,
+						"y": 16
+					}
+				},
+				"from_west": {
+					"facingDirection": "down",
+					"label": "West",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromWest",
+					"tile": {
+						"x": 8,
+						"y": 7
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_pokemon_mansion_b1f": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Pokémon Mansion B1F",
+			"locationGroupId": "kanto_pokemon_mansion",
+			"locationGroupLabel": "Pokémon Mansion",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_b1f.tscn",
+			"spawnPoints": {
+				"from_cellar": {
+					"facingDirection": "down",
+					"label": "Cellar",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromCellar",
+					"tile": {
+						"x": 34,
+						"y": 31
 					}
 				}
 			},
@@ -10403,6 +10595,20 @@
 			"destinationAreaId": "kanto_cinnabar_island_pokemon_center",
 			"sourceMapId": "kanto_cinnabar_island"
 		},
+		"kanto_cinnabar_island__to_pokemon_mansion_1f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_1f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_1f.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 1072.0
+				},
+				"spawnMarker": "FromCinnabarIsland"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_1f",
+			"sourceMapId": "kanto_cinnabar_island"
+		},
 		"kanto_cinnabar_island__to_route21": {
 			"destination": {
 				"mapId": "kanto_route_21",
@@ -11668,6 +11874,206 @@
 			},
 			"destinationAreaId": "kanto_pallet_town",
 			"sourceMapId": "kanto_players_house"
+		},
+		"kanto_pokemon_mansion_1f__cellar_to_b1f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_b1f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_b1f.tscn",
+				"position": {
+					"x": 1104.0,
+					"y": 1008.0
+				},
+				"spawnMarker": "FromCellar"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_b1f",
+			"sourceMapId": "kanto_pokemon_mansion_1f"
+		},
+		"kanto_pokemon_mansion_1f__main_exit": {
+			"destination": {
+				"mapId": "kanto_cinnabar_island",
+				"mapSceneAliases": [
+					"uid://dqi5pnfpbt4kq"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 1488.0
+				},
+				"spawnMarker": "FromPokemonMansion"
+			},
+			"destinationAreaId": "kanto_cinnabar_island",
+			"sourceMapId": "kanto_pokemon_mansion_1f"
+		},
+		"kanto_pokemon_mansion_1f__main_to_2f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_2f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
+				"position": {
+					"x": 368.0,
+					"y": 240.0
+				},
+				"spawnMarker": "FromMain"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_2f",
+			"sourceMapId": "kanto_pokemon_mansion_1f"
+		},
+		"kanto_pokemon_mansion_1f__side_exit": {
+			"destination": {
+				"mapId": "kanto_cinnabar_island",
+				"mapSceneAliases": [
+					"uid://dqi5pnfpbt4kq"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 1488.0
+				},
+				"spawnMarker": "FromPokemonMansion"
+			},
+			"destinationAreaId": "kanto_cinnabar_island",
+			"sourceMapId": "kanto_pokemon_mansion_1f"
+		},
+		"kanto_pokemon_mansion_2f__east_to_3f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_3f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_3f.tscn",
+				"position": {
+					"x": 1104.0,
+					"y": 720.0
+				},
+				"spawnMarker": "FromEast"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_3f",
+			"sourceMapId": "kanto_pokemon_mansion_2f"
+		},
+		"kanto_pokemon_mansion_2f__main_to_1f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_1f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_1f.tscn",
+				"position": {
+					"x": 368.0,
+					"y": 560.0
+				},
+				"spawnMarker": "FromMain"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_1f",
+			"sourceMapId": "kanto_pokemon_mansion_2f"
+		},
+		"kanto_pokemon_mansion_2f__study_to_3f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_3f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_3f.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 528.0
+				},
+				"spawnMarker": "FromStudy"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_3f",
+			"sourceMapId": "kanto_pokemon_mansion_2f"
+		},
+		"kanto_pokemon_mansion_2f__west_to_3f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_3f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_3f.tscn",
+				"position": {
+					"x": 272.0,
+					"y": 240.0
+				},
+				"spawnMarker": "FromWest"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_3f",
+			"sourceMapId": "kanto_pokemon_mansion_2f"
+		},
+		"kanto_pokemon_mansion_3f__drop_to_1f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_1f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_1f.tscn",
+				"position": {
+					"x": 688.0,
+					"y": 784.0
+				},
+				"spawnMarker": "FromGallery"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_1f",
+			"sourceMapId": "kanto_pokemon_mansion_3f"
+		},
+		"kanto_pokemon_mansion_3f__drop_to_2f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_2f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
+				"position": {
+					"x": 848.0,
+					"y": 720.0
+				},
+				"spawnMarker": "FromGallery"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_2f",
+			"sourceMapId": "kanto_pokemon_mansion_3f"
+		},
+		"kanto_pokemon_mansion_3f__east_to_2f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_2f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
+				"position": {
+					"x": 1104.0,
+					"y": 720.0
+				},
+				"spawnMarker": "FromEast"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_2f",
+			"sourceMapId": "kanto_pokemon_mansion_3f"
+		},
+		"kanto_pokemon_mansion_3f__study_to_2f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_2f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
+				"position": {
+					"x": 336.0,
+					"y": 528.0
+				},
+				"spawnMarker": "FromStudy"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_2f",
+			"sourceMapId": "kanto_pokemon_mansion_3f"
+		},
+		"kanto_pokemon_mansion_3f__west_to_2f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_2f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
+				"position": {
+					"x": 240.0,
+					"y": 528.0
+				},
+				"spawnMarker": "FromWest"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_2f",
+			"sourceMapId": "kanto_pokemon_mansion_3f"
+		},
+		"kanto_pokemon_mansion_b1f__cellar_to_1f": {
+			"destination": {
+				"mapId": "kanto_pokemon_mansion_1f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_1f.tscn",
+				"position": {
+					"x": 880.0,
+					"y": 1008.0
+				},
+				"spawnMarker": "FromCellar"
+			},
+			"destinationAreaId": "kanto_pokemon_mansion_1f",
+			"sourceMapId": "kanto_pokemon_mansion_b1f"
 		},
 		"kanto_power_plant__to_route_10": {
 			"destination": {
