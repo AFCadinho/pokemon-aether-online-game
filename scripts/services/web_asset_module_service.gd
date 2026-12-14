@@ -88,6 +88,7 @@ const EXTENDED_MAP_SCENES := {
 	"kanto_cerulean_cave": "res://scenes/overworld/kanto/caves/cerulean_cave/cerulean_cave.tscn",
 	"kanto_cerulean_cave_2f": "res://scenes/overworld/kanto/caves/cerulean_cave/2f.tscn",
 	"kanto_cerulean_cave_b1f": "res://scenes/overworld/kanto/caves/cerulean_cave/b1f.tscn",
+	"kanto_cinnabar_gym": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
 	"kanto_cinnabar_lab_entrance": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_entrance.tscn",
 	"kanto_cinnabar_lab_experiment_room": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_experiment_room.tscn",
 	"kanto_cinnabar_lab_lounge": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_lounge.tscn",

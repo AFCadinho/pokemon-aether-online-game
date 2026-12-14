@@ -786,18 +786,20 @@
         32.0,
         96.0
       ],
-      "arrivals": [],
+      "arrivals": [
+        "FromGym"
+      ],
       "bounds": [
         1464.0,
         784.0,
         48.0,
         38.0
       ],
-      "enabled": false,
-      "exit": "",
+      "enabled": true,
+      "exit": "Exits/ToGym",
       "id": "Door68",
       "kind": "gym",
-      "label": "tile_[46, 24]",
+      "label": "ToGym",
       "layers": [
         "Objects",
         "Doors"

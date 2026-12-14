@@ -1616,6 +1616,29 @@
 			},
 			"weatherProfile": "disabled"
 		},
+		"kanto_cinnabar_gym": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Cinnabar Gym",
+			"locationGroupId": "kanto_cinnabar_island",
+			"locationGroupLabel": "Cinnabar Island",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+			"spawnPoints": {
+				"from_cinnabar_island": {
+					"facingDirection": "down",
+					"label": "Cinnabar Island",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromCinnabarIsland",
+					"tile": {
+						"x": 33,
+						"y": 29
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
 		"kanto_cinnabar_island": {
 			"areaType": "exterior",
 			"defaultMode": "open",
@@ -1628,6 +1651,16 @@
 			],
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
 			"spawnPoints": {
+				"from_gym": {
+					"facingDirection": "down",
+					"label": "Gym",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromGym",
+					"tile": {
+						"x": 46,
+						"y": 27
+					}
+				},
 				"from_pokecenter": {
 					"facingDirection": "down",
 					"label": "Pokémon Center",
@@ -10311,6 +10344,36 @@
 			},
 			"destinationAreaId": "kanto_cerulean_city",
 			"sourceMapId": "kanto_cerulean_city_pokemon_center"
+		},
+		"kanto_cinnabar_gym__to_cinnabar_island": {
+			"destination": {
+				"mapId": "kanto_cinnabar_island",
+				"mapSceneAliases": [
+					"uid://dqi5pnfpbt4kq"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
+				"position": {
+					"x": 1488.0,
+					"y": 880.0
+				},
+				"spawnMarker": "FromGym"
+			},
+			"destinationAreaId": "kanto_cinnabar_island",
+			"sourceMapId": "kanto_cinnabar_gym"
+		},
+		"kanto_cinnabar_island__to_cinnabar_gym": {
+			"destination": {
+				"mapId": "kanto_cinnabar_gym",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+				"position": {
+					"x": 1072.0,
+					"y": 944.0
+				},
+				"spawnMarker": "FromCinnabarIsland"
+			},
+			"destinationAreaId": "kanto_cinnabar_gym",
+			"sourceMapId": "kanto_cinnabar_island"
 		},
 		"kanto_cinnabar_island__to_cinnabar_lab_entrance": {
 			"destination": {
