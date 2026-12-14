@@ -19,7 +19,10 @@ func mark(label: String) -> void:
 	if not enabled:
 		return
 	var sample := {"label": label, "engineTicksMs": Time.get_ticks_msec(),
+		"staticBytes": Performance.get_monitor(Performance.MEMORY_STATIC),
+		"staticPeakBytes": Performance.get_monitor(Performance.MEMORY_STATIC_MAX),
 		"textureCounterBytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
+		"objectCount": Performance.get_monitor(Performance.OBJECT_COUNT),
 		"resourceCount": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
 		"nodeCount": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 		"orphanNodeCount": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),

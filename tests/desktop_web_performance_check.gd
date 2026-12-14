@@ -28,14 +28,25 @@ func _run() -> void:
 			var result: Dictionary = await loader._download_and_mount("cache-fixture", "res://cache_fixture.tscn")
 			_check(result.success and ResourceLoader.exists("res://cache_fixture.tscn"), "Fixture pack should mount")
 			print("WEB_MAP_FIXTURE ", JSON.stringify(result))
-	var soak := OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).has('soak')", true))
+	var isolate := "--isolate" in OS.get_cmdline_user_args()
+	if OS.has_feature("web"):
+		isolate = bool(JavaScriptBridge.eval("new URLSearchParams(location.search).has('isolate')", true))
+	if isolate:
+		await _isolate_panels()
+		quit(failures)
+		return
+	var soak_ms := 0
+	if OS.has_feature("web"):
+		var minutes = JavaScriptBridge.eval("new URLSearchParams(location.search).get('soak')", true)
+		if minutes != null:
+			soak_ms = 60000 * (clampi(int(minutes), 1, 60) if str(minutes).is_valid_int() else 10)
 	var started := Time.get_ticks_msec()
 	var cycles := 0
 	while true:
 		var cycle_start := Time.get_ticks_msec()
 		await _exercise_ui()
 		cycles += 1
-		if not soak or failures > 0:
+		if soak_ms == 0 or failures > 0:
 			break
 		await process_frame
 		await process_frame
@@ -43,14 +54,35 @@ func _run() -> void:
 		var remaining := 10000 - (Time.get_ticks_msec() - cycle_start)
 		if remaining > 0:
 			await create_timer(remaining / 1000.0).timeout
-		if Time.get_ticks_msec() - started >= 600000:
+		if Time.get_ticks_msec() - started >= soak_ms:
 			break
 	print("UI_CYCLES ", cycles, " elapsed_ms=", Time.get_ticks_msec() - started)
 	print("desktop_web_performance_check: ", "PASS" if failures == 0 else "FAIL")
 	quit(failures)
 
+# Repeat the panels separately, without the ten-second cadence of the soak.
+func _isolate_panels() -> void:
+	for phase in ["battle", "bag", "both"]:
+		for cycle in 12:
+			if phase != "battle":
+				await _exercise_overlay()
+			if phase != "bag":
+				_exercise_battle()
+			await process_frame
+			await process_frame
+			root.get_node("WebMemoryProbe").mark("after_" + phase)
+			print("PANEL_MEMORY ", phase, " ", cycle + 1, " static=", int(Performance.get_monitor(Performance.MEMORY_STATIC)),
+				" objects=", int(Performance.get_monitor(Performance.OBJECT_COUNT)))
+			if failures > 0:
+				return
+
 func _exercise_ui() -> void:
+	await _exercise_overlay()
+	_exercise_battle()
+
+func _exercise_overlay() -> void:
 	var overlay: Node = load("res://scenes/interface/ui_overlay.tscn").instantiate()
+	var old_overlay: WeakRef = weakref(overlay)
 	var grid := GridContainer.new()
 	grid.columns = 5
 	root.add_child(grid)
@@ -69,6 +101,9 @@ func _exercise_ui() -> void:
 		await _exercise_bag(overlay, grid)
 	grid.free()
 	overlay.free()
+	_check(old_overlay.get_ref() == null, "Freed overlay must not survive the cycle")
+
+func _exercise_battle() -> void:
 	var battle: Node = load("res://scenes/battle/battle.tscn").instantiate()
 	root.add_child(battle)
 	_check(battle.party_hover_card == null and battle.pokemon_hover_card == null and battle.move_hover_card == null, "Unused cards should stay unmounted")
@@ -76,7 +111,9 @@ func _exercise_ui() -> void:
 	var card: Control = battle.party_hover_card
 	battle._ensure_party_hover_card()
 	_check(card != null and card == battle.party_hover_card, "The same card must serve subsequent hovers")
+	var old_battle: WeakRef = weakref(battle)
 	battle.free()
+	_check(old_battle.get_ref() == null, "Freed battle must not survive the cycle")
 
 func _exercise_bag(overlay: Node, grid: GridContainer) -> void:
 	for sample in 3:
