@@ -18,6 +18,7 @@ var last_battle_log_player_id := ""
 var render_generation := 0
 var event_timeout_seconds := 30.0
 var playback_speed := 1.0
+var _presentation_hold: SceneTreeTimer
 
 
 func setup(
@@ -77,6 +78,11 @@ func render_event(
 
 func cancel_render() -> void:
 	render_generation += 1
+	# Let a cancelled replay unwind on the next timer tick, before its
+	# owner disappears. Generation checks discard the old presentation.
+	if _presentation_hold != null:
+		_presentation_hold.time_left = 0.0
+		_presentation_hold = null
 	if animation_router != null:
 		animation_router.cancel_render()
 
@@ -310,7 +316,11 @@ func _wait(seconds: float, suppressed := false) -> void:
 	if suppressed or seconds <= 0.0 or host_node == null:
 		return
 
-	await host_node.get_tree().create_timer(seconds / maxf(playback_speed, 0.5)).timeout
+	var hold := host_node.get_tree().create_timer(seconds / maxf(playback_speed, 0.5))
+	_presentation_hold = hold
+	await hold.timeout
+	if _presentation_hold == hold:
+		_presentation_hold = null
 
 
 func _can_start_battle_animation(source: String, details: Dictionary = {}) -> bool:

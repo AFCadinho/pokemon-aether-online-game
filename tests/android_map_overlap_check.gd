@@ -2,7 +2,7 @@ extends SceneTree
 ## Use the production map loader without starting the online world. Replace
 ## only the visual tween with its wall-clock duration to isolate disk waits.
 func _init() -> void:
-	if OS.get_name() != "Android":
+	if OS.get_name() != "Android" and "--desktop" not in OS.get_cmdline_user_args():
 		ProjectSettings.set_setting("_custom_features", "android")
 	_run.call_deferred()
 

@@ -15,6 +15,8 @@ func _run() -> void:
 	var stage := Renderer.new()
 	parent.add_child(stage)
 	stage.set_process(false)
+	# Exercise native dimensions independently of the saved desktop quality.
+	stage.quality_preset = "ultra"
 	stage.size = Vector2(640, 480)
 	stage.viewport = SubViewport.new()
 	stage.add_child(stage.viewport)

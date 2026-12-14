@@ -703,11 +703,6 @@ func _ensure_party_hover_card() -> void:
 ## Verbindt de UI-signals en zet de battle UI in de beginstand.
 func _ready() -> void:
 	LocalizationManager.localize_tree(self)
-	# Android can finish a whole fight without showing any of these cards.
-	if not OS.has_feature("android"):
-		_ensure_pokemon_hover_card()
-		_ensure_move_hover_card()
-		_ensure_party_hover_card()
 	if not LocalizationManager.locale_changed.is_connected(_on_locale_changed):
 		LocalizationManager.locale_changed.connect(_on_locale_changed)
 	_setup_battle_ui_position()

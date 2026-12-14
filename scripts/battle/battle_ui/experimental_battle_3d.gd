@@ -2709,6 +2709,7 @@ func _set_active(value: bool) -> void:
 				players[i].stop()
 				resting[i] = true
 				current_actions[i] = "idle"
+	var ownership_changed := active != value
 	active = value
 	_sync_weather()
 	_sync_field_effects()
@@ -2721,8 +2722,9 @@ func _set_active(value: bool) -> void:
 	if viewport != null:
 		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if visible else SubViewport.UPDATE_DISABLED
 	for i in boxes.size():
-		boxes[i].presentation_anchor = _anchor.bind(i) if value else Callable()
-		boxes[i].presentation_visual_rect = _visual_rect.bind(i) if value else Callable()
+		if ownership_changed:
+			boxes[i].presentation_anchor = _anchor.bind(i) if value else Callable()
+			boxes[i].presentation_visual_rect = _visual_rect.bind(i) if value else Callable()
 		boxes[i].set_model_sprites_hidden(value or entry_arena_requested)
 	var hidden: Array = []
 	if value or entry_arena_requested:

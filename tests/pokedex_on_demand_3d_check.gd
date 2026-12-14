@@ -123,8 +123,7 @@ func _run() -> void:
 	probe.completed.emit()
 	_check(not card_preview.visible and (overlay.pokemon_summary_sprite.visible or overlay.pokemon_summary_animated_sprite.visible), "summary restores sprites on failure")
 	overlay._setup_pokedex_popup()
-	if OS.has_feature("android"):
-		_check(overlay.pokedex_3d_preview == null, "empty Pokédex waits for a selection")
+	_check(overlay.pokedex_3d_preview == null and overlay.pokedex_sprite_viewport == null, "empty Pokédex waits for a selection")
 	overlay.pokedex_selected_species = {"id": "bulbasaur", "name": "Bulbasaur"}
 	overlay._set_pokedex_species_sprite(overlay.pokedex_selected_species)
 	_check(overlay.pokedex_3d_preview.visible and not overlay.pokedex_animated_sprite.visible, "Pokédex shows loading instead of an interim GIF")
