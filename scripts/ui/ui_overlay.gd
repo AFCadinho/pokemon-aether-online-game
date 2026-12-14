@@ -1932,7 +1932,9 @@ func _ready() -> void:
 	_setup_dev_clear_menu_popup()
 	_setup_alpha_tools_popup()
 	_setup_content_creator_tools_popup()
-	_setup_pvp_room_popup()
+	if OS.get_name() != "Android":
+		_setup_pvp_room_popup()
+	_setup_pvp_polling()
 	_setup_pvp_queue_compact_panel()
 	_setup_pvp_match_countdown_overlay()
 	_setup_session_logout_banner()
@@ -1944,12 +1946,13 @@ func _ready() -> void:
 	_setup_staff_impersonation_tools()
 	_setup_item_dex_button()
 	_setup_pokedex_button()
-	_setup_town_map_popup()
 	if OS.get_name() != "Android":
+		_setup_town_map_popup()
 		_setup_mount_loadout_panel()
 		_setup_skills_panel()
 	_setup_wild_pokemon_popup()
-	_setup_pc_ui()
+	if OS.get_name() != "Android":
+		_setup_pc_ui()
 	_apply_ui_z_index_policy()
 	_apply_premium_overlay_styles()
 	_apply_mail_ui_styles()
@@ -2416,15 +2419,15 @@ func _refresh_pc_localized_ui() -> void:
 
 
 func _refresh_pvp_localized_ui() -> void:
-	if pvp_room_popup == null:
-		return
-	LocalizationManager.localize_tree(pvp_room_popup)
 	if pvp_mode_menu != null:
 		LocalizationManager.localize_tree(pvp_mode_menu)
 	if pvp_queue_compact_panel != null:
 		LocalizationManager.localize_tree(pvp_queue_compact_panel)
 	if pvp_match_countdown_overlay != null:
 		LocalizationManager.localize_tree(pvp_match_countdown_overlay)
+	if pvp_room_popup == null:
+		return
+	LocalizationManager.localize_tree(pvp_room_popup)
 
 	for tab_container: TabContainer in [pvp_ranked_tabs, pvp_ranked_rules_tabs, pvp_ranked_battles_tabs, pvp_ranked_rewards_tabs, pvp_ai_sparring_tabs]:
 		_refresh_pvp_tab_titles(tab_container)
@@ -6510,6 +6513,8 @@ func _add_gameplay_reset_button(
 
 
 func _setup_pvp_room_popup() -> void:
+	if pvp_room_popup != null:
+		return
 	pvp_room_popup = PanelContainer.new()
 	pvp_room_popup.name = "PvpRoomPopup"
 	pvp_room_popup.visible = false
@@ -7785,6 +7790,9 @@ func _setup_pvp_room_popup() -> void:
 	_render_pvp_banlists.call_deferred()
 	_refresh_pvp_queue_buttons(_current_pvp_queue_status_for_buttons())
 
+
+# Queue updates must work before the Android player first opens the room.
+func _setup_pvp_polling() -> void:
 	pvp_poll_timer = Timer.new()
 	pvp_poll_timer.wait_time = PVP_QUEUE_POLL_INTERVAL_SECONDS
 	pvp_poll_timer.one_shot = false
@@ -11846,6 +11854,8 @@ func _setup_pokedex_button() -> void:
 	_refresh_key_item_inventory.call_deferred()
 
 func _setup_town_map_popup() -> void:
+	if town_map_popup != null:
+		return
 	town_map_popup = TOWN_MAP_POPUP_SCRIPT.new() as TownMapPopup
 	town_map_popup.name = "TownMapPopup"
 	town_map_popup.z_index = UI_MODAL_Z_INDEX
@@ -33225,7 +33235,7 @@ func _get_escape_close_candidates() -> Array[Dictionary]:
 		{"panel": pvp_room_popup, "close": Callable(self, "_hide_pvp_room_popup")},
 		{"panel": pvp_mode_menu, "close": Callable(self, "_hide_pvp_mode_menu")},
 		{"panel": pokedex_popup, "close": Callable(self, "_hide_pokedex_popup")},
-		{"panel": town_map_popup, "close": Callable(town_map_popup, "close")},
+		{"panel": town_map_popup, "close": town_map_popup.close if town_map_popup != null else Callable()},
 		{"panel": item_dex_popup, "close": Callable(self, "_hide_item_dex_popup")},
 		{"panel": mail_popup, "close": Callable(self, "_on_mail_close_button_pressed")},
 		{"panel": friendlist_popup, "close": Callable(self, "_hide_friendlist_popup")},
@@ -43048,7 +43058,7 @@ func open_pokemon_pc() -> void:
 
 func _show_pc_popup() -> void:
 	if pc_popup == null:
-		return
+		_setup_pc_ui()
 	pc_popup.visible = true
 	_activate_ui_panel(pc_popup)
 	_set_pc_status("ui.storage.status.loading")
@@ -46866,7 +46876,8 @@ func _on_pvp_mode_ai_sparring_pressed() -> void:
 
 func _open_pvp_popup_section(section_name: String) -> void:
 	if pvp_room_popup == null:
-		return
+		_setup_pvp_room_popup()
+		_refresh_pvp_localized_ui()
 	pvp_popup_active_section = section_name
 	_hide_pvp_mode_menu()
 	pvp_queue_compact_minimized = false
@@ -52598,7 +52609,7 @@ func _on_map_button_pressed() -> void:
 		add_system_message(LocalizationManager.text("ui.town_map.locked"))
 		return
 	if town_map_popup == null:
-		return
+		_setup_town_map_popup()
 	var map_id := ""
 	if (
 		GameState.current_map != null

@@ -6,7 +6,7 @@ const CITY := "res://scenes/overworld/kanto/towns/cerulean_city/cerulean_city.ts
 const CITY_ID := "kanto_cerulean_city"
 const COUNT := 25
 var world: Node
-var report := {"entries": [], "pssMiB": {}}
+var report := {"entries": [], "pssMiB": {}, "resources": {}}
 
 func _init() -> void:
 	_run.call_deferred()
@@ -15,7 +15,15 @@ func _sample(label: String) -> void:
 	var wrapper := Engine.get_singleton("JavaClassWrapper")
 	var debug: Object = wrapper.call("wrap", "android.os.Debug")
 	report.pssMiB[label] = int(debug.call("getPss")) / 1024.0
-	print("WORLD_SAMPLE ", label, " ", report.pssMiB[label])
+	# These counters overlap with PSS. They explain changes, never add them up.
+	report.resources[label] = {
+		"staticBytes": OS.get_static_memory_usage(),
+		"peakStaticBytes": OS.get_static_memory_peak_usage(),
+		"textureBytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
+		"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		"resources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+	}
+	print("WORLD_SAMPLE ", label, " ", report.pssMiB[label], " ", JSON.stringify(report.resources[label]))
 
 func _run() -> void:
 	if OS.get_name() != "Android" or root.get_node("AuthService").is_authenticated():
@@ -96,11 +104,25 @@ func _run() -> void:
 			"city": city, "battle": battle})
 		print("WORLD_ENTRY ", JSON.stringify(report.entries.back()))
 	report.hints = await _visible_hints()
-	report.failed = report.pssMiB.values().min() <= 0 or Engine.max_fps != 30 or not _check_panels()
+	report.failed = report.pssMiB.values().min() <= 0 or Engine.max_fps != 30 or not await _check_panels()
+	if not _check_initial_map(scene):
+		push_error("Missing initial map in the exported game")
+		report.failed = true
 	var file := FileAccess.open("user://android-world-details.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(report))
 	file.close()
 	quit(1 if report.failed else 0)
+
+func _check_initial_map(scene: PackedScene) -> bool:
+	# Check the exported fallback without triggering NPC or account requests.
+	var fresh := scene.instantiate()
+	var placeholder := fresh.get_node_or_null("CurrentMap/PlayersHouse") as InstancePlaceholder
+	var valid := false
+	if placeholder != null:
+		var house: Node = fresh._load_starting_house(placeholder)
+		valid = house != null and house.has_node("Spawns/InitialSpawn")
+	fresh.free()
+	return valid
 
 func _visible_hints() -> Dictionary:
 	# Measure visible hints independently of whichever exits the camera sees.
@@ -121,6 +143,53 @@ func _visible_hints() -> Dictionary:
 
 func _check_panels() -> bool:
 	var hud := world.get_node("UIOverlay")
+	for path in ["res://scenes/overworld/kanto/towns/pallet_town/players_house.tscn",
+			"res://assets/sprites/mugshots/dadinho_mugshot.png",
+			"res://assets/sprites/mugshots/cuttable_tree.png",
+			"res://assets/ui/maps/kanto_region_map_aether.png"]:
+		if ResourceLoader.has_cached(path):
+			push_error("Unexpected resource in Cerulean City: " + path)
+			return false
+	if hud.pc_popup != null or hud.town_map_popup != null or hud.pvp_room_popup != null:
+		return false
+	if hud.pvp_poll_timer == null or hud.pvp_poll_request == null:
+		return false
+	# Stay offline. Exercise local controls after all timing and memory windows.
+	if hud.settings_menu._controls_ready:
+		return false
+	hud.settings_menu.open()
+	var support := hud.settings_menu.find_child("AndroidFieldTest", true, false) as Node
+	hud.settings_menu.close()
+	hud.settings_menu.open()
+	if support == null or hud.settings_menu.find_child("AndroidFieldTest", true, false) != support:
+		return false
+	hud.settings_menu.close()
+	hud._on_map_button_pressed()
+	if hud.town_map_popup != null:
+		return false # No Town Map in the empty inventory.
+	hud._setup_town_map_popup()
+	var town: Control = hud.town_map_popup
+	town.open_for_map(CITY_ID)
+	if not town.visible:
+		return false
+	town.close()
+	hud._setup_town_map_popup()
+	if hud.town_map_popup != town or town.visible:
+		return false
+	hud._setup_pc_ui()
+	var pc: Control = hud.pc_popup
+	hud._setup_pc_ui()
+	if pc == null or hud.pc_popup != pc:
+		return false
+	await hud._open_pvp_popup_section("Tournaments")
+	var room: Control = hud.pvp_room_popup
+	if room == null or not room.visible:
+		return false
+	hud._hide_pvp_room_popup()
+	await hud._open_pvp_popup_section("Custom / Casual")
+	if room != hud.pvp_room_popup or not room.visible:
+		return false
+	hud._hide_pvp_room_popup()
 	if hud.skills_panel != null or hud.mount_loadout_panel != null:
 		return false
 	hud._on_skills_button_pressed()

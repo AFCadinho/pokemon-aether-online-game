@@ -9,8 +9,22 @@ var failed := false
 
 
 func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
 	_check_world_initial_map()
 	_check_players_house_initial_spawn()
+	var scene := load(WORLD_SCENE_PATH) as PackedScene
+	var world := scene.instantiate()
+	var placeholder := world.get_node("CurrentMap/PlayersHouse") as InstancePlaceholder
+	_check(placeholder != null, "World does not instantiate the house before choosing a map")
+	if placeholder != null:
+		var house: Node = world._load_starting_house(placeholder)
+		_check(house == world.get_node("CurrentMap/PlayersHouse"), "The house replaces the placeholder")
+		_check(house.scene_file_path == PLAYERS_HOUSE_SCENE_PATH and house.has_node("Spawns/InitialSpawn"),
+			"New players get the original house with the bedroom marker")
+	world.free()
 	quit(1 if failed else 0)
 
 
@@ -18,7 +32,7 @@ func _check_world_initial_map() -> void:
 	var world_source := FileAccess.get_file_as_string(WORLD_SCENE_PATH)
 	var world_script_source := FileAccess.get_file_as_string(WORLD_SCRIPT_PATH)
 	_check(
-		world_source.contains('path="%s"' % PLAYERS_HOUSE_SCENE_PATH),
+		world_source.contains('instance_placeholder="%s"' % PLAYERS_HOUSE_SCENE_PATH),
 		"World starts without-saved-state players in Player's House"
 	)
 	_check(

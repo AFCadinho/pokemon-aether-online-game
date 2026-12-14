@@ -26,6 +26,25 @@ def fixture():
 
 
 class AndroidValidationTests(unittest.TestCase):
+    def test_world_memory_counters_have_matching_checkpoints_and_are_separate_from_pss(self):
+        labels = ("scene", "city", "battle0", "battle1", "battle2", "return0", "return1", "return2")
+        rows = [dict(city=window(5), battle=dict(window(5), advanced=True), readyMs=75, drawMs=90)
+                for _ in range(3)]
+        samples = {key: dict(nodes=3000, resources=600, staticBytes=1048576,
+                             peakStaticBytes=2097152, textureBytes=524288) for key in labels}
+        data = dict(entries=rows, hints=window(5), avatars=25, failed=False, resources=samples,
+                    pssMiB=dict.fromkeys(labels, 499))
+        result = world_metrics(data)
+        self.assertEqual(result["review"], [])
+        self.assertEqual(result["pssPeakMiB"], 499)
+        self.assertEqual(result["resources"]["city"]["textureMiB"], .5)
+        samples["city"]["peakStaticBytes"] = 1
+        with self.assertRaisesRegex(ValueError, "counters"):
+            world_metrics(data)
+        del samples["city"]
+        with self.assertRaisesRegex(ValueError, "samples"):
+            world_metrics(data)
+
     def test_world_reports_first_draw_separately_and_checks_samples(self):
         rows = [dict(city=window(5), battle=dict(window(5), advanced=True), readyMs=75, drawMs=90)
                 for _ in range(3)]

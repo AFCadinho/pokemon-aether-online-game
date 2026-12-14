@@ -1932,6 +1932,7 @@ mouse_default_cursor_shape = 2
 text = "common.close"
 
 [node name="SettingsMenu" parent="Control" unique_id=1857705427 instance=ExtResource("6_settings")]
+defer_android_tabs = true
 visible = false
 z_index = 100
 layout_mode = 1

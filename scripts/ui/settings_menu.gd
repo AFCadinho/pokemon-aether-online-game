@@ -4,6 +4,9 @@ const ArenaCameraPolicy := preload("res://scripts/services/aether_clash_camera_p
 
 signal closed
 
+@export var defer_android_tabs := false
+var _controls_ready := false
+
 const ExternalLinks = preload("res://scripts/core/external_links.gd")
 const LanguageSelectorStyle := preload("res://scripts/ui/language_selector_style.gd")
 const StorageConfirmation := preload("res://scripts/ui/aether_confirmation_dialog.gd")
@@ -164,6 +167,17 @@ func _ready() -> void:
 	add_to_group("performance_menu")
 	custom_minimum_size = MINIMUM_MENU_SIZE
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	# Only the permanent overworld HUD opts in. Login and battle menus
+	# still initialize immediately when their own scenes are instantiated.
+	if not defer_android_tabs or OS.get_name() != "Android":
+		_ensure_controls()
+	visible = false
+
+
+func _ensure_controls() -> void:
+	if _controls_ready:
+		return
+	_controls_ready = true
 	_setup_tabs()
 	_setup_logout_confirm_dialog()
 	_apply_premium_styles()
@@ -206,7 +220,6 @@ func _ready() -> void:
 	_apply_settings_to_controls()
 	_refresh_localized_content()
 	DesktopAssetUsageService.usage_updated.connect(_refresh_asset_storage_controls)
-	visible = false
 
 
 func _configure_graphics_dropdowns() -> void:
@@ -218,11 +231,13 @@ func _configure_graphics_dropdowns() -> void:
 
 
 func show_graphics_tab() -> void:
+	_ensure_controls()
 	tab_container.current_tab = 2
 	_focus_active_navigation_button()
 
 
 func open(context: String = "game") -> void:
+	_ensure_controls()
 	_apply_settings_to_controls()
 	DesktopAssetUsageService.request_refresh()
 	_refresh_asset_storage_controls()
