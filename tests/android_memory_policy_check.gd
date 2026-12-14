@@ -18,6 +18,15 @@ func _sheet(service: Node, width := 8) -> Dictionary:
 	return {"frames": frames}
 
 func _run() -> void:
+	var typography := preload("res://scripts/battle/battle_ui/immersive_typography.gd")
+	var face := typography._battle_font(true)
+	_check(face == typography._battle_font(true), "Android battles share a single font")
+	_check(face != load("res://assets/fonts/DejaVuSans.ttf") and face.multichannel_signed_distance_field,
+		"Immersive font stays independent from the original font")
+	typography.release_android_font()
+	_check(face != typography._battle_font(true) and face.has_char(65) and not face.fallbacks.is_empty(),
+		"Memory pressure releases the cache without invalidating active battle controls")
+	typography.release_android_font()
 	var service := root.get_node("WebPokemonSpriteService")
 	var settings := root.get_node("SettingsManager")
 	settings.battle_presentation_mode = "2d"

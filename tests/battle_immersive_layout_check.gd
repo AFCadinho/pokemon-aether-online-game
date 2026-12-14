@@ -61,6 +61,10 @@ func _run() -> void:
 				await process_frame
 				var friends_popup: Control = host.get_node("FriendlistPopup")
 				assert(friends_popup.visible)
+				var orphan_count := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+				friends_action.emit_signal("pressed")
+				assert(host.get_node("FriendlistPopup") == friends_popup)
+				assert(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphan_count)
 				friends_popup.call("close")
 				assert(battle.moves_grid.scale.is_equal_approx(Vector2.ONE * 0.8))
 				assert(not battle.battle_log_toggle_button.visible and not battle.calc_log_button.visible)
@@ -119,7 +123,9 @@ func _run() -> void:
 func _check_browser_contracts() -> void:
 	var world_source := FileAccess.get_file_as_string("res://scripts/world/world.gd")
 	assert(world_source.contains('(SettingsManager.battle_ui_layout == "immersive" or force_immersive)'))
-	assert(world_source.contains('if not _mount_battle_ui(true):'), "Co-op doubles request Immersive independently of the saved single-battle setting")
+	var coop_start := world_source.find('active_battle_kind = "coop"')
+	assert(coop_start >= 0 and world_source.find("if not _mount_prepared_wild_battle_ui(started_at_msec, true):", coop_start) > coop_start,
+		"Co-op doubles request Immersive independently of the saved single-battle setting")
 	assert(world_source.contains('SettingsManager.battle_presentation_mode in ["2.5d", "3d"]\n\t\tand not OS.has_feature("web")'))
 	var settings_source := FileAccess.get_file_as_string("res://scripts/ui/settings_menu.gd")
 	var layout_index := settings_source.find('layout_options.name = "BattleUILayoutOptions"')

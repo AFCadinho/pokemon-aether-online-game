@@ -2,6 +2,7 @@ extends Control
 
 const WORLD_SCENE_PATH := "res://scenes/world.tscn"
 const OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
+const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 const LOGIN_SCENE_PATH := "res://scenes/interface/login_screen.tscn"
 const CharacterAppearanceService := preload("res://scripts/services/character_appearance_service.gd")
 const SavedMapScenePathResolver := preload("res://scripts/world/saved_map_scene_path_resolver.gd")
@@ -313,14 +314,19 @@ func _load_saved_map_scene_threaded(scene_path: String) -> PackedScene:
 
 
 static func prepare_android_overlay(tree: SceneTree) -> PackedScene:
-	# Finish compiling the large HUD script before retaining the world and
-	# battle resources. The world then reuses this same PackedScene by path.
-	var error := ResourceLoader.load_threaded_request(OVERLAY_SCENE_PATH, "PackedScene")
+	# Compile the HUD before the scene loads its textures and child scenes.
+	# Keep both dependencies alive until their parent has taken ownership.
+	var _script := await _prepare_resource(tree, OVERLAY_SCRIPT_PATH, "GDScript")
+	return await _prepare_resource(tree, OVERLAY_SCENE_PATH, "PackedScene") as PackedScene
+
+
+static func _prepare_resource(tree: SceneTree, path: String, type: String) -> Resource:
+	var error := ResourceLoader.load_threaded_request(path, type)
 	if error != OK and error != ERR_BUSY:
 		return null
-	while ResourceLoader.load_threaded_get_status(OVERLAY_SCENE_PATH) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await tree.process_frame
-	return ResourceLoader.load_threaded_get(OVERLAY_SCENE_PATH) as PackedScene
+	return ResourceLoader.load_threaded_get(path)
 
 
 func _load_world_scene_threaded() -> PackedScene:

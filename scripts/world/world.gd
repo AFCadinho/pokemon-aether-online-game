@@ -89,11 +89,12 @@ var coop_world_reload_pending := false
 var coop_trainer_outro_input_owned := false
 var coop_wild_step_pending := false
 
-func start_battle_replay(recording: Dictionary, return_callback: Callable) -> bool:
+func start_battle_replay(recording: Dictionary, return_callback: Callable, timings: Dictionary = {}) -> bool:
 	if is_in_battle or wild_battle_resume_pending:
 		return false
-	if not _mount_battle_ui(false, Environments.replay_id(recording)):
+	if not _mount_battle_ui(false, Environments.replay_id(recording), true, timings):
 		return false
+	var mounted := Time.get_ticks_usec()
 	# Replays have their own close path and never enter reward/forfeit handling.
 	battle_instance.battle_ended.disconnect(_on_battle_ended)
 	# AI Sparring replays preserve the same trainer battle atmosphere as their
@@ -103,12 +104,15 @@ func start_battle_replay(recording: Dictionary, return_callback: Callable) -> bo
 		MusicManager.play_overworld_music()
 		_clear_battle_ui_instance()
 		return false
+	var configured := Time.get_ticks_usec()
 	replay_return_callback = return_callback
 	battle_instance.replay_closed.connect(close_battle_replay)
 	is_in_battle = true
 	active_battle_kind = "replay"
 	active_battle_id = ""
 	_lock_overworld_for_battle()
+	timings.setup = configured - mounted
+	timings.lock = Time.get_ticks_usec() - configured
 	return true
 
 func close_battle_replay(restore_library := true) -> void:
@@ -3996,10 +4000,21 @@ func create_trainer_battle_response(trainer_id: String, is_rematch := false, pos
 	return response
 
 
-func _mount_battle_ui(force_immersive := false, environment_id: StringName = &"") -> bool:
+func _mount_battle_ui(force_immersive := false, environment_id: StringName = &"", replay := false, timings: Dictionary = {}) -> bool:
 	var ticket := Environments.request_profile(environment_id)
-	var mounted := _instantiate_battle_ui() and _attach_battle_ui(force_immersive)
+	var started := Time.get_ticks_usec()
+	var created := _instantiate_battle_ui()
+	if created and replay:
+		# The first layout runs during attach. A replay must never build a
+		# temporary local trainer portrait before reading its recorded teams.
+		battle_instance.replay_mode = true
+	var instantiated := Time.get_ticks_usec()
+	var mounted := created and _attach_battle_ui(force_immersive)
+	var attached := Time.get_ticks_usec()
 	Environments.collect_profile(ticket)
+	timings.instantiate = instantiated - started
+	timings.attach = attached - instantiated
+	timings.collect = Time.get_ticks_usec() - attached
 	return mounted
 
 

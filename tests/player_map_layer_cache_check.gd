@@ -34,6 +34,10 @@ func _run() -> void:
 	_check(player.map_layers_owner == first.map,
 		"authoritative active map replaces a still-valid outer World cache")
 	var warm_generation: int = player.map_layer_cache_generation
+	player.sync_activity_state_for_current_tile()
+	player.sync_activity_state_for_current_tile()
+	_check(player.map_layer_cache_generation == warm_generation,
+		"battle entry and return on the same map reuse layer references")
 	for index in range(25):
 		player._resolve_current_map()
 		player._get_ledge_directions_for_tile(Vector2(index * 32, 0))
@@ -46,6 +50,8 @@ func _run() -> void:
 	first.players.remove_child(player)
 	second.players.add_child(player)
 	game_state.current_map = second.map
+	player.sync_activity_state_for_current_tile()
+	_check(player.collision_tilemap == second.collision, "activity sync detects a different map")
 	player.can_move_to(Vector2.ZERO)
 	_check(player.collision_tilemap == second.collision, "reparenting refreshes layers for the new map")
 	_check(player.map_layer_cache_generation == warm_generation + 1,

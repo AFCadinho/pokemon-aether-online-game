@@ -6,6 +6,8 @@
 
 - Android uses less memory when entering a saved map. The PC, PvP room, region map and overworld settings tabs now load when first opened.
 
+- Android reuses battle fonts between encounters. Battle replays skip the temporary local trainer portrait, and the Friends and Guild windows load when opened.
+
 - The browser skips 3D model data during startup. Crowded towns reuse rider and outfit animations, and desktop catches up faster when many players move at once.
 
 - The browser loads Route 20, Saffron Gym, the Fighting Dojo and all five Seafoam Islands floors with the extended Kanto download.

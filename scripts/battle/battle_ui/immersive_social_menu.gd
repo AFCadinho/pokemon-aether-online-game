@@ -1,7 +1,7 @@
 extends Node
 ## Compact battle entry point for the existing Friends and Guild windows.
-const FriendlistPopupScene: PackedScene = preload("res://scenes/interface/friendlist_popup.tscn")
-const GuildPopupScene: PackedScene = preload("res://scenes/interface/guild_popup.tscn")
+const FRIENDS_SCENE := "res://scenes/interface/friendlist_popup.tscn"
+const GUILD_SCENE := "res://scenes/interface/guild_popup.tscn"
 
 var battle: Control
 var button: Button
@@ -81,13 +81,13 @@ func _action(label: String, icon_path: String, callback: Callable) -> Button:
 
 func _open_friends() -> void:
 	menu.hide()
-	_open_popup("friends", FriendlistPopupScene.instantiate())
+	_open_popup("friends", FRIENDS_SCENE)
 
 func _open_guild() -> void:
 	menu.hide()
-	_open_popup("guild", GuildPopupScene.instantiate())
+	_open_popup("guild", GUILD_SCENE)
 
-func _open_popup(id: String, popup: Control) -> void:
+func _open_popup(id: String, path: String) -> void:
 	var existing: Control = popups.get(id) as Control
 	if is_instance_valid(existing):
 		existing.move_to_front()
@@ -95,6 +95,10 @@ func _open_popup(id: String, popup: Control) -> void:
 	var host := battle.get_parent().get_parent() as Control
 	if host == null:
 		return
+	var scene := load(path) as PackedScene
+	if scene == null:
+		return
+	var popup := scene.instantiate() as Control
 	host.add_child(popup)
 	popups[id] = popup
 	popup.z_index = 200
