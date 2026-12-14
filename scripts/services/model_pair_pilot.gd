@@ -143,23 +143,39 @@ static func asset_for(identity: String, digest: String) -> Dictionary:
 	if not enabled():
 		return {}
 	var path := data_path()
+	var key := identity + ":" + digest
 	_lookup_mutex.lock()
 	if not _lookups.has(path):
-		var lookup := {}
-		var admitted: Array = catalog().assets.duplicate()
-		if production_current():
-			admitted.append_array(load(RELEASE_CATALOG_PATH).data.assets)
-			admitted.append_array(load(PREVIOUS_CATALOG_PATH).data.assets)
-			admitted.append_array(_legacy_trusted().assets)
-		for asset: Dictionary in admitted:
-			if asset.get("format") in ["model-pair-pck-v1", "model-texture-pck-v1"]:
-				lookup["asset:" + str(asset.asset_id) + ":" + str(asset.sha256)] = asset
-				for appearance: Dictionary in asset.appearances:
-					lookup[str(appearance.runtime_identity) + ":" + str(appearance.runtime_sha256)] = asset
-		_lookups[path] = lookup
-	var result: Dictionary = _lookups[path].get(identity + ":" + digest, {}).duplicate(true)
+		_lookups[path] = _index_assets(catalog().assets)
+	var asset: Variant = _lookups[path].get(key)
+	# Only older installed packs need a fallback. Resolve each checked-in
+	# cohort once, preserving the same exact identity + digest requirements.
+	if asset == null and production_current():
+		for source: String in [RELEASE_CATALOG_PATH, PREVIOUS_CATALOG_PATH, LEGACY_PRODUCTION_PATH]:
+			var fallback_key := "fallback:" + source
+			if not _lookups.has(fallback_key):
+				var trusted: Dictionary = _legacy_trusted() if source == LEGACY_PRODUCTION_PATH else load(source).data
+				_lookups[fallback_key] = _index_assets(trusted.assets, true)
+			asset = _lookups[fallback_key].get(key)
+			if asset != null:
+				break
 	_lookup_mutex.unlock()
-	return result
+	if asset is PackedByteArray:
+		return bytes_to_var(asset)
+	return asset.duplicate(true) if asset != null else {}
+
+static func _index_assets(assets: Array, compact := false) -> Dictionary:
+	var lookup := {}
+	for asset: Dictionary in assets:
+		if asset.get("format") in ["model-pair-pck-v1", "model-texture-pck-v1"]:
+			# The active catalog is already resident. Keep only a single binary
+			# value per historical binding, shared by its asset and appearance
+			# keys. Only locally encoded, trusted data is ever decoded here.
+			var value: Variant = var_to_bytes(asset) if compact else asset
+			lookup["asset:" + str(asset.asset_id) + ":" + str(asset.sha256)] = value
+			for appearance: Dictionary in asset.appearances:
+				lookup[str(appearance.runtime_identity) + ":" + str(appearance.runtime_sha256)] = value
+	return lookup
 
 static func reference_asset(reference: Variant) -> Dictionary:
 	if not reference is Dictionary or reference.size() != 2 or not reference.get("asset_id") is String or not reference.get("sha256") is String:

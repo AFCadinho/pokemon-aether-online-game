@@ -8,6 +8,8 @@ var world: Node
 var city: Node
 var failed := false
 var previous := 0
+var draw_start := 0
+var draw_end := 0
 var viewport: RID
 var cpu: Array[float] = []
 var gpu: Array[float] = []
@@ -30,6 +32,8 @@ func _run() -> void:
 	settings.battle_presentation_mode = "2d"
 	if desktop:
 		Engine.max_fps = 60
+		RenderingServer.frame_pre_draw.connect(_before_draw)
+		RenderingServer.frame_post_draw.connect(_after_draw)
 	else:
 		settings.set_android_profile("performance")
 		settings.set_android_fps_limit(30)
@@ -62,6 +66,9 @@ func _run() -> void:
 		row.elapsed_ms = (Time.get_ticks_usec() - start) / 1000.0
 		report.cycles.append(row)
 		print("FIELD_CYCLE ", index + 1, " ", JSON.stringify(row))
+	if desktop:
+		RenderingServer.frame_pre_draw.disconnect(_before_draw)
+		RenderingServer.frame_post_draw.disconnect(_after_draw)
 	RenderingServer.viewport_set_measure_render_time(viewport, false)
 	report.field_p95_ms = _p95_ms(field_intervals)
 	report.battle_p95_ms = _p95_ms(battle_intervals)
@@ -133,13 +140,22 @@ func _cycle(map_name: String, seconds: int) -> Dictionary:
 	var mount := Time.get_ticks_usec()
 	var recording := preload("res://tests/fixtures/validation_replay.gd").recording()
 	var ticket := BattleEnvironmentCatalog.request_profile(BattleEnvironmentCatalog.replay_id(recording))
+	var prepared := Time.get_ticks_usec()
 	var battle: Node = load("res://scenes/battle/battle.tscn").instantiate()
+	var instantiated := Time.get_ticks_usec()
 	canvas.add_child(battle)
+	var added := Time.get_ticks_usec()
 	await process_frame
+	var waited := Time.get_ticks_usec()
 	BattleEnvironmentCatalog.collect_profile(ticket)
+	var collected := Time.get_ticks_usec()
 	if not battle.setup_battle_replay(recording):
 		failed = true
 	var attached := Time.get_ticks_usec()
+	if desktop:
+		print("BATTLE_MOUNT ", JSON.stringify({"request_us": prepared - mount, "instantiate_us": instantiated - prepared,
+			"add_us": added - instantiated, "frame_us": waited - added, "collect_us": collected - waited,
+			"setup_us": attached - collected, "total_us": attached - mount}))
 	previous = attached
 	while not failed and Time.get_ticks_usec() - attached < seconds * 250000:
 		var controls: Node = battle.replay_controls
@@ -176,6 +192,20 @@ func _p95_ms(intervals: PackedInt32Array) -> float:
 	intervals.sort()
 	return intervals[ceili(0.95 * intervals.size()) - 1] / 1000.0
 
+func _before_draw() -> void:
+	draw_start = Time.get_ticks_usec()
+
+func _after_draw() -> void:
+	draw_end = Time.get_ticks_usec()
+
+# Wall-clock segments of the process_frame interval, not GPU timings.
+# Rendering may skip a draw, so never attribute a previous frame's signals.
+func _draw_breakdown(now: int) -> Dictionary:
+	if draw_start < previous or draw_end < draw_start or draw_end > now:
+		return {}
+	return {"before_draw_us": draw_start - previous, "draw_us": draw_end - draw_start,
+		"after_draw_us": now - draw_end}
+
 func _record(stats: Stats, intervals: PackedInt32Array, sync_us: int, phase: String) -> void:
 	var now := Time.get_ticks_usec()
 	stats.record(now - previous, 60 if desktop else 30)
@@ -183,7 +213,8 @@ func _record(stats: Stats, intervals: PackedInt32Array, sync_us: int, phase: Str
 	if desktop and now - previous > 50000:
 		print("SLOW_FRAME ", phase, " t_us=", now, " interval_us=", now - previous,
 			" sync_us=", sync_us, " viewport_cpu_ms=", RenderingServer.viewport_get_measured_render_time_cpu(viewport),
-			" viewport_gpu_ms=", RenderingServer.viewport_get_measured_render_time_gpu(viewport))
+			" viewport_gpu_ms=", RenderingServer.viewport_get_measured_render_time_gpu(viewport),
+			" phases=", JSON.stringify(_draw_breakdown(now)))
 	previous = now
 	if stats.count % 15 == 0:
 		var c := RenderingServer.viewport_get_measured_render_time_cpu(viewport)

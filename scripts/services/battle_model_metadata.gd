@@ -1,5 +1,5 @@
 extends RefCounted
-## Keep large 3D tables out of Android 2D sessions. Reading an approved
+## Keep large 3D tables out of sprite-only sessions. Reading an approved
 ## model can also happen on a storage worker while a battle is preparing.
 const MODELS := "res://scripts/battle/battle_ui/reviewed_model_catalog.json"
 const ATTACHMENTS := "res://data/battle_move_attachments_3d.json"

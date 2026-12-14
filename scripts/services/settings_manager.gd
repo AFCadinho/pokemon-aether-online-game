@@ -78,6 +78,7 @@ const AVAILABLE_WINDOW_RESOLUTIONS: Array[Vector2i] = [
 
 var battle_animations := true
 var battle_presentation_mode := "2d"
+var _desktop_models_enabled := false
 var battle_visual_choice_completed := false
 var battle_visual_choice_version := 0
 var android_visual_choice_version := 0
@@ -169,7 +170,19 @@ func _ready() -> void:
 		add_child(_model_cache_timer)
 		settings_changed.connect(_refresh_model_cache)
 		_refresh_model_cache()
+	elif OS.has_feature("pc") and supports_3d_presentation():
+		settings_changed.connect(_refresh_desktop_metadata)
+		_refresh_desktop_metadata()
 	set_process(OS.has_feature("web"))
+
+
+func _refresh_desktop_metadata() -> void:
+	# Both native modes use the model catalog. Let the storage workers
+	# prepare it before a preview, rather than parsing it in every session.
+	var enabled := battle_presentation_mode in ["2.5d", "3d"]
+	if enabled != _desktop_models_enabled:
+		_desktop_models_enabled = enabled
+		ModelMetadata.configure(get_tree(), enabled)
 
 
 func _refresh_model_cache() -> void:

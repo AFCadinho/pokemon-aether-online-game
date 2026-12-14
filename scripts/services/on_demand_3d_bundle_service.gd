@@ -92,6 +92,13 @@ func _ready() -> void:
 		var error := DesktopAssetStorage.register_model_usage(launcher_root, OS.get_process_id())
 		if error != OK:
 			push_warning("Could not record model store usage: " + error_string(error))
+	# Checking an installed model can expand several generations of large
+	# catalogs. A 2D-only desktop launch has no use for this work. Keep
+	# launcher registration and the normal verified post-download cleanup.
+	var settings := get_node_or_null("/root/SettingsManager")
+	if OS.has_feature("pc") and not OS.has_feature("android") and settings != null and settings.battle_presentation_mode == "2d":
+		set_process(false)
+		return
 	if FileAccess.file_exists(ROOT.path_join("runtime-catalog.json")):
 		_busy = true
 		_history_work = StorageWork.new()
