@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explore all four floors of Pokémon Mansion on Cinnabar Island, including the two drops from the third-floor gallery.
+
 - Enter Cinnabar Gym and follow the path past the lava pools to the podium.
 
 - Desktop and browser clients spend less time updating stationary players and their followers in crowded areas.
