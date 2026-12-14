@@ -169,3 +169,139 @@ De bredere bibliotheekproef `battle_replay_check.gd` slaagt met nul
 mislukte controles. Daar meldt Godot bij afsluiten nog openstaande
 sprite- en PvP-verzoeken. De uitgebreide logging vermeldt daarbij
 geen wachtende gevechtsgebeurtenissen meer.
+
+## Vervolgproef met 50, 100 en 200 spelers
+
+De offline proef in Cerulean City gebruikt de echte visuele wachtrij. Elke
+groep wisselt twintig keer van richting. Een stap duurt 220 ms. Iedere
+500 ms komt er een nieuwe groepsupdate, tenzij de vorige nog in de
+wachtrij staat. De proef controleert of alle spelers vóór de volgende
+update hun doel bereiken. Bij 200 spelers zijn er 50 rijdieren, 100 volgers
+en 200 op kleur aangepaste outfits. De proef controleert de geladen
+onderdelen bij het starten. NPC's, netwerkverkeer en de server vallen
+buiten de meting.
+
+De tijden voor een groepsupdate tellen het toevoegen aan de wachtrij
+en het afhandelen van alle berichten bij elkaar op. Dit werk wordt
+verspreid over meerdere frames. De verwerking tussen de updates en het
+renderen zitten wel in het gemeten frame-interval. De eerste opbouw van
+de groep is apart gemeten. In de tabel staan medianen voor de verwerking
+en het aantal frames waarin de wachtrij is verwerkt, en het 95e percentiel
+van de frame-intervallen. De fps-limiet is een bovengrens.
+
+De referentie voor de avatars en de wachtrij is `08876f0cc`. De metingen
+draaiden met dezelfde Linux-configuratie als de eerdere desktopproeven.
+De laatste kolom telt groepsupdates waarbij alle spelers op tijd aankwamen.
+
+| Limiet | Spelers | Werk in ms voor → na | Frames met werk voor → na | Frame P95 in ms voor → na | Op tijd uit 20 voor → na |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 50 | 21,62 → 18,60 | 10 → 4 | 16,70 → 16,91 | 20 → 20 |
+| 60 | 100 | 41,81 → 32,52 | 19 → 8 | 16,71 → 16,80 | 6 → 20 |
+| 60 | 200 | 76,03 → 56,52 | 35 → 13 | 16,71 → 19,59 | 0 → 19 |
+| 120 | 50 | 24,52 → 15,45 | 11 → 6 | 8,41 → 8,48 | 20 → 20 |
+| 120 | 100 | 44,17 → 33,06 | 20 → 11 | 9,33 → 10,63 | 20 → 20 |
+| 120 | 200 | 83,46 → 54,59 | 38 → 13 | 16,09 → 18,59 | 0 → 20 |
+
+De wachtrij liep sneller leeg bij beide limieten. De langzamere frames
+duurden in deze vergelijking langer, vooral met 200 spelers. Bij de
+120-fps-limiet duurde een doorsnee frame met 200 spelers 12,44 ms.
+De eerste opbouw van 200 spelers duurde bij 60 fps 3,31 s voor en 2,81 s
+na de wijziging. Bij 120 fps ging deze van 1,83 s naar 2,28 s. De
+geheugendruk op de machine varieerde. De langste uitschieter tijdens het
+lopen was 203,40 ms bij 50 spelers en de 120-fps-limiet. De proef op
+60 fps gaf één fout bij 200 spelers omdat minstens één speler nog liep.
+Dezelfde uitvoering met de limiet op 120 fps slaagde.
+
+Op desktop mag een wachtrij van meer dan 32 opdrachten tijdens een piek
+tussen 2 en 4 ms per frame gebruiken. De werkelijk gemeten fps bepaalt
+het budget. Het maximum blijft 32 opdrachten per frame. Een lopende
+opdracht kan de tijdslimiet overschrijden. Web en Android houden 2 ms.
+De animaties van kleding en rijdieren volgen de relevante framewisselingen.
+Een nieuw uiterlijk of een andere houding maakt de opgeslagen verschuivingen
+per kijkrichting ongeldig.
+
+Voer elke proef afzonderlijk uit met Godot 4.6.2. De optie `--sample` kiest
+drie rondes van een minuut. Zonder deze optie blijft de standaardduur van
+de desktopduurtest dertig rondes.
+
+```bash
+ops/worktrees/slot-env slot-a -- godot --path .worktrees/slot-a/frontend \
+  --resolution 1280x720 --disable-vsync --script res://tests/android_crowd_benchmark_check.gd -- --desktop
+ops/worktrees/slot-env slot-a -- godot --path .worktrees/slot-a/frontend \
+  --resolution 1280x720 --disable-vsync --script res://tests/android_crowd_benchmark_check.gd -- --desktop --120
+ops/worktrees/slot-env slot-a -- godot --path .worktrees/slot-a/frontend \
+  --resolution 1280x720 --disable-vsync --script res://tests/android_field_soak_check.gd -- --desktop --sample
+```
+
+## Onderzoek naar lange frames
+
+Beide steekproeven gebruiken dezelfde cyclus met 25 bewegende spelers in
+Cerulean City en Pewter City en een 2D-replay. Tijdens de metingen draaide
+geen export vanuit dit slot. Het systeem werd ook voor andere taken
+gebruikt. In de eerste steekproef telden we 35 intervallen boven 50 ms
+en een maximum van 604,13 ms. Linux rapporteerde op meerdere momenten
+meer dan 10% volledige geheugenwachttijd over de voorgaande tien seconden
+(`/proc/pressure/memory`, `full avg10`).
+
+| Tweede steekproef | Frames | P95 in ms | Boven 50 ms | Maximum in ms |
+| --- | ---: | ---: | ---: | ---: |
+| Stad | 8.095 | 16,80 | 3 | 67,22 |
+| Gevecht | 2.695 | 19,26 | 1 | 50,44 |
+
+De tweede steekproef eindigde iedere ronde met 417 nodes en nul
+verweesde nodes. De vier lange intervallen hadden 0,022 tot 0,136 ms
+synchroon werk in het testscript, 0,59 tot 7,79 ms CPU-tijd voor de
+viewport en 0,83 tot 1,48 ms GPU-tijd. De meetpunten vallen niet exact
+samen. De synchrone tijd omvat de expliciete wachtrij of replaybesturing.
+Andere Godot-callbacks, laden, wachttijd en het presenteren van frames
+vallen daarbuiten. De belasting van de gedeelde machine verschilde tussen
+de steekproeven. Deze cijfers bewijzen geen oorzaak van de lange frames.
+Herhaal bij nieuwe pieken met dezelfde belasting en vergelijk de
+`SLOW_FRAME`-regels per fase. De overgangen worden apart gemeten.
+
+## Browserpakket voor 2D
+
+De vorige lokale debugexport van de webproef bevatte 19.347 bestanden
+en was 260.752.756 bytes groot. De nieuwe export inclusief de verwijzingen
+naar de vier kamers van het Cinnabar-lab bevatte 19.340 bestanden en was
+183.757.640 bytes groot. Dat scheelt 73,43 MiB of 29,5% van de onbewerkte
+PCK. WebAssembly, HTTP-compressie en de netwerksnelheid vallen buiten de
+vergelijking. De reductie is geen voorspelling van de laadtijd.
+
+Een vergelijking van beide PCK-indexen liet precies zeven verwijderde
+bestanden zien. Het gaat om de goedgekeurde modelcatalogus, de
+3D-aanhechtingspunten voor aanvallen en de vijf modelcatalogi voor
+gedeelde modellen. De browser gebruikt alleen sprites. De controle in
+`tools/build_web_preview.py` weigert deze tabellen in een nieuwe webbuild.
+De desktop- en Android-exportfilters zijn ongewijzigd.
+
+De uitgebreide Kanto-module van 29.486.428 bytes bevatte alle 126
+verwachte kaartscènes. In een lokale Chromium-sessie met software-WebGL
+is de webproef drie keer gestart met `?kanto`. Alle twaalf gecontroleerde
+scènes, waaronder de vier labkamers, waren afwezig voor het koppelen en
+konden daarna als PackedScene worden geladen. De browser vroeg de module
+één keer op. De controles van de tas en de gevechtsinterface slaagden bij
+alle drie de starts. De webexport ging vooraf aan de lokale integratie van
+de gelijktijdige Android-wijzigingen uit `f42604915`.
+
+## Controle met de gelijktijdige Android-wijzigingen
+
+Op de combinatie met `f42604915` bereikten alle 200 spelers bij beide
+fps-limieten in alle twintig rondes hun doel op tijd. Bij 60 fps waren
+de medianen voor de verwerking in drie uitvoeringen 50,13 / 54,84 /
+53,75 ms en het aantal frames met werk 12 / 13 / 13. Bij 120 fps was
+dit 59,18 ms verdeeld over 14 frames. Het 95e percentiel van de
+frame-intervallen bij 200 spelers lag tussen 17,38 en 19,30 ms.
+
+Bij 50 spelers op 60 fps miste de groep in de eerste twee uitvoeringen
+telkens één deadline. De langste frames waren respectievelijk 459,62 en
+118,93 ms. Na toevoeging van detailinformatie aan de foutmelding slaagde
+de derde uitvoering met dezelfde grens van 500 ms voor alle groepsgroottes.
+De proef op 120 fps slaagde ook voor alle groepsgroottes, met een
+uitschieter van 386,77 ms bij 200 spelers. Een gehaalde deadline sluit
+een zichtbare hapering dus niet uit. De oorzaak van de incidentele
+vertraging kon niet betrouwbaar worden vastgesteld.
+
+De pixelvergelijking over 48 rijdieren, 4.608 wissels en 20 houdingen
+per acteur slaagde voor de lokale en de externe speler. Deze proef
+controleert de zichtbare lagen bij het wisselen van rijdier.

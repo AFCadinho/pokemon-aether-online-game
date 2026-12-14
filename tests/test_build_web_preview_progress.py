@@ -18,8 +18,20 @@ from tools.build_web_preview import (
     run_export,
     write_browser_audio_catalog,
     validate_external_audio_pack,
+    validate_sprite_only_pack,
     validate_world_map_export_partition,
 )
+
+
+class SpriteOnlyPackTests(unittest.TestCase):
+    def test_native_tables_stay_out_of_web(self):
+        validate_sprite_only_pack({'data/model_pair_pilot.json', 'data/moves.json'})
+        for name in ('scripts/battle/battle_ui/reviewed_model_catalog.json',
+                     'data/battle_move_attachments_3d.json.remap',
+                     'data/model_pair_catalog.json', 'data/model_pair_geometry_catalog.json',
+                     'data/model_pair_release_v17_catalog.json'):
+            with self.subTest(name=name), self.assertRaisesRegex(RuntimeError, '3D metadata'):
+                validate_sprite_only_pack({name})
 
 
 class WebMapPartitionPreflightTests(unittest.TestCase):

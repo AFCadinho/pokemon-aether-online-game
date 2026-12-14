@@ -154,6 +154,36 @@ const SURF_FISH_RIDER_OFFSETS := {
 const SURF_FISH_BODY_HIDDEN_REGIONS := {
 	"down": Rect2i(30, 48, 4, 16),
 }
+const PRESENCE_ALIASES := {
+	"body": ["appearanceBody", "body"],
+	"hair": ["appearanceHair", "hair"],
+	"hair_style_index": ["appearanceHairStyleIndex", "hair_style_index", "hairStyleIndex"],
+	"headgear": ["appearanceHeadgear", "headgear"],
+	"cape": ["appearanceCape", "cape"],
+	"facial_hair": ["appearanceFacialHair", "facial_hair", "facialHair"],
+	"facegear": ["appearanceFacegear", "facegear"],
+	"top": ["appearanceTop", "top"],
+	"bottom": ["appearanceBottom", "bottom", "legs"],
+	"shoes": ["appearanceShoes", "shoes", "feet"],
+	"hair_color": ["appearanceHairColor", "hair_color", "hairColor"],
+	"skin_tone": ["appearanceSkinTone", "skin_tone", "skinTone"],
+	"eye_color": ["appearanceEyeColor", "eye_color", "eyeColor"],
+	"facegear_color": ["appearanceFacegearColor", "facegear_color", "facegearColor"],
+	"facial_hair_color": ["appearanceFacialHairColor", "facial_hair_color", "facialHairColor"],
+	"top_color": ["appearanceTopColor", "top_color", "topColor"],
+	"bottom_color": ["appearanceBottomColor", "bottom_color", "bottomColor"],
+	"shoes_color": ["appearanceShoesColor", "shoes_color", "shoesColor"],
+}
+static var _alias_keys := _build_alias_keys()
+
+static func _build_alias_keys() -> Dictionary:
+	var keys := {}
+	for aliases: Array in PRESENCE_ALIASES.values():
+		for alias: String in aliases:
+			keys[alias] = true
+	return keys
+
+
 const APPEARANCE_PART_SPRITES := {
 	"cape": "CapeSprite",
 	"cape_overlay": "CapeOverlaySprite",
@@ -237,6 +267,9 @@ var nearby_battle_indicator: Node2D
 var _rendered_emblem: Dictionary = {}
 var _emblem_initialized := false
 var _rendered_animation_state: Array = []
+var _changing_animation := false
+var _source_appearance: Dictionary = {}
+var _layer_offsets: Dictionary = {}
 var _profile_settings: Node
 var _outside_view := false
 
@@ -295,12 +328,19 @@ func _update_view_budget(profile: String) -> void:
 
 
 func apply_state(state: Dictionary) -> void:
+	apply_queued_state(state.duplicate(true))
+
+
+# The visual queue already snapshots the incoming packet and releases it
+# before dispatch. Direct calls still take a private copy above.
+func apply_queued_state(state: Dictionary) -> void:
 	var previous_username := username
 	var previous_name := display_name
 	var previous_roles := roles
 	var previous_badge := selected_role_badge
-	var was_mounted := current_mount_id != ""
-	presence_state = state.duplicate(true)
+	var previous_mount := current_mount_id
+	var previous_activity := current_activity_style
+	presence_state = state
 	user_id = int(state.get("userId", user_id))
 	username = str(state.get("username", username))
 	var display_name_value: Variant = state.get("displayName", display_name)
@@ -363,7 +403,8 @@ func apply_state(state: Dictionary) -> void:
 
 	_update_animation(_is_visually_moving(false))
 	_apply_appearance_state(appearance_state)
-	if was_mounted or current_mount_id != "":
+	if previous_mount != current_mount_id or (current_mount_id != "" and (
+			previous_activity != current_activity_style or _rendered_animation_state.is_empty() or mount_sprite == null or not mount_sprite.visible)):
 		_sync_mount_visual()
 	_apply_follower_state(_dictionary_from_value(state.get("follower", {})))
 	_update_sort_z()
@@ -500,32 +541,21 @@ func _merge_appearance_alias(appearance_state: Dictionary, appearance_key: Strin
 		appearance_state[appearance_key] = appearance_state.get(alias_key)
 
 
-func _merge_presence_appearance_value(appearance_state: Dictionary, state: Dictionary, appearance_key: String, top_level_keys: Array) -> void:
-	for top_level_key: String in top_level_keys:
-		if state.has(top_level_key):
-			appearance_state[appearance_key] = state.get(top_level_key)
-			return
-
-
 func _merge_presence_appearance_values_from_container(appearance_state: Dictionary, container: Dictionary) -> void:
-	_merge_presence_appearance_value(appearance_state, container, "body", ["appearanceBody", "body"])
-	_merge_presence_appearance_value(appearance_state, container, "hair", ["appearanceHair", "hair"])
-	_merge_presence_appearance_value(appearance_state, container, "hair_style_index", ["appearanceHairStyleIndex", "hair_style_index", "hairStyleIndex"])
-	_merge_presence_appearance_value(appearance_state, container, "headgear", ["appearanceHeadgear", "headgear"])
-	_merge_presence_appearance_value(appearance_state, container, "cape", ["appearanceCape", "cape"])
-	_merge_presence_appearance_value(appearance_state, container, "facial_hair", ["appearanceFacialHair", "facial_hair", "facialHair"])
-	_merge_presence_appearance_value(appearance_state, container, "facegear", ["appearanceFacegear", "facegear"])
-	_merge_presence_appearance_value(appearance_state, container, "top", ["appearanceTop", "top"])
-	_merge_presence_appearance_value(appearance_state, container, "bottom", ["appearanceBottom", "bottom", "legs"])
-	_merge_presence_appearance_value(appearance_state, container, "shoes", ["appearanceShoes", "shoes", "feet"])
-	_merge_presence_appearance_value(appearance_state, container, "hair_color", ["appearanceHairColor", "hair_color", "hairColor"])
-	_merge_presence_appearance_value(appearance_state, container, "skin_tone", ["appearanceSkinTone", "skin_tone", "skinTone"])
-	_merge_presence_appearance_value(appearance_state, container, "eye_color", ["appearanceEyeColor", "eye_color", "eyeColor"])
-	_merge_presence_appearance_value(appearance_state, container, "facegear_color", ["appearanceFacegearColor", "facegear_color", "facegearColor"])
-	_merge_presence_appearance_value(appearance_state, container, "facial_hair_color", ["appearanceFacialHairColor", "facial_hair_color", "facialHairColor"])
-	_merge_presence_appearance_value(appearance_state, container, "top_color", ["appearanceTopColor", "top_color", "topColor"])
-	_merge_presence_appearance_value(appearance_state, container, "bottom_color", ["appearanceBottomColor", "bottom_color", "bottomColor"])
-	_merge_presence_appearance_value(appearance_state, container, "shoes_color", ["appearanceShoesColor", "shoes_color", "shoesColor"])
+	# Most movement packets have only a nested appearance. Preserve alias
+	# priority for legacy senders without scanning every possible field.
+	var has_alias := false
+	for field in container:
+		if _alias_keys.has(field):
+			has_alias = true
+			break
+	if not has_alias:
+		return
+	for key: String in PRESENCE_ALIASES:
+		for alias: String in PRESENCE_ALIASES[key]:
+			if container.has(alias):
+				appearance_state[key] = container[alias]
+				break
 
 
 func _merge_encoded_body_appearance(appearance_state: Dictionary) -> void:
@@ -615,6 +645,15 @@ func _apply_follower_state(follower_state: Dictionary) -> void:
 
 
 func _apply_appearance_state(appearance_state: Dictionary) -> void:
+	var next_body_movement_style: String = _get_current_body_movement_style(
+		tile_move_duration if is_replaying_tile_move else TILE_MOVE_DURATION
+	)
+	# The merged appearance already owns its dictionary. Reuse resolved
+	# colours and body only when the exact input and pose are unchanged.
+	if not current_appearance_signature.is_empty() and current_gender == current_body_gender \
+			and next_body_movement_style == current_body_movement_style and appearance_state == _source_appearance:
+		return
+	_source_appearance = appearance_state
 	var fallback_body_id: String = CharacterAppearanceService.DEFAULT_FEMALE_BODY_ID if current_gender == "female" else CharacterAppearanceService.DEFAULT_MALE_BODY_ID
 	var source_body_id: String = str(appearance_state.get("body", fallback_body_id)).strip_edges()
 	if source_body_id == "":
@@ -626,9 +665,6 @@ func _apply_appearance_state(appearance_state: Dictionary) -> void:
 		source_body_id,
 		str(appearance_state.get("skin_tone", CharacterAppearanceService.DEFAULT_SKIN_TONE)),
 		current_gender
-	)
-	var next_body_movement_style: String = _get_current_body_movement_style(
-		tile_move_duration if is_replaying_tile_move else TILE_MOVE_DURATION
 	)
 	var signature: String = _get_appearance_signature(next_appearance_state)
 	if signature == current_appearance_signature \
@@ -754,9 +790,10 @@ func _update_interpolated_position() -> void:
 	if position_samples.is_empty():
 		return
 
-	var render_time := _get_time_seconds() - INTERPOLATION_DELAY_SECONDS
 	var first_sample: Dictionary = position_samples[0]
 	var first_position: Vector2 = _get_sample_position(first_sample, global_position)
+	if position_samples.size() == 1 and global_position == first_position:
+		return
 	if global_position.distance_to(first_position) > SNAP_DISTANCE:
 		global_position = first_position
 		return
@@ -765,6 +802,7 @@ func _update_interpolated_position() -> void:
 		global_position = global_position.move_toward(first_position, REMOTE_MOVE_SPEED * get_process_delta_time())
 		return
 
+	var render_time := _get_time_seconds() - INTERPOLATION_DELAY_SECONDS
 	while position_samples.size() >= 2:
 		var next_sample: Dictionary = position_samples[1]
 		var next_time := float(next_sample.get("time", 0.0))
@@ -871,7 +909,7 @@ func _create_visual() -> void:
 	var body_sprite := _get_body_sprite()
 	if body_sprite != null:
 		# Remote movement can advance between presence packets.
-		body_sprite.frame_changed.connect(_sync_all_part_sprites_to_body)
+		body_sprite.frame_changed.connect(_on_body_frame_changed)
 	_apply_appearance_state({"body": CharacterAppearanceService.DEFAULT_MALE_BODY_ID})
 	_attach_nameplate(source_nameplate)
 	_setup_map_chat_bubble()
@@ -970,7 +1008,16 @@ func _connect_mount_frame_sync() -> void:
 		mount_sprite.frame_changed.connect(_on_mount_frame_changed)
 
 
+func _on_body_frame_changed() -> void:
+	# A transition explicitly synchronizes the finished pose below. A mounted
+	# rider's paused body and clothing are both driven by the mount clock.
+	if not _changing_animation and not (current_mount_id != "" and _uses_static_activity_movement_pose()):
+		_sync_all_part_sprites_to_body()
+
+
 func _on_mount_frame_changed() -> void:
+	if _changing_animation:
+		return
 	_sync_mounted_rider_frame()
 	_sync_mount_rider_delta()
 	_sync_mount_foreground_frame()
@@ -1642,6 +1689,7 @@ func _apply_body_frames(body_id: String, gender: String, movement_style: String)
 
 
 func _apply_appearance_parts(movement_style: String) -> void:
+	_layer_offsets.clear()
 	if not CharacterAppearanceService.body_supports_layered_parts(current_body_id, current_body_gender):
 		for category_value: Variant in APPEARANCE_PART_SPRITES.keys():
 			_clear_appearance_part_sprite(str(category_value))
@@ -1757,22 +1805,23 @@ func _get_body_sprite() -> AnimatedSprite2D:
 
 
 func _sync_all_part_sprites_to_body() -> void:
-	for category_value: Variant in APPEARANCE_PART_SPRITES.keys():
-		var sprite := _get_appearance_sprite(str(APPEARANCE_PART_SPRITES[str(category_value)]))
-		_sync_sprite_to_body(sprite)
+	var body := _get_body_sprite()
+	if body == null:
+		return
+	var static_pose := _uses_static_activity_movement_pose()
+	for sprite in appearance_sprites:
+		if sprite != body and sprite.sprite_frames != null:
+			_sync_equipped_sprite(sprite, body, static_pose)
 
 
 func _sync_sprite_to_body(sprite: AnimatedSprite2D) -> void:
-	var body_sprite := _get_body_sprite()
-	if sprite == null or body_sprite == null or sprite == body_sprite:
-		return
-	if _is_unequipped_appearance_part_sprite(sprite):
-		sprite.visible = false
-		sprite.stop()
-		return
-	if sprite.sprite_frames == null:
-		return
-	if _should_keep_activity_layer_idle(sprite):
+	var body := _get_body_sprite()
+	if sprite != null and body != null and sprite != body and sprite.sprite_frames != null:
+		_sync_equipped_sprite(sprite, body, _uses_static_activity_movement_pose())
+
+
+func _sync_equipped_sprite(sprite: AnimatedSprite2D, body_sprite: AnimatedSprite2D, static_pose: bool) -> void:
+	if static_pose and RIDE_STATIC_PART_CATEGORIES.has(_get_appearance_category_for_sprite(sprite)):
 		_sync_activity_idle_layer(sprite, last_direction)
 		return
 
@@ -2051,24 +2100,18 @@ func _update_animation(is_moving: bool) -> void:
 	var next_state: Array = [is_moving, last_direction, current_activity_style,
 		current_mount_id, current_appearance_signature, current_body_movement_style]
 	if next_state == _rendered_animation_state:
-		# Walking clothes are paused and follow BodySprite.frame_changed.
-		# Mount masks and hover offsets have their own animation clock.
-		if is_moving and current_mount_id != "":
-			if _uses_static_activity_movement_pose():
-				_sync_mounted_rider_frame()
-			else:
-				_sync_all_part_sprites_to_body()
-			_sync_mount_rider_delta()
-			_sync_mount_foreground_frame()
+		# Frame signals advance clothing, mount masks, effects and rider
+		# offsets. Hover has its own continuous clock in _process.
 		return
+	_changing_animation = true
 	_rendered_animation_state = next_state
 	var uses_static_pose := _uses_static_activity_movement_pose()
 	var should_animate_movement := is_moving and not uses_static_pose
 	var animation_name := _get_walk_animation_name(last_direction) \
 		if should_animate_movement \
 		else _get_idle_animation_name(last_direction)
-	# Start only the clock. _sync_all_part_sprites_to_body below selects the
-	# same animation on equipped layers and handles static riding poses.
+	# Only one clock drives the equipped layers: the mount for a static
+	# riding pose, the body for other activities.
 	var body := _get_body_sprite()
 	if body != null and body.sprite_frames != null and body.sprite_frames.has_animation(animation_name):
 		body.animation = animation_name
@@ -2077,14 +2120,14 @@ func _update_animation(is_moving: bool) -> void:
 		else:
 			body.stop()
 	_sync_appearance_animation_speeds(get_current_move_duration())
-	_sync_all_part_sprites_to_body()
+	if not uses_static_pose or mount_sprite == null or not mount_sprite.visible:
+		_sync_all_part_sprites_to_body()
 	_sync_mount_animation(is_moving, last_direction)
+	_changing_animation = false
 	# Offset and layer order resolve direction from the body animation, so
 	# update them only after all sprites have adopted the new facing direction.
 	_apply_directional_appearance_layer_order()
 	_sync_activity_layer_offsets()
-	_sync_mount_rider_delta()
-	_sync_mount_foreground_frame()
 	_apply_activity_visual_offset()
 
 
@@ -2118,16 +2161,6 @@ func _sync_activity_idle_layer(sprite: AnimatedSprite2D, direction: Vector2) -> 
 	sprite.stop()
 
 
-func _should_keep_activity_layer_idle(sprite: AnimatedSprite2D) -> bool:
-	if sprite == null or sprite == _get_body_sprite():
-		return false
-	if not _uses_static_activity_movement_pose():
-		return false
-
-	var category := _get_appearance_category_for_sprite(sprite)
-	return RIDE_STATIC_PART_CATEGORIES.has(category)
-
-
 func _get_appearance_category_for_sprite(sprite: AnimatedSprite2D) -> String:
 	if sprite == null:
 		return ""
@@ -2141,10 +2174,23 @@ func _get_appearance_category_for_sprite(sprite: AnimatedSprite2D) -> String:
 
 
 func _sync_activity_layer_offsets() -> void:
-	for category_value: Variant in APPEARANCE_PART_SPRITES.keys():
-		var category := str(category_value)
-		var sprite := _get_appearance_sprite(str(APPEARANCE_PART_SPRITES[category]))
-		_apply_activity_layer_offset(sprite, category)
+	# Rebuild on outfit or pose change. Ordinary walking has no directional
+	# offsets and every part already received its base offset when equipped.
+	if current_body_movement_style == CharacterAppearanceService.BODY_MOVEMENT_DEFAULT:
+		return
+	var direction := _get_activity_offset_direction()
+	if not _layer_offsets.has(direction):
+		var offsets := {}
+		for category: String in APPEARANCE_PART_SPRITES:
+			var sprite := _get_appearance_sprite(APPEARANCE_PART_SPRITES[category])
+			if sprite != null:
+				_apply_activity_layer_offset(sprite, category)
+				offsets[sprite] = sprite.offset
+		_layer_offsets[direction] = offsets
+	else:
+		var offsets: Dictionary = _layer_offsets[direction]
+		for sprite: AnimatedSprite2D in offsets:
+			sprite.offset = offsets[sprite]
 
 
 func _is_unequipped_appearance_part_sprite(sprite: AnimatedSprite2D) -> bool:

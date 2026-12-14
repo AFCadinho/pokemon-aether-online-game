@@ -74,6 +74,7 @@ func _check_live_queue(world: Node) -> void:
 	var other := packet.duplicate(true)
 	other.userId = 2
 	world._apply_remote_player_states([other, packet])
+	packet.appearance.hairColor = "#888888"
 	var queue: Node = world.remote_player_visual_queue
 	queue.drain(1000000)
 	var container: Node = world.remote_players_container
@@ -81,6 +82,7 @@ func _check_live_queue(world: Node) -> void:
 	container.add_child(probe)
 	var first: Node = world.remote_player_avatars["1"]
 	var second: Node = world.remote_player_avatars["2"]
+	_check(first.presence_state.appearance.hairColor == "#123456", "queued state keeps an independent snapshot")
 	var badge: StyleBox = first.role_badge_panel.get_theme_stylebox("panel")
 	_check(first.role_badge_label.text == "DEV", "initial badge rendered")
 	for i in 6:
@@ -93,9 +95,18 @@ func _check_live_queue(world: Node) -> void:
 	packet.displayName = "Changed"
 	packet.appearance.hairColor = "#abcdef"
 	first.apply_state(packet)
+	packet.appearance.hairColor = "#000000"
+	_check(first.presence_state.appearance.hairColor == "#abcdef", "direct updates keep an independent snapshot")
+	packet.appearance.hairColor = "#abcdef"
 	_check(not packet.appearance.has("hair_color"), "appearance aliases leave caller data unchanged")
 	_check(first.nameplate_label.text == "Changed" and first.role_badge_label.text == "", "rename and role removal applied")
 	_check(first.current_appearance_state.hair_color == "#abcdef", "changed hair color is applied")
+	packet.movement = {"appearance": {"hair_color": "#112233"}, "appearanceHairColor": "#445566", "hairColor": "#778899"}
+	first.apply_state(packet)
+	_check(first.current_appearance_state.hair_color == "#445566", "movement overrides retain alias precedence")
+	packet.movement.clear()
+	first.apply_state(packet)
+	_check(first.current_appearance_state.hair_color == "#abcdef", "removing an override restores the outfit")
 	world.set_creator_remote_players_visible(false)
 	_check(probe.updates == 1 and not first.interaction_hit_area.input_pickable, "hide disables every hit area")
 	var third := packet.duplicate(true)

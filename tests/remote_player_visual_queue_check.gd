@@ -48,6 +48,12 @@ func _check_queue() -> void:
 	for index in range(20):
 		_expect(queue.drain(100000, 4) == 4, "frame cap remains effective through queue compaction")
 	_expect(applied.size() == 80 and queue.order.is_empty(), "queue compaction neither duplicates nor drops players")
+	for id in 100:
+		queue.queue_update({"userId": id + 101})
+	var drained := queue.drain_frame()
+	_expect(drained > 0 and drained <= VisualQueue.MAX_UPDATES_PER_FRAME and queue.pending.size() == 100 - drained,
+		"desktop burst processing still respects the frame cap")
+	queue.clear()
 	queue.queue_update({"userId": 81})
 	queue.queue_update({"userId": 82})
 	_expect(queue.drain(0, 4) == 1 and queue.pending.size() == 1, "time budget stops before starting a second visual operation")

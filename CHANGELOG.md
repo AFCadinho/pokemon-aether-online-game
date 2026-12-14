@@ -8,6 +8,8 @@
 
 - Android reuses battle fonts between encounters. Battle replays skip the temporary local trainer portrait, and the Friends and Guild windows load when opened.
 
+- The browser skips 3D model data during startup. Crowded towns reuse rider and outfit animations, and desktop catches up faster when many players move at once.
+
 - The browser loads Route 20, Saffron Gym, the Fighting Dojo and all five Seafoam Islands floors with the extended Kanto download.
 
 - Desktop and browser now reuse Bag slots and load optional panels and battle artwork as needed. Desktop starts loading maps during fade-out. The browser reuses verified map downloads across sessions when local storage is available.

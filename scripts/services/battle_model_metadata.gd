@@ -10,6 +10,12 @@ static var _lock := Mutex.new()
 static var _retain := true
 
 static func read(path: String) -> JSON:
+	# The sprite-only web export omits both tables. Shared battle scripts
+	# still initialize their static JSON references during startup.
+	if OS.has_feature("web"):
+		var empty := JSON.new()
+		empty.data = {"models": {}, "profiles": {}}
+		return empty
 	_lock.lock()
 	var resource := _resources.get(path) as JSON
 	_lock.unlock()
@@ -29,6 +35,8 @@ static func _remember(path: String, resource: JSON) -> void:
 # Called on the main thread only. Finish outstanding requests even if the
 # player switches back to 2D, without retaining their results afterwards.
 static func configure(tree: SceneTree, enabled: bool) -> void:
+	if OS.has_feature("web"):
+		return
 	_lock.lock()
 	_retain = enabled
 	if not enabled:

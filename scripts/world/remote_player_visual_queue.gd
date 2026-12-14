@@ -9,6 +9,8 @@ signal batch_processed
 
 const PROCESS_BUDGET_USEC := 2000
 const MAX_UPDATES_PER_FRAME := 32
+const DESKTOP_BURST_MAX_USEC := 4000
+const DESKTOP_BURST_FRAME_SHARE := 0.32
 
 var pending: Dictionary = {}
 var order: Array[int] = []
@@ -67,7 +69,21 @@ func _queue(user_id: int, state: Variant) -> void:
 
 
 func _process(_delta: float) -> void:
-	drain()
+	drain_frame()
+
+
+func drain_frame() -> int:
+	# A 2 ms slice can leave the tail of a large roster waiting longer than
+	# a tile move. Spend at most 4 ms on native desktop during a burst, with
+	# a smaller allowance at high refresh rates. Keep the operation cap.
+	var budget := PROCESS_BUDGET_USEC
+	if OS.has_feature("pc") and not OS.has_feature("web") and not OS.has_feature("android") \
+			and order.size() > MAX_UPDATES_PER_FRAME:
+		# A configured 120 fps limit can still deliver 60 fps in a busy city.
+		var fps := Engine.get_frames_per_second()
+		var frame_usec := 1000000.0 / maxf(fps, 1.0)
+		budget = clampi(roundi(frame_usec * DESKTOP_BURST_FRAME_SHARE), PROCESS_BUDGET_USEC, DESKTOP_BURST_MAX_USEC)
+	return drain(budget)
 
 
 func drain(budget_usec: int = PROCESS_BUDGET_USEC, limit: int = MAX_UPDATES_PER_FRAME) -> int:

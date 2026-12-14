@@ -13,6 +13,14 @@ func _check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	if OS.has_feature("web"):
+		var metadata := preload("res://scripts/services/battle_model_metadata.gd")
+		var catalog := preload("res://scripts/battle/battle_ui/reviewed_model_catalog.gd")
+		var pairs := preload("res://scripts/services/model_pair_pilot.gd")
+		for path in [metadata.MODELS, metadata.ATTACHMENTS, pairs.CATALOG_PATH, pairs.GEOMETRY_CATALOG_PATH,
+				pairs.NEW_CATALOG_PATH, pairs.RELEASE_CATALOG_PATH, pairs.PREVIOUS_CATALOG_PATH]:
+			_check(not FileAccess.file_exists(path) and not ResourceLoader.exists(path), "Unexpected web 3D metadata " + path)
+		_check(not pairs.enabled() and not catalog.supports("pikachu"), "Web must stay sprite-only")
+		_check(catalog.resolve("pikachu", "").is_empty(), "Web must skip 3D lookups")
 		var loader := root.get_node("WebAssetModuleService")
 		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).has('kanto')", true)):
 			await _check_extended_maps(loader)
@@ -125,7 +133,9 @@ func _exercise_bag(overlay: Node, grid: GridContainer) -> void:
 func _check_extended_maps(loader: Node) -> void:
 	var ids := ["kanto_route_20", "kanto_saffron_fighting_dojo", "kanto_saffron_gym",
 		"kanto_seafoam_islands_1f", "kanto_seafoam_islands_b1f", "kanto_seafoam_islands_b2f",
-		"kanto_seafoam_islands_b3f", "kanto_seafoam_islands_b4f"]
+		"kanto_seafoam_islands_b3f", "kanto_seafoam_islands_b4f",
+		"kanto_cinnabar_lab_entrance", "kanto_cinnabar_lab_experiment_room",
+		"kanto_cinnabar_lab_lounge", "kanto_cinnabar_lab_research_room"]
 	for id in ids:
 		var path: String = loader.scene_for_map(id)
 		_check(not ResourceLoader.exists(path) and loader.module_for_scene(path) == loader.EXTENDED_MODULE_NAME,

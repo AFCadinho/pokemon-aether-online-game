@@ -68,6 +68,8 @@ static func entry_key(entry: Dictionary) -> String:
 	return key(species, variant == "shiny")
 
 static func supports(identity: String) -> bool:
+	if OS.has_feature("web"):
+		return false
 	var canonical := canonical_identity(identity)
 	return DATA.data.models.has(canonical) or SCREENED.data.models.has(canonical)
 
@@ -84,6 +86,8 @@ static func is_screened(identity: String, digest := "") -> bool:
 	return not model.is_empty() and (digest.is_empty() or screened_digest(model, digest))
 
 static func pack_entries(manifest: Dictionary, directory: String) -> Array:
+	if OS.has_feature("web"):
+		return []
 	# Portable packs are stricter than the historical two-model local catalog.
 	var engine := Engine.get_version_info()
 	if engine.major != 4 or engine.minor != 6 or manifest.get("godot") != "4.6":
@@ -122,6 +126,8 @@ static func pack_entries(manifest: Dictionary, directory: String) -> Array:
 	return result
 
 static func resolve(identity: String, digest: String) -> Dictionary:
+	if OS.has_feature("web"):
+		return {}
 	var requested_identity := identity
 	identity = canonical_identity(identity)
 	var model: Dictionary = DATA.data.models.get(identity, {})
