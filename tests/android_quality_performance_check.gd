@@ -162,6 +162,12 @@ func _run() -> void:
 	assert(not service.foreground and service.window.count == 0 and service.last_tick == 0)
 	service._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	assert(service.foreground and service.last_tick == 0)
+	service._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	service._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	service._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	assert(not service.foreground)
+	service._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert(service.foreground and service.last_tick == 0)
 	service._clear()
 	assert(service.queue.is_empty() and service.in_flight.is_empty() and service.window.count == 0)
 	# An in-progress battle reports its retained profile, even if the player has

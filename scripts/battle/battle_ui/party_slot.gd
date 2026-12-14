@@ -16,7 +16,6 @@ const EMPTY_BORDER := Color("#2a3747")
 const NORMAL_MODULATE := Color(1.0, 1.0, 1.0, 1.0)
 const FAINTED_MODULATE := Color(0.62, 0.62, 0.62, 1.0)
 const ICON_FAINTED_MODULATE := Color(0.38, 0.38, 0.38, 0.84)
-const POISON_STATUS_TEXTURE: Texture2D = preload("res://assets/battles/status/poisoned.png")
 const UNREVEALED_POKEMON_TEXTURE: Texture2D = preload("res://assets/items/icons/POKEBALL.png")
 const POISON_STATUS_MODULATE := Color(1.0, 1.0, 1.0, 1.0)
 const TOXIC_STATUS_MODULATE := Color("#8c58ff")
@@ -31,13 +30,13 @@ const VERY_LONG_NAME_FONT_SIZE := 11
 @onready var slot_row: HBoxContainer = $MarginContainer/HBoxContainer
 @onready var pokemon_icon: TextureRect = $MarginContainer/HBoxContainer/PokemonIcon
 @onready var icon_status_badge: Label = %IconStatusBadge
-@onready var details_column: VBoxContainer = $MarginContainer/HBoxContainer/VBoxContainer
-@onready var name_row: HBoxContainer = $MarginContainer/HBoxContainer/VBoxContainer/NameRow
-@onready var shiny_badge: TextureRect = $MarginContainer/HBoxContainer/VBoxContainer/NameRow/ShinyBadge
-@onready var name_label: Label = $MarginContainer/HBoxContainer/VBoxContainer/NameRow/NameLabel
-@onready var bottom_row: HBoxContainer = $MarginContainer/HBoxContainer/VBoxContainer/BottomRowContainer
-@onready var hp_bar: ProgressBar = $MarginContainer/HBoxContainer/VBoxContainer/BottomRowContainer/HPBar
-@onready var status_icon: TextureRect = $MarginContainer/HBoxContainer/VBoxContainer/BottomRowContainer/StatusIcon
+var details_column: VBoxContainer
+var name_row: HBoxContainer
+var shiny_badge: TextureRect
+var name_label: Label
+var bottom_row: HBoxContainer
+var hp_bar: ProgressBar
+var status_icon: TextureRect
 
 var current_pokemon_data: Dictionary = {}
 var empty_visible := false
@@ -46,6 +45,17 @@ var _last_style: Array = []
 var localization_manager: Node
 
 func _ready() -> void:
+	# The twelve battlefield icons never draw the separate name/HP column.
+	# Keep it in full party controls and in the desktop/browser layout.
+	if not icon_only_mode or not OS.has_feature("android"):
+		details_column = preload("res://scenes/battle/party_slot_details.tscn").instantiate()
+		slot_row.add_child(details_column)
+		name_row = details_column.get_node("NameRow")
+		shiny_badge = name_row.get_node("ShinyBadge")
+		name_label = name_row.get_node("NameLabel")
+		bottom_row = details_column.get_node("BottomRowContainer")
+		hp_bar = bottom_row.get_node("HPBar")
+		status_icon = bottom_row.get_node("StatusIcon")
 	localization_manager = get_tree().root.get_node_or_null("LocalizationManager")
 	if localization_manager != null and not localization_manager.locale_changed.is_connected(_on_locale_changed):
 		localization_manager.locale_changed.connect(_on_locale_changed)
@@ -69,7 +79,8 @@ func _apply_slot_layout() -> void:
 		margin_container.add_theme_constant_override("margin_right", 2)
 		margin_container.add_theme_constant_override("margin_bottom", 2)
 		pokemon_icon.custom_minimum_size = Vector2(46.0, 46.0)
-		details_column.visible = false
+		if details_column != null:
+			details_column.visible = false
 		return
 	if not compact_mode:
 		return
@@ -114,9 +125,10 @@ func set_pokemon(pokemon: Pokemon) -> void:
 	modulate = FAINTED_MODULATE if is_fainted and not icon_only_mode else NORMAL_MODULATE
 	tooltip_text = _t("battle.party.active") if is_active else ""
 
-	_set_pokemon_name(pokemon.species, pokemon.nickname, pokemon.shiny)
-	hp_bar.max_value = max(pokemon.max_hp, 1)
-	hp_bar.value = clamp(pokemon.current_hp, 0, pokemon.max_hp)
+	if details_column != null:
+		_set_pokemon_name(pokemon.species, pokemon.nickname, pokemon.shiny)
+		hp_bar.max_value = max(pokemon.max_hp, 1)
+		hp_bar.value = clamp(pokemon.current_hp, 0, pokemon.max_hp)
 	pokemon_icon.texture = PokemonAssets.load_party_icon(pokemon.species, pokemon.shiny)
 	_set_status_icon("")
 	_apply_icon_only_condition_badge("", is_fainted)
@@ -142,10 +154,11 @@ func set_pokemon_data(pokemon_data: Dictionary) -> void:
 	tooltip_text = _t("battle.party.active") if is_active else ""
 
 	var is_shiny := _get_shiny_from_data(pokemon_data)
-	_set_pokemon_name(species, _get_nickname_from_data(pokemon_data), is_shiny)
+	if details_column != null:
+		_set_pokemon_name(species, _get_nickname_from_data(pokemon_data), is_shiny)
 
-	hp_bar.max_value = max_hp
-	hp_bar.value = clamp(current_hp, 0, int(hp_bar.max_value))
+		hp_bar.max_value = max_hp
+		hp_bar.value = clamp(current_hp, 0, int(hp_bar.max_value))
 	pokemon_icon.texture = PokemonAssets.load_party_icon(species, is_shiny)
 	var status := str(pokemon_data.get("status", ""))
 	_set_status_icon(status)
@@ -160,9 +173,10 @@ func _set_unrevealed() -> void:
 	modulate = NORMAL_MODULATE
 	tooltip_text = ""
 
-	_set_species_name("", false)
-	hp_bar.max_value = 1
-	hp_bar.value = 0
+	if details_column != null:
+		_set_species_name("", false)
+		hp_bar.max_value = 1
+		hp_bar.value = 0
 	pokemon_icon.texture = UNREVEALED_POKEMON_TEXTURE
 	pokemon_icon.self_modulate = NORMAL_MODULATE
 	_set_status_icon("")
@@ -263,6 +277,8 @@ func _get_fainted_from_data(pokemon_data: Dictionary, current_hp: int) -> bool:
 	return pokemon_data.has("hp") and current_hp <= 0
 
 func _set_status_icon(status: String) -> void:
+	if status_icon == null:
+		return
 	status_icon.texture = _get_status_texture(status)
 	status_icon.visible = status_icon.texture != null
 	status_icon.tooltip_text = _get_status_tooltip(status) if status_icon.visible else ""
@@ -323,7 +339,7 @@ func _get_condition_badge_color(status: String) -> Color:
 func _get_status_texture(status: String) -> Texture2D:
 	match status.strip_edges().to_lower():
 		"psn", "tox":
-			return POISON_STATUS_TEXTURE
+			return load("res://assets/battles/status/poisoned.png")
 
 	return null
 
@@ -362,11 +378,12 @@ func set_empty() -> void:
 	disabled = true
 	modulate = NORMAL_MODULATE
 
-	name_label.text = ""
-	name_label.add_theme_font_size_override("font_size", _get_name_font_size(""))
-	shiny_badge.visible = false
-	shiny_badge.tooltip_text = ""
-	hp_bar.value = 0
+	if details_column != null:
+		name_label.text = ""
+		name_label.add_theme_font_size_override("font_size", _get_name_font_size(""))
+		shiny_badge.visible = false
+		shiny_badge.tooltip_text = ""
+		hp_bar.value = 0
 	pokemon_icon.texture = null
 	pokemon_icon.self_modulate = NORMAL_MODULATE
 	icon_status_badge.visible = false

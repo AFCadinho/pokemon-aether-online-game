@@ -5,6 +5,7 @@ enum Scene { OTHER, WORLD, BATTLE }
 var policy := Policy.new()
 var idle := false
 var _paused := false
+var _suspended_rendering := false
 var _unfocused := false
 var _adaptive := false
 var _battery := false
@@ -36,13 +37,29 @@ func foreground() -> bool:
 func _notification(what: int) -> void:
 	var was_active := foreground()
 	match what:
-		NOTIFICATION_APPLICATION_PAUSED: _paused = true
-		NOTIFICATION_APPLICATION_RESUMED: _paused = false
+		NOTIFICATION_APPLICATION_PAUSED:
+			_paused = true
+			# Android may retire the surface while a frame is still pending.
+			# Focus loss alone also occurs with visible system dialogs.
+			if RenderingServer.render_loop_enabled:
+				RenderingServer.render_loop_enabled = false
+				_suspended_rendering = true
+		NOTIFICATION_APPLICATION_RESUMED:
+			_paused = false
+			_restore_rendering()
 		NOTIFICATION_APPLICATION_FOCUS_OUT: _unfocused = true
 		NOTIFICATION_APPLICATION_FOCUS_IN: _unfocused = false
 		_: return
 	if was_active != foreground() and is_node_ready():
 		_restart()
+
+func _restore_rendering() -> void:
+	if _suspended_rendering:
+		_suspended_rendering = false
+		RenderingServer.render_loop_enabled = true
+
+func _exit_tree() -> void:
+	_restore_rendering()
 
 func _restart() -> void:
 	var enabled := foreground() and (_adaptive or _battery)

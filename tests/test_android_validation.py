@@ -7,7 +7,7 @@ from unittest.mock import patch
 from tools.performance.android_validation import (
     REFERENCE, analyze, bag_timings, check_2d_resources, compare, frames, interface_metrics, review_reasons, soak,
 )
-from tools.run_android_validation import CASES, run_case
+from tools.run_android_validation import CASES, memory_sample, run_case
 
 
 def window(seconds, fps=30):
@@ -26,6 +26,39 @@ def fixture():
 
 
 class AndroidValidationTests(unittest.TestCase):
+    def test_android_pss_is_for_the_started_pid_and_swap_is_optional(self):
+        def adb(*args):
+            self.assertEqual(args, ("shell", "dumpsys", "meminfo", "111"))
+            return b"TOTAL PSS: 50001   TOTAL RSS: 75010   TOTAL SWAP PSS: 198"
+
+        self.assertEqual(memory_sample(adb, "111", 0.3),
+                         dict(seconds=0.3, pssKiB=50001, swapKiB=198))
+        self.assertIsNone(memory_sample(lambda *_: b"TOTAL PSS: 2", "111", 1)["swapKiB"])
+        with self.assertRaisesRegex(RuntimeError, "Missing Android PSS"):
+            memory_sample(lambda *_: b"No process found", "111", 1)
+
+    @patch("tools.run_android_validation.time.sleep")
+    def test_startup_sampling_does_not_hide_resume_failure(self, _sleep):
+        logs = iter([b"loading", b"SESSION_LIVE"])
+        pids = iter([b"111", b"222"])
+
+        def adb(*args, **kwargs):
+            if args[:2] == ("shell", "pidof"):
+                return next(pids)
+            if args[:3] == ("shell", "dumpsys", "meminfo"):
+                return b"TOTAL PSS: 512000"
+            if args[:3] == ("shell", "dumpsys", "window"):
+                return b"mCurrentFocus: example.validation"
+            if args[0] == "logcat":
+                return next(logs)
+            return b""
+
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(RuntimeError, "restarted"):
+                run_case(adb, "example.validation", "field", Path(folder), 30, startup_memory=True)
+            samples = json.loads((Path(folder) / "field/startup.json").read_text())
+            self.assertEqual([s["pssKiB"] for s in samples], [512000])
+
     def test_one_slow_grid_rebuild_is_visible_even_when_median_is_good(self):
         data = {f"bag_{i}": dict(frames=15, over_50ms=0, max_us=50000) for i in range(3)}
         data.update(unchanged_bag_us=200, quantity_bag_us=400, reorder_bag_us=850)

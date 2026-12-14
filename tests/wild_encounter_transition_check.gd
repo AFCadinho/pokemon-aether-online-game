@@ -78,7 +78,7 @@ func _run_checks() -> void:
 	)
 	var world_pvp_start_index := world_source.find("func start_pvp_battle_from_response")
 	var cover_wait_index := world_source.find("await _wait_for_pvp_battle_cover()", world_pvp_start_index)
-	var mount_index := world_source.find("if not _mount_battle_ui():", world_pvp_start_index)
+	var mount_index := world_source.find("if not _mount_battle_ui(false, battle_environment_id):", world_pvp_start_index)
 	_check_true(
 		cover_wait_index > world_pvp_start_index and cover_wait_index < mount_index,
 		"PvP scene mounting happens behind the covered transition"
@@ -101,7 +101,7 @@ func _run_checks() -> void:
 		'push_warning("World.start_trainer_battle failed:',
 		trainer_request_index
 	)
-	var trainer_mount_index := world_source.find("if not _mount_battle_ui():", world_trainer_start_index)
+	var trainer_mount_index := world_source.find("not _mount_battle_ui():", world_trainer_start_index)
 	_check_true(
 		trainer_transition_index > world_trainer_start_index
 		and trainer_transition_index < trainer_request_index

@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://dv3oowqse6sjb"]
 
 [ext_resource type="Script" uid="uid://kjese7gnf4so" path="res://scripts/battle/battle_ui/field_timers.gd" id="1_e4shc"]
-[ext_resource type="Texture2D" uid="uid://cljbo3g4o51sw" path="res://assets/battles/field/weather/rain.png" id="1_kc18i"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_01pft"]
 bg_color = Color(0.006, 0.025, 0.07, 0.82)
@@ -43,7 +42,6 @@ alignment = 1
 [node name="ConditionIcon" type="TextureRect" parent="MarginContainer/VBoxContainer/FieldConditionRow" unique_id=1170674223]
 custom_minimum_size = Vector2(24, 32)
 layout_mode = 2
-texture = ExtResource("1_kc18i")
 expand_mode = 1
 stretch_mode = 6
 

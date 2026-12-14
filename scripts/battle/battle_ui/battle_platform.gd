@@ -70,13 +70,13 @@ func set_side_effects(side_effects: Array) -> void:
 		var effect_key: String = _normalize_effect_key(str(effect_data.get("effect", "")))
 		match effect_key:
 			"stickyweb", "stickywebs":
-				_set_hazard_visible(sticky_webs_image, true)
+				_show_hazard(sticky_webs_image, "sticky_webs")
 			"stealthrock":
-				_set_hazard_visible(stealth_rock_image, true)
+				_show_hazard(stealth_rock_image, "stealth_rock")
 			"spikes":
-				_set_hazard_visible(spikes_image, true)
+				_show_hazard(spikes_image, "spikes")
 			"toxicspikes":
-				_set_hazard_visible(toxic_spikes_image, true)
+				_show_hazard(toxic_spikes_image, "toxic_spikes")
 			"auroraveil":
 				_set_screen_visible("auroraveil", true)
 			"lightscreen":
@@ -84,9 +84,11 @@ func set_side_effects(side_effects: Array) -> void:
 			"reflect":
 				_set_screen_visible("reflect", true)
 
-func _set_hazard_visible(hazard_image: TextureRect, is_visible: bool) -> void:
+func _show_hazard(hazard_image: TextureRect, asset: String) -> void:
+	if hazard_image.texture == null:
+		hazard_image.texture = load("res://assets/background/hazards/%s_field.png" % asset)
 	hazards.visible = true
-	hazard_image.visible = is_visible
+	hazard_image.visible = true
 
 func _set_screen_visible(effect_key: String, is_visible: bool) -> void:
 	var screens_container: CanvasItem = player_screens if platform_side == PlatformSide.PLAYER else enemy_screens

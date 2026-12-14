@@ -58,6 +58,32 @@ const PROFILES: Dictionary = {
 # the last arena warm for successive encounters and 3D arena lookups.
 static var _prepared := _prepare_profiles()
 
+static func replay_id(recording: Dictionary) -> StringName:
+	var frames: Array = recording.get("frames", [])
+	if frames.is_empty():
+		return &""
+	var kind := str(frames[0].get("replayKind", "ai_sparring")).strip_edges().to_lower()
+	return PVP_STADIUM_ENVIRONMENT_ID if kind == "ai_sparring" else DEFAULT_ENVIRONMENT_ID
+
+
+# Begin only when the environment is known. Every successful request must
+# be collected once, even if mounting the battle UI fails.
+static func request_profile(id: StringName) -> StringName:
+	if OS.get_name() == "Android" and PROFILES.has(id) and not _prepared.has(id):
+		if ResourceLoader.load_threaded_request(PROFILES[id]) == OK:
+			return id
+	return &""
+
+
+static func collect_profile(ticket: StringName) -> void:
+	if ticket == &"":
+		return
+	var profile := ResourceLoader.load_threaded_get(PROFILES[ticket]) as BattleEnvironmentProfile
+	if profile != null:
+		_prepared.clear()
+		_prepared[ticket] = profile
+
+
 static func _prepare_profiles() -> Dictionary:
 	var profiles := {}
 	if OS.get_name() != "Android":

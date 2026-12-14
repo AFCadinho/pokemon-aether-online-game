@@ -39,7 +39,16 @@ def captures(case):
                 yield name, name
 
 
-def run_case(adb, package, case, output, stalls_fps, probe=False):
+def memory_sample(adb, pid, elapsed):
+    memory = adb("shell", "dumpsys", "meminfo", pid).decode()
+    pss = re.search(r"TOTAL PSS:\s+(\d+)", memory)
+    swap = re.search(r"TOTAL SWAP PSS:\s+(\d+)", memory)
+    if not pss:
+        raise RuntimeError("Missing Android PSS measurement")
+    return dict(seconds=elapsed, pssKiB=int(pss[1]), swapKiB=int(swap[1]) if swap else None)
+
+
+def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory=False):
     folder = output / case
     folder.mkdir()
     adb("shell", "am", "force-stop", package)
@@ -76,7 +85,18 @@ def run_case(adb, package, case, output, stalls_fps, probe=False):
         (folder / "runtime.log").write_text(log)
         if "ERROR:" in log or "SCRIPT ERROR" in log:
             raise RuntimeError(f"{case}: engine error, see {folder}/runtime.log")
+        # Optional high-frequency sampling adds overhead. Keep it separate
+        # from regular frame timings and from the 30-minute soak.
+        if case == "field" and startup_memory and "SESSION_LIVE" not in log:
+            samples.append(memory_sample(adb, pid, elapsed))
+            (folder / "startup.json").write_text(json.dumps(samples, indent=2))
+            time.sleep(0.2)
+            continue
         if case in ("session", "field") and "SESSION_LIVE" in log and not resumed:
+            if case == "field" and startup_memory:
+                if not samples:
+                    raise RuntimeError("No startup samples")
+                print("startup PSS MiB", round(max(s["pssKiB"] for s in samples) / 1024, 2), flush=True)
             focus = adb("shell", "dumpsys", "window").decode(errors="replace")
             if not any("mCurrentFocus" in line and package in line for line in focus.splitlines()):
                 raise RuntimeError("Test package does not have focus")
@@ -109,16 +129,11 @@ def run_case(adb, package, case, output, stalls_fps, probe=False):
         if adb("shell", "pidof", package, check=False).decode().strip() != pid:
             raise RuntimeError(f"{case}: process stopped or restarted")
         if case == "soak" and elapsed >= next_sample:
-            memory = adb("shell", "dumpsys", "meminfo", package).decode()
-            pss = re.search(r"TOTAL PSS:\s+(\d+)", memory)
-            swap = re.search(r"TOTAL SWAP PSS:\s+(\d+)", memory)
-            if not pss:
-                raise RuntimeError("Missing Android PSS measurement")
-            samples.append(dict(seconds=elapsed, pssKiB=int(pss[1]), swapKiB=int(swap[1]) if swap else None))
+            samples.append(memory_sample(adb, pid, elapsed))
             (folder / "memory.json").write_text(json.dumps(samples, indent=2))
             next_sample += 5 if probe else 30
             cycles = log.count("FIELD_CYCLE")
-            print("soak", elapsed, "cycles", cycles, "PSS MiB", round(int(pss[1]) / 1024, 1), flush=True)
+            print("soak", elapsed, "cycles", cycles, "PSS MiB", round(samples[-1]["pssKiB"] / 1024, 1), flush=True)
         time.sleep(5 if case == "soak" else 2)
     raise TimeoutError(case)
 
@@ -129,9 +144,12 @@ def main():
     parser.add_argument("--avd", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--soak-probe", action="store_true", help="Two short diagnostic cycles, excluded from validation")
+    parser.add_argument("--startup-memory", action="store_true", help="Profile field startup in a separate run")
     parser.add_argument("--stalls-fps", type=int, choices=(30, 60), default=30)
     parser.add_argument("cases", choices=CASES, nargs="+")
     args = parser.parse_args()
+    if args.startup_memory and args.cases != ["field"]:
+        parser.error("--startup-memory requires a dedicated field run")
     slot = ROOT.parent.name
     if not re.fullmatch("slot-[abc]", slot) or os.getenv("POKEAETHER_SLOT") != slot:
         parser.error("Use slot-env in the assigned worktree")
@@ -153,7 +171,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     for case in args.cases:
         try:
-            run_case(adb, package, case, args.output, args.stalls_fps, args.soak_probe)
+            run_case(adb, package, case, args.output, args.stalls_fps, args.soak_probe, args.startup_memory)
         finally:
             adb("shell", "am", "force-stop", package)
 

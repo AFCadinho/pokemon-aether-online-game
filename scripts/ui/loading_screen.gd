@@ -1,6 +1,7 @@
 extends Control
 
 const WORLD_SCENE_PATH := "res://scenes/world.tscn"
+const OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
 const LOGIN_SCENE_PATH := "res://scenes/interface/login_screen.tscn"
 const CharacterAppearanceService := preload("res://scripts/services/character_appearance_service.gd")
 const SavedMapScenePathResolver := preload("res://scripts/world/saved_map_scene_path_resolver.gd")
@@ -311,7 +312,23 @@ func _load_saved_map_scene_threaded(scene_path: String) -> PackedScene:
 	return null
 
 
+static func prepare_android_overlay(tree: SceneTree) -> PackedScene:
+	# Finish compiling the large HUD script before retaining the world and
+	# battle resources. The world then reuses this same PackedScene by path.
+	var error := ResourceLoader.load_threaded_request(OVERLAY_SCENE_PATH, "PackedScene")
+	if error != OK and error != ERR_BUSY:
+		return null
+	while ResourceLoader.load_threaded_get_status(OVERLAY_SCENE_PATH) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await tree.process_frame
+	return ResourceLoader.load_threaded_get(OVERLAY_SCENE_PATH) as PackedScene
+
+
 func _load_world_scene_threaded() -> PackedScene:
+	# Keep a strong reference until the world load finishes. If preparation
+	# fails, let the normal loader resolve the dependency and report errors.
+	var _overlay: PackedScene
+	if OS.get_name() == "Android":
+		_overlay = await prepare_android_overlay(get_tree())
 	var request_error: Error = ResourceLoader.load_threaded_request(WORLD_SCENE_PATH, "PackedScene")
 	if request_error != OK and request_error != ERR_BUSY:
 		push_error(
