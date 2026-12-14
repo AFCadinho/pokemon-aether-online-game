@@ -48,6 +48,30 @@ run_android_cases --output "$run/host" soak
 python3 "$base/tools/performance/android_validation.py" "$run/host" --soak --strict > "$run/comparison.json"
 ```
 
+## Stad met volledige interface
+
+Voer de [stadsproef van fase 15](android-world-headroom-2026-12-14.md)
+apart uit met de bovenstaande APK en functie. Gebruik een nieuwe map per poging.
+
+```sh
+run_android_cases --output "$run/city" world
+python3 "$base/tools/performance/android_validation.py" "$run/city" --world --strict > "$run/city/comparison.json"
+```
+
+De proef laadt Cerulean City via de wereldscène, met HUD, lokale NPC's en
+25 gesimuleerde spelers. Drie keer volgen vijf seconden stad en vijf
+seconden 2D-herhaling. Daarna verschijnen vijf seconden lang twee extra
+overgangspijlen in beeld. Controleer `world/city.png`, `world/battle.png`
+en `world/hints.png`. De proef opent ook Skills en Mounts en controleert
+dat een geopend paneel opnieuw gebruikt wordt.
+
+Code 1 betekent ongeldige meetgegevens. Code 2 vraagt aandacht voor
+minder dan 29,5 FPS, een frame boven 100 ms, een PSS-meting vanaf 500 MiB
+of een overgang vanaf 100 ms. `readyMs` eindigt bij terugkeer uit
+`start_battle_replay`, `drawMs` na het eerstvolgende getekende frame.
+Dat frame kan nog de overgang tonen. De acht PSS-metingen zijn losse
+steekproeven. De proef meet geen live serververkeer of opstartpiek.
+
 ## Geheugen tijdens het opstarten
 
 Voer de volgende opdracht apart uit voor de [opstartproef van fase 14](android-startup-stability-2026-12-14.md).

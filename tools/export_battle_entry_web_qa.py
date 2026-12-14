@@ -233,7 +233,7 @@ def main():
     if validation:
         from run_android_validation import CASES
         CHECKS = list(CASES.values())
-        FIXTURES = ["offline_visual_choice_login", "validation_replay", "validation_sprite_service", "validation_map_loader"]
+        FIXTURES = ["offline_visual_choice_login", "validation_replay", "validation_sprite_service", "validation_map_loader", "validation_crowd", "validation_loading_screen"]
         title = "Android Validation"
         app_name = "PokeAether Offline Validation"
         package = "com.pokeaether.validation." + ROOT.parent.name.replace("-", "_")

@@ -19,7 +19,8 @@ func _ready() -> void:
 
 
 func _apply_story_state() -> void:
-	if not _matches_story_state():
+	# Restoring a saved map may detach the initial map before this callback.
+	if not is_inside_tree() or not _matches_story_state():
 		return
 
 	var target := get_node_or_null(target_path) as Node2D

@@ -21,11 +21,15 @@ CASES = {
     "move-budget": "android_move_budget_check",
     "session": "android_session_check",
     "field": "android_field_session_check",
+    "world": "android_world_benchmark_check",
     "soak": "android_field_soak_check",
 }
 
 
 def captures(case):
+    if case == "world":
+        for name in ("city", "battle", "hints"):
+            yield "android-world-" + name, name
     if case == "field":
         yield "android-field-report", "report"
     if case == "profiles":

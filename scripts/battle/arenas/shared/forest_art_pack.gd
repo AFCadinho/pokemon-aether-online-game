@@ -1,7 +1,6 @@
 extends RefCounted
 ## Shared art-only loader for grassfield and map-specific outdoor arenas. Never loads the world scene or
 ## native extension. Uses the existing licensed pack without copying its assets.
-const Layout = preload("res://scripts/battle/arenas/generic/grassfield_layout.gd")
 static var mounted_path := ""
 static var pending: Array[String] = []
 static var resources: Dictionary = {}
@@ -53,7 +52,8 @@ static func prepare(manifest_path: String) -> String:
 static func resource_paths() -> PackedStringArray:
 	# Runtime and platform-specific art exports share the same dependency roots.
 	var paths: Dictionary = {}
-	for group in Layout.data().props + Layout.data().foliage:
+	var layout: Dictionary = load("res://scripts/battle/arenas/generic/grassfield_layout.gd").data()
+	for group in layout.props + layout.foliage:
 		paths["res://entities/nature/" + group.scene + ".tscn"] = true
 	for scene in ["grass/grass_3_faces", "trees/fir_tree_a", "trees/fir_tree_b", "trees/fir_tree_c", "trees/spruce_tree_b",
 		"rocks/rock_object_a", "rocks/rock_object_c", "rocks/rock_object_e", "flowers/lupine_flower", "flowers/anemone_flower"]:

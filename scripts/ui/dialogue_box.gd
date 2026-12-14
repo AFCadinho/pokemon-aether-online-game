@@ -4,7 +4,7 @@ const ITEM_ICON_ROOT := "res://assets/items/icons/"
 const TRAINER_CARD_TEXTURE_ROOT := "res://assets/sprites/trainer_cards/"
 const MOVE_TYPE_INDEX_PATH := "res://data/move_type_index.json"
 const SYSTEM_SPEAKER_NAME := "system"
-const SYSTEM_MUGSHOT := preload("res://assets/sprites/mugshots/aether_system_core.png")
+const SYSTEM_MUGSHOT_PATH := "res://assets/sprites/mugshots/aether_system_core.png"
 const MONEY_REWARD_ICON: Texture2D = preload("res://assets/items/icons/COINCASE.png")
 const GEMS_REWARD_ICON: Texture2D = preload("res://assets/ui/donator_gem.svg")
 const AETHERITE_REWARD_ICON: Texture2D = preload("res://assets/ui/aetherite.svg")
@@ -160,7 +160,7 @@ func _set_portrait_texture(texture: Texture2D) -> void:
 		texture.resource_path.begins_with(TRAINER_CARD_TEXTURE_ROOT)
 		or bool(texture.get_meta("trainer_card_portrait", false))
 	)
-	var is_system_mugshot := texture == SYSTEM_MUGSHOT
+	var is_system_mugshot := texture != null and texture.resource_path == SYSTEM_MUGSHOT_PATH
 	if is_trainer_card or is_system_mugshot:
 		npc_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		npc_sprite.texture_filter = (
@@ -177,7 +177,7 @@ func _resolve_mugshot(speaker_name: String, mugshot: Texture2D) -> Texture2D:
 	if mugshot != null:
 		return mugshot
 	if speaker_name.strip_edges().to_lower() == SYSTEM_SPEAKER_NAME:
-		return SYSTEM_MUGSHOT
+		return load(SYSTEM_MUGSHOT_PATH)
 	return default_mugshot
 	
 func show_current_line() -> void:

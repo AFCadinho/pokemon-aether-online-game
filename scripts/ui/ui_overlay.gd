@@ -1945,8 +1945,9 @@ func _ready() -> void:
 	_setup_item_dex_button()
 	_setup_pokedex_button()
 	_setup_town_map_popup()
-	_setup_mount_loadout_panel()
-	_setup_skills_panel()
+	if OS.get_name() != "Android":
+		_setup_mount_loadout_panel()
+		_setup_skills_panel()
 	_setup_wild_pokemon_popup()
 	_setup_pc_ui()
 	_apply_ui_z_index_policy()
@@ -11875,6 +11876,9 @@ func _on_land_mount_toggle_requested() -> void:
 
 func _on_mount_button_pressed() -> void:
 	if mount_loadout_panel == null:
+		_setup_mount_loadout_panel()
+		_set_ui_panel_base_z(mount_loadout_panel)
+	if mount_loadout_panel == null:
 		return
 	if not mount_loadout_panel.visible and skills_panel != null and skills_panel.visible:
 		skills_panel.call("close_manager")
@@ -11919,6 +11923,9 @@ func _setup_skills_panel() -> void:
 
 
 func _on_skills_button_pressed() -> void:
+	if skills_panel == null:
+		_setup_skills_panel()
+		_set_ui_panel_base_z(skills_panel)
 	if skills_panel == null:
 		return
 	if not skills_panel.visible and mount_loadout_panel != null and mount_loadout_panel.visible:
