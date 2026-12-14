@@ -5,6 +5,8 @@ gevechten of grafische instellingen. Herhaal hem ook op de kandidaatbuild.
 Bewaar de uitvoer lokaal in een **nieuwe** map per run. Leg alleen samengevatte
 waarden, de broncommit, de opstelling en bekende afwijkingen vast in Git.
 De [eerste vergelijking](android-validation-2026-12-14.md) beschrijft de uitkomst en de beperkingen.
+Zie de [metingen van fase 13](android-battle-headroom-2026-12-14.md) voor de
+uitsplitsing van de eerste 2D-frames, de lege Pokédex en het geheugengebruik.
 
 ## Offline proef
 

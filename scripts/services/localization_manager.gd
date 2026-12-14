@@ -55,8 +55,23 @@ func set_locale(locale: String) -> String:
 	_apply_locale_font(current_locale)
 	TranslationServer.set_locale(current_locale)
 	if changed:
+		if OS.has_feature("android"):
+			_release_unused_translations()
 		locale_changed.emit(current_locale)
 	return current_locale
+
+
+func _release_unused_translations() -> void:
+	# Both text() and Godot controls need the current language and the English
+	# fallback. A previously selected language can be loaded again on demand.
+	for i in range(registered_translations.size() - 1, -1, -1):
+		var translation := registered_translations[i]
+		var locale := normalize_locale(translation.locale)
+		if locale in [current_locale, DEFAULT_LOCALE]:
+			continue
+		TranslationServer.remove_translation(translation)
+		registered_translations.remove_at(i)
+		catalogs.erase(locale)
 
 
 func _apply_locale_font(locale: String) -> void:

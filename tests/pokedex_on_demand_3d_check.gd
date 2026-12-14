@@ -26,6 +26,8 @@ var failed := false
 var failure_count := 0
 
 func _init() -> void:
+	if "--android-preview" in OS.get_cmdline_user_args():
+		ProjectSettings.set_setting("_custom_features", "android,android_3d_experimental")
 	_run.call_deferred()
 
 func _run() -> void:
@@ -47,10 +49,15 @@ func _run() -> void:
 	_check(not preview.is_loading() and preview.request_generation == 1,
 		"clearing before the preview enters the tree cancels pending work safely")
 	root.add_child(preview)
+	if OS.has_feature("android"):
+		settings.battle_presentation_mode = "2d"
+		_check(not preview.show_species("Bulbasaur", false) and preview.viewport == null, "2D keeps 3D surfaces unallocated")
+		settings.battle_presentation_mode = "3d"
 	preview.model_failed.connect(func(): failure_count += 1)
 	for shiny in [false, true]:
 		var identity := "bulbasaur@shiny" if shiny else "bulbasaur"
 		_check(preview.show_species("Bulbasaur", shiny), "uncached approved normal/shiny starts loading")
+		_check(preview.viewport != null, "first 3D selection has a viewport")
 		_check(preview.is_loading(), "pending download is reported to cards")
 		await process_frame
 		_check(probe.requests.back() == [identity], "only the selected identity is requested")
@@ -108,6 +115,7 @@ func _run() -> void:
 	overlay.pokemon_summary_preview_pokemon = pokemon
 	overlay._set_pokemon_summary_sprite(pokemon)
 	var card_preview = overlay.pokemon_summary_sprite.get_parent().get_node("SummaryModelPreview")
+	_check(card_preview.camera != null and card_preview.arena_background != null, "summary camera and arena initialized")
 	var generation: int = card_preview.request_generation
 	overlay._set_pokemon_summary_sprite(pokemon)
 	_check(card_preview.request_generation == generation, "card refresh preserves an in-flight download")
@@ -115,6 +123,8 @@ func _run() -> void:
 	probe.completed.emit()
 	_check(not card_preview.visible and (overlay.pokemon_summary_sprite.visible or overlay.pokemon_summary_animated_sprite.visible), "summary restores sprites on failure")
 	overlay._setup_pokedex_popup()
+	if OS.has_feature("android"):
+		_check(overlay.pokedex_3d_preview == null, "empty Pokédex waits for a selection")
 	overlay.pokedex_selected_species = {"id": "bulbasaur", "name": "Bulbasaur"}
 	overlay._set_pokedex_species_sprite(overlay.pokedex_selected_species)
 	_check(overlay.pokedex_3d_preview.visible and not overlay.pokedex_animated_sprite.visible, "Pokédex shows loading instead of an interim GIF")

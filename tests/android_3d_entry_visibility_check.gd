@@ -21,5 +21,9 @@ func _run() -> void:
 	# Compare entry framing with all optional motion disabled, like the desktop fixture.
 	settings.android_3d_idle_camera_motion = false
 	settings.android_3d_move_camera = false
+	# Apply the same cache policy as a player switching from 2D without
+	# persisting a preference. The parent assigns the mode directly.
+	settings.battle_presentation_mode = "3d"
+	settings.settings_changed.emit()
 	await super._run()
 	print("ANDROID_3D_ENTRY_VISIBILITY_CHECK ", "FAIL" if failed else "PASS")

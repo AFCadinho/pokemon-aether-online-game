@@ -1478,7 +1478,8 @@ func _set_native_mechanic_buttons(can_mega: bool, can_z_move: bool) -> void:
 			if move.get("zMove") is Dictionary:
 				available_z_moves.append(move["zMove"])
 		# Reuse the ordinary battle icon resolver, including signature fallback.
-		embedded_hosts["stage"].owner.call("_update_z_move_button_icon", available_z_moves)
+		if can_z_move:
+			embedded_hosts["stage"].owner.call("_update_z_move_button_icon", available_z_moves)
 		_z_move_button.visible = can_z_move
 		_z_move_button.disabled = not available or not can_z_move
 		_z_move_button.modulate = Color(1.0, 0.72, 0.24, 1.0) if _z_move_selected else Color.WHITE

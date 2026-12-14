@@ -26,6 +26,14 @@ enum PlatformSide {
 
 func _ready() -> void:
 	clear_side_effect_visuals()
+	# Standard encounters supply a platform from their environment profile.
+	if not OS.has_feature("android"):
+		ensure_default_texture()
+
+
+func ensure_default_texture() -> void:
+	if platform_image.texture == null:
+		platform_image.texture = load("res://assets/background/platform/grass_platform.png")
 
 
 func set_platform_texture(texture: Texture2D) -> void:

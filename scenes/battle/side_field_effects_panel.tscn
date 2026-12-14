@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://dbkdm7jcvlhqp"]
 
-[ext_resource type="Texture2D" uid="uid://7j16r3xclt3m" path="res://assets/battles/effect/spikes.png" id="1_menk3"]
 [ext_resource type="Script" path="res://scripts/battle/battle_ui/side_field_effects_panel.gd" id="1_vyowf"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menk3"]
@@ -38,7 +37,6 @@ theme_override_constants/separation = 6
 [node name="EffectIcon" type="TextureRect" parent="MarginContainer/VBoxContainer/FieldEffectRow" unique_id=1590265083]
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
-texture = ExtResource("1_menk3")
 expand_mode = 2
 stretch_mode = 6
 

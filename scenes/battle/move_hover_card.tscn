@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://qshhy8kj3xu8"]
 
 [ext_resource type="Texture2D" uid="uid://dj8nlogupekrt" path="res://assets/sprites/types/Tera/electric.png" id="1_lxb1c"]
-[ext_resource type="Texture2D" uid="uid://bo5d3jdwxeqaf" path="res://assets/battles/special_move.png" id="2_p4xhr"]
 [ext_resource type="Script" uid="uid://bjaktpp5s0npe" path="res://scripts/battle/battle_ui/move_hover_card.gd" id="3_0qubl"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qo38n"]
@@ -52,7 +51,6 @@ stretch_mode = 5
 [node name="TypeLabel2" type="TextureRect" parent="MarginContainer/VBoxContainer/MetaRow" unique_id=103069799]
 custom_minimum_size = Vector2(24, 32)
 layout_mode = 2
-texture = ExtResource("2_p4xhr")
 expand_mode = 2
 stretch_mode = 5
 

@@ -12643,44 +12643,9 @@ func _setup_pokedex_popup() -> void:
 	pokedex_sprite_panel.gui_input.connect(_on_pokedex_sprite_panel_gui_input)
 	sprite_stack.add_child(pokedex_sprite_panel)
 
-	var sprite_viewport_container := SubViewportContainer.new()
-	sprite_viewport_container.stretch = true
-	sprite_viewport_container.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	sprite_viewport_container.material = _make_preview_composite_material()
-	sprite_viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pokedex_sprite_panel.add_child(sprite_viewport_container)
-	sprite_viewport_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	pokedex_sprite_viewport = SubViewport.new()
-	pokedex_sprite_viewport.size = Vector2i(190, 138)
-	pokedex_sprite_viewport.transparent_bg = true
-	pokedex_sprite_viewport.disable_3d = true
-	pokedex_sprite_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	sprite_viewport_container.add_child(pokedex_sprite_viewport)
-
-	pokedex_animated_sprite = AnimatedSprite2D.new()
-	pokedex_animated_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	pokedex_animated_sprite.position = Vector2(95, 73)
-	pokedex_animated_sprite.visible = false
-	pokedex_sprite_viewport.add_child(pokedex_animated_sprite)
-
-	pokedex_sprite = TextureRect.new()
-	pokedex_sprite.custom_minimum_size = Vector2(132, 112)
-	pokedex_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pokedex_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pokedex_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	pokedex_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pokedex_sprite_panel.add_child(pokedex_sprite)
-	pokedex_sprite.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	pokedex_3d_preview = POKEDEX_MODEL_PREVIEW_SCRIPT.new()
-	pokedex_3d_preview.name = "PokedexModelPreview"
-	pokedex_3d_preview.visible = false
-	pokedex_sprite_panel.add_child(pokedex_3d_preview)
-	pokedex_3d_preview.model_failed.connect(func():
-		if not pokedex_selected_species.is_empty():
-			_set_pokedex_species_sprite(pokedex_selected_species, false))
-	_add_preview_zoom_button(pokedex_sprite_panel, pokedex_sprite_viewport, pokedex_sprite, 0.55)
-	_add_preview_animation_button(pokedex_sprite_panel, pokedex_animated_sprite, pokedex_sprite_loader, "bottom_right")
+	# The empty Android browser needs no rendering surfaces before selection.
+	if not OS.has_feature("android"):
+		_ensure_pokedex_preview()
 
 	var stats_panel := PanelContainer.new()
 	stats_panel.custom_minimum_size = Vector2(220, 0)
@@ -38903,7 +38868,50 @@ func _clear_pokedex_species_sprite() -> void:
 	if pokedex_sprite_panel != null:
 		pokedex_sprite_panel.tooltip_text = LocalizationManager.text("ui.pokedex.sprite.select")
 
+func _ensure_pokedex_preview() -> void:
+	if pokedex_sprite_panel == null or pokedex_sprite_viewport != null:
+		return
+	var sprite_viewport_container := SubViewportContainer.new()
+	sprite_viewport_container.stretch = true
+	sprite_viewport_container.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite_viewport_container.material = _make_preview_composite_material()
+	sprite_viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pokedex_sprite_panel.add_child(sprite_viewport_container)
+	sprite_viewport_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	pokedex_sprite_viewport = SubViewport.new()
+	pokedex_sprite_viewport.size = Vector2i(190, 138)
+	pokedex_sprite_viewport.transparent_bg = true
+	pokedex_sprite_viewport.disable_3d = true
+	pokedex_sprite_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	sprite_viewport_container.add_child(pokedex_sprite_viewport)
+
+	pokedex_animated_sprite = AnimatedSprite2D.new()
+	pokedex_animated_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	pokedex_animated_sprite.position = Vector2(95, 73)
+	pokedex_animated_sprite.visible = false
+	pokedex_sprite_viewport.add_child(pokedex_animated_sprite)
+
+	pokedex_sprite = TextureRect.new()
+	pokedex_sprite.custom_minimum_size = Vector2(132, 112)
+	pokedex_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pokedex_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pokedex_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pokedex_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pokedex_sprite_panel.add_child(pokedex_sprite)
+	pokedex_sprite.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pokedex_3d_preview = POKEDEX_MODEL_PREVIEW_SCRIPT.new()
+	pokedex_3d_preview.name = "PokedexModelPreview"
+	pokedex_3d_preview.visible = false
+	pokedex_sprite_panel.add_child(pokedex_3d_preview)
+	pokedex_3d_preview.model_failed.connect(func():
+		if not pokedex_selected_species.is_empty():
+			_set_pokedex_species_sprite(pokedex_selected_species, false))
+	_add_preview_zoom_button(pokedex_sprite_panel, pokedex_sprite_viewport, pokedex_sprite, 0.55)
+	_add_preview_animation_button(pokedex_sprite_panel, pokedex_animated_sprite, pokedex_sprite_loader, "bottom_right")
+
 func _set_pokedex_species_sprite(species: Dictionary, allow_3d := true) -> void:
+	_ensure_pokedex_preview()
 	if pokedex_animated_sprite == null or pokedex_sprite == null:
 		return
 	pokedex_web_sprite_generation += 1

@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://bt1b4mxyftlk7"]
 
-[ext_resource type="Texture2D" uid="uid://ci832f108wt70" path="res://assets/background/platform/grass_platform.png" id="1_ik1kv"]
 [ext_resource type="Script" uid="uid://df0if3qvwsnl7" path="res://scripts/battle/battle_ui/battle_platform.gd" id="1_um0dl"]
 [ext_resource type="Texture2D" path="res://assets/background/hazards/stealth_rock_field.png" id="2_vchu0"]
 [ext_resource type="Texture2D" path="res://assets/background/hazards/sticky_webs_field.png" id="2_vllko"]
@@ -30,7 +29,6 @@ script = ExtResource("1_um0dl")
 layout_mode = 0
 offset_right = 500.0
 offset_bottom = 300.0
-texture = ExtResource("1_ik1kv")
 expand_mode = 1
 stretch_mode = 6
 
