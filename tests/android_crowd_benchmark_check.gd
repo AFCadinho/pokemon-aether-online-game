@@ -186,6 +186,7 @@ func _measure_rendered(count: int) -> Dictionary:
 			if now - previous > 50000:
 				slow += 1
 			previous = now
+		var elapsed := Time.get_ticks_usec() - begin
 		batches.append(work)
 		drains.append(calls)
 		if world.remote_player_avatars.size() != count:
@@ -193,7 +194,8 @@ func _measure_rendered(count: int) -> Dictionary:
 		for avatar in world.remote_player_avatars.values():
 			var pos: Dictionary = states[avatar.user_id - 1].position
 			if avatar.global_position != Vector2(pos.x, pos.y) or avatar.is_replaying_tile_move:
-				push_error("Crowd missed movement deadline at %d players" % count)
+				push_error("Crowd missed movement deadline at %d players, step %d, player %d, elapsed %d us, work %d us, drains %d, position %s, target %s" % [
+					count, i + 1, avatar.user_id, elapsed, work, calls, avatar.global_position, pos])
 				failed = true
 				break
 	return {"spawn_ms": spawn_ms, "batch_us": _stats(batches), "drains": _stats(drains),
