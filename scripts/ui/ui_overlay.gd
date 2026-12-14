@@ -3193,6 +3193,7 @@ func _setup_pc_ui() -> void:
 
 	pc_popup = PanelContainer.new()
 	pc_popup.name = "PokemonPCPopup"
+	pc_popup.add_to_group("field_test_pc")
 	pc_popup.visible = false
 	pc_popup.z_index = UI_BASE_Z_INDEX
 	pc_popup.custom_minimum_size = PC_POPUP_SIZE
@@ -12320,6 +12321,7 @@ func _setup_pokedex_popup() -> void:
 		return
 	pokedex_popup = PanelContainer.new()
 	pokedex_popup.name = "PokedexPopup"
+	pokedex_popup.add_to_group("field_test_pokedex")
 	pokedex_popup.visible = false
 	pokedex_popup.custom_minimum_size = POKEDEX_SIZE
 	pokedex_popup.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -22813,6 +22815,7 @@ func _make_bag_tooltip_theme() -> Theme:
 func _setup_bag_popup() -> void:
 	bag_popup = PanelContainer.new()
 	bag_popup.name = "BagPopup"
+	bag_popup.add_to_group("field_test_bag")
 	bag_popup.visible = false
 	bag_popup.custom_minimum_size = BAG_SIZE
 	bag_popup.mouse_filter = Control.MOUSE_FILTER_STOP

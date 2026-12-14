@@ -66,7 +66,7 @@ class AndroidValidationTests(unittest.TestCase):
 
     @patch("tools.run_android_validation.time.sleep")
     def test_session_rejects_restart_even_if_log_says_complete(self, _sleep):
-        pids = iter([b"111", b"222"])
+        pids = iter([b"111", b"222"] * 2)
 
         def adb(*args, **kwargs):
             if args[:2] == ("shell", "pidof"):
@@ -77,8 +77,9 @@ class AndroidValidationTests(unittest.TestCase):
                 return b"SESSION_LIVE BATTLE_ENTRY_WEB_QA_COMPLETE"
             return b""
 
-        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(RuntimeError, "restarted"):
-            run_case(adb, "example.validation", "session", Path(folder), 30)
+        for case in ("session", "field"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(RuntimeError, "restarted"):
+                run_case(adb, "example.validation", case, Path(folder), 30)
 
     def test_engine_error_precedes_completion_marker(self):
         def adb(*args, **kwargs):
