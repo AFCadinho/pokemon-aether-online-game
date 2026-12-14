@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explore the Pokémon Lab on Cinnabar Island, including its lounge, research room and experiment room.
+
 - Android uses less memory when entering a saved map. The PC, PvP room, region map and overworld settings tabs now load when first opened.
 
 - The browser skips 3D model data during startup. Crowded towns reuse rider and outfit animations, and desktop catches up faster when many players move at once.
