@@ -62,6 +62,7 @@ async function run() {
     const result = await page.evaluate(() => window.battleEntryQA);
     assert.deepEqual(errors, []);
     assert.equal(result['desktop_web_performance_check.gd'], 0);
+    assert.equal(result['remote_player_idle_check.gd'], 0);
     assert.equal(downloads, 1);
     const samples = await Promise.all(observations);
     if (isolate) {

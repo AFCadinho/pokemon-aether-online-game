@@ -10,6 +10,10 @@ var failed := false
 var previous := 0
 var draw_start := 0
 var draw_end := 0
+var last_canvas_pipelines := 0
+var last_draw_pipelines := 0
+var last_draw_calls := 0
+var worst_frame := {}
 var viewport: RID
 var cpu: Array[float] = []
 var gpu: Array[float] = []
@@ -118,7 +122,7 @@ func _cycle(map_name: String, seconds: int) -> Dictionary:
 		print("FIELD_READY ", Time.get_ticks_msec())
 	var next_move := ready
 	var step := 1
-	previous = ready
+	_begin_window(ready)
 	while Time.get_ticks_usec() - ready < seconds * 750000:
 		var now := Time.get_ticks_usec()
 		camera.position.x = 640.0 + 55.0 * sin((now - ready) / 1500000.0)
@@ -156,7 +160,7 @@ func _cycle(map_name: String, seconds: int) -> Dictionary:
 		print("BATTLE_MOUNT ", JSON.stringify({"request_us": prepared - mount, "instantiate_us": instantiated - prepared,
 			"add_us": added - instantiated, "frame_us": waited - added, "collect_us": collected - waited,
 			"setup_us": attached - collected, "total_us": attached - mount}))
-	previous = attached
+	_begin_window(attached)
 	while not failed and Time.get_ticks_usec() - attached < seconds * 250000:
 		var controls: Node = battle.replay_controls
 		var restart: bool = not controls.playing and not controls.busy
@@ -192,6 +196,15 @@ func _p95_ms(intervals: PackedInt32Array) -> float:
 	intervals.sort()
 	return intervals[ceili(0.95 * intervals.size()) - 1] / 1000.0
 
+func _begin_window(start: int) -> void:
+	previous = start
+	if desktop:
+		# Do not charge loading/transition work to the first gameplay frame.
+		last_canvas_pipelines = int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS))
+		last_draw_pipelines = int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
+		last_draw_calls = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		worst_frame = {}
+
 func _before_draw() -> void:
 	draw_start = Time.get_ticks_usec()
 
@@ -210,11 +223,30 @@ func _record(stats: Stats, intervals: PackedInt32Array, sync_us: int, phase: Str
 	var now := Time.get_ticks_usec()
 	stats.record(now - previous, 60 if desktop else 30)
 	intervals.append(now - previous)
-	if desktop and now - previous > 50000:
-		print("SLOW_FRAME ", phase, " t_us=", now, " interval_us=", now - previous,
-			" sync_us=", sync_us, " viewport_cpu_ms=", RenderingServer.viewport_get_measured_render_time_cpu(viewport),
-			" viewport_gpu_ms=", RenderingServer.viewport_get_measured_render_time_gpu(viewport),
-			" phases=", JSON.stringify(_draw_breakdown(now)))
+	if desktop:
+		# Renderer counters can lag the CPU. Correlate changes with stalls
+		# without forcing the render thread or GPU to synchronize.
+		var canvas := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS))
+		var draws := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
+		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		var elapsed := now - previous
+		if elapsed > 50000 or elapsed == stats.maximum_usec:
+			var sample := {"interval_us": elapsed, "sync_us": sync_us, "phases": _draw_breakdown(now),
+				"canvas_compilations": canvas - last_canvas_pipelines, "draw_compilations": draws - last_draw_pipelines,
+				"draw_calls": calls, "previous_draw_calls": last_draw_calls, "focused": root.has_focus(),
+				"viewport_cpu_ms": RenderingServer.viewport_get_measured_render_time_cpu(viewport),
+				"viewport_gpu_ms": RenderingServer.viewport_get_measured_render_time_gpu(viewport)}
+			if elapsed == stats.maximum_usec:
+				worst_frame = sample
+			if elapsed > 50000:
+				print("SLOW_FRAME ", phase, " t_us=", now, " interval_us=", elapsed, " sync_us=", sync_us,
+					" viewport_cpu_ms=", sample.viewport_cpu_ms, " viewport_gpu_ms=", sample.viewport_gpu_ms,
+					" phases=", JSON.stringify(sample.phases), " canvas_compilations=", sample.canvas_compilations,
+					" draw_compilations=", sample.draw_compilations, " draw_calls=", calls,
+					" previous_draw_calls=", last_draw_calls, " focused=", sample.focused)
+		last_canvas_pipelines = canvas
+		last_draw_pipelines = draws
+		last_draw_calls = calls
 	previous = now
 	if stats.count % 15 == 0:
 		var c := RenderingServer.viewport_get_measured_render_time_cpu(viewport)
@@ -226,6 +258,8 @@ func _record(stats: Stats, intervals: PackedInt32Array, sync_us: int, phase: Str
 
 func _summary(stats: Stats) -> Dictionary:
 	var result := stats.summary()
+	if desktop:
+		result.worst_frame = worst_frame
 	result.viewportCpuMs = _timing(cpu)
 	result.viewportGpuMs = _timing(gpu)
 	return result

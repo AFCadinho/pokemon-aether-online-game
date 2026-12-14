@@ -154,7 +154,7 @@ def main():
     if args.suite == "web-performance":
         if args.platform != "web":
             parser.error("Web performance QA requires the browser runtime")
-        CHECKS = ["desktop_web_performance_check"]
+        CHECKS = ["desktop_web_performance_check", "remote_player_idle_check"]
         FIXTURES = []
         title = "Web Performance QA"
     if android_moves:

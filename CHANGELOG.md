@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Desktop and browser clients spend less time updating stationary players and their followers in crowded areas.
+
 - Desktop uses less memory in 2D battles and loads older 3D model catalogs only when needed.
 
 - Explore the Pokémon Lab on Cinnabar Island, including its lounge, research room and experiment room.
