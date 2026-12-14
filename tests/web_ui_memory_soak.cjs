@@ -81,13 +81,22 @@ async function run() {
         return sample;
       })());
     });
-    await page.addInitScript(() => {
-      window.pokeaetherMemoryProbe = { record(sample) {
-        if (sample.label.startsWith('after_')) window.recordCleanup(sample);
-      }};
-    });
+    // The local QA export uses the default HTML shell. Inject the same opt-in
+    // Wasm probe as the game, including for release builds without MEMORY_STATIC.
+    const shell = fs.readFileSync(path.join(__dirname, '../infrastructure/web/shell.html'), 'utf8');
+    const bridge = shell.match(/<script id="pokeaether-memory-probe">([\s\S]*?)<\/script>/)[1];
+    await page.addInitScript({ content: bridge + `
+      if (window.pokeaetherMemoryProbe) {
+        const probe = window.pokeaetherMemoryProbe;
+        const record = probe.record;
+        probe.record = sample => {
+          record(sample);
+          if (sample.label.startsWith('after_')) window.recordCleanup(probe.samples.at(-1));
+        };
+      }
+    ` });
     const query = isolate ? 'isolate' : 'soak=' + minutes + (session ? '&session' : '');
-    await page.goto(origin + '/?' + query);
+    await page.goto(origin + '/?memory-probe&' + query);
     await page.waitForFunction(() => window.battleEntryQA, null, { timeout: (minutes + 4) * 60000 });
     const result = await page.evaluate(() => window.battleEntryQA);
     assert.deepEqual(errors, []);
@@ -95,6 +104,7 @@ async function run() {
     assert.equal(result['remote_player_idle_check.gd'], 0);
     assert.equal(downloads, 1);
     const records = await Promise.all(observations);
+    assert(records.every(sample => sample.wasmCapacityBytes > 0), 'Wasm memory was not observed');
     const samples = records.filter(s => !session || s.label === 'after_cleanup');
     if (session) {
       // The control and budget runs each fetch every sheet exactly once.
