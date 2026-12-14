@@ -21,6 +21,7 @@ func _run() -> void:
 	ui.add_child(other)
 	var panel := PanelContainer.new()
 	panel.name = "ChatPanel"
+	panel.size = Vector2(470, 320)
 	ui.add_child(panel)
 	var node: Node = panel
 	for name in ["MarginContainer","VBoxContainer","InputRow"]:
@@ -68,6 +69,9 @@ func _run() -> void:
 	bridge._refresh()
 	await process_frame
 	assert(not other.visible and not panel.visible and not tabs.visible)
+	var typography := battle.get_node("ImmersiveTypography") as Node
+	assert(typography.chat_originals.is_empty(), "Hidden chat should keep its original fonts")
+	assert(panel.get_rect() == original, "Showing the log does not resize the hidden history")
 	var party_rail: Control = battle.get_node("%PlayerStagePartyRail")
 	for dimensions: Vector2 in [Vector2(1920, 1080), Vector2(1366, 768), Vector2(1280, 720)]:
 		ui.size = dimensions
@@ -98,7 +102,6 @@ func _run() -> void:
 	for frame in 3:
 		await process_frame
 	bridge._refresh()
-	var party_rail := battle.get_node("%PlayerStagePartyRail") as Control
 	assert(bridge.calculator_button.get_global_rect().position.y >= party_rail.get_global_rect().end.y + 6.0,
 		"Mobile battle log controls must start below the final party slot")
 	assert(bridge.log_view.get_global_rect().end.y <= ui.get_global_rect().end.y,
@@ -146,6 +149,14 @@ func _run() -> void:
 	await process_frame
 	assert(not bridge.log_selected and panel.visible and not bridge.log_view.visible)
 	assert(tabs.visible)
+	var message := RichTextLabel.new()
+	node.add_child(message)
+	typography._process(0.0)
+	assert(typography.chat_originals.has(message) and typography.chat_originals.has(entry))
+	node.remove_child(message)
+	assert(not typography.chat_originals.has(message), "Evicted messages must leave the typography cache")
+	assert(not message.has_theme_font_override("normal_font"))
+	message.free()
 	var original_scale: Vector2 = panel.scale
 	var original_height: float = panel.size.y
 	bridge.preferred_height = 500

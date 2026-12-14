@@ -107,6 +107,10 @@ func _run() -> void:
 		var ready := Time.get_ticks_usec()
 		await RenderingServer.frame_post_draw
 		var draw := Time.get_ticks_usec()
+		if is_instance_valid(world.battle_screen_host) and world.battle_screen_host.outgoing_snapshot.texture != null:
+			push_error("Unexpected fullscreen copy during Android Performance 2D replay")
+			quit(1)
+			return
 		var battle := await _window(true, 15 if full else 5)
 		_sample("battle%d" % index)
 		if index == 0:
@@ -176,6 +180,29 @@ func _visible_hints() -> Dictionary:
 	canvas.free()
 	return stats
 
+func _check_chat(hud: Node) -> bool:
+	if hud.chat_moderation_popup != null or hud.staff_chat_moderation_popup != null or hud.evolution_overlay != null:
+		return false
+	var messages: Node = hud.message_list
+	hud.add_system_message("Old")
+	var oldest := weakref(messages.get_child(-1)) as WeakRef
+	var limit: int = hud.chat_row_limit
+	if limit != 120:
+		return false
+	# All three row types must count even during a single frame burst.
+	for i in limit:
+		hud.add_system_message("Message %d" % i)
+	hud.add_system_pokemon_message("Share")
+	hud._add_user_chat_message({}, "Trainer", "Hello")
+	hud.add_system_warning("Last")
+	if messages.get_child_count() != limit + 1 or messages.get_child(0) != hud.message_entry_template:
+		return false
+	await process_frame
+	await process_frame
+	if oldest.get_ref() != null or not messages.get_child(1).get_parsed_text().ends_with("Message 3"):
+		return false
+	return messages.get_child(-1).get_parsed_text().ends_with("Last")
+
 func _check_panels() -> bool:
 	var hud := world.get_node("UIOverlay")
 	for path in ["res://scenes/overworld/kanto/towns/pallet_town/players_house.tscn",
@@ -192,6 +219,9 @@ func _check_panels() -> bool:
 	if hud.pvp_poll_timer == null or hud.pvp_poll_request == null:
 		return false
 	# Stay offline. Exercise local controls after all timing and memory windows.
+	if not await _check_chat(hud):
+		push_error("Android chat history or lazy panels failed")
+		return false
 	if hud.settings_menu._controls_ready:
 		return false
 	hud.settings_menu.open()

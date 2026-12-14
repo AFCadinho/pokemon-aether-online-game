@@ -109,6 +109,7 @@ Kies het pakket van het gebruikte slot en noteer ook de swap-PSS.
 ## Dertig minuten met de volledige wereldinterface
 
 Zie de [eerste duurmeting van fase 18](android-endurance-2026-12-14.md)
+en de [herhaling en chatproef van fase 19](android-chat-battle-2026-12-14.md)
 voor de uitkomsten en de invloed van de testomgeving.
 
 Gebruik de offline APK en `run_android_cases` uit de eerste sectie.
