@@ -111,17 +111,19 @@ def frames(cycles, scene, exact_p95=None):
                 over50=sum(bins[6:]), over100=sum(bins[7:]), histogram=bins)
 
 
-def world_metrics(data):
+def world_metrics(data, *, endurance=False):
     rows = data["entries"]
-    require(data["avatars"] == 25 and not data["failed"] and len(rows) == 3,
+    count = 30 if endurance else 3
+    require(data["avatars"] == 25 and not data["failed"] and len(rows) == count,
             "Incomplete city or replay coverage")
     require(all(row["battle"]["advanced"] and 0 < row["readyMs"] <= row["drawMs"]
                 and all(row[name]["durationMs"] >= 5000 for name in ("city", "battle")) for row in rows)
             and data["hints"]["durationMs"] >= 5000, "Invalid city, replay or hint timing")
     pss = data["pssMiB"]
-    require(set(pss) == {"scene", "city", "battle0", "battle1", "battle2", "return0", "return1", "return2"}
+    labels = {"scene", "city"} | {f"{kind}{i}" for i in range(count) for kind in ("battle", "return")}
+    require(set(pss) == labels
             and all(math.isfinite(value) and value > 0 for value in pss.values()), "Missing world PSS")
-    result = {key: frames(rows, key) for key in ("city", "battle")}
+    result = {key: frames(rows, key, data[key + "P95Ms"] if endurance else None) for key in ("city", "battle")}
     result.update(hints=frames([data], "hints"), pssPeakMiB=round(max(pss.values()), 2),
                   readyMedianMs=median(row["readyMs"] for row in rows),
                   drawMedianMs=median(row["drawMs"] for row in rows))
@@ -162,6 +164,84 @@ def world_metrics(data):
     return result
 
 
+def world_soak(data, samples, host):
+    rows = data["entries"]
+    require(data.get("workload") == "world_2d_v1" and data["platform"] == "Android"
+            and data["renderer"] == "mobile" and data["profile"] == "performance" and data["limit"] == 30,
+            "Unexpected world endurance configuration")
+    require(len(rows) == 30 and all(
+        row["avatars"] == 25 and row["limit"] == 30 and "stagesUs" in row
+        and row["city"]["durationMs"] >= 45000 and row["battle"]["durationMs"] >= 15000
+        and all(0 < row[key]["peakEndUnix"] < math.inf for key in ("city", "battle"))
+        and row["elapsedMs"] - prev["elapsedMs"] + .001 >= (
+            row["city"]["durationMs"] + row["drawMs"] + row["battle"]["durationMs"])
+        for prev, row in zip([{"elapsedMs": 0}] + rows, rows)), "Incomplete 30-minute world test")
+    result = world_metrics(data, endurance=True)
+    elapsed = rows[-1]["elapsedMs"] / 1000
+    result["elapsedSeconds"] = round(elapsed, 2)
+    result["firstDrawMs"] = rows[0]["drawMs"]
+    result["repeatDrawMedianMs"] = median(row["drawMs"] for row in rows[1:])
+    result["adb"] = memory_metrics(samples, elapsed)
+    if not result["adb"]["pssBelow500"] and "pssPeakMiB" not in result["review"]:
+        result["review"].append("adbPssPeakMiB")
+
+    # Compare like-for-like checkpoints after the battle has been released.
+    returns = [data["resources"][f"return{i}"] for i in range(len(rows))]
+    result["returns"] = {}
+    for key in ("pssMiB", "staticBytes", "textureBytes", "nodes", "resources", "orphans"):
+        values = ([data["pssMiB"][f"return{i}"] for i in range(len(rows))]
+                  if key == "pssMiB" else [entry[key] for entry in returns])
+        require(all(math.isfinite(v) and v >= 0 for v in values), "Invalid return counters")
+        if key.endswith("Bytes"):
+            key = key[:-5] + "MiB"
+            values = [v / MIB for v in values]
+        early, late = median(values[:5]), median(values[-5:])
+        result["returns"][key] = dict(first5=round(early, 2), last5=round(late, 2),
+                                      delta=round(late - early, 2), peak=round(max(values), 2))
+        if key in ("nodes", "resources"):
+            blocks = [median(values[i:i + 5]) for i in range(0, len(values), 5)]
+            result["returns"][key]["blockMedians"] = blocks
+            if all(a < b for a, b in zip(blocks, blocks[1:])):
+                result["review"].append("growth." + key)
+    for key, threshold in (("orphans", 0), ("staticMiB", 8), ("textureMiB", 8), ("pssMiB", 20)):
+        if result["returns"][key]["delta"] > threshold:
+            result["review"].append("growth." + key)
+    for key in ("city", "battle"):
+        result[key]["first5Fps"] = frames(rows[:5], key)["fps"]
+        result[key]["last5Fps"] = frames(rows[-5:], key)["fps"]
+        worst = max(range(len(rows)), key=lambda i: rows[i][key]["maxFrameMs"])
+        result[key].update(worstCycle=worst + 1, worstFrameEndUnix=rows[worst][key]["peakEndUnix"])
+    observed = [s for s in host if s.get("memory") is not None]
+    gaps = [b["seconds"] - a["seconds"] for a, b in zip(observed, observed[1:])]
+    covered = (bool(observed) and 0 <= observed[0]["seconds"] < 15 and observed[-1]["seconds"] >= elapsed - 15
+               and all(0 < gap <= 15 for gap in gaps))
+    result["host"] = dict(samples=len(observed), covered=covered, maxGapSeconds=round(max(gaps), 2) if gaps else None)
+    if not covered:
+        result["review"].append("hostCoverage")
+    if observed:
+        pressure = [s["memory"]["full"] for s in observed]
+        require(all(0 <= p <= 100 for p in pressure), "Invalid host pressure")
+        result["host"].update(fullAvg10Median=round(median(pressure), 2), fullAvg10Max=max(pressure))
+    return result
+
+
+def memory_metrics(samples, elapsed):
+    require(len(samples) >= 55 and samples[-1]["seconds"] >= elapsed - 45
+            and 0 <= samples[0]["seconds"] < 45 and all(0 < b["seconds"] - a["seconds"] <= 45 for a, b in zip(samples, samples[1:]))
+            and all(s["pssKiB"] > 0 and math.isfinite(s["pssKiB"]) for s in samples), "Incomplete PSS coverage")
+    values = [s["pssKiB"] / 1024 for s in samples]
+    swap = [s["swapKiB"] / 1024 for s in samples if s.get("swapKiB") is not None]
+    return {
+        "swapPssPeakMiB": round(max(swap), 2) if swap else None,
+        "pssSamples": len(values), "pssPeakMiB": round(max(values), 2),
+        "pssMedianMiB": round(median(values), 2), "pssBelow500": max(values) < 500,
+        "pssBelow450": max(values) < 450,
+        "pssFirst10MedianMiB": round(median(values[:10]), 2),
+        "pssLast10MedianMiB": round(median(values[-10:]), 2),
+        "pssLateDeltaMiB": round(median(values[-10:]) - median(values[10:20]), 2),
+    }
+
+
 def soak(data, samples):
     rows = data["cycles"]
     require(data["platform"] == "Android" and data["renderer"] == "mobile" and data["limit"] == 30
@@ -173,22 +253,11 @@ def soak(data, samples):
             "Incomplete 30-minute test")
     require(all(b["elapsed_ms"] - a["elapsed_ms"] >= 60000 for a, b in zip([{"elapsed_ms": 0}] + rows, rows)),
             "Accelerated soak")
-    require(len(samples) >= 55 and samples[-1]["seconds"] >= rows[-1]["elapsed_ms"] / 1000 - 45
-            and 0 <= samples[0]["seconds"] < 45 and all(0 < b["seconds"] - a["seconds"] <= 45 for a, b in zip(samples, samples[1:]))
-            and all(s["pssKiB"] > 0 for s in samples), "Incomplete PSS coverage")
-    values = [s["pssKiB"] / 1024 for s in samples]
-    swap = [s["swapKiB"] / 1024 for s in samples if s.get("swapKiB") is not None]
     return {
         "elapsedSeconds": round(rows[-1]["elapsed_ms"] / 1000, 2),
-        "swapPssPeakMiB": round(max(swap), 2) if swap else None,
+        **memory_metrics(samples, rows[-1]["elapsed_ms"] / 1000),
         "field": frames(rows, "field", data.get("field_p95_ms")),
         "battle": frames(rows, "battle", data.get("battle_p95_ms")),
-        "pssSamples": len(values), "pssPeakMiB": round(max(values), 2),
-        "pssMedianMiB": round(median(values), 2), "pssBelow500": max(values) < 500,
-        "pssBelow450": max(values) < 450,
-        "pssFirst10MedianMiB": round(median(values[:10]), 2),
-        "pssLast10MedianMiB": round(median(values[-10:]), 2),
-        "pssLateDeltaMiB": round(median(values[-10:]) - median(values[10:20]), 2),
         "postCleanupNodes": [min(r["nodes"] for r in rows), max(r["nodes"] for r in rows)],
         "postCleanupOrphansMax": max(r["orphans"] for r in rows),
         "postCleanupStaticDeltaMiB": round((rows[-1]["static_bytes"] - rows[1]["static_bytes"]) / MIB, 2),
@@ -310,10 +379,14 @@ if __name__ == "__main__":
     workload = parser.add_mutually_exclusive_group()
     workload.add_argument("--soak", action="store_true")
     workload.add_argument("--world", action="store_true", help="Analyze the standalone city and HUD run")
+    workload.add_argument("--world-soak", action="store_true", help="Analyze the 30-minute city and HUD run")
     parser.add_argument("--strict", action="store_true", help="Exit 2 on review signals or missed soak targets")
     args = parser.parse_args()
     try:
-        if args.world:
+        if args.world_soak:
+            result = world_soak(*(json.loads((args.folder / "world" / name).read_text())
+                                  for name in ("result.json", "memory.json", "host.json")))
+        elif args.world:
             result = world_metrics(json.loads((args.folder / "world/result.json").read_text()))
         else:
             result = analyze(args.folder, json.loads(args.reference.read_text()), args.soak)

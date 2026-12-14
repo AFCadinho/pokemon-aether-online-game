@@ -6,8 +6,9 @@ from unittest.mock import patch
 
 from tools.performance.android_validation import (
     REFERENCE, analyze, bag_timings, check_2d_resources, compare, frames, interface_metrics, review_reasons, soak, world_metrics,
+    world_soak,
 )
-from tools.run_android_validation import CASES, memory_sample, run_case
+from tools.run_android_validation import CASES, host_pressure, memory_sample, run_case
 
 
 def window(seconds, fps=30):
@@ -26,6 +27,86 @@ def fixture():
 
 
 class AndroidValidationTests(unittest.TestCase):
+    def world_session(self):
+        data, samples = fixture()
+        labels = ["scene", "city"] + [f"{kind}{i}" for i in range(30) for kind in ("battle", "return")]
+        counters = {key: dict(nodes=4000, resources=1100, orphans=0, staticBytes=1048576,
+                              peakStaticBytes=2097152, textureBytes=524288) for key in labels}
+        rows = [dict(city=dict(window(45), peakEndUnix=100 + i * 60),
+                     battle=dict(window(15), advanced=True, peakEndUnix=145 + i * 60),
+                     elapsedMs=60090 * (i + 1),
+                     avatars=25, limit=30, readyMs=75, drawMs=90,
+                     stagesUs=dict(instantiate=10000, attach=15000, collect=10, setup=25000, lock=500))
+                for i in range(30)]
+        data.update(workload="world_2d_v1", entries=rows, hints=window(5), cityP95Ms=33, battleP95Ms=34,
+                    resources=counters, pssMiB=dict.fromkeys(labels, 450))
+        host = [dict(seconds=i * 5, memory=dict(some=1.5, full=.5)) for i in range(362)]
+        return data, samples, host
+
+    def test_world_soak_reports_process_and_return_memory_separately(self):
+        data, samples, host = self.world_session()
+        result = world_soak(data, samples, host)
+        self.assertEqual(result["review"], [])
+        self.assertEqual(result["city"]["frames"], 40500)
+        self.assertEqual(result["battle"]["frames"], 13500)
+        self.assertEqual(result["host"]["fullAvg10Median"], .5)
+        samples[10]["pssKiB"] = 512000
+        for i in range(25, 30):
+            data["resources"][f"return{i}"]["orphans"] = 2
+            data["pssMiB"][f"return{i}"] = 480
+        result = world_soak(data, samples, host[:15])
+        self.assertEqual(result["returns"]["pssMiB"]["delta"], 30)
+        self.assertEqual(result["pssPeakMiB"], 480)
+        self.assertEqual(set(result["review"]), {"adbPssPeakMiB", "growth.orphans", "growth.pssMiB", "hostCoverage"})
+
+    def test_world_soak_distinguishes_steady_growth_from_warmup(self):
+        data, samples, host = self.world_session()
+        for i in range(30):
+            entry = data["resources"][f"return{i}"]
+            entry["nodes"] += 4 * i
+            entry["resources"] += min(i, 5)
+        data["entries"][11]["city"]["maxFrameMs"] = 35
+        del host[40:43]
+        result = world_soak(data, samples, host)
+        self.assertEqual(set(result["review"]), {"growth.nodes", "hostCoverage"})
+        self.assertEqual(result["host"]["maxGapSeconds"], 20)
+        self.assertEqual(result["city"]["worstCycle"], 12)
+        self.assertEqual(result["city"]["worstFrameEndUnix"], 760)
+
+    def test_world_soak_rejects_short_or_incomplete_captures(self):
+        for bad in ("probe", "short", "partial", "actor", "pss", "clock", "peak", "overlap", "p95"):
+            with self.subTest(bad=bad):
+                data, samples, host = self.world_session()
+                if bad == "probe":
+                    data["workload"] = "probe"
+                elif bad == "short":
+                    data["entries"][7]["battle"]["durationMs"] = 14999
+                elif bad == "partial":
+                    data["entries"].pop()
+                elif bad == "actor":
+                    data["entries"][9]["avatars"] = 24
+                elif bad == "pss":
+                    del samples[20]
+                elif bad == "clock":
+                    data["entries"][13]["elapsedMs"] -= 500
+                elif bad == "peak":
+                    data["entries"][0]["city"]["peakEndUnix"] = 0
+                elif bad == "overlap":
+                    data["entries"][0]["drawMs"] += 10
+                elif bad == "p95":
+                    data["cityP95Ms"] = 150
+                with self.assertRaises(ValueError):
+                    world_soak(data, samples, host)
+
+    def test_linux_pressure_is_optional_and_reads_ten_second_window(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "memory"
+            self.assertIsNone(host_pressure(path))
+            path.write_text("some avg10=3.25 avg60=2.1\nfull avg10=1.20 avg60=0.1\n")
+            self.assertEqual(host_pressure(path), {"some": 3.25, "full": 1.2})
+            path.write_text("unexpected")
+            self.assertIsNone(host_pressure(path))
+
     def test_world_replay_stages_need_three_complete_non_overlapping_samples(self):
         rows = [dict(city=window(5), battle=dict(window(5), advanced=True), readyMs=75, drawMs=90,
                      stagesUs=dict(instantiate=10000, attach=t, collect=0, setup=25000, lock=500))
@@ -110,6 +191,24 @@ class AndroidValidationTests(unittest.TestCase):
                 run_case(adb, "example.validation", "field", Path(folder), 30, startup_memory=True)
             samples = json.loads((Path(folder) / "field/startup.json").read_text())
             self.assertEqual([s["pssKiB"] for s in samples], [512000])
+
+    @patch("tools.run_android_validation.time.sleep")
+    def test_world_soak_rejects_an_apk_that_ignores_the_mode(self, _sleep):
+        def adb(*args, **kwargs):
+            if args[:2] == ("shell", "pidof"):
+                return b"111"
+            if args[0] == "logcat":
+                return b"BATTLE_ENTRY_WEB_QA_COMPLETE"
+            if args[0] == "exec-out":
+                if args[-1].endswith("validation-results.json"):
+                    return json.dumps({CASES["world"] + ".gd": 0}).encode()
+                return b"{}"
+            return b""
+
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(RuntimeError, "Unexpected world workload"):
+                run_case(adb, "example.validation", "world", Path(folder), 30, world_soak=True)
+            self.assertFalse((Path(folder) / "world/result.json").exists())
 
     @patch("tools.run_android_validation.time.sleep")
     def test_world_startup_sampling_stops_at_city_without_backgrounding(self, _sleep):
