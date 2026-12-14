@@ -106,6 +106,58 @@ een aparte herhaling het testproces bemonsteren met
 `adb -s "$serial" shell dumpsys meminfo com.pokeaether.validation.slot_b`.
 Kies het pakket van het gebruikte slot en noteer ook de swap-PSS.
 
+## Dertig minuten met de volledige wereldinterface
+
+Zie de [eerste duurmeting van fase 18](android-endurance-2026-12-14.md)
+voor de uitkomsten en de invloed van de testomgeving.
+
+Gebruik de offline APK en `run_android_cases` uit de eerste sectie.
+Kies een rustige host en houd andere exports, editors en tests waar
+mogelijk buiten het meetvenster. De korte controle start twee rondes
+van tien seconden. De analyse weigert deze als duurmeting.
+
+```sh
+run_android_cases --output "$run/probe" --world-soak --soak-probe world
+run_android_cases --output "$run/endurance" --world-soak world
+python3 "$base/tools/performance/android_validation.py" "$run/endurance" \
+  --world-soak --strict > "$run/endurance/comparison.json"
+```
+
+De proef houdt één wereld, de interface en Cerulean City actief.
+Elke ronde voegt een lokaal meertalig chatbericht toe. Er volgen 45
+seconden stad met 25 bewegende avatars en 15 seconden 2D-herhaling.
+De meting controleert elke keer of het gevecht vrijgegeven is. De
+opbouw en afsluiting vallen buiten de 1.800 seconden speeltijd.
+Na 30 rondes volgen de extra pijlen en de menucontroles van de
+korte stadsproef. Gebruik voor het afwisselen van twee kaarten de
+afzonderlijke vereenvoudigde proef `soak`.
+
+- `world/result.json` bevat de 30 rondes, exacte p95 van de
+  frame-intervallen per onderdeel, het eindtijdstip van het langste
+  frame per venster (`peakEndUnix`, klok van Android) en de
+  geheugentellers. De eerste en laatste vijf terugkeren zijn in
+  `returns` als medianen vergeleken.
+- `world/memory.json` bevat PSS en swap-PSS in KiB van hetzelfde
+  proces, ongeveer om de 30 seconden. De eerste meting is na tien
+  seconden. Een ontbrekend interval boven 45 seconden maakt de
+  meting ongeldig.
+- `world/host.json` bevat ongeveer om de vijf seconden de hosttijd
+  en de geheugenbelasting uit Linux `/proc/pressure/memory`. De
+  percentages `some` en `full` zijn gemiddelden over tien seconden.
+  Een ontbrekende reeks of een gat van meer dan 15 seconden geeft
+  `hostCoverage`. Controleer
+  de klokken bij het vergelijken van tijdstippen. Gelijktijdigheid
+  alleen toont geen oorzaak aan.
+
+Dezelfde grenswaarden als voor `--world` gelden. Ook een losse
+ADB-meting vanaf 500 MiB vraagt aandacht. Een toename van de mediaan
+na terugkeer van meer dan 20 MiB proces-PSS, 8 MiB statisch of
+textuurgeheugen, of een stijging van het aantal losstaande nodes
+leidt tot een signaal. Ook het aantal nodes of resources vraagt aandacht
+als de mediaan in elk van de zes blokken van vijf rondes verder stijgt.
+Dit zijn praktische grenzen voor heronderzoek.
+Een verschil tussen meetvensters bewijst op zichzelf geen geheugenlek.
+
 ## Geheugen tijdens het opstarten
 
 Voer de volgende opdracht apart uit voor de [opstartproef van fase 14](android-startup-stability-2026-12-14.md).

@@ -7,6 +7,9 @@ const CITY_ID := "kanto_cerulean_city"
 const COUNT := 25
 var world: Node
 var report := {"entries": [], "pssMiB": {}, "resources": {}}
+var endurance := false
+var city_intervals := PackedInt32Array()
+var battle_intervals := PackedInt32Array()
 
 func _init() -> void:
 	_run.call_deferred()
@@ -21,6 +24,7 @@ func _sample(label: String) -> void:
 		"peakStaticBytes": OS.get_static_memory_peak_usage(),
 		"textureBytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
 		"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		"orphans": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
 		"resources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
 	}
 	print("WORLD_SAMPLE ", label, " ", report.pssMiB[label], " ", JSON.stringify(report.resources[label]))
@@ -34,6 +38,18 @@ func _run() -> void:
 	settings.battle_presentation_mode = "2d"
 	settings.set_android_profile("performance")
 	settings.set_android_fps_limit(30)
+	var mode := "short"
+	if FileAccess.file_exists("user://validation-world-mode.txt"):
+		mode = FileAccess.get_file_as_string("user://validation-world-mode.txt").strip_edges()
+	endurance = mode in ["soak", "probe"]
+	var full := mode == "soak"
+	if endurance:
+		report.workload = "world_2d_v1" if full else "probe"
+		report.platform = OS.get_name()
+		report.renderer = RenderingServer.get_current_rendering_method()
+		report.gpu = RenderingServer.get_video_adapter_name()
+		report.profile = settings.active_android_profile
+		report.limit = Engine.max_fps
 	var game := root.get_node("GameState")
 	var loader: Control = load("res://tests/fixtures/validation_loading_screen.gd").new()
 	root.add_child(loader)
@@ -75,8 +91,13 @@ func _run() -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("user://android-world-city.png")
 	_sample("city")
-	for index in 3:
-		var city := await _window(false)
+	var started := Time.get_ticks_usec()
+	var cycles := (30 if full else 2) if endurance else 3
+	for index in cycles:
+		if endurance:
+			# Exercise the shared battle font and the existing chat without a socket.
+			world.get_node("UIOverlay").add_system_message("Welkom • Batalha • 测试 • Battle %d" % (index + 1))
+		var city := await _window(false, 45 if full else 5)
 		var replay := preload("res://tests/fixtures/validation_replay.gd").recording()
 		var stages := {}
 		var mount := Time.get_ticks_usec()
@@ -86,7 +107,7 @@ func _run() -> void:
 		var ready := Time.get_ticks_usec()
 		await RenderingServer.frame_post_draw
 		var draw := Time.get_ticks_usec()
-		var battle := await _window(true)
+		var battle := await _window(true, 15 if full else 5)
 		_sample("battle%d" % index)
 		if index == 0:
 			await RenderingServer.frame_post_draw
@@ -103,7 +124,20 @@ func _run() -> void:
 		_sample("return%d" % index)
 		report.entries.append({"readyMs": (ready - mount) / 1000.0, "drawMs": (draw - mount) / 1000.0,
 			"city": city, "battle": battle, "stagesUs": stages})
+		if endurance:
+			var entry: Dictionary = report.entries.back()
+			entry.elapsedMs = (Time.get_ticks_usec() - started) / 1000.0
+			entry.avatars = world.remote_player_avatars.size()
+			entry.limit = Engine.max_fps
+			if entry.avatars != COUNT or game.current_map.map_id != CITY_ID:
+				push_error("Endurance scene changed")
+				quit(1)
+				return
 		print("WORLD_ENTRY ", JSON.stringify(report.entries.back()))
+	if endurance:
+		report.cityP95Ms = _p95(city_intervals)
+		report.battleP95Ms = _p95(battle_intervals)
+		endurance = false # The extra arrows are a separate measurement.
 	report.hints = await _visible_hints()
 	report.failed = report.pssMiB.values().min() <= 0 or Engine.max_fps != 30 or not await _check_panels()
 	if not _check_initial_map(scene):
@@ -225,15 +259,21 @@ func _seed_metadata(state: SceneState) -> void:
 				&"overworld_pokemon_id":
 					root.get_node("OverworldPokemonMetadataService").overworld_pokemon_metadata_cache[id] = empty
 
-func _window(combat: bool) -> Dictionary:
+func _p95(intervals: PackedInt32Array) -> float:
+	intervals.sort()
+	return intervals[ceili(0.95 * intervals.size()) - 1] / 1000.0
+
+func _window(combat: bool, seconds := 5) -> Dictionary:
 	var stats := Stats.new()
+	var intervals := battle_intervals if combat else city_intervals
+	var peak_time := 0.0
 	await process_frame
 	var start := Time.get_ticks_usec()
 	var last := start
 	var move := start
 	var step := 1
 	var advanced := false
-	while last - start < 5000000:
+	while last - start < seconds * 1000000:
 		if combat:
 			var controls: Node = world.battle_instance.replay_controls
 			if not controls.playing and not controls.busy:
@@ -245,9 +285,15 @@ func _window(combat: bool) -> Dictionary:
 			move = last + 500000
 		await process_frame
 		var now := Time.get_ticks_usec()
+		if endurance and now > last:
+			intervals.append(now - last)
+			if now - last > stats.maximum_usec:
+				peak_time = Time.get_unix_time_from_system()
 		stats.record(now - last, 30)
 		last = now
 	var row := stats.summary()
+	if endurance:
+		row.peakEndUnix = peak_time
 	if combat:
 		row.advanced = advanced
 	return row

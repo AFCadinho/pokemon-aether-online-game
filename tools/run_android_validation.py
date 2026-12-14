@@ -52,7 +52,16 @@ def memory_sample(adb, pid, elapsed):
     return dict(seconds=elapsed, pssKiB=int(pss[1]), swapKiB=int(swap[1]) if swap else None)
 
 
-def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory=False):
+def host_pressure(path=Path("/proc/pressure/memory")):
+    """Linux PSI percentages over the previous ten seconds, if available."""
+    try:
+        values = dict(re.findall(r"^(some|full) avg10=([0-9.]+)", path.read_text(), re.M))
+        return {key: float(values[key]) for key in ("some", "full")}
+    except (OSError, KeyError, ValueError):
+        return None
+
+
+def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory=False, world_soak=False):
     folder = output / case
     folder.mkdir()
     adb("shell", "am", "force-stop", package)
@@ -61,6 +70,9 @@ def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory
     if case == "soak":
         marker = ["touch"] if probe else ["rm", "-f"]
         adb("shell", "run-as", package, *marker, "files/validation-quick")
+    if case == "world":
+        mode = ("probe" if probe else "soak") if world_soak else "short"
+        adb("shell", f"run-as {package} sh -c 'echo {mode} > files/validation-world-mode.txt'")
     if case == "stalls":
         adb("shell", f"run-as {package} sh -c 'echo {stalls_fps} > files/validation-fps.txt'")
     # A previous launch may have left results on this isolated debug package.
@@ -83,9 +95,14 @@ def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory
     startup_marker = "WORLD_SAMPLE city " if case == "world" else "SESSION_LIVE"
     next_sample = 10
     resumed = False
-    timeout = 3000 if case == "soak" else 480
+    long_run = case == "soak" or world_soak
+    pressure = []
+    timeout = 3000 if long_run else 480
     while time.monotonic() - started < timeout:
         elapsed = round(time.monotonic() - started, 2)
+        if long_run:
+            pressure.append(dict(seconds=elapsed, unix=time.time(), memory=host_pressure()))
+            (folder / "host.json").write_text(json.dumps(pressure, indent=2))
         log = adb("logcat", "-d", "--pid=" + pid, "-s", "godot").decode(errors="replace")
         (folder / "runtime.log").write_text(log)
         if "ERROR:" in log or "SCRIPT ERROR" in log:
@@ -124,6 +141,8 @@ def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory
                 raise RuntimeError(f"{case}: failed {result}")
             detail = adb("exec-out", "run-as", package, "cat", f"files/android-{case}-details.json")
             data = json.loads(detail)
+            if world_soak and data.get("workload") != ("probe" if probe else "world_2d_v1"):
+                raise RuntimeError("Unexpected world workload, check the installed APK")
             if data.get("failures") or data.get("failed"):
                 raise RuntimeError(f"{case}: failed checks")
             for source, dest in captures(case):
@@ -136,13 +155,14 @@ def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory
             return
         if adb("shell", "pidof", package, check=False).decode().strip() != pid:
             raise RuntimeError(f"{case}: process stopped or restarted")
-        if case == "soak" and elapsed >= next_sample:
+        if long_run and elapsed >= next_sample:
             samples.append(memory_sample(adb, pid, elapsed))
             (folder / "memory.json").write_text(json.dumps(samples, indent=2))
             next_sample += 5 if probe else 30
-            cycles = log.count("FIELD_CYCLE")
-            print("soak", elapsed, "cycles", cycles, "PSS MiB", round(samples[-1]["pssKiB"] / 1024, 1), flush=True)
-        time.sleep(5 if case == "soak" else 2)
+            cycles = log.count("WORLD_ENTRY " if world_soak else "FIELD_CYCLE")
+            print(case, elapsed, "cycles", cycles, "PSS MiB", round(samples[-1]["pssKiB"] / 1024, 1),
+                  "swap KiB", samples[-1]["swapKiB"], "host", pressure[-1]["memory"], flush=True)
+        time.sleep(5 if long_run else 2)
     raise TimeoutError(case)
 
 
@@ -152,10 +172,13 @@ def main():
     parser.add_argument("--avd", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--soak-probe", action="store_true", help="Two short diagnostic cycles, excluded from validation")
+    parser.add_argument("--world-soak", action="store_true", help="30 minutes with the full city and HUD")
     parser.add_argument("--startup-memory", action="store_true", help="Profile field or world startup in a separate run")
     parser.add_argument("--stalls-fps", type=int, choices=(30, 60), default=30)
     parser.add_argument("cases", choices=CASES, nargs="+")
     args = parser.parse_args()
+    if args.world_soak and (args.cases != ["world"] or args.startup_memory):
+        parser.error("--world-soak requires a dedicated world run without --startup-memory")
     if args.startup_memory and args.cases not in (["field"], ["world"]):
         parser.error("--startup-memory requires a dedicated field or world run")
     slot = ROOT.parent.name
@@ -179,7 +202,8 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     for case in args.cases:
         try:
-            run_case(adb, package, case, args.output, args.stalls_fps, args.soak_probe, args.startup_memory)
+            run_case(adb, package, case, args.output, args.stalls_fps, args.soak_probe, args.startup_memory,
+                     args.world_soak)
         finally:
             adb("shell", "am", "force-stop", package)
 
