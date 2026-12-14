@@ -291,7 +291,7 @@ const PVP_PRESENTATION_RELEASE_RESYNC_MSEC := 30000
 const PVP_RENDER_PROGRESS_HEARTBEAT_SECONDS := 1.0
 const AETHER_CLASH_RESULT_AUTO_CONTINUE_SECONDS := 5
 const MAX_NPC_FORCE_SWITCH_CHAIN := 6
-const Z_MOVE_FALLBACK_ICON: Texture2D = preload("res://assets/battles/mechanics/z-move.png")
+const Z_MOVE_FALLBACK_ICON := "res://assets/battles/mechanics/z-move.png"
 const Z_MOVE_TYPE_ICON_PATH := "res://assets/battles/types/%s.svg"
 const Z_CRYSTAL_NAMES := {
 	"normal": "Normalium Z",
@@ -355,6 +355,7 @@ var z_move_mechanic_label: Label
 var pending_mega_species_by_ident: Dictionary = {}
 var active_battle_environment_id: StringName = BATTLE_ENVIRONMENT_CATALOG.DEFAULT_ENVIRONMENT_ID
 var active_battle_environment_loops_video := false
+var _environment_video: VideoStream
 var active_background_uses_world_lighting := false
 var background_lighting_elapsed := 0.0
 var pvp_room_code := ""
@@ -630,9 +631,9 @@ var wild_owned_request_id := 0
 @onready var pokeball_summon_animation_player: Control = %PokeballSummonAnimationPlayer
 @onready var enemy_team_preview_layer: Node2D = %EnemyTeamPreviewLayer
 @onready var player_team_preview_layer: Node2D = %PlayerTeamPreviewLayer
-@onready var pokemon_hover_card: Control = %PokemonHoverCard
-@onready var move_hover_card: Control = %MoveHoverCard
-@onready var party_hover_card: Control = %PartyHoverCard
+var pokemon_hover_card: Control
+var move_hover_card: Control
+var party_hover_card: Control
 
 # Pokemon HUD
 @onready var player_hud_panel: Control = %PlayerHudPanel
@@ -679,9 +680,35 @@ var wild_owned_request_id := 0
 @onready var pokemon_stats_request: HTTPRequest = $PokemonStatsRequest
 @onready var damage_calc_request: HTTPRequest = $DamageCalcRequest
 
+func _make_hover_card(scene: PackedScene, layer: int) -> Control:
+	var card := scene.instantiate() as Control
+	card.z_index = layer
+	add_child(card)
+	card.owner = self
+	card.unique_name_in_owner = true
+	LocalizationManager.localize_tree(card)
+	return card
+
+func _ensure_pokemon_hover_card() -> void:
+	if pokemon_hover_card == null:
+		pokemon_hover_card = _make_hover_card(preload("res://scenes/battle/pokemon_hover_card.tscn"), 100)
+
+func _ensure_move_hover_card() -> void:
+	if move_hover_card == null:
+		move_hover_card = _make_hover_card(preload("res://scenes/battle/move_hover_card.tscn"), 101)
+
+func _ensure_party_hover_card() -> void:
+	if party_hover_card == null:
+		party_hover_card = _make_hover_card(preload("res://scenes/battle/party_hover_card.tscn"), 102)
+
 ## Verbindt de UI-signals en zet de battle UI in de beginstand.
 func _ready() -> void:
 	LocalizationManager.localize_tree(self)
+	# Android can finish a whole fight without showing any of these cards.
+	if not OS.has_feature("android"):
+		_ensure_pokemon_hover_card()
+		_ensure_move_hover_card()
+		_ensure_party_hover_card()
 	if not LocalizationManager.locale_changed.is_connected(_on_locale_changed):
 		LocalizationManager.locale_changed.connect(_on_locale_changed)
 	_setup_battle_ui_position()
@@ -860,6 +887,8 @@ func setup_coop_battle() -> bool:
 	if not is_node_ready():
 		return false
 	coop_mode = true
+	player_battle_platform.ensure_default_texture()
+	enemy_battle_platform.ensure_default_texture()
 	player_stage_party_grid.set_trainer_groups_enabled(true)
 	(player_stage_party_grid.get_parent() as PanelContainer).add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	# Only doubles uses this compact, uncropped logical canvas.
@@ -981,6 +1010,8 @@ func setup_coop_battle() -> bool:
 		"own_party": player_party_grid, "allied_party": player_stage_party_grid,
 		"opponent_party": opponent_party_grid, "trainer": player_trainer_sprite,
 		"enemy_trainer": enemy_trainer_sprite}
+	_ensure_pokemon_hover_card()
+	_ensure_move_hover_card()
 	coop_presenter.embedded_hosts["pokemon_hover"] = pokemon_hover_card
 	coop_presenter.embedded_hosts["move_hover"] = move_hover_card
 	add_child(coop_presenter)
@@ -1176,14 +1207,13 @@ func _apply_battle_environment(environment_id: StringName) -> void:
 	battle_background.visible = true
 	battle_background_video.stop()
 	battle_background_video.paused = false
-	battle_background_video.stream = profile.background_video
-	battle_background_video.visible = profile.background_video != null
+	battle_background_video.stream = null
+	battle_background_video.visible = false
+	_environment_video = profile.background_video
 	if player_battle_platform.has_method("set_platform_texture"):
 		player_battle_platform.call("set_platform_texture", profile.platform_texture)
 	if enemy_battle_platform.has_method("set_platform_texture"):
 		enemy_battle_platform.call("set_platform_texture", profile.platform_texture)
-	if battle_background_video.visible:
-		battle_background_video.play()
 	_sync_battle_background_video()
 
 
@@ -1203,8 +1233,19 @@ func _refresh_battle_background_lighting() -> void:
 
 
 func _sync_battle_background_video() -> void:
-	if battle_background_video.stream == null:
+	if _environment_video == null:
 		return
+	# The profile already supplies the matching still, including time-of-day
+	# lighting. Avoid even creating a decoder on a constrained Android device.
+	if OS.has_feature("android") and SettingsManager.android_visual_profile == "performance":
+		if battle_background_video.stream != null:
+			battle_background_video.stop()
+			battle_background_video.stream = null
+			battle_background_video.visible = false
+		return
+	if battle_background_video.stream == null:
+		battle_background_video.stream = _environment_video
+		battle_background_video.play()
 	var covered_by_3d: bool = (
 		SettingsManager.battle_presentation_mode == "3d"
 		and is_instance_valid(animation_router.model_presenter)
@@ -1247,11 +1288,11 @@ func _process(delta: float) -> void:
 	var calcdex_active := current_action_panel_mode == BattleActionsPanelMode.CALC
 	if not calcdex_active and hover_state.should_poll_sprite_hover():
 		_update_sprite_hover()
-	if pokemon_hover_card.visible:
+	if pokemon_hover_card != null and pokemon_hover_card.visible:
 		_position_pokemon_hover_card()
-	if move_hover_card.visible:
+	if move_hover_card != null and move_hover_card.visible:
 		_position_move_hover_card()
-	if party_hover_card.visible:
+	if party_hover_card != null and party_hover_card.visible:
 		_position_party_hover_card()
 	weather_presentation.animate(delta)
 	if _should_show_bank_timer_projection():
@@ -1345,6 +1386,7 @@ func _connect_forfeit_confirm_dialog_signals() -> void:
 
 func _show_move_hover(move_data: Dictionary, slot_rect: Rect2) -> void:
 	current_move_hover_rect = slot_rect
+	_ensure_move_hover_card()
 	if move_hover_card.has_method("show_for_move"):
 		var hover_move_data := move_data.duplicate(true)
 		var saved_active_pokemon := active_player_pokemon
@@ -1359,6 +1401,8 @@ func _show_move_hover(move_data: Dictionary, slot_rect: Rect2) -> void:
 
 func _hide_move_hover() -> void:
 	current_move_hover_rect = Rect2()
+	if move_hover_card == null:
+		return
 	if move_hover_card.has_method("hide_card"):
 		move_hover_card.call("hide_card")
 	else:
@@ -1375,6 +1419,7 @@ func _show_party_hover(pokemon_data: Dictionary, slot_rect: Rect2) -> void:
 	var hover_data := await _get_owned_party_hover_data(pokemon_data)
 	if request_token != party_hover_request_token or current_party_hover_rect != slot_rect:
 		return
+	_ensure_party_hover_card()
 	if party_hover_card.has_method("show_for_pokemon"):
 		party_hover_card.call("show_for_pokemon", hover_data)
 	else:
@@ -1384,6 +1429,8 @@ func _show_party_hover(pokemon_data: Dictionary, slot_rect: Rect2) -> void:
 func _hide_party_hover() -> void:
 	party_hover_request_token += 1
 	current_party_hover_rect = Rect2()
+	if party_hover_card == null:
+		return
 	if party_hover_card.has_method("hide_card"):
 		party_hover_card.call("hide_card")
 	else:
@@ -2134,6 +2181,7 @@ func _show_pokemon_hover(
 			JSON.stringify(confirmed_moves),
 		])
 
+	_ensure_pokemon_hover_card()
 	if pokemon_hover_card.has_method("show_for_pokemon"):
 		_debug_battle_move("hover render owner=%s localStateOwner=%s rawLocalOwner=%s displayIdent=%s displaySpecies=%s confirmedMoves=%s confirmedAbility=%s confirmedItem=%s" % [
 			hover_owner_player_id,
@@ -2450,12 +2498,24 @@ func _position_pokemon_hover_card() -> void:
 		pokemon_hover_card.call("position_near_mouse", get_global_mouse_position(), get_viewport_rect().size)
 
 func _hide_pokemon_hover_card() -> void:
+	if pokemon_hover_card == null:
+		return
 	if pokemon_hover_card.has_method("hide_card"):
 		pokemon_hover_card.call("hide_card")
 	else:
 		pokemon_hover_card.visible = false
 
+func _ensure_tera_icon() -> void:
+	var button: TextureButton = %Terra
+	if button.is_visible_in_tree() and button.texture_normal == null:
+		var texture := load("res://assets/battles/mechanics/tera-icon.png") as Texture2D
+		button.texture_normal = texture
+		button.texture_pressed = texture
+		button.texture_hover = texture
+
 func _setup_mechanic_buttons() -> void:
+	%Terra.visibility_changed.connect(_ensure_tera_icon)
+	_ensure_tera_icon()
 	_apply_mechanic_orb_style()
 	for button in mechanic_buttons:
 		button.disabled = true
@@ -2652,7 +2712,7 @@ func _update_mechanic_button_states() -> void:
 	var can_use_z_move := _can_toggle_z_move()
 	mega_evolution_button.visible = can_use_mega
 	z_move_button.visible = can_use_z_move
-	var z_move_type := _update_z_move_button_icon()
+	var z_move_type := _update_z_move_button_icon() if can_use_z_move else ""
 	mechanics_panel.visible = (
 		current_action_panel_mode == BattleActionsPanelMode.BATTLE
 		and (can_use_mega or can_use_z_move)
@@ -2721,7 +2781,7 @@ func _update_z_move_button_icon(available_z_moves: Variant = null) -> String:
 	if z_move_button == null:
 		return ""
 
-	var texture := Z_MOVE_FALLBACK_ICON
+	var texture: Texture2D
 	var move_type := _get_available_generic_z_move_type(available_z_moves)
 	if move_type != "":
 		var icon_path := Z_MOVE_TYPE_ICON_PATH % move_type
@@ -2736,6 +2796,8 @@ func _update_z_move_button_icon(available_z_moves: Variant = null) -> String:
 			else:
 				texture = type_texture
 
+	if texture == null:
+		texture = load(Z_MOVE_FALLBACK_ICON) as Texture2D
 	z_move_button.texture_normal = texture
 	z_move_button.texture_pressed = texture
 	z_move_button.texture_hover = texture

@@ -599,6 +599,8 @@ func _check_battle_selection_policy_contract() -> void:
 	_check_contains(source, "battle_log_toggle_button.visible = true", "battle log toggle remains available in both states")
 	var log_toggle_start := battle_scene_source.find("[node name=\"BattleLogButton\"")
 	var log_toggle_end := battle_scene_source.find("\n\n", log_toggle_start)
+	if log_toggle_end == -1:
+		log_toggle_end = battle_scene_source.length()
 	var log_toggle_block := battle_scene_source.substr(log_toggle_start, log_toggle_end - log_toggle_start)
 	_check_contains(log_toggle_block, "parent=\".\"", "battle log toggle lives outside the battlefield")
 	_check_contains(log_toggle_block, "z_index = 95", "battle log side tab renders above the battle shell")

@@ -27,6 +27,12 @@ signal model_failed
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	if not OS.has_feature("android"):
+		_ensure_viewport()
+
+func _ensure_viewport() -> void:
+	if viewport != null:
+		return
 	var container := SubViewportContainer.new()
 	container.stretch = true
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -63,7 +69,7 @@ func _ready() -> void:
 	world.add_child(floor)
 	camera = Camera3D.new()
 	camera.position = Vector3(0, 1.2, 5.2)
-	camera.fov = DEFAULT_FOV
+	camera.fov = DEFAULT_FOV / pokedex_zoom_factor
 	world.add_child(camera)
 	camera.look_at(Vector3(0, 0.8, 0))
 	status = Label.new()
@@ -81,6 +87,7 @@ func show_species(species: String, shiny: bool) -> bool:
 	var settings := get_node_or_null("/root/SettingsManager")
 	if not preload("res://scripts/battle/battle_ui/model_platform.gd").supported() or settings == null or settings.battle_presentation_mode not in ["2.5d", "3d"]:
 		return false
+	_ensure_viewport()
 	var candidate_review := LocalReview.resolve(requested_key) if not ReviewedModels.supports(requested_key) else {}
 	if not candidate_review.is_empty():
 		profile = candidate_review.profile

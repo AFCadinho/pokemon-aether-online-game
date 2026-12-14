@@ -88,6 +88,9 @@ func _run() -> void:
 	for language in ["nl", "zh_CN", "pt_BR", "en"]:
 		localizer.set_locale(language)
 		_check(panel._toggle.text == localizer.text("ui.settings.field_test.start"), "Localized control " + language)
+		_check(localizer.catalogs.has(language) and localizer.catalogs.has("en") and localizer.catalogs.size() <= 2,
+			"Only current language and English retained")
+		_check(localizer.registered_translations.size() == localizer.catalogs.size(), "Translation registrations stay bounded")
 	localizer.set_locale(original)
 	_check(not panel.is_processing() and panel.report().is_empty(), "No recording by default")
 	panel._toggle.pressed.emit()
@@ -113,14 +116,20 @@ func _run() -> void:
 	if OS.get_name() == "Android":
 		var canvas := CanvasLayer.new()
 		root.add_child(canvas)
+		var started := Time.get_ticks_usec()
 		var battle: Node = replay_scene.instantiate()
+		var created := Time.get_ticks_usec()
 		canvas.add_child(battle)
+		var mounted := Time.get_ticks_usec()
 		await process_frame
+		var frame := Time.get_ticks_usec()
 		var replay := preload("res://tests/fixtures/validation_replay.gd").recording()
 		if not battle.setup_battle_replay(replay):
 			push_error("Missing field replay")
 			quit(1)
 			return
+		print("FIELD_ENTRY_US ", JSON.stringify({"instantiate": created - started, "attach": mounted - created,
+			"nextFrame": frame - mounted, "setupReplay": Time.get_ticks_usec() - frame}))
 		print("SESSION_LIVE field")
 		var start := Time.get_ticks_msec()
 		var active_before: int = panel.session.active_usec
@@ -166,6 +175,7 @@ func _run() -> void:
 	if OS.get_name() == "Android":
 		_check(result.pssSamples > 0 and result.get("peakPssMiB", 0) > 0, "Local Android PSS available")
 		localizer.set_locale("nl")
+		_check(panel._toggle.text == localizer.text("ui.settings.field_test.start"), "Reload the Dutch controls after eviction")
 		var scroll: ScrollContainer = menu.tab_container.get_node("Support")
 		await process_frame
 		scroll.scroll_vertical = 100000
@@ -174,6 +184,12 @@ func _run() -> void:
 		localizer.set_locale(original)
 	panel._clear.pressed.emit()
 	_check(panel.report().is_empty() and not panel._copy.visible, "Clearing removes the report")
+	_check(overlay.pokedex_sprite_viewport == null, "Empty dex needs no preview surface")
+	overlay._ensure_pokedex_preview()
+	var surface: SubViewport = overlay.pokedex_sprite_viewport
+	overlay._ensure_pokedex_preview()
+	_check(surface != null and surface == overlay.pokedex_sprite_viewport, "Reuse the 2D preview")
+	_check(overlay.pokedex_3d_preview.viewport == null, "No hidden 3D viewport in 2D")
 	panel._toggle.pressed.emit()
 	world.free()
 	_check(panel.report().is_empty() and not panel.is_processing(), "World exit discards ongoing tests")

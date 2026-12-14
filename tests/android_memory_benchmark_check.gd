@@ -175,7 +175,7 @@ func _check_deferred_art() -> bool:
 	var scene := load("res://scenes/battle/battle.tscn") as PackedScene
 	var battle := scene.instantiate()
 	var passed := true
-	for name in ["Misty", "Psychic", "Electric"]:
+	for name in ["Grassy", "Misty", "Psychic", "Electric"]:
 		var visual := battle.find_child(name + "TerrainVisual") as TerrainFieldVisual
 		if visual == null or visual.sheet_path.is_empty() or ResourceLoader.has_cached(visual.sheet_path):
 			passed = false
@@ -198,4 +198,42 @@ func _check_deferred_art() -> bool:
 			passed = false
 		visual.free()
 	battle.free()
-	return passed
+	return passed and _check_battle_controls(scene)
+
+func _check_battle_controls(scene: PackedScene) -> bool:
+	var battle := scene.instantiate()
+	root.add_child(battle)
+	var ok: bool = battle.calc_panel.content.get_child_count() == 0
+	for path in ["mechanics/tera-icon.png", "mechanics/z-move.png", "effect/spikes.png", "special_move.png"]:
+		ok = ok and not ResourceLoader.has_cached("res://assets/battles/" + path)
+	ok = ok and battle.party_hover_card == null and battle.move_hover_card == null and battle.pokemon_hover_card == null
+	battle._ensure_party_hover_card()
+	battle._ensure_pokemon_hover_card()
+	battle._show_move_hover({"name": "Surf", "category": "Special", "type": "Water"}, Rect2())
+	var card: Control = battle.move_hover_card
+	battle._hide_move_hover()
+	battle._ensure_move_hover_card()
+	ok = ok and card == battle.move_hover_card and not card.visible and card.category_node.texture != null
+	ok = ok and battle.get_node_or_null("%PartyHoverCard") == battle.party_hover_card
+	battle._update_z_move_button_icon([])
+	ok = ok and battle.z_move_button.texture_normal != null
+	battle.player_side_effects_panel.set_side_effects([{"effect": "spikes"}])
+	ok = ok and battle.player_side_effects_panel.effects_container.get_child(1).get_node("EffectIcon").texture != null
+	battle.calc_panel.show()
+	battle.calc_drawer.show()
+	ok = ok and battle.calc_panel.content.get_child_count() > 0
+	var settings := root.get_node("SettingsManager")
+	var original: String = settings.active_android_profile
+	settings.active_android_profile = "performance"
+	battle._apply_battle_environment(&"pvp_stadium")
+	var video: VideoStreamPlayer = battle.battle_background_video
+	ok = ok and battle.battle_background.texture != null and video.stream == null and not video.visible
+	settings.active_android_profile = "balanced"
+	battle._sync_battle_background_video()
+	ok = ok and video.visible and video.is_playing()
+	settings.active_android_profile = "performance"
+	battle._sync_battle_background_video()
+	ok = ok and video.stream == null and not video.visible and not video.is_playing()
+	settings.active_android_profile = original
+	battle.free()
+	return ok

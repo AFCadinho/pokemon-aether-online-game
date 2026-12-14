@@ -27,6 +27,8 @@ var sprite_zoomed := false
 
 func _ready() -> void:
 	super._ready()
+	# Unlike the Pokédex, summary cards configure their camera immediately.
+	_ensure_viewport()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	mouse_force_pass_scroll_events = false
 	add_child(gestures)

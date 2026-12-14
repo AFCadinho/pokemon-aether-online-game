@@ -19,19 +19,13 @@
 [ext_resource type="PackedScene" uid="uid://ccyyhwxeftxem" path="res://scenes/battle/forfeit_confirm_dialog.tscn" id="12_ueicy"]
 [ext_resource type="PackedScene" uid="uid://bfo18l7xvty5o" path="res://scenes/battle/battle_log_panel.tscn" id="17_6ofp8"]
 [ext_resource type="PackedScene" uid="uid://d2j3mgh8bjsdy" path="res://scenes/battle/mini_battle_feed.tscn" id="18_mini"]
-[ext_resource type="PackedScene" uid="uid://b4jvhxavag7g1" path="res://scenes/battle/pokemon_hover_card.tscn" id="21_sgdsx"]
-[ext_resource type="PackedScene" uid="uid://qshhy8kj3xu8" path="res://scenes/battle/move_hover_card.tscn" id="23_156m4"]
-[ext_resource type="PackedScene" uid="uid://c17yqguyag8vb" path="res://scenes/battle/party_hover_card.tscn" id="28_n5ix6"]
 [ext_resource type="Texture2D" uid="uid://c5dxctq04cn66" path="res://assets/battles/mechanics/mega-evolution.png" id="37_afkbo"]
-[ext_resource type="Texture2D" uid="uid://c2cbq02hrb073" path="res://assets/battles/mechanics/z-move.png" id="38_8h6bs"]
-[ext_resource type="Texture2D" uid="uid://dn8i3j64uec8i" path="res://assets/battles/mechanics/tera-icon.png" id="39_dsauo"]
 [ext_resource type="Script" uid="uid://bt1ws8crgo0pw" path="res://scripts/battle/battle_ui/battle_damage_calc_panel.gd" id="40_calc"]
 [ext_resource type="Script" uid="uid://dmk2xic0m1mc6" path="res://scripts/battle/battle_ui/bag_grid.gd" id="41_bag"]
 [ext_resource type="Script" uid="uid://bjpq57gr8t0k0" path="res://scripts/battle/animations/capture_ball_animation_player.gd" id="42_capture"]
 [ext_resource type="Script" uid="uid://b4h2vuys3xqnb" path="res://scripts/battle/animations/pokeball_summon_animation_player.gd" id="43_summon"]
 [ext_resource type="Script" uid="uid://b1hsg2htund1y" path="res://scripts/battle/battle_ui/battle_stage_viewport.gd" id="44_stage"]
 [ext_resource type="Script" uid="uid://gdi4f4hyqhq1" path="res://scripts/battle/animations/terrain_field_visual.gd" id="45_terrain_visual"]
-[ext_resource type="Texture2D" uid="uid://cdara3t7peet1" path="res://assets/battles/animations/grassyterrain/PRAS- Grass.png" id="46_grassy_terrain_sheet"]
 [ext_resource type="PackedScene" path="res://scenes/battle/battle_trainer_sprite.tscn" id="50_trainer_sprite"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_battle_shell"]
@@ -1437,7 +1431,7 @@ polygon = PackedVector2Array(158, 492, 233, 452, 358, 430, 493, 452, 583, 500, 5
 
 [node name="GrassyTerrainVisual" type="Node2D" parent="HBoxContainer/CenterColumn/BattleFrame/MarginContainer/BattleStageViewport/BattleStage/GrassyTerrainLayer" unique_id=1544015433]
 script = ExtResource("45_terrain_visual")
-source_texture = ExtResource("46_grassy_terrain_sheet")
+sheet_path = "res://assets/battles/animations/grassyterrain/PRAS- Grass.png"
 
 [node name="MistyTerrainLayer" type="Control" parent="HBoxContainer/CenterColumn/BattleFrame/MarginContainer/BattleStageViewport/BattleStage" unique_id=1583618454]
 unique_name_in_owner = true
@@ -1870,9 +1864,6 @@ visible = false
 custom_minimum_size = Vector2(80, 55)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-texture_normal = ExtResource("39_dsauo")
-texture_pressed = ExtResource("39_dsauo")
-texture_hover = ExtResource("39_dsauo")
 ignore_texture_size = true
 stretch_mode = 0
 
@@ -1882,9 +1873,6 @@ visible = false
 custom_minimum_size = Vector2(60, 55)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-texture_normal = ExtResource("38_8h6bs")
-texture_pressed = ExtResource("38_8h6bs")
-texture_hover = ExtResource("38_8h6bs")
 ignore_texture_size = true
 stretch_mode = 0
 
@@ -2300,19 +2288,3 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_battle_log_toggle_pres
 theme_override_styles/hover = SubResource("StyleBoxFlat_battle_log_toggle_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_battle_log_toggle_hover")
 text = "»"
-
-[node name="PokemonHoverCard" parent="." unique_id=1550796656 instance=ExtResource("21_sgdsx")]
-unique_name_in_owner = true
-z_index = 100
-layout_mode = 0
-
-[node name="MoveHoverCard" parent="." unique_id=969617656 instance=ExtResource("23_156m4")]
-unique_name_in_owner = true
-z_index = 101
-layout_mode = 0
-offset_right = 300.0
-
-[node name="PartyHoverCard" parent="." unique_id=1623525152 instance=ExtResource("28_n5ix6")]
-unique_name_in_owner = true
-z_index = 102
-layout_mode = 0

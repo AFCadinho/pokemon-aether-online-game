@@ -464,7 +464,19 @@ func _flush_pending_assumption_changes() -> void:
 	_emit_defender_assumptions_changed()
 
 
+func _render_when_visible() -> void:
+	if is_visible_in_tree():
+		_render_current_state()
+
 func _render_current_state() -> void:
+	# Several setup calls replace the same hidden drawer before the first
+	# frame. Keep the latest state and construct its controls on first use.
+	if OS.has_feature("android") and content.get_child_count() == 0 and not is_visible_in_tree():
+		if not visibility_changed.is_connected(_render_when_visible):
+			visibility_changed.connect(_render_when_visible)
+		return
+	if visibility_changed.is_connected(_render_when_visible):
+		visibility_changed.disconnect(_render_when_visible)
 	_clear_content()
 	render_target = content
 	_add_subtabs()
