@@ -43,7 +43,6 @@ func build() -> void:
 	margin_container.add_theme_constant_override("margin_top", 14)
 	margin_container.add_theme_constant_override("margin_right", 16)
 	margin_container.add_theme_constant_override("margin_bottom", 14)
-	hud.pvp_room_popup.add_child(margin_container)
 
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 8)
@@ -1280,6 +1279,8 @@ func build() -> void:
 	hud._apply_pvp_live_refresh_button_style(hud.pvp_live_refresh_button)
 	hud._apply_button_style(hud.pvp_leaderboard_refresh_button)
 	hud._apply_button_style(hud.pvp_history_refresh_button)
+	# Attach the finished layout once to avoid updates during construction.
+	hud.pvp_room_popup.add_child(margin_container)
 	for tab_container: TabContainer in [hud.pvp_ranked_tabs, hud.pvp_ranked_rules_tabs, hud.pvp_ranked_battles_tabs, hud.pvp_ranked_rewards_tabs, hud.pvp_ai_sparring_tabs]:
 		hud._refresh_pvp_tab_titles(tab_container)
 	hud._render_pvp_banlists()

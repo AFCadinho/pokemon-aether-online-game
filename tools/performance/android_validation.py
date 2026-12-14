@@ -111,6 +111,23 @@ def frames(cycles, scene, exact_p95=None):
                 over50=sum(bins[6:]), over100=sum(bins[7:]), histogram=bins)
 
 
+def world_startup(samples):
+    """Keep simultaneous values from the highest sampled PSS, never add category maxima."""
+    require(samples and all(type(row["pssKiB"]) is int and row["pssKiB"] > 0 for row in samples),
+            "Invalid world startup PSS")
+    peak = max(samples, key=lambda row: row["pssKiB"])
+    result = dict(samples=len(samples), seconds=peak["seconds"], stage=peak.get("stage"),
+                  pssMiB=round(peak["pssKiB"] / 1024, 2))
+    if peak.get("swapKiB") is not None:
+        result["swapMiB"] = round(peak["swapKiB"] / 1024, 2)
+    if "appPssKiB" in peak:
+        categories = peak["appPssKiB"]
+        require(isinstance(categories, dict) and all(type(v) is int and v >= 0 for v in categories.values()),
+                "Invalid Android App Summary")
+        result["appPssMiB"] = {name: round(value / 1024, 2) for name, value in categories.items()}
+    return result
+
+
 def world_metrics(data, *, endurance=False):
     rows = data["entries"]
     count = 30 if endurance else 3
@@ -162,6 +179,17 @@ def world_metrics(data, *, endurance=False):
                         if result[key]["fps"] < 29.5 or result[key]["over100"]]
     if result["pssPeakMiB"] >= 500:
         result["review"].append("pssPeakMiB")
+    if "pvpUs" in data:
+        steps = data["pvpUs"]
+        first = ("script", "build", "localize", "show", "draw")
+        require(isinstance(steps, dict) and set(steps) == {*first, "menu", "menuDraw", "choiceMaxFrame", "reopen"}
+                and all(type(v) is int and v >= 0 for v in steps.values()), "Invalid PvP timings")
+        result["pvpMs"] = {key: value / 1000 for key, value in steps.items()}
+        result["pvpMs"]["menuFirstDraw"] = (steps["menu"] + steps["menuDraw"]) / 1000
+        result["pvpMs"]["firstDraw"] = sum(steps[key] for key in first) / 1000
+        for key in ("menuFirstDraw", "choiceMaxFrame", "firstDraw", "reopen"):
+            if result["pvpMs"][key] >= 100:
+                result["review"].append("pvp." + key)
     if any(row["drawMs"] >= 100 for row in rows):
         result["review"].append("drawMs")
     return result
@@ -391,6 +419,11 @@ if __name__ == "__main__":
                                   for name in ("result.json", "memory.json", "host.json")))
         elif args.world:
             result = world_metrics(json.loads((args.folder / "world/result.json").read_text()))
+            startup = args.folder / "world/startup.json"
+            if startup.is_file():
+                result["startupPeak"] = world_startup(json.loads(startup.read_text()))
+                if result["startupPeak"]["pssMiB"] >= 500:
+                    result["review"].append("startupPeak")
         else:
             result = analyze(args.folder, json.loads(args.reference.read_text()), args.soak)
             result["review"] = review_reasons(result)

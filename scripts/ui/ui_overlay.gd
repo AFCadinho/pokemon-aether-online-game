@@ -3,6 +3,7 @@ extends CanvasLayer
 const StartupTiming := preload("res://scripts/debug/startup_timing.gd")
 const MobileKeyboardAvoidance := preload("res://scripts/ui/mobile_keyboard_avoidance.gd")
 const TouchTargetSize := preload("res://scripts/ui/touch_target_size.gd")
+const PVP_ROOM_BUILDER_PATH := "res://scripts/ui/ui_overlay_pvp.gd"
 
 const AETHER_CLASH_TRACE_ENVIRONMENT_VARIABLE := "POKEAETHER_AETHER_CLASH_TRACE"
 const STAFF_PERMISSION_POLICY := preload("res://scripts/ui/staff_permission_policy.gd")
@@ -897,6 +898,7 @@ var dev_clear_menu_popup: PanelContainer
 var dev_clear_menu_close_button: Button
 var dev_reset_game_button: Button
 var pvp_mode_menu: PanelContainer
+var pvp_builder_pending := false
 var pvp_mode_ranked_button: Button
 var pvp_mode_tournaments_button: Button
 var pvp_mode_casual_button: Button
@@ -4249,6 +4251,9 @@ func _release_modal_overworld_input_lock() -> void:
 
 func _exit_tree() -> void:
 	_release_modal_overworld_input_lock()
+	# Balance the threaded request even when the player left without choosing a mode.
+	if pvp_builder_pending:
+		_take_pvp_builder()
 
 func _on_focusable_overlay_panel_gui_input(event: InputEvent, panel: Control) -> void:
 	if not (event is InputEventMouseButton):
@@ -6500,10 +6505,31 @@ func _add_gameplay_reset_button(
 	return button
 
 
-func _setup_pvp_room_popup() -> void:
-	if pvp_room_popup == null:
-		# A preload here would compile the entire room during world entry.
-		load("res://scripts/ui/ui_overlay_pvp.gd").new(self).build()
+func _request_pvp_builder() -> void:
+	if pvp_room_popup == null and not pvp_builder_pending:
+		pvp_builder_pending = ResourceLoader.load_threaded_request(PVP_ROOM_BUILDER_PATH, "GDScript") == OK
+
+
+func _take_pvp_builder() -> GDScript:
+	if not pvp_builder_pending:
+		return null
+	pvp_builder_pending = false
+	return ResourceLoader.load_threaded_get(PVP_ROOM_BUILDER_PATH) as GDScript
+
+
+func _setup_pvp_room_popup(stage: Callable = Callable()) -> void:
+	if pvp_room_popup != null:
+		return
+	var builder_script := _take_pvp_builder()
+	if builder_script == null:
+		# Direct opens (including a queue reconnect) can bypass the mode menu.
+		builder_script = load(PVP_ROOM_BUILDER_PATH)
+	var builder = builder_script.new(self)
+	if stage.is_valid():
+		stage.call("script")
+	builder.build()
+	if stage.is_valid():
+		stage.call("build")
 
 
 func _setup_pvp_polling() -> void:
@@ -44324,6 +44350,8 @@ func _on_pvp_button_pressed() -> void:
 	pvp_mode_menu.visible = true
 	_position_pvp_mode_menu()
 	_activate_ui_panel(pvp_mode_menu)
+	if OS.get_name() == "Android":
+		_request_pvp_builder()
 
 func _position_pvp_mode_menu() -> void:
 	if pvp_mode_menu == null or pvp_slot == null:
@@ -44358,10 +44386,12 @@ func _on_pvp_mode_casual_pressed() -> void:
 func _on_pvp_mode_ai_sparring_pressed() -> void:
 	await _open_pvp_popup_section("AI Sparring")
 
-func _open_pvp_popup_section(section_name: String) -> void:
+func _open_pvp_popup_section(section_name: String, stage: Callable = Callable()) -> void:
 	if pvp_room_popup == null:
-		_setup_pvp_room_popup()
+		_setup_pvp_room_popup(stage)
 		_refresh_pvp_localized_ui()
+		if stage.is_valid():
+			stage.call("localize")
 	pvp_popup_active_section = section_name
 	_hide_pvp_mode_menu()
 	pvp_queue_compact_minimized = false
