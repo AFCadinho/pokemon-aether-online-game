@@ -11,12 +11,18 @@ func _run() -> void:
 	var settings := root.get_node("SettingsManager")
 	settings.battle_ui_layout = "classic"
 	settings.battle_presentation_mode = "2.5d"
+	# Keep layout checks offline even when a combatant has no local art.
+	root.get_node("WebPokemonSpriteService").set_script(load("res://tests/fixtures/validation_sprite_service.gd"))
+	settings._manual_model_catalog_this_session = true
 	var host: Control = load("res://scenes/battle/battle_screen_host.tscn").instantiate()
 	var battle: Control = load("res://scenes/battle/battle.tscn").instantiate()
 	root.add_child(host)
 	host.mount(battle, null, WildEncounterTransition.STYLE_WILD, true)
 	_expect(battle.has_meta("immersive_battle_ui"), "co-op doubles override the Classic single-battle preference")
 	_expect(battle.setup_coop_battle(), "immersive doubles setup succeeds")
+	var grass := load("res://assets/background/platform/grass_platform.png") as Texture2D
+	_expect(grass != null and battle.player_battle_platform.get_platform_texture() == grass, "co-op supplies the default player platform")
+	_expect(battle.enemy_battle_platform.get_platform_texture() == grass, "co-op supplies the default enemy platform")
 	var presenter: Control = battle.coop_presenter
 	presenter._apply_positions({
 		"participant": "p1",

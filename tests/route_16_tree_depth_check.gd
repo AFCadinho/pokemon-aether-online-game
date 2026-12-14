@@ -11,6 +11,8 @@ func _init() -> void:
 func _run() -> void:
 	var world: Node = load("res://scripts/world/world.gd").new()
 	var map: Node = load(ROUTE).instantiate()
+	# This synchronous depth check frees the map before a metadata request can finish.
+	map.encounter_area_id = ""
 	root.add_child(map)
 	_check(map.individual_tree_depth_sorting, "Route 16 explicitly opts in")
 	var visual: Node = map.get_node("Visual")

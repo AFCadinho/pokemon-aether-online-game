@@ -9,11 +9,12 @@ class Request extends RefCounted:
 
 static var _pending: Request
 
-static func request(tree: SceneTree, threaded := OS.has_feature("android")) -> Request:
+static func request(tree: SceneTree, threaded := OS.has_feature("android") or OS.has_feature("pc")) -> Request:
 	if _pending != null:
 		return _pending
 	var sheet := Request.new()
-	if threaded and not ResourceLoader.has_cached(PATH) and ResourceLoader.load_threaded_request(PATH, "Texture2D") == OK:
+	if (threaded and not OS.has_feature("web") and not ResourceLoader.has_cached(PATH)
+			and ResourceLoader.load_threaded_request(PATH, "Texture2D") == OK):
 		_pending = sheet
 		sheet.loading = true
 		_finish(tree, sheet)
