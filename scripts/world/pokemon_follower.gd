@@ -183,7 +183,8 @@ func _follow_target(delta: float) -> void:
 	var target_position: Vector2 = position_history[target_index]
 	var distance: float = global_position.distance_to(target_position)
 	if distance <= 1.0:
-		global_position = target_position
+		if distance > 0.0:
+			global_position = target_position
 		if _should_keep_walk_animation():
 			_play_walk_animation(last_animation_direction)
 		else:
@@ -221,9 +222,11 @@ func _play_walk_animation(movement_delta: Vector2) -> void:
 		_play_idle_animation()
 		return
 
+	var animation_name: String = _get_walk_animation_name(direction)
+	if direction == last_animation_direction and sprite.animation == animation_name and sprite.is_playing():
+		return
 	last_animation_direction = direction
 	_update_sprite_visual_offset(direction)
-	var animation_name: String = _get_walk_animation_name(direction)
 	if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(animation_name):
 		return
 
@@ -239,14 +242,17 @@ func _play_idle_animation() -> void:
 	if not sprite.sprite_frames.has_animation(animation_name):
 		return
 
-	sprite.play(animation_name)
-	sprite.stop()
+	if sprite.animation != animation_name or sprite.is_playing() or sprite.frame != 0:
+		sprite.play(animation_name)
+		sprite.stop()
 
 func _update_sprite_visual_offset(direction: Vector2) -> void:
 	if sprite == null:
 		return
 
-	sprite.position = _get_sprite_visual_offset(direction)
+	var offset := _get_sprite_visual_offset(direction)
+	if sprite.position != offset:
+		sprite.position = offset
 
 func _get_shiny_sparkle_bounds() -> Rect2:
 	if sprite == null or sprite.sprite_frames == null:

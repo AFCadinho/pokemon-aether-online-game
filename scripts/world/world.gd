@@ -3247,7 +3247,7 @@ func _apply_remote_player_visual_states(player_states: Array, prune_missing := t
 			if avatar.has_signal("battle_spectate_requested") and not avatar.is_connected("battle_spectate_requested", spectate_callable):
 				avatar.connect("battle_spectate_requested", spectate_callable)
 
-		avatar.call("apply_state", player_state)
+		avatar.call("apply_queued_state", player_state)
 		if pending_map_chat_messages.has(user_key) and avatar.has_method("show_map_chat_message"):
 			avatar.call("show_map_chat_message", str(pending_map_chat_messages.get(user_key, "")))
 			pending_map_chat_messages.erase(user_key)

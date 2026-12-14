@@ -174,6 +174,16 @@ const PRESENCE_ALIASES := {
 	"bottom_color": ["appearanceBottomColor", "bottom_color", "bottomColor"],
 	"shoes_color": ["appearanceShoesColor", "shoes_color", "shoesColor"],
 }
+static var _alias_keys := _build_alias_keys()
+
+static func _build_alias_keys() -> Dictionary:
+	var keys := {}
+	for aliases: Array in PRESENCE_ALIASES.values():
+		for alias: String in aliases:
+			keys[alias] = true
+	return keys
+
+
 const APPEARANCE_PART_SPRITES := {
 	"cape": "CapeSprite",
 	"cape_overlay": "CapeOverlaySprite",
@@ -318,13 +328,19 @@ func _update_view_budget(profile: String) -> void:
 
 
 func apply_state(state: Dictionary) -> void:
+	apply_queued_state(state.duplicate(true))
+
+
+# The visual queue already snapshots the incoming packet and releases it
+# before dispatch. Direct calls still take a private copy above.
+func apply_queued_state(state: Dictionary) -> void:
 	var previous_username := username
 	var previous_name := display_name
 	var previous_roles := roles
 	var previous_badge := selected_role_badge
 	var previous_mount := current_mount_id
 	var previous_activity := current_activity_style
-	presence_state = state.duplicate(true)
+	presence_state = state
 	user_id = int(state.get("userId", user_id))
 	username = str(state.get("username", username))
 	var display_name_value: Variant = state.get("displayName", display_name)
@@ -526,6 +542,15 @@ func _merge_appearance_alias(appearance_state: Dictionary, appearance_key: Strin
 
 
 func _merge_presence_appearance_values_from_container(appearance_state: Dictionary, container: Dictionary) -> void:
+	# Most movement packets have only a nested appearance. Preserve alias
+	# priority for legacy senders without scanning every possible field.
+	var has_alias := false
+	for field in container:
+		if _alias_keys.has(field):
+			has_alias = true
+			break
+	if not has_alias:
+		return
 	for key: String in PRESENCE_ALIASES:
 		for alias: String in PRESENCE_ALIASES[key]:
 			if container.has(alias):
@@ -765,9 +790,10 @@ func _update_interpolated_position() -> void:
 	if position_samples.is_empty():
 		return
 
-	var render_time := _get_time_seconds() - INTERPOLATION_DELAY_SECONDS
 	var first_sample: Dictionary = position_samples[0]
 	var first_position: Vector2 = _get_sample_position(first_sample, global_position)
+	if position_samples.size() == 1 and global_position == first_position:
+		return
 	if global_position.distance_to(first_position) > SNAP_DISTANCE:
 		global_position = first_position
 		return
@@ -776,6 +802,7 @@ func _update_interpolated_position() -> void:
 		global_position = global_position.move_toward(first_position, REMOTE_MOVE_SPEED * get_process_delta_time())
 		return
 
+	var render_time := _get_time_seconds() - INTERPOLATION_DELAY_SECONDS
 	while position_samples.size() >= 2:
 		var next_sample: Dictionary = position_samples[1]
 		var next_time := float(next_sample.get("time", 0.0))
@@ -1778,22 +1805,23 @@ func _get_body_sprite() -> AnimatedSprite2D:
 
 
 func _sync_all_part_sprites_to_body() -> void:
-	for category_value: Variant in APPEARANCE_PART_SPRITES.keys():
-		var sprite := _get_appearance_sprite(str(APPEARANCE_PART_SPRITES[str(category_value)]))
-		_sync_sprite_to_body(sprite)
+	var body := _get_body_sprite()
+	if body == null:
+		return
+	var static_pose := _uses_static_activity_movement_pose()
+	for sprite in appearance_sprites:
+		if sprite != body and sprite.sprite_frames != null:
+			_sync_equipped_sprite(sprite, body, static_pose)
 
 
 func _sync_sprite_to_body(sprite: AnimatedSprite2D) -> void:
-	var body_sprite := _get_body_sprite()
-	if sprite == null or body_sprite == null or sprite == body_sprite:
-		return
-	if _is_unequipped_appearance_part_sprite(sprite):
-		sprite.visible = false
-		sprite.stop()
-		return
-	if sprite.sprite_frames == null:
-		return
-	if _should_keep_activity_layer_idle(sprite):
+	var body := _get_body_sprite()
+	if sprite != null and body != null and sprite != body and sprite.sprite_frames != null:
+		_sync_equipped_sprite(sprite, body, _uses_static_activity_movement_pose())
+
+
+func _sync_equipped_sprite(sprite: AnimatedSprite2D, body_sprite: AnimatedSprite2D, static_pose: bool) -> void:
+	if static_pose and RIDE_STATIC_PART_CATEGORIES.has(_get_appearance_category_for_sprite(sprite)):
 		_sync_activity_idle_layer(sprite, last_direction)
 		return
 
@@ -2131,16 +2159,6 @@ func _sync_activity_idle_layer(sprite: AnimatedSprite2D, direction: Vector2) -> 
 	sprite.frame = 0
 	sprite.frame_progress = 0.0
 	sprite.stop()
-
-
-func _should_keep_activity_layer_idle(sprite: AnimatedSprite2D) -> bool:
-	if sprite == null or sprite == _get_body_sprite():
-		return false
-	if not _uses_static_activity_movement_pose():
-		return false
-
-	var category := _get_appearance_category_for_sprite(sprite)
-	return RIDE_STATIC_PART_CATEGORIES.has(category)
 
 
 func _get_appearance_category_for_sprite(sprite: AnimatedSprite2D) -> String:
