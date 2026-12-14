@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="map"]
+[ext_resource type="Script" path="res://scripts/world/kanto/towns/pokemon_mansion.gd" id="map"]
+[ext_resource type="Script" path="res://scripts/world/interactables/mansion_statue.gd" id="statue"]
+[ext_resource type="Script" path="res://scripts/world/interactables/mansion_gate.gd" id="gate"]
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/pokemon_mansion_3f/pokemon_mansion_3f.visual.tscn" id="visual"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
@@ -142,6 +144,26 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities"]
 
 [node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="GalleryStatue" type="Node2D" parent="Entities/Interactables"]
+position = Vector2(656, 336)
+script = ExtResource("statue")
+interactable_id = "mansion_3f_gallery"
+interactable_kind = "mansion_statue"
+
+[node name="WestGalleryGate" type="Node2D" parent="Entities/Interactables"]
+position = Vector2(688, 400)
+script = ExtResource("gate")
+span = Vector2i(3, 1)
+moon_gate = false
+
+[node name="EastGalleryGate" type="Node2D" parent="Entities/Interactables"]
+position = Vector2(1008, 400)
+script = ExtResource("gate")
+span = Vector2i(3, 1)
+moon_gate = false
 
 [node name="Tiles" type="Node2D" parent="."]
 

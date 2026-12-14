@@ -7,6 +7,7 @@ var has_player_position := false
 var player_direction: Vector2 = Vector2.DOWN
 
 var current_map: Node = null
+var mansion_moon_open := false
 var prepared_world_state: Dictionary = {}
 var pending_coop_battle_result: Dictionary = {}
 
@@ -76,6 +77,7 @@ func cancel_gameplay_reset() -> void:
 	unlock_input()
 
 func reset_gameplay_runtime_state() -> void:
+	mansion_moon_open = false
 	player_position = Vector2.ZERO
 	has_player_position = false
 	player_direction = Vector2.DOWN
