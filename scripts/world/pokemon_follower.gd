@@ -28,6 +28,7 @@ var current_skin := ""
 var shiny_sparkle_time := 0.0
 var _profile_settings: Node
 var _sparkle_elapsed := 0.0
+var _remote_leader_idle := false
 
 func _ready() -> void:
 	if OS.has_feature("android"):
@@ -94,6 +95,13 @@ func set_pokemon(pokemon: Pokemon) -> void:
 
 func reset_follow_position() -> void:
 	_reset_position_history()
+
+# A remote follower can still be catching up when its leader stops.
+# Keep the independent sprite clock and shiny sparkle updates alive.
+func set_remote_leader_idle(idle: bool) -> void:
+	_remote_leader_idle = idle
+	if not idle:
+		set_process(true)
 
 func set_remote_suspended(suspended: bool) -> void:
 	# A top-level follower would otherwise remain at its last world position.
@@ -189,6 +197,8 @@ func _follow_target(delta: float) -> void:
 			_play_walk_animation(last_animation_direction)
 		else:
 			_play_idle_animation()
+		if _remote_leader_idle and not current_shiny:
+			set_process(false)
 		return
 
 	var speed: float = TILE_SIZE / _get_follow_move_duration()

@@ -272,11 +272,15 @@ var _source_appearance: Dictionary = {}
 var _layer_offsets: Dictionary = {}
 var _profile_settings: Node
 var _outside_view := false
+var _can_rest := false
+var _resting := false
 
 
 func _ready() -> void:
 	if OS.has_feature("android"):
 		_profile_settings = get_node_or_null("/root/SettingsManager")
+	# Android keeps checking the camera against its distance budget.
+	_can_rest = (OS.has_feature("pc") or OS.has_feature("web")) and not OS.has_feature("android")
 	add_to_group("remote_player_avatar")
 	z_as_relative = false
 	y_sort_enabled = true
@@ -308,8 +312,28 @@ func _process(delta: float) -> void:
 		if _outside_view:
 			return
 	var moved_this_frame := previous_position.distance_to(global_position) > 0.1
-	_update_animation(_is_visually_moving(moved_this_frame))
+	var moving := _is_visually_moving(moved_this_frame)
+	_update_animation(moving)
 	_update_sort_z()
+
+	# Stop only this script's frame callback. Animated mounts, chat and
+	# effects keep their own clocks. Finish interpolation and the last
+	# walking pose before sleeping, even after a delayed packet.
+	if _can_rest and not moving and pending_tile_moves.is_empty() \
+			and position_samples.size() == 1 and global_position == position_samples[0].position \
+			and (mount_hover_visual == null or mount_hover_visual.height <= 0.0):
+		_resting = true
+		set_process(false)
+		if is_instance_valid(pokemon_follower):
+			pokemon_follower.set_remote_leader_idle(true)
+
+
+func _resume_updates() -> void:
+	if _resting:
+		_resting = false
+		set_process(true)
+		if is_instance_valid(pokemon_follower):
+			pokemon_follower.set_remote_leader_idle(false)
 
 
 func _update_view_budget(profile: String) -> void:
@@ -334,6 +358,7 @@ func apply_state(state: Dictionary) -> void:
 # The visual queue already snapshots the incoming packet and releases it
 # before dispatch. Direct calls still take a private copy above.
 func apply_queued_state(state: Dictionary) -> void:
+	_resume_updates()
 	var previous_username := username
 	var previous_name := display_name
 	var previous_roles := roles
@@ -2132,6 +2157,7 @@ func _update_animation(is_moving: bool) -> void:
 
 
 func _on_visual_visibility_changed() -> void:
+	_resume_updates()
 	_rendered_animation_state.clear()
 	if look_node != null:
 		look_node.process_mode = Node.PROCESS_MODE_INHERIT if not _outside_view and is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
