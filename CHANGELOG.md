@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use the winged statues in Pokémon Mansion to switch between the sun and moon gates across all four floors.
+
 - Explore all four floors of Pokémon Mansion on Cinnabar Island, including the two drops from the third-floor gallery.
 
 - Enter Cinnabar Gym and follow the path past the lava pools to the podium.

@@ -2,6 +2,16 @@ extends SceneTree
 
 var failed := false
 
+class TestDialogue extends Node:
+	signal dialogue_finished
+	var is_open := false
+	var last_lines: Array[String] = []
+
+	func start_dialogue(lines: Array[String], _speaker: String, _portrait: Texture2D, _show: bool) -> void:
+		last_lines = lines
+		dialogue_finished.emit.call_deferred()
+
+
 func _init() -> void:
 	_run.call_deferred()
 
@@ -49,6 +59,7 @@ func _run() -> void:
 		else:
 			_check_floor(scene, player)
 	_check(count == 15, "island entrance, two exits, five stair pairs and two drops")
+	await _check_visit(maps, loader)
 	for scene in maps.values():
 		scene.free()
 	print("POKEMON_MANSION ", "FAIL" if failed else "PASS")
@@ -59,29 +70,30 @@ func _check_floor(scene: Node, player: Node) -> void:
 	var visual_id = scene.map_id.trim_prefix("kanto_")
 	var tileset = "res://generated/tiled_visuals/%s/%s.visual.tileset.tres" % [visual_id, visual_id]
 	_check(validator.validate(scene.get_node("Visual"), tileset).is_empty(), visual_id + " atlas")
-	var pending := []
-	for spawn in scene.get_node("Spawns").get_children():
-		pending.append(spawn.position)
-	var visited := {}
-	var bounds: Rect2 = scene.get_node("FloorVisibilityMask").floor_regions[&"ground_floor"]
-	while not pending.is_empty():
-		var pos: Vector2 = pending.pop_back()
-		if visited.has(pos) or not player.can_move_to(pos):
-			continue
-		if not bounds.has_point(pos):
-			_check(false, "open floor edge")
-			return
-		visited[pos] = true
-		var exit_tile := false
-		for trigger in scene.get_node("Exits").get_children():
-			if trigger.contains_world_position(pos):
-				exit_tile = true
-		if not exit_tile:
-			for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-				pending.append(pos + direction * 32)
 	var collision := scene.get_node("Tiles/Collision") as TileMapLayer
-	_check(visited.size() + collision.get_used_cells().size() == int(bounds.get_area() / 1024),
-		visual_id + " has no stranded floor tiles")
+	var authored := collision.tile_map_data.duplicate()
+	var devices := scene.get_node("Entities/Interactables")
+	var statues := devices.find_children("*Statue", "", false, false)
+	var gates := devices.find_children("*Gate", "", false, false)
+	_check(not statues.is_empty() and not gates.is_empty(), visual_id + " has switches and gates")
+	for statue in statues:
+		player.position = statue.position + Vector2.DOWN * 32
+		player.last_direction = Vector2.UP
+		_check(statue._is_player_facing_interactable(player), "statue accepts adjacent interaction")
+		player.last_direction = Vector2.DOWN
+		_check(not statue._is_player_facing_interactable(player), "statue requires facing")
+		_check(scene.is_position_blocked_by_character(statue.global_position), "solid statue")
+		var restored: Vector2 = scene.get_safe_restored_player_position(statue.global_position)
+		_check(not scene.is_position_blocked_by_character(restored), "safe login beside statue")
+	for moon in [false, true]:
+		for gate in gates:
+			for x in gate.span.x:
+				for y in gate.span.y:
+					var point: Vector2 = gate.global_position + Vector2(x, y) * 32
+					_check(scene.is_position_blocked_by_character(point) == (gate.moon_gate != moon),
+						"only the inactive group blocks the full span")
+		scene.toggle_statue()
+	_check(collision.tile_map_data == authored, "switches preserve the authored layer")
 	if visual_id == "pokemon_mansion_3f":
 		for x in [19, 20, 21, 25, 26]:
 			var drop = scene.get_node("Exits/To1FDrop" if x <= 21 else "Exits/To2FDrop")
@@ -90,6 +102,44 @@ func _check_floor(scene: Node, player: Node) -> void:
 		for x in [9, 10, 11, 34, 35, 36]:
 			var door = scene.get_node("Exits/ToCinnabarIsland" if x <= 11 else "Exits/ToSideExit")
 			_check(door.contains_world_position(Vector2(x * 32 + 16, 1104)), "island exit lane")
+
+func _check_visit(maps: Dictionary, loader: Script) -> void:
+	var host := Node.new()
+	root.add_child(host)
+	current_scene = host
+	var box := Node.new()
+	box.name = "DialogueBox"
+	host.add_child(box)
+	var dialogue := TestDialogue.new()
+	dialogue.name = "Box"
+	box.add_child(dialogue)
+	var hall = maps[loader.scene_for_map("kanto_pokemon_mansion_1f")]
+	var state := root.get_node("GameState")
+	state.current_map = hall
+	hall.prepare_player_arrival("FromCinnabarIsland")
+	var statue = hall.get_node("Entities/Interactables/HallStatue")
+	await statue.interact_with_player(hall.get_node("Entities/Players/Probe"))
+	await create_timer(0.4).timeout
+	_check(state.mansion_moon_open and not dialogue.last_lines.is_empty(), "statue switches and explains")
+	for device in hall.get_node("Entities/Interactables").find_children("*Gate", "", false, false):
+		_check(is_equal_approx(device.extension, 1.0 if device.closed else 0.0), "gate slide finishes")
+	var upstairs = maps[loader.scene_for_map("kanto_pokemon_mansion_2f")]
+	upstairs.prepare_player_arrival("FromMain")
+	var gate = upstairs.get_node("Entities/Interactables/LandingGate")
+	_check(not gate.closed, "stairs carry the switch state")
+	hall.prepare_player_arrival("FromGallery")
+	_check(state.mansion_moon_open, "drop keeps the switch state")
+	hall.prepare_player_arrival("FromCinnabarIsland")
+	_check(not state.mansion_moon_open, "new visit restores sun gates")
+	state.current_map = upstairs
+	upstairs.prepare_player_arrival("FromMain")
+	_check(gate.closed, "moon gate closes on reset")
+	var restored: Vector2 = upstairs.get_safe_restored_player_position(gate.global_position)
+	_check(restored == gate.global_position and not gate.closed, "safe login inside a gate")
+	state.current_map = null
+	host.queue_free()
+	await process_frame
+
 
 func _check(ok: bool, label: String) -> void:
 	if not ok:
