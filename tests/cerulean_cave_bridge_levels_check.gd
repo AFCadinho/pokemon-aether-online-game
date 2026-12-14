@@ -20,6 +20,20 @@ func _run() -> void:
 	map.add_child(actor)
 	var bridge := map.get_node("Visual/Bridges - Upper Level") as TileMapLayer
 	_expect(bridge.z_index == 2053 and not bridge.z_as_relative, "bridge renders above Surf")
+	var junctions := map.get_node("Visual/Bridges - Junctions") as TileMapLayer
+	_expect(junctions.z_index == bridge.z_index and not junctions.z_as_relative
+		and junctions.get_index() > bridge.get_index(), "junctions overlay the deck at bridge height")
+	_expect(junctions.get_used_cells().size() == 6, "two three-tile junctions")
+	for tile in [Vector2i(66, 23), Vector2i(68, 33)]:
+		for offset in [Vector2i.UP, Vector2i.ZERO, Vector2i.DOWN]:
+			_expect(junctions.get_cell_source_id(tile + offset) != -1, "junction tile %s" % (tile + offset))
+		var center := _center(tile.x, tile.y)
+		actor.surfing = false
+		_expect(not map.is_water_tile_for_actor(center, actor)
+			and map.get_actor_sort_z_floor_for_actor(center, actor) > junctions.z_index, "walk over junction")
+		actor.surfing = true
+		_expect(map.is_water_tile_for_actor(center, actor)
+			and map.get_actor_sort_z_floor_for_actor(center, actor) < junctions.z_index, "Surf under junction")
 	actor.surfing = true
 	var water_cells := 0
 	for y in range(96):
