@@ -5,6 +5,7 @@ class_name FieldMoveObstacle
 @export_enum("cut", "rock-smash") var required_field_move := "cut"
 @export_multiline var unavailable_message := "This obstacle can be cleared with Cut."
 @export var mugshot: Texture2D
+@export_file("*.png") var mugshot_path := ""
 @export var clear_frames: Array[Texture2D] = []
 @export var clear_frame_duration := 0.11
 @export var clear_duration := 0.32
@@ -25,6 +26,12 @@ func _process(_delta: float) -> void:
 		await _start_manual_interaction(player)
 
 
+func _dialogue_mugshot() -> Texture2D:
+	if mugshot != null or mugshot_path.is_empty():
+		return mugshot
+	return load(mugshot_path) as Texture2D
+
+
 func interact_with_player(_player: Node2D) -> void:
 	if is_cleared:
 		return
@@ -33,7 +40,7 @@ func interact_with_player(_player: Node2D) -> void:
 		await show_dialogue(
 			[str(field_move_result.get("error", unavailable_message))],
 			display_name,
-			mugshot
+			_dialogue_mugshot()
 		)
 		return
 

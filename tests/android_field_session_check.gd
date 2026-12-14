@@ -83,7 +83,9 @@ func _run() -> void:
 	root.add_child(control)
 	overlay.root_control = control
 	var menu: Node = control.get_node("SettingsMenu")
-	menu.show()
+	if OS.get_name() == "Android":
+		_check(not menu._controls_ready, "Overworld settings wait until first open")
+	menu.open()
 	menu.tab_container.current_tab = menu.tab_container.get_node("Support").get_index()
 	var panel: Node = menu.find_child("AndroidFieldTest", true, false)
 	if panel == null:

@@ -125,6 +125,21 @@ def world_metrics(data):
     result.update(hints=frames([data], "hints"), pssPeakMiB=round(max(pss.values()), 2),
                   readyMedianMs=median(row["readyMs"] for row in rows),
                   drawMedianMs=median(row["drawMs"] for row in rows))
+    # Phase 15 recordings only have PSS. Keep them comparable with new runs.
+    if "resources" in data:
+        samples = data["resources"]
+        require(set(samples) == set(pss), "Missing world resource samples")
+        for sample in samples.values():
+            require(all(math.isfinite(sample[k]) and sample[k] > 0
+                        for k in ("nodes", "resources", "textureBytes", "staticBytes", "peakStaticBytes"))
+                    and sample["peakStaticBytes"] >= sample["staticBytes"], "Invalid world resource counters")
+        result["resources"] = {
+            key: dict(nodes=int(s["nodes"]), resources=int(s["resources"]),
+                      staticMiB=round(s["staticBytes"] / MIB, 2),
+                      peakStaticMiB=round(s["peakStaticBytes"] / MIB, 2),
+                      textureMiB=round(s["textureBytes"] / MIB, 2))
+            for key, s in samples.items()
+        }
     result["review"] = [key for key in ("city", "battle", "hints")
                         if result[key]["fps"] < 29.5 or result[key]["over100"]]
     if result["pssPeakMiB"] >= 500:

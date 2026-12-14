@@ -206,6 +206,20 @@ func _init() -> void:
 func _enter_tree() -> void:
 	if OS.has_feature("web"):
 		_discard_web_placeholder_map()
+	elif OS.get_name() != "Android" or not GameState.has_prepared_world_state():
+		# Keep the original child startup order outside Android's prepared load.
+		var placeholder := get_node_or_null("CurrentMap/PlayersHouse") as InstancePlaceholder
+		if placeholder != null:
+			_load_starting_house(placeholder)
+
+
+func _load_starting_house(placeholder: InstancePlaceholder, prepared: PackedScene = null) -> Node:
+	var house := _instantiate_map(placeholder.get_instance_path(), prepared)
+	var container := placeholder.get_parent()
+	container.remove_child(placeholder)
+	placeholder.free()
+	container.add_child(house)
+	return house
 
 
 func _discard_web_placeholder_map() -> void:
@@ -1936,7 +1950,8 @@ func _setup_initial_world_state() -> void:
 	var saved_scene_path := _resolve_saved_map_scene_path(
 		str(saved_state.get("mapScenePath", ""))
 	)
-	if saved_scene_path != "" and saved_scene_path != _get_map_scene_path(first_map):
+	var first_path: String = first_map.get_instance_path() if first_map is InstancePlaceholder else _get_map_scene_path(first_map)
+	if saved_scene_path != "" and saved_scene_path != first_path:
 		var saved_map: Node = _instantiate_map(saved_scene_path, prepared_map_scene)
 		if saved_map != null:
 			_clear_current_map()
@@ -1947,6 +1962,9 @@ func _setup_initial_world_state() -> void:
 		else:
 			push_warning("World: saved map '%s' could not be loaded. Falling back to initial map." % saved_scene_path)
 
+	# A restored city never needs to load the house, portraits or story nodes.
+	if initial_map is InstancePlaceholder:
+		initial_map = _load_starting_house(initial_map, prepared_map_scene)
 	_configure_authorized_map_instance(initial_map, saved_state)
 	GameState.current_map = initial_map
 	_normalize_map_tree_layer_z_indices(initial_map)

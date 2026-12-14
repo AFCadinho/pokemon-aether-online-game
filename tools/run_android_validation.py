@@ -80,6 +80,7 @@ def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory
         raise RuntimeError(f"{case}: no process")
     print(case, "pid", pid, flush=True)
     samples = []
+    startup_marker = "WORLD_SAMPLE city " if case == "world" else "SESSION_LIVE"
     next_sample = 10
     resumed = False
     timeout = 3000 if case == "soak" else 480
@@ -91,16 +92,19 @@ def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory
             raise RuntimeError(f"{case}: engine error, see {folder}/runtime.log")
         # Optional high-frequency sampling adds overhead. Keep it separate
         # from regular frame timings and from the 30-minute soak.
-        if case == "field" and startup_memory and "SESSION_LIVE" not in log:
-            samples.append(memory_sample(adb, pid, elapsed))
-            (folder / "startup.json").write_text(json.dumps(samples, indent=2))
-            time.sleep(0.2)
-            continue
+        if startup_memory:
+            if startup_marker not in log:
+                if "BATTLE_ENTRY_WEB_QA_COMPLETE" in log:
+                    raise RuntimeError("Missing startup marker")
+                samples.append(memory_sample(adb, pid, elapsed))
+                (folder / "startup.json").write_text(json.dumps(samples, indent=2))
+                time.sleep(0.2)
+                continue
+            if not samples:
+                raise RuntimeError("No startup samples")
+            print("startup PSS MiB", round(max(s["pssKiB"] for s in samples) / 1024, 2), flush=True)
+            startup_memory = False
         if case in ("session", "field") and "SESSION_LIVE" in log and not resumed:
-            if case == "field" and startup_memory:
-                if not samples:
-                    raise RuntimeError("No startup samples")
-                print("startup PSS MiB", round(max(s["pssKiB"] for s in samples) / 1024, 2), flush=True)
             focus = adb("shell", "dumpsys", "window").decode(errors="replace")
             if not any("mCurrentFocus" in line and package in line for line in focus.splitlines()):
                 raise RuntimeError("Test package does not have focus")
@@ -148,12 +152,12 @@ def main():
     parser.add_argument("--avd", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--soak-probe", action="store_true", help="Two short diagnostic cycles, excluded from validation")
-    parser.add_argument("--startup-memory", action="store_true", help="Profile field startup in a separate run")
+    parser.add_argument("--startup-memory", action="store_true", help="Profile field or world startup in a separate run")
     parser.add_argument("--stalls-fps", type=int, choices=(30, 60), default=30)
     parser.add_argument("cases", choices=CASES, nargs="+")
     args = parser.parse_args()
-    if args.startup_memory and args.cases != ["field"]:
-        parser.error("--startup-memory requires a dedicated field run")
+    if args.startup_memory and args.cases not in (["field"], ["world"]):
+        parser.error("--startup-memory requires a dedicated field or world run")
     slot = ROOT.parent.name
     if not re.fullmatch("slot-[abc]", slot) or os.getenv("POKEAETHER_SLOT") != slot:
         parser.error("Use slot-env in the assigned worktree")
