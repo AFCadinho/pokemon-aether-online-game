@@ -13,6 +13,14 @@ func _check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	if OS.has_feature("web"):
+		var metadata := preload("res://scripts/services/battle_model_metadata.gd")
+		var catalog := preload("res://scripts/battle/battle_ui/reviewed_model_catalog.gd")
+		var pairs := preload("res://scripts/services/model_pair_pilot.gd")
+		for path in [metadata.MODELS, metadata.ATTACHMENTS, pairs.CATALOG_PATH, pairs.GEOMETRY_CATALOG_PATH,
+				pairs.NEW_CATALOG_PATH, pairs.RELEASE_CATALOG_PATH, pairs.PREVIOUS_CATALOG_PATH]:
+			_check(not FileAccess.file_exists(path) and not ResourceLoader.exists(path), "Unexpected web 3D metadata " + path)
+		_check(not pairs.enabled() and not catalog.supports("pikachu"), "Web must stay sprite-only")
+		_check(catalog.resolve("pikachu", "").is_empty(), "Web must skip 3D lookups")
 		var loader := root.get_node("WebAssetModuleService")
 		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).has('kanto')", true)):
 			await _check_extended_maps(loader)

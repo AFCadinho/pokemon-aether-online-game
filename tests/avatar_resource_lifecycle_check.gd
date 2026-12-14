@@ -90,6 +90,17 @@ func _run() -> void:
 		avatar._update_animation(true)
 		_check(hair.animation == body.animation and hair.frame == body.frame and body.frame == 2,
 			"remote mounted layers retain their mask frame between animation ticks")
+	# Repeat a cached direction, then let the signal alone advance a frame.
+	avatar.last_direction = Vector2.LEFT
+	avatar._update_animation(true)
+	avatar.mount_sprite.frame = 1
+	_check(hair.offset == Vector2(-4, 4) and hair.frame == 1 and body.frame == 1,
+		"returning to a direction preserves the rider mask without another process tick")
+	_check(avatar.mount_foreground_sprite.frame == 1, "foreground advances from the mount clock")
+	state.appearance = {"hairColor": "#abbadd"}
+	avatar.apply_state(state)
+	_check(avatar.current_appearance_state.hair_color == "#abbadd" and body.frame == hair.frame,
+		"changing clothes on the same mount refreshes the paused rider")
 	parent.hide()
 	state.position.x = 128
 	avatar.apply_state(state)

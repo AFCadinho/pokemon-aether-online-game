@@ -67,7 +67,19 @@ func _queue(user_id: int, state: Variant) -> void:
 
 
 func _process(_delta: float) -> void:
-	drain()
+	drain_frame()
+
+
+func drain_frame() -> int:
+	# A 2 ms slice can leave the tail of a large roster waiting longer than
+	# a tile move. Spend at most 4 ms on native desktop during a burst, with
+	# a smaller allowance at high refresh rates. Keep the operation cap.
+	var budget := PROCESS_BUDGET_USEC
+	if OS.has_feature("pc") and not OS.has_feature("web") and not OS.has_feature("android") \
+			and order.size() > MAX_UPDATES_PER_FRAME:
+		var fps := Engine.max_fps if Engine.max_fps > 0 else int(Engine.get_frames_per_second())
+		budget = 4000 if fps <= 75 else 3000
+	return drain(budget)
 
 
 func drain(budget_usec: int = PROCESS_BUDGET_USEC, limit: int = MAX_UPDATES_PER_FRAME) -> int:

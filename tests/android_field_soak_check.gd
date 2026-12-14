@@ -51,7 +51,10 @@ func _run() -> void:
 				failed = true
 				break
 	var start := Time.get_ticks_usec()
-	for index in (2 if quick or probe else 30):
+	var cycles := 2 if quick or probe else 30
+	if desktop and not quick and "--sample" in OS.get_cmdline_user_args():
+		cycles = 3
+	for index in cycles:
 		if failed:
 			break
 		var name: String = CITIES[index % 2]
@@ -117,8 +120,9 @@ func _cycle(map_name: String, seconds: int) -> Dictionary:
 			step = -step
 			next_move = now + 500000
 		queue.drain()
+		var sync_us := Time.get_ticks_usec() - previous
 		await process_frame
-		_record(field, field_intervals)
+		_record(field, field_intervals, sync_us, "field")
 	if world.remote_player_avatars.size() != COUNT:
 		failed = true
 	var field_result := _summary(field)
@@ -147,7 +151,7 @@ func _cycle(map_name: String, seconds: int) -> Dictionary:
 		await process_frame
 		if seconds == 24 and Time.get_ticks_usec() - previous > 50000:
 			print("REPLAY_SLOW ", stage, " -> ", controls.index, " restart=", restart, " sync_us=", sync_us, " interval=", Time.get_ticks_usec() - previous)
-		_record(combat, battle_intervals)
+		_record(combat, battle_intervals, sync_us, "replay")
 	var old_city: WeakRef = weakref(city)
 	var old_battle: WeakRef = weakref(battle)
 	game.current_map = null
@@ -172,10 +176,14 @@ func _p95_ms(intervals: PackedInt32Array) -> float:
 	intervals.sort()
 	return intervals[ceili(0.95 * intervals.size()) - 1] / 1000.0
 
-func _record(stats: Stats, intervals: PackedInt32Array) -> void:
+func _record(stats: Stats, intervals: PackedInt32Array, sync_us: int, phase: String) -> void:
 	var now := Time.get_ticks_usec()
 	stats.record(now - previous, 60 if desktop else 30)
 	intervals.append(now - previous)
+	if desktop and now - previous > 50000:
+		print("SLOW_FRAME ", phase, " t_us=", now, " interval_us=", now - previous,
+			" sync_us=", sync_us, " viewport_cpu_ms=", RenderingServer.viewport_get_measured_render_time_cpu(viewport),
+			" viewport_gpu_ms=", RenderingServer.viewport_get_measured_render_time_gpu(viewport))
 	previous = now
 	if stats.count % 15 == 0:
 		var c := RenderingServer.viewport_get_measured_render_time_cpu(viewport)

@@ -96,6 +96,12 @@ func _check_live_queue(world: Node) -> void:
 	_check(not packet.appearance.has("hair_color"), "appearance aliases leave caller data unchanged")
 	_check(first.nameplate_label.text == "Changed" and first.role_badge_label.text == "", "rename and role removal applied")
 	_check(first.current_appearance_state.hair_color == "#abcdef", "changed hair color is applied")
+	packet.movement = {"appearance": {"hair_color": "#112233"}, "appearanceHairColor": "#445566", "hairColor": "#778899"}
+	first.apply_state(packet)
+	_check(first.current_appearance_state.hair_color == "#445566", "movement overrides retain alias precedence")
+	packet.movement.clear()
+	first.apply_state(packet)
+	_check(first.current_appearance_state.hair_color == "#abcdef", "removing an override restores the outfit")
 	world.set_creator_remote_players_visible(false)
 	_check(probe.updates == 1 and not first.interaction_hit_area.input_pickable, "hide disables every hit area")
 	var third := packet.duplicate(true)

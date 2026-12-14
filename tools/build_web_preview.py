@@ -172,6 +172,19 @@ def pack_entry_names(path: Path) -> list[str]:
         return names
 
 
+def validate_sprite_only_pack(names: set[str]) -> None:
+    excluded = {
+        'scripts/battle/battle_ui/reviewed_model_catalog.json',
+        'data/battle_move_attachments_3d.json',
+        'data/model_pair_catalog.json',
+        'data/model_pair_geometry_catalog.json',
+    }
+    for name in names:
+        source = name.removesuffix('.remap')
+        if source in excluded or fnmatchcase(source, 'data/model_pair_release_v*_catalog.json'):
+            raise RuntimeError(f'Web PCK embeds native 3D metadata: {name}')
+
+
 def validate_external_audio_pack(path: Path) -> None:
     imported_audio = set()
     for metadata in (ROOT / 'assets').rglob('*.import'):
@@ -292,6 +305,7 @@ def main():
     initial_bytes = sum(item['bytes'] for item in files)
     validate_external_audio_pack(pck_path)
     packed_names = set(pack_entry_names(pck_path))
+    validate_sprite_only_pack(packed_names)
     excluded_sources = ('assets/sprites/pokemon/pokemon_home/', 'assets/sprites/pokemon/pokemon_home_shiny/', 'assets/video/login_background.ogv')
     if any(name.startswith(excluded_sources) for name in packed_names):
         raise RuntimeError('Web PCK embeds on-demand HOME icons or login video.')
