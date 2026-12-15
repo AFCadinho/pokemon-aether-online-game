@@ -18,13 +18,17 @@ class OfflineWorld extends Node:
 	func start_pvp_battle_from_response(_response: Dictionary) -> bool:
 		return true
 
+func _android_probe() -> bool:
+	var args := OS.get_cmdline_user_args()
+	return "--chat-window" in args or "--chat-soak" in args or "--pvp-sections" in args
+
 func _init() -> void:
-	if "--chat-window" in OS.get_cmdline_user_args() or "--pvp-sections" in OS.get_cmdline_user_args():
+	if _android_probe():
 		ProjectSettings.set_setting("_custom_features", "android")
 	_run.call_deferred()
 
 func _run() -> void:
-	if "--chat-window" in OS.get_cmdline_user_args() or "--pvp-sections" in OS.get_cmdline_user_args():
+	if _android_probe():
 		root.get_node("AndroidMusicPackService")._busy = true
 	var packed := load("res://scenes/interface/ui_overlay.tscn") as PackedScene
 	_expect(not ResourceLoader.has_cached("res://scripts/ui/ui_overlay_pvp.gd"),
@@ -41,8 +45,11 @@ func _run() -> void:
 		await process_frame
 		quit(1 if failed else 0)
 		return
-	if "--chat-window" in OS.get_cmdline_user_args():
-		await _check_chat_window(overlay)
+	if "--chat-window" in OS.get_cmdline_user_args() or "--chat-soak" in OS.get_cmdline_user_args():
+		if "--chat-soak" in OS.get_cmdline_user_args():
+			await _check_chat_soak(overlay)
+		else:
+			await _check_chat_window(overlay)
 		overlay.free()
 		await process_frame
 		quit(1 if failed else 0)
@@ -284,6 +291,26 @@ func _check_chat_window(hud: Node) -> void:
 		"Translation selection persists offscreen")
 	_check_chat_cleanup(hud)
 
+
+func _check_chat_soak(hud: Node) -> void:
+	# Isolate the same messages as the world soak, without mounting any battles.
+	var messages: Node = hud.message_list
+	for frame in 6:
+		await process_frame
+	var baseline := _chat_nodes(messages)
+	var full := 0
+	for count in range(1, 241):
+		hud.add_system_message("Welkom • Batalha • 测试 • Battle %d" % count)
+		for frame in 4:
+			await process_frame
+		if count in [1, 3, 12, 28, 30, 120, 180, 240]:
+			var added := _chat_nodes(messages) - baseline
+			print("CHAT_SOAK ", count, " rows=", messages.get_child_count() - 1, " added=", added)
+			if count == 120:
+				full = added
+			if count >= 120:
+				_expect(messages.get_child_count() == 121 and added == full,
+					"Bounded chat history and node count after %d messages" % count)
 
 func _chat_nodes(node: Node) -> int:
 	var total := 1

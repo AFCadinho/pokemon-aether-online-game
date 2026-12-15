@@ -49,7 +49,7 @@ func _run() -> void:
 	settings.battle_presentation_mode = "2d"
 	settings.set_android_profile("performance")
 	settings.set_android_fps_limit(30)
-	var mode := "short"
+	var mode := "soak" if root.get_meta("validation_world_soak", false) else "short"
 	if OS.is_debug_build() and FileAccess.file_exists("user://validation-world-mode.txt"):
 		mode = FileAccess.get_file_as_string("user://validation-world-mode.txt").strip_edges()
 	endurance = mode in ["soak", "probe"]
@@ -108,10 +108,20 @@ func _run() -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("user://android-world-city.png")
 	_sample("city")
+	if root.get_meta("validation_world_idle", false):
+		report.workload = "world_idle_v1"
+		report.failed = not await _check_idle(settings)
+		quit(1 if report.failed else 0)
+		return
 	var started := Time.get_ticks_usec()
 	var cycles := (30 if full else 2) if endurance else 3
+	var app_process: Object
+	if endurance:
+		app_process = Engine.get_singleton("JavaClassWrapper").call("wrap", "android.os.Process")
 	for index in cycles:
+		var cpu_start := 0
 		if endurance:
+			cpu_start = int(app_process.call("getElapsedCpuTime"))
 			# Exercise the shared battle font and the existing chat without a socket.
 			world.get_node("UIOverlay").add_system_message("Welkom • Batalha • 测试 • Battle %d" % (index + 1))
 		var city := await _window(false, 45 if full else 5)
@@ -157,6 +167,8 @@ func _run() -> void:
 			"city": city, "battle": battle, "stagesUs": stages, "mountUs": mount_steps, "reveal": reveal})
 		if endurance:
 			var entry: Dictionary = report.entries.back()
+			entry.cpuMs = int(app_process.call("getElapsedCpuTime")) - cpu_start
+			entry.power = preload("res://scripts/services/android_session_runtime.gd").read_power()
 			entry.elapsedMs = (Time.get_ticks_usec() - started) / 1000.0
 			entry.avatars = world.remote_player_avatars.size()
 			entry.limit = Engine.max_fps
@@ -164,7 +176,13 @@ func _run() -> void:
 				push_error("Endurance scene changed")
 				quit(1)
 				return
-		print("WORLD_ENTRY ", JSON.stringify(report.entries.back()))
+		if full and not OS.is_debug_build():
+			# Leave room in logcat for the full, chunked result at shutdown.
+			print("WORLD_ENTRY ", index + 1, " ", JSON.stringify({
+				"cpuMs": report.entries.back().cpuMs, "power": report.entries.back().power,
+				"cityFrames": city.frameCount, "battleFrames": battle.frameCount, "drawMs": (draw - mount) / 1000.0}))
+		else:
+			print("WORLD_ENTRY ", JSON.stringify(report.entries.back()))
 	if endurance:
 		report.cityP95Ms = _p95(city_intervals)
 		report.battleP95Ms = _p95(battle_intervals)
@@ -645,11 +663,40 @@ func _observe_reveal(result: Dictionary, start: int) -> void:
 		result.fullMs = elapsed
 
 
-func _window(combat: bool, seconds := 5) -> Dictionary:
+# Compare the same moving crowd before, during and after a real idle timeout.
+# Only the QA package enables this mode. Keep the 30-minute sample independent.
+func _check_idle(settings: Node) -> bool:
+	var clock: Object = Engine.get_singleton("JavaClassWrapper").call("wrap", "android.os.Process")
+	var session: Node = settings.android_session
+	settings.set_android_battery_saver(true)
+	await _window(false, 5)
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	var started := Time.get_ticks_usec()
+	session._input(touch)
+	report.before = await _window(false, 15, clock)
+	await _window(false, 44)
+	while not session.idle and Time.get_ticks_usec() - started < 70_000_000:
+		await process_frame
+	report.idleAfterMs = (Time.get_ticks_usec() - started) / 1000.0
+	if not session.idle or Engine.max_fps != 15:
+		push_error("Battery saver never entered 15 FPS idle in the city")
+		return false
+	report.idle = await _window(false, 15, clock)
+	session._input(touch)
+	report.wakeLimit = Engine.max_fps
+	report.after = await _window(false, 15, clock)
+	settings.set_android_battery_saver(false)
+	return report.wakeLimit == 30 and world.remote_player_avatars.size() == COUNT
+
+
+func _window(combat: bool, seconds := 5, clock: Object = null) -> Dictionary:
 	var stats := Stats.new()
 	var intervals := battle_intervals if combat else city_intervals
 	var peak_time := 0.0
 	await process_frame
+	var limit := Engine.max_fps if clock != null else 30
+	var cpu_start := int(clock.call("getElapsedCpuTime")) if clock != null else 0
 	var start := Time.get_ticks_usec()
 	var last := start
 	var move := start
@@ -667,13 +714,19 @@ func _window(combat: bool, seconds := 5) -> Dictionary:
 			move = last + 500000
 		await process_frame
 		var now := Time.get_ticks_usec()
+		if clock != null and Engine.max_fps != limit:
+			push_error("Frame limit changed during a battery saver sample")
+			return {}
 		if endurance and now > last:
 			intervals.append(now - last)
 			if now - last > stats.maximum_usec:
 				peak_time = Time.get_unix_time_from_system()
-		stats.record(now - last, 30)
+		stats.record(now - last, limit)
 		last = now
 	var row := stats.summary()
+	if clock != null:
+		row.cpuMs = int(clock.call("getElapsedCpuTime")) - cpu_start
+		row.limit = limit
 	if endurance:
 		row.peakEndUnix = peak_time
 	if combat:
