@@ -202,6 +202,11 @@ func _check_chat(hud: Node) -> bool:
 	if hud.chat_moderation_popup != null or hud.staff_chat_moderation_popup != null or hud.evolution_overlay != null:
 		return false
 	var messages: Node = hud.message_list
+	var no_attachments: Array[Dictionary] = []
+	hud.chat_panel.show()
+	hud.message_scroll.show()
+	hud.active_chat_tab = "all"
+	report.chatSamples = []
 	hud.add_system_message("Old")
 	var oldest := weakref(messages.get_child(-1)) as WeakRef
 	var limit: int = hud.chat_row_limit
@@ -215,24 +220,78 @@ func _check_chat(hud: Node) -> bool:
 	hud.add_system_warning("Last")
 	if messages.get_child_count() != limit + 1 or messages.get_child(0) != hud.message_entry_template:
 		return false
-	await process_frame
-	await process_frame
-	if oldest.get_ref() != null or not messages.get_child(1).get_parsed_text().ends_with("Message 3"):
+	await _chat_sample("system", messages)
+	var last := _chat_text(messages.get_child(-1))
+	if oldest.get_ref() != null or last == null or not last.get_parsed_text().ends_with("Last"):
 		return false
-	return messages.get_child(-1).get_parsed_text().ends_with("Last")
+	hud.message_scroll.scroll_vertical = 0
+	for frame in 5:
+		await RenderingServer.frame_post_draw
+	var first := _chat_text(messages.get_child(1))
+	if first == null or not first.get_parsed_text().ends_with("Message 3"):
+		return false
+	for batch in 2:
+		for i in limit:
+			var sender := {"id": 70 + i, "displayName": "Trainer %d" % i}
+			var text := "Welkom • Batalha • 测试 %d/%d" % [batch, i]
+			match i % 12:
+				1, 2, 3: hud.add_system_message(text)
+				4: hud.add_system_warning(text)
+				5: hud._add_user_chat_message(sender, sender.displayName, text, "map")
+				6: hud._add_user_chat_message(sender, sender.displayName, text, "trade")
+				7: hud._add_user_chat_message(sender, sender.displayName, text, "global", no_attachments, 0, {}, "", true, "Original")
+				8: hud.add_system_pokemon_message(text, [{"species": "Eevee"}])
+				_: hud._add_user_chat_message(sender, sender.displayName, text)
+			if i % 10 == 9:
+				await RenderingServer.frame_post_draw
+		await _chat_sample("mixed%d" % (batch + 1), messages)
+		if messages.get_child_count() != limit + 1:
+			return false
+	hud.message_scroll.scroll_vertical = 0
+	await _chat_sample("top", messages)
+	var sender_entry := _chat_text(messages.get_child(1))
+	if sender_entry == null:
+		push_error("Missing oldest chat label after scrolling")
+		return false
+	var context: Dictionary = sender_entry.get_meta("chat_message_context", {})
+	if context.get("user", {}).get("id") != 70 or not str(context.get("text")).ends_with("1/0"):
+		push_error("Wrong oldest chat sender or batch after scrolling")
+		return false
+	hud._queue_chat_scroll()
+	return true
+
+
+func _chat_text(row: Node) -> RichTextLabel:
+	if row is RichTextLabel:
+		return row
+	var labels := row.find_children("*", "RichTextLabel", true, false)
+	return labels.front() if not labels.is_empty() else null
+
+
+func _chat_sample(label: String, messages: Node) -> void:
+	for frame in 6:
+		await RenderingServer.frame_post_draw
+	var sample := _memory_sample(label)
+	sample.labels = messages.find_children("*", "RichTextLabel", true, false).size() - 1
+	report.chatSamples.append(sample)
+	print("WORLD_CHAT ", JSON.stringify(sample))
 
 # Allow deferred frees and draws to finish. Keep these samples out of the
 # original city, replay and PvP series so older recordings remain comparable.
 func _menu_sample(label: String) -> void:
 	for frame in 5:
 		await RenderingServer.frame_post_draw
+	var sample := _memory_sample(label)
+	report.menuSamples.append(sample)
+	print("WORLD_MENU ", JSON.stringify(sample))
+
+
+func _memory_sample(label: String) -> Dictionary:
 	var debug: Object = Engine.get_singleton("JavaClassWrapper").call("wrap", "android.os.Debug")
-	var sample := {"step": label, "pssKiB": int(debug.call("getPss")),
+	return {"step": label, "pssKiB": int(debug.call("getPss")),
 		"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 		"resources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
 		"textureBytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)}
-	report.menuSamples.append(sample)
-	print("WORLD_MENU ", JSON.stringify(sample))
 
 
 # Populate production controls locally. No account, storage requests or synthetic login.

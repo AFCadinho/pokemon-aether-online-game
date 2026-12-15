@@ -256,22 +256,46 @@ class AndroidValidationTests(unittest.TestCase):
                 sample.update(staticBytes=0, peakStaticBytes=0)
         return data
 
+    def menu_samples(self):
+        steps = ["base", "chat"] + [
+            f"{panel}.{phase}" for panel in ("settings", "map", "pc", "pvp", "bag", "dex")
+            for phase in ("open", "close", "reopen", "reclose")]
+        return [
+            dict(step=step, pssKiB=400 * 1024, nodes=100, resources=200, textureBytes=1024**2)
+            for step in steps]
+
+    def test_chat_samples_use_pre_chat_baseline_and_validate_counters(self):
+        data = self.short_world("release")
+        rows = data["chatSamples"] = [
+            dict(step=step, labels=40, nodes=320, pssKiB=410 * 1024)
+            for step in ("system", "mixed1", "mixed2", "top")]
+        with self.assertRaisesRegex(ValueError, "chat baseline"):
+            world_metrics(data)
+        data["menuSamples"] = self.menu_samples()
+        data["menuSamples"][1]["pssKiB"] += 8 * 1024
+        rows[-1]["pssKiB"] = 500 * 1024
+        report = world_metrics(data)
+        self.assertEqual(report["chat"]["mixed2"], dict(labels=40, extraNodes=220, pssMiB=410, deltaMiB=10))
+        self.assertIn("chat.pssMiB", report["review"])
+        self.assertNotIn("menus.peakMiB", report["review"])
+        for invalid in ([], rows[:-1], rows[::-1], [dict(rows[0], labels=None), *rows[1:]],
+                        [dict(rows[0], labels=321), *rows[1:]], [dict(rows[0], pssKiB=float("nan")), *rows[1:]]):
+            data["chatSamples"] = invalid
+            with self.assertRaisesRegex(ValueError, "chat"):
+                world_metrics(data)
+
     def test_menu_deltas_use_previous_close_and_keep_legacy_peak_separate(self):
         data = self.short_world("release")
         previous = world_metrics(data)
         self.assertNotIn("menus", previous)
-        steps = ["base", "chat"] + [
-            f"{panel}.{phase}" for panel in ("settings", "map", "pc", "pvp", "bag", "dex")
-            for phase in ("open", "close", "reopen", "reclose")]
-        rows = data["menuSamples"] = [
-            dict(step=step, pssKiB=400 * 1024, nodes=100, resources=200, textureBytes=1024**2)
-            for step in steps]
+        rows = data["menuSamples"] = self.menu_samples()
         rows[1]["nodes"] += 12
         rows[3]["pssKiB"] += 3 * 1024
         rows[4]["pssKiB"] = 500 * 1024
         rows[5]["pssKiB"] += 1024
         rows[6]["textureBytes"] *= 3
         report = world_metrics(data)
+        self.assertNotIn("chat", report)
         self.assertEqual(report["pssPeakMiB"], previous["pssPeakMiB"])
         self.assertIn("menus.peakMiB", report["review"])
         menus = report["menus"]

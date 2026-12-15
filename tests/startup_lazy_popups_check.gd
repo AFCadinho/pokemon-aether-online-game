@@ -15,9 +15,13 @@ const WINDOWS := [
 var failed := false
 
 func _init() -> void:
+	if "--chat-window" in OS.get_cmdline_user_args():
+		ProjectSettings.set_setting("_custom_features", "android")
 	_run.call_deferred()
 
 func _run() -> void:
+	if "--chat-window" in OS.get_cmdline_user_args():
+		root.get_node("AndroidMusicPackService")._busy = true
 	var packed := load("res://scenes/interface/ui_overlay.tscn") as PackedScene
 	_expect(not ResourceLoader.has_cached("res://scripts/ui/ui_overlay_pvp.gd"),
 		"Loading the HUD scene does not compile the PvP room builder")
@@ -27,6 +31,12 @@ func _run() -> void:
 	# The live tab check advances frames. Keep the unrelated queue poll offline.
 	overlay.set("pvp_ranked_queue_availability_in_flight", true)
 	root.add_child(overlay)
+	if "--chat-window" in OS.get_cmdline_user_args():
+		await _check_chat_window(overlay)
+		overlay.free()
+		await process_frame
+		quit(1 if failed else 0)
+		return
 	if OS.get_name() != "Android":
 		var room: Control = overlay.get("pvp_room_popup")
 		overlay.call("_setup_pvp_room_popup")
@@ -111,6 +121,82 @@ func _check_pvp_preparation(packed: PackedScene) -> void:
 	hud.call("_request_pvp_builder")
 	_expect(not hud.get("pvp_builder_pending"), "An existing room needs no further preparation")
 	hud.free()
+
+
+func _check_chat_window(hud: Node) -> void:
+	var messages: VBoxContainer = hud.message_list
+	var no_attachments: Array[Dictionary] = []
+	var scroll: ScrollContainer = hud.message_scroll
+	hud.chat_panel.show()
+	scroll.show()
+	hud.active_chat_tab = "all"
+	for frame in 6:
+		await process_frame
+	var before := OS.get_static_memory_usage()
+	for i in 120:
+		var text := "Welkom [b]%d[/b] • 测试" % i
+		if i in [1, 63, 119]:
+			text += " extra words".repeat(16)
+		hud._add_user_chat_message({"id": i + 1}, "Trainer", text,
+			"map" if i % 2 == 0 else "global", no_attachments, 0, {}, "2026-12-15T12:00:00Z")
+	for frame in 8:
+		await process_frame
+	var labels := messages.find_children("*", "RichTextLabel", true, false).size() - 1
+	print("CHAT_WINDOW labels=", labels, " staticDeltaMiB=", (OS.get_static_memory_usage() - before) / 1048576.0)
+	_expect(messages.get_child_count() == 121 and labels > 0 and labels < 60, "Full history with fewer live text fields")
+	var oldest := messages.get_child(1)
+	_expect(oldest.get_child_count() == 0, "Offscreen sender content retired")
+	var bar := scroll.get_v_scroll_bar()
+	_expect(absf(bar.max_value - bar.page - bar.value) < 2, "Wrapped tail scrolls to bottom")
+	var middle := messages.get_child(64) as Control
+	scroll.scroll_vertical = int(middle.position.y)
+	for frame in 6:
+		await process_frame
+	var wrapped_height := middle.size.y
+	_expect(middle.get_child_count() == 1 and wrapped_height > 20, "Wrapped message loads in the middle")
+	scroll.scroll_vertical = 0
+	for frame in 6:
+		await process_frame
+	_expect(middle.get_child_count() == 0 and is_equal_approx(middle.size.y, wrapped_height),
+		"Retired row retains the measured height")
+	var entry := oldest.get_node_or_null("MessageLine/MessageText") as RichTextLabel
+	_expect(entry != null, "Scrolling back restores oldest row")
+	if entry == null:
+		return
+	var context: Dictionary = entry.get_meta("chat_message_context")
+	_expect(context.user.id == 1 and context.sent_at == "2026-12-15T12:00:00Z" and
+		entry.get_parsed_text().contains("Welkom [b]0[/b]"), "Sender, timestamp and literal message survive scrolling")
+	_expect(entry.has_node("TouchContextGesture") and entry.get_meta("chat_sender_end_x") > 0,
+		"Restored text keeps copy and sender actions")
+	hud.active_chat_tab = "map"
+	hud._refresh_chat_message_visibility()
+	for frame in 4:
+		await process_frame
+	_expect(not messages.get_child(2).visible and oldest.visible and
+		not oldest.get_node("MessageLine/Header/ChannelPrefix").visible, "Channel filter and prefix still work")
+	scroll.hide()
+	hud.add_system_warning("While hidden")
+	var hidden_row := messages.get_child(-1)
+	for frame in 4:
+		await process_frame
+	_expect(hidden_row.get_child_count() == 0, "Hidden chat skips new text controls")
+	scroll.show()
+	for frame in 6:
+		await process_frame
+	_expect(hidden_row.get_child_count() == 1 and hidden_row.get_child(0).get_parsed_text().ends_with("While hidden"),
+		"Reopening chat restores incoming warnings")
+	hud._add_user_chat_message({}, "Translator", "Hallo", "map", no_attachments, 0, {}, "", true, "Hello")
+	var translated := messages.get_child(-1)
+	var badge: Button = translated.get_node("MessageLine/Header/TranslationBadge")
+	badge.pressed.emit()
+	for i in 80:
+		hud.add_system_warning("Notice %d" % i)
+	for frame in 6:
+		await process_frame
+	_expect(not is_instance_valid(oldest) and messages.get_child_count() == 121, "Oldest rows still expire")
+	_expect(translated.get_node("MessageLine/MessageText").get_parsed_text().ends_with("Hello"),
+		"Translation selection persists offscreen")
+	_check_chat_cleanup(hud)
 
 
 func _chat_nodes(node: Node) -> int:

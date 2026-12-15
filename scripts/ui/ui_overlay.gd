@@ -1157,8 +1157,10 @@ var staff_chat_translate_button_title: Label
 var staff_chat_translate_button_subtitle: Label
 # Only live chat rows share this budget. Private conversations have their own history.
 const ANDROID_CHAT_ROW_LIMIT := 120
+const CHAT_ROW_MIN_HEIGHT := 20.0
 var chat_row_limit := ANDROID_CHAT_ROW_LIMIT if OS.has_feature("android") else 0
 var chat_scroll_queued := false
+var chat_window_queued := false
 var chat_ai_translation_controls: Dictionary = {}
 var staff_chat_moderation_popup: PanelContainer
 var staff_impersonate_popup: PanelContainer
@@ -1863,6 +1865,11 @@ static func _optional_scene(path: String) -> PackedScene:
 
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		message_list.sort_children.connect(_queue_chat_window)
+		message_scroll.get_v_scroll_bar().value_changed.connect(_queue_chat_window)
+		message_scroll.resized.connect(_queue_chat_window)
+		message_scroll.visibility_changed.connect(_queue_chat_window)
 	summary_skin_session.submit = PlayerPartyStateService.set_pokemon_skin
 	InventoryService.inventory_changed.connect(summary_skin_session.set_inventory)
 	if InventoryService.has_current_inventory():
@@ -50440,27 +50447,76 @@ func _append_chat_row(row: Control) -> void:
 		oldest.queue_free()
 
 
+func _queue_chat_window(_scroll := 0.0) -> void:
+	if not chat_window_queued:
+		chat_window_queued = true
+		_refresh_chat_window.call_deferred()
+
+
+func _refresh_chat_window() -> void:
+	chat_window_queued = false
+	if not is_inside_tree() or not message_scroll.is_visible_in_tree():
+		return
+	# Keep some lines above and below the viewport for smooth touch scrolling.
+	# Also lay out the tail before the deferred auto-scroll measures its height.
+	var viewport_rect := message_scroll.get_global_rect().grow(128.0)
+	var recent := 12
+	for index in range(message_list.get_child_count() - 1, -1, -1):
+		var row := message_list.get_child(index) as Control
+		if row.visible:
+			recent -= 1
+		if not row.has_meta("chat_build"):
+			continue
+		var needed := row.visible and (recent >= 0 or viewport_rect.intersects(row.get_global_rect()))
+		if needed and row.get_child_count() == 0:
+			var build: Callable = row.get_meta("chat_build")
+			row.custom_minimum_size.y = CHAT_ROW_MIN_HEIGHT
+			row.add_child(build.call())
+			_apply_chat_row_emphasis(row)
+		elif not needed and row.get_child_count() > 0:
+			# Preserve measured wrapping and the scrollbar when releasing a line.
+			row.custom_minimum_size.y = maxf(CHAT_ROW_MIN_HEIGHT, row.size.y)
+			var line := row.get_child(0)
+			row.remove_child(line)
+			line.queue_free()
+
+
+func _chat_system_label(formatted: String, context: Dictionary) -> RichTextLabel:
+	var entry := message_entry_template.duplicate() as RichTextLabel
+	entry.visible = true
+	entry.bbcode_enabled = true
+	entry.clear()
+	entry.append_text(formatted)
+	entry.fit_content = true
+	entry.scroll_active = false
+	entry.set_meta("chat_message_context", context)
+	_enable_chat_message_actions(entry, entry)
+	return entry
+
+
 func _add_chat_message(
 	text: String,
 	use_bbcode: bool = false,
 	category: String = CHAT_CATEGORY_SYSTEM
 ) -> void:
-	var entry := message_entry_template.duplicate() as RichTextLabel
-	_append_chat_row(entry)
-	entry.set_meta("chat_category", category)
-	entry.visible = _should_show_chat_category(category)
-	entry.bbcode_enabled = true
-	entry.clear()
-	if use_bbcode:
-		entry.append_text(text)
-	elif category == CHAT_CATEGORY_SYSTEM_WARNING:
-		entry.append_text(_format_system_warning_chat_message(text))
+	var formatted := text
+	if not use_bbcode:
+		formatted = (
+			_format_system_warning_chat_message(text)
+			if category == CHAT_CATEGORY_SYSTEM_WARNING
+			else _format_system_chat_message(text)
+		)
+	var context := _chat_message_context({}, "SYSTEM", text, "")
+	var row: Control
+	if OS.has_feature("android") and not use_bbcode:
+		row = VBoxContainer.new()
+		row.custom_minimum_size.y = CHAT_ROW_MIN_HEIGHT
+		row.set_meta("chat_build", _chat_system_label.bind(formatted, context))
 	else:
-		entry.append_text(_format_system_chat_message(text))
-	entry.fit_content = true
-	entry.scroll_active = false
-	entry.set_meta("chat_message_context", _chat_message_context({}, "SYSTEM", text, ""))
-	_enable_chat_message_actions(entry, entry)
+		row = _chat_system_label(formatted, context)
+	row.set_meta("chat_category", category)
+	row.visible = _should_show_chat_category(category)
+	_append_chat_row(row)
 	_queue_chat_scroll()
 
 
@@ -51465,6 +51521,20 @@ func _add_user_chat_message(
 		role_name = str(role.get("badge", "")).strip_edges()
 	var message_context := _chat_message_context(user, display_name, text, sent_at)
 	message_context["origin"] = "discord" if origin == "discord" else "game"
+	# Keep interactive attachments and translations alive, including pending
+	# responses and the player's original/translated selection.
+	if (
+		OS.has_feature("android")
+		and channel != CHAT_TAB_PM
+		and not machine_translated
+		and pokemon_attachments.is_empty()
+		and shiny_hunt_attachment.is_empty()
+	):
+		row.custom_minimum_size.y = CHAT_ROW_MIN_HEIGHT
+		row.set_meta("chat_build", _create_chat_sender_message_line.bind(
+			display_name, name_color, text, channel, target_user_id, role_name, role_color, message_context))
+		_queue_chat_scroll()
+		return
 	var inline_pokemon_share := (
 		text.strip_edges() == ""
 		and not pokemon_attachments.is_empty()
