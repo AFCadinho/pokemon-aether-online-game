@@ -4,7 +4,6 @@ const SERVICE_PATH := "res://scripts/services/badge_progression_service.gd"
 const PLAYER_DATA_PATH := "res://scripts/data/player_data.gd"
 const PROFILE_SERVICE_PATH := "res://scripts/services/player_game_state_service.gd"
 const LOADING_SCREEN_PATH := "res://scripts/ui/loading_screen.gd"
-const OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 const GUILD_PATH := "res://scripts/ui/guild_popup.gd"
 const WALLET_SERVICE_PATH := "res://scripts/services/player_wallet_service.gd"
 const WORLD_PATH := "res://scripts/world/world.gd"
@@ -19,7 +18,7 @@ func _init() -> void:
 	var player_data := FileAccess.get_file_as_string(PLAYER_DATA_PATH)
 	var profile_service := FileAccess.get_file_as_string(PROFILE_SERVICE_PATH)
 	var loading := FileAccess.get_file_as_string(LOADING_SCREEN_PATH)
-	var overlay := FileAccess.get_file_as_string(OVERLAY_PATH)
+	var overlay := preload("res://tests/fixtures/overlay_source.gd").read()
 	var guild := FileAccess.get_file_as_string(GUILD_PATH)
 	var wallet_service := FileAccess.get_file_as_string(WALLET_SERVICE_PATH)
 	var world := FileAccess.get_file_as_string(WORLD_PATH)

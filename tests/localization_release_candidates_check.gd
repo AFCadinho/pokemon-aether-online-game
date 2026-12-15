@@ -1,7 +1,6 @@
 extends SceneTree
 
 const OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 const PLAYER_STATUS_SCENE_PATH := "res://scenes/interface/player_status_card.tscn"
 const LOGIN_SCENE_PATH := "res://scenes/interface/login_screen.tscn"
 const VS_SCENE_PATH := "res://scenes/battle/vs_panel_container.tscn"
@@ -36,7 +35,7 @@ func _run() -> void:
 
 func _check_scene_source_contracts() -> void:
 	var overlay_scene := FileAccess.get_file_as_string(OVERLAY_SCENE_PATH)
-	var overlay_script := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var overlay_script := preload("res://tests/fixtures/overlay_source.gd").read()
 	var player_status_scene := FileAccess.get_file_as_string(PLAYER_STATUS_SCENE_PATH)
 	var login_scene := FileAccess.get_file_as_string(LOGIN_SCENE_PATH)
 	var vs_scene := FileAccess.get_file_as_string(VS_SCENE_PATH)

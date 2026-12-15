@@ -206,7 +206,7 @@ func _check_sprite_mappings(catalog: Dictionary, readiness: Dictionary) -> void:
 
 
 func _check_rendering_consumers() -> void:
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var party_source := FileAccess.get_file_as_string("res://scripts/ui/party_slot.gd")
 	var battle_sprite_source := FileAccess.get_file_as_string("res://scripts/battle/battle_ui/sprite_box.gd")
 	var calcdex_source := FileAccess.get_file_as_string("res://scripts/battle/battle_ui/battle_damage_calc_panel.gd")

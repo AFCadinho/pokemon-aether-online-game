@@ -1,7 +1,6 @@
 extends SceneTree
 
 const OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 const BUTTON_ICONS := {
 	"dev_money_confirm_button": "res://assets/items/icons/COINCASE.png",
 	"dev_gems_confirm_button": "res://assets/ui/donator_gem.svg",
@@ -18,7 +17,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		overlay_source.contains("func _current_dev_currency_amount()")
 			and overlay_source.count("var amount := _current_dev_currency_amount()") == 5,

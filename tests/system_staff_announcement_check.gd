@@ -1,7 +1,6 @@
 extends SceneTree
 
 const BANNER_SCRIPT_PATH := "res://scripts/ui/system_notice_banner.gd"
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 
 var failed := false
 
@@ -53,7 +52,7 @@ func _run() -> void:
 		"Expired announcements are not replayed"
 	)
 
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		overlay_source.contains('message_type == "system.staff_announcement"')
 		and overlay_source.contains('add_system_message(str(message.get("message", "")).strip_edges())'),

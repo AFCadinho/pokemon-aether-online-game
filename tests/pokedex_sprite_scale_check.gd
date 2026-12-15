@@ -18,7 +18,7 @@ func _run() -> void:
 		return
 
 	var overlay := packed.instantiate()
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		overlay_source.contains(
 			"pokedex_animated_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS"

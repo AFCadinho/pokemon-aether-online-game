@@ -57,7 +57,7 @@ func _run() -> void:
 		not target._can_drop_data(Vector2.ZERO, fossil_drag),
 		"held-item targets reject fossils even when stale metadata marks them holdable"
 	)
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		overlay_source.contains('false if _is_fossil_item_id(item_id) else bool(item.get("isHoldable", false))'),
 		"Bag normalization never exposes fossils as holdable items"

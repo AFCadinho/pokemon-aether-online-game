@@ -106,7 +106,7 @@ func _run() -> void:
 	)
 	overlay.call("_receive_global_heal_request", heal_message, true)
 	_check(stack.get_child_count() == 2, "the same Global Heal event is deduplicated")
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var sfx_source := FileAccess.get_file_as_string("res://scripts/services/sfx_manager.gd")
 	_check(
 		overlay_source.count('SfxManager.play("global_buff_activated")') == 1

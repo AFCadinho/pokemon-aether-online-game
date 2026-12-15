@@ -109,7 +109,7 @@ func _init() -> void:
 		and source.contains('"add_money_reward_notification"'),
 		"received trade items and money use reward cards"
 	)
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(overlay_source.contains("_try_offer_party_drag_to_trade"), "party drag delegates offer drops before party reordering")
 	_check(overlay_source.contains("party_drag_workspace_preview"), "party drag preview is hosted above the trade window")
 	_check(overlay_source.contains("_promote_trade_summary_to_window") and overlay_source.contains("host_parent.add_child(host)"), "trade summaries render as transient children above the workspace")

@@ -2,7 +2,6 @@ extends SceneTree
 
 const GUILD_POPUP_SCENE_PATH := "res://scenes/interface/guild_popup.tscn"
 const GUILD_POPUP_SCRIPT_PATH := "res://scripts/ui/guild_popup.gd"
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 
 var failed := false
 
@@ -10,7 +9,7 @@ var failed := false
 func _init() -> void:
 	var popup_scene_source := FileAccess.get_file_as_string(GUILD_POPUP_SCENE_PATH)
 	var popup_source := FileAccess.get_file_as_string(GUILD_POPUP_SCRIPT_PATH)
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check_contains(popup_scene_source, "guild_popup.gd", "guild popup scene loads its controller")
 	_check_contains(popup_source, '"ui.guild.title"', "guildless interface has a localized title")

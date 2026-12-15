@@ -1,12 +1,10 @@
 extends SceneTree
 
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
-
 var failures := 0
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check(source.contains("const MAIL_POPUP_SIZE := Vector2(920, 600)"), "Mailbox uses a readable two-panel workspace")
 	_check(source.contains("const MAIL_COMPOSE_POPUP_SIZE := Vector2(720, 680)"), "Mail composer has room for message and attachment controls")

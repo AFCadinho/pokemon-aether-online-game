@@ -1,13 +1,12 @@
 extends SceneTree
 
-const UI_OVERLAY_SCRIPT := "res://scripts/ui/ui_overlay.gd"
 const MARKET_ICON := "res://assets/ui/market_shop.svg"
 
 var failed := false
 
 
 func _init() -> void:
-	var text := _read_text(UI_OVERLAY_SCRIPT)
+	var text := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check_true(text.contains("const MARKET_SIZE := Vector2(930, 610)"), "market uses a dedicated workspace size")
 	_check_true(text.contains("MARKET_INTERFACE_ICON"), "market uses a dedicated shop icon")
@@ -29,13 +28,6 @@ func _init() -> void:
 	_check_true(text.contains("_activate_ui_panel(market_popup)"), "market opens above the base overlay")
 
 	quit(1 if failed else 0)
-
-
-func _read_text(path: String) -> String:
-	var file := FileAccess.open(ProjectSettings.globalize_path(path), FileAccess.READ)
-	if file == null:
-		return ""
-	return file.get_as_text()
 
 
 func _check_true(condition: bool, message: String) -> void:

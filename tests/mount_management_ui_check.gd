@@ -85,7 +85,7 @@ func _run() -> void:
 		"local player uses the selected Surf mount"
 	)
 
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var overlay_scene_source := FileAccess.get_file_as_string("res://scenes/interface/ui_overlay.tscn")
 	_check(
 		overlay_source.contains("MOUNT_LOADOUT_PANEL_SCENE")

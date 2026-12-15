@@ -3,7 +3,6 @@ extends SceneTree
 const ATELIER_SERVICE := preload("res://scripts/services/aether_atelier_service.gd")
 const ATELIER_POPUP_SCENE := preload("res://scenes/interface/aether_atelier_popup.tscn")
 const ATELIER_NPC_SCENE_PATH := "res://scenes/npcs/aether_atelier_npc.tscn"
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 
 var failed := false
 
@@ -87,7 +86,7 @@ func _init() -> void:
 		"Atelier NPC resolves its shared dialogue metadata"
 	)
 
-	var ui_source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var ui_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		ui_source.contains("func open_aether_atelier()")
 			and ui_source.contains("_on_aether_atelier_bundle_created")

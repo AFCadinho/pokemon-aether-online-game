@@ -2,7 +2,6 @@ extends SceneTree
 
 const CENTER_PATH := "res://scripts/ui/chat_moderation_center.gd"
 const SERVICE_PATH := "res://scripts/services/chat_moderation_service.gd"
-const OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 
 var failures := 0
 
@@ -10,7 +9,7 @@ var failures := 0
 func _init() -> void:
 	var center := FileAccess.get_file_as_string(CENTER_PATH)
 	var service := FileAccess.get_file_as_string(SERVICE_PATH)
-	var overlay := FileAccess.get_file_as_string(OVERLAY_PATH)
+	var overlay := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check(service.contains('const OVERVIEW_ENDPOINT := "/game/moderation/overview"'), "moderation center uses the general protected overview endpoint")
 	_check(center.contains('active_tab := "online"') and center.contains('overview.get("muted", [])') and center.contains('overview.get("detained", [])') and center.contains('overview.get("recent", [])'), "center separates online, muted, detained and recent workflows")

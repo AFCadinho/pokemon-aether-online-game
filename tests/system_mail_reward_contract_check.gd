@@ -4,8 +4,12 @@ var failures := 0
 
 
 func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
 	var service_source := FileAccess.get_file_as_string("res://scripts/services/mail_service.gd")
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check(
 		service_source.count('"wallet": _dictionary_from_value(_dictionary_from_value(body.get("wallet", {})).get("wallet", {}))') >= 2,
@@ -20,10 +24,12 @@ func _init() -> void:
 		and overlay_source.contains("mail_attachment_list.add_child(_create_mail_attachment_row("),
 		"Mail renders currency attachments"
 	)
-	_check(
-		overlay_source.contains('in ["system", "admin"]'),
-		"System mail cannot be replied to"
-	)
+	var overlay := load("res://scripts/ui/ui_overlay.gd").new() as CanvasLayer
+	overlay.set("active_mail_box", "inbox")
+	for sender in ["system", "admin", "guild", "player"]:
+		var mail := {"senderType": sender, "senderUsername": "Sender"}
+		_check(overlay.call("_mail_can_reply", mail) == (sender == "player"), "Reply policy for %s mail" % sender)
+	overlay.free()
 	_check(
 		overlay_source.contains("add_currency_reward_notification(currency_id, amount)")
 		and overlay_source.contains("add_item_reward_notification(item_id, quantity)"),

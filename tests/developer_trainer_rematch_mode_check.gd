@@ -22,7 +22,7 @@ func _run() -> void:
 func _check_contract_sources() -> void:
 	_check(load(UI_OVERLAY_PATH) != null, "developer tools overlay script parses")
 	var service_source := FileAccess.get_file_as_string(TRAINER_PROGRESS_SERVICE_PATH)
-	var overlay_source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		service_source.contains('DEVELOPER_REMATCH_MODE_ENDPOINT := "/game/dev/progression/trainer-rematch-mode"'),
 		"trainer progress service uses the protected rematch-mode endpoint"

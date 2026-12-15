@@ -1,12 +1,10 @@
 extends SceneTree
 
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
-
 var failed := false
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH) + "\n" + FileAccess.get_file_as_string("res://scripts/ui/ui_overlay_pvp.gd")
+	var source := preload("res://tests/fixtures/overlay_source.gd").read() + "\n" + FileAccess.get_file_as_string("res://scripts/ui/ui_overlay_pvp.gd")
 
 	_check(source.contains('"ui.pvp.popup.ranked_subtitle"'), "Ranked header explains its active competitive format")
 	_check(source.contains('var ranked_shell_style: StyleBoxFlat = hud._make_glass_panel_style(14)') and not source.contains('pvp_room_popup.add_theme_stylebox_override("panel", hud._make_gold_panel_style'), "Ranked uses the shared modern glass shell")

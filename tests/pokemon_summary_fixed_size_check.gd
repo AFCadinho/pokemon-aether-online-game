@@ -9,7 +9,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var tab_handler := _function_source(overlay_source, "_on_pokemon_summary_tab_selected")
 	_check(
 		not tab_handler.contains("_refresh_pokemon_summary()")

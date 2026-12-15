@@ -4,7 +4,6 @@ const PhotoZoomScript := preload("res://scripts/ui/content_creator_photo_zoom.gd
 const PHOTO_SCENE_PATH := "res://scenes/interface/content_creator_photo_mode.tscn"
 const PHOTO_SCRIPT_PATH := "res://scripts/ui/content_creator_photo_mode.gd"
 const WORLD_SCENE_PATH := "res://scenes/world.tscn"
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 const REQUIRED_LOCALIZATION_KEYS := [
 	"ui.navigation.alpha_tools",
 	"ui.navigation.content_creator",
@@ -92,7 +91,7 @@ func _check_sources() -> void:
 	var world_script_source := FileAccess.get_file_as_string("res://scripts/world/world.gd")
 	var player_source := FileAccess.get_file_as_string("res://scripts/world/player.gd")
 	var remote_player_source := FileAccess.get_file_as_string("res://scripts/world/remote_player_avatar.gd")
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var overlay_scene_source := FileAccess.get_file_as_string("res://scenes/interface/ui_overlay.tscn")
 	_check(photo_source.contains("GameState.lock_overworld_input()"), "Photo mode locks player movement")
 	_check(photo_source.contains("GameState.unlock_overworld_input()"), "Photo mode restores player movement")

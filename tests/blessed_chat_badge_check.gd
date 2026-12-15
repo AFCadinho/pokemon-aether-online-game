@@ -1,6 +1,5 @@
 extends SceneTree
 
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 const PLAYER_PATH := "res://scripts/world/player.gd"
 const REMOTE_PLAYER_PATH := "res://scripts/world/remote_player_avatar.gd"
 const WORLD_PATH := "res://scripts/world/world.gd"
@@ -9,7 +8,7 @@ var failures := 0
 
 
 func _init() -> void:
-	var overlay_source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var player_source := FileAccess.get_file_as_string(PLAYER_PATH)
 	var remote_player_source := FileAccess.get_file_as_string(REMOTE_PLAYER_PATH)
 	var world_source := FileAccess.get_file_as_string(WORLD_PATH)

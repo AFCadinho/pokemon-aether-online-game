@@ -1,12 +1,10 @@
 extends SceneTree
 
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
-
 var failures := 0
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check(source.contains("staff_teleport_popup.custom_minimum_size = Vector2(900, 700)"), "Staff Teleporter has room for two-column workflows")
 	_check(source.contains("var teleport_shell_style := _make_glass_panel_style(14)") and not source.contains('staff_teleport_popup.add_theme_stylebox_override("panel", _make_gold_panel_style'), "Staff Teleporter uses the modern glass shell")

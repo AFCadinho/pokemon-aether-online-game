@@ -1,14 +1,13 @@
 extends SceneTree
 
 const OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 
 var failed := false
 
 
 func _init() -> void:
 	var scene_source := FileAccess.get_file_as_string(OVERLAY_SCENE_PATH)
-	var script_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var script_source := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check_contains(scene_source, '[node name="WildPokemonButton"', "location bar has a wild Pokémon button")
 	_check_contains(scene_source, 'tooltip_text = "ui.navigation.wild_pokemon"', "wild Pokémon button has a localized tooltip")

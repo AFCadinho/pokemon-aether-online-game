@@ -41,7 +41,7 @@ func _run() -> void:
 	_check(int(overlay.call("_get_summary_ev_suggested_target", 40, 252, 4)) == 44, "Mateo's lesson suggests four EVs above the current value")
 	_check(int(overlay.call("_get_summary_ev_suggested_target", 40, 252, 2)) == 42, "Mateo's lesson suggests only the remaining partial allocation")
 	_check(int(overlay.call("_get_summary_ev_suggested_target", 251, 252, 4)) == 252, "Mateo's suggested target respects the reachable limit")
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(overlay_source.contains("pokemon_summary_ev_allocate_slider.min_value = current_value"), "EV slider cannot move below the current EV value")
 	ev_allocate_input.min_value = 5
 	ev_allocate_input.max_value = 11

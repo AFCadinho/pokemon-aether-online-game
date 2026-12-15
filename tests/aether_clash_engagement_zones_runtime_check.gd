@@ -271,7 +271,7 @@ func _run() -> void:
 		and duel_source.contains('"engagement_already_started_locally"'),
 		"Arena refreshes cannot repeatedly start the same local engagement"
 	)
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		overlay_source.contains("func start_aether_clash_pvp_match(")
 		and overlay_source.contains("BattleApiClient.start_pvp_match_battle(")

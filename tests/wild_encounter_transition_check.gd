@@ -1,7 +1,6 @@
 extends SceneTree
 
 const WildEncounterTransitionScript := preload("res://scripts/ui/wild_encounter_transition.gd")
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 const WORLD_PATH := "res://scripts/world/world.gd"
 const BATTLE_PATH := "res://scripts/battle/battle.gd"
 
@@ -66,7 +65,7 @@ func _run_checks() -> void:
 	await transition.wait_until_covered()
 	await transition.reveal()
 
-	var ui_source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var ui_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var world_source := FileAccess.get_file_as_string(WORLD_PATH)
 	var battle_source := FileAccess.get_file_as_string(BATTLE_PATH)
 	var countdown_finish_index := ui_source.find("func _finish_pvp_match_countdown()")

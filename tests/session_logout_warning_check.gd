@@ -75,7 +75,7 @@ func _run() -> void:
 		"Logout warning banner updates in Brazilian Portuguese"
 	)
 
-	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		source.contains("add_system_warning(_session_logout_countdown_text(remaining))"),
 		"Scheduled logouts emit a global warning"

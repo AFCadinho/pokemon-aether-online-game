@@ -135,7 +135,7 @@ func _check_service_contract() -> void:
 			and service_source.contains('"deletedMove"'),
 		"Party service submits and applies the authoritative move deletion"
 	)
-	var overlay_source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(load(UI_OVERLAY_PATH) != null, "UI overlay parses with Move Deleter integration")
 	_check(
 		overlay_source.contains("func open_move_deleter()")

@@ -44,7 +44,7 @@ func _check_safe_fallback_is_used() -> void:
 
 
 func _check_alpha_team_command_uses_feedback_formatter() -> void:
-	var source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check_equal(
 		source.contains("ALPHA_TOOLS_ERROR_FEEDBACK.team_creation_failure("),
 		true,

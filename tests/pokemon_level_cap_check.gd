@@ -2,7 +2,6 @@ extends SceneTree
 
 const PARTY_SERVICE_PATH := "res://scripts/services/player_party_state_service.gd"
 const BADGE_SERVICE_PATH := "res://scripts/services/badge_progression_service.gd"
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 const ERROR_LOCALIZATION_PATH := "res://scripts/services/backend_error_localization_service.gd"
 const WALLET_SERVICE_PATH := "res://scripts/services/player_wallet_service.gd"
 
@@ -53,7 +52,7 @@ func _run() -> void:
 		"Developer badge changes immediately refresh both level caps"
 	)
 
-	var overlay := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var overlay := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		overlay.contains("GameState.pokemon_level_cap")
 		and overlay.contains("player_level_cap - current_level"),

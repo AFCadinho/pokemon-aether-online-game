@@ -42,7 +42,7 @@ func _run() -> void:
 	_check(Avoidance.required_shift(Rect2(10, 40, 100, 40), 200) == 0.0, "Visible fields stay still")
 	_check(Avoidance.required_shift(Rect2(10, 100, 100, 40), 20) == 84.0, "Tiny available area keeps the field top visible")
 	var login_source := FileAccess.get_file_as_string("res://scripts/ui/login_screen.gd")
-	var chat_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var chat_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(login_source.contains("keyboard_avoidance.inputs.assign([username_input, password_input])"), "Both login fields use avoidance")
 	_check(chat_source.contains("keyboard_avoidance.inputs.assign([chat_input])"), "Chat uses the same avoidance")
 	_check(load("res://scripts/ui/ui_overlay.gd") != null, "Chat script parses")

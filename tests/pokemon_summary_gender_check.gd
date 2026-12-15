@@ -2,7 +2,6 @@ extends SceneTree
 
 const GENDER_DISPLAY := preload("res://scripts/ui/pokemon_gender_display.gd")
 const POKEMON_FACTORY := preload("res://scripts/data/pokemon_factory.gd")
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 const UI_OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
 const MALE_ICON := preload("res://assets/gender/male.png")
 const FEMALE_ICON := preload("res://assets/gender/female.png")
@@ -49,7 +48,7 @@ func _check_gender(
 
 
 func _check_summary_card_wiring() -> void:
-	var source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		source.contains("title_row.add_child(pokemon_summary_gender_label)"),
 		"summary places gender in the Pokémon name row"

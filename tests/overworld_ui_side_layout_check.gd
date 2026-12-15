@@ -1,7 +1,6 @@
 extends SceneTree
 
 const OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 const PARTY_SLOT_SCENE_PATH := "res://scenes/interface/party_slot.tscn"
 const PARTY_SLOT_SCRIPT_PATH := "res://scripts/ui/party_slot.gd"
 const HOTKEY_SIDEBAR_SCENE_PATH := "res://scenes/interface/hotkey_sidebar.tscn"
@@ -16,7 +15,7 @@ var failed := false
 
 func _init() -> void:
 	var scene_source := FileAccess.get_file_as_string(OVERLAY_SCENE_PATH)
-	var script_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var script_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var party_slot_scene_source := FileAccess.get_file_as_string(PARTY_SLOT_SCENE_PATH)
 	var party_slot_script_source := FileAccess.get_file_as_string(PARTY_SLOT_SCRIPT_PATH)
 	var party_separator_block := _node_block(party_slot_scene_source, '[node name="Seperator"')

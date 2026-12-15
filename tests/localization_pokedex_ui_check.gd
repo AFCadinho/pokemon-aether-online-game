@@ -1,7 +1,6 @@
 extends SceneTree
 
 const OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 
 var failed := false
 var localization_manager: Node
@@ -20,7 +19,7 @@ func _run() -> void:
 
 	var original_locale := str(localization_manager.get("current_locale"))
 	_check_pokedex_runtime_translation()
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(overlay_source.contains('_is_pokedex_unlocked'), "Pokédex access is item gated")
 	_check(overlay_source.contains('has_item", "pokedex"'), "Owning the Pokédex unlocks its UI")
 	_check(overlay_source.contains('has_item", "town-map"'), "Owning the Town Map unlocks its UI")

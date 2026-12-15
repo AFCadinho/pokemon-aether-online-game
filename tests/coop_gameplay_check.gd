@@ -837,7 +837,7 @@ func _run() -> void:
 	_expect(not party_popup.visible, "party popup closes without a fixed world button")
 	party_popup.queue_free()
 	_expect(load("res://scripts/ui/ui_overlay.gd") != null, "Socials overlay compiles with the party launcher")
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_expect(overlay_source.contains("CoopService.request_failed.connect(_on_coop_request_failed)")
 		and overlay_source.contains('key = "ui.coop.wild.partner_too_far"')
 		and overlay_source.contains('key = "ui.coop.wild.level_cap_exceeded"')

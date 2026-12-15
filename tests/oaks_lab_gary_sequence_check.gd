@@ -10,7 +10,6 @@ const STARTER_BALL_SCRIPT := "res://scripts/world/interactables/starter_poke_bal
 const WORLD_SCRIPT := "res://scripts/world/world.gd"
 const BASE_NPC_SCRIPT := "res://scripts/world/npcs/base_npc.gd"
 const GAME_STATE_SCRIPT := "res://scripts/core/game_state.gd"
-const UI_OVERLAY_SCRIPT := "res://scripts/ui/ui_overlay.gd"
 
 var failed := false
 
@@ -118,7 +117,7 @@ func _run() -> void:
 		and game_state_text.contains("func release_ui_input_lock(owner_id: StringName) -> void:"),
 		"UI input locks preserve independent owners during nested dialogue"
 	)
-	var ui_overlay_text := _read_text(UI_OVERLAY_SCRIPT)
+	var ui_overlay_text := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check_true(
 		ui_overlay_text.contains('ui_input_mouse_blocker.name = "UIInputMouseBlocker"')
 		and ui_overlay_text.contains("ui_input_mouse_blocker.mouse_filter = Control.MOUSE_FILTER_STOP")

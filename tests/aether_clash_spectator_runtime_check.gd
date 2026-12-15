@@ -314,7 +314,7 @@ func _run() -> void:
 	)
 
 	var indicator_source := FileAccess.get_file_as_string("res://scripts/world/aether_clash_battle_indicator.gd")
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		indicator_source.contains("MASTERBALL.png")
 		or FileAccess.file_exists("res://assets/items/icons/MASTERBALL.png"),

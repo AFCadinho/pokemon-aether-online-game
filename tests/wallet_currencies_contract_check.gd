@@ -7,7 +7,7 @@ func _init() -> void:
 	var player_data := FileAccess.get_file_as_string("res://scripts/data/player_data.gd")
 	var wallet_service := FileAccess.get_file_as_string("res://scripts/services/player_wallet_service.gd")
 	var loading_screen := FileAccess.get_file_as_string("res://scripts/ui/loading_screen.gd")
-	var overlay := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check(
 		player_data.contains("var aetherite := 0")

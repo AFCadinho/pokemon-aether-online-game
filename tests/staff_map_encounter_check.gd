@@ -3,7 +3,7 @@ extends SceneTree
 var failed := false
 
 func _init() -> void:
-	var overlay := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay := preload("res://tests/fixtures/overlay_source.gd").read()
 	var scene := FileAccess.get_file_as_string("res://scenes/interface/ui_overlay.tscn")
 	var world := FileAccess.get_file_as_string("res://scripts/world/world.gd")
 	var api := FileAccess.get_file_as_string("res://scripts/battle/battle_api/battle_api_client.gd")

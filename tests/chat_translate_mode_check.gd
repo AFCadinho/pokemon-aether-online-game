@@ -1,6 +1,5 @@
 extends SceneTree
 
-const OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 const REALTIME_PATH := "res://scripts/services/chat_realtime_service.gd"
 const LOCALES: Array[String] = ["en", "nl", "pt_BR", "zh_CN"]
 const REQUIRED_KEYS: Array[String] = [
@@ -41,7 +40,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var realtime_source := FileAccess.get_file_as_string(REALTIME_PATH)
 
 	_check(

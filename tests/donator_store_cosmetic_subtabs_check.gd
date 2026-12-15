@@ -28,7 +28,7 @@ func _run() -> void:
 
 	var source := FileAccess.get_file_as_string(STORE_SCRIPT_PATH)
 	var inventory_service_source := FileAccess.get_file_as_string(INVENTORY_SERVICE_PATH)
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		source.contains('const COSMETIC_FILTER_GROUP_ORDER: Array[String]'),
 		"cosmetics define a compact primary filter layer"

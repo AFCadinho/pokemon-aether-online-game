@@ -1,6 +1,5 @@
 extends SceneTree
 
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 const PARTY_SERVICE_PATH := "res://scripts/services/player_party_state_service.gd"
 const POKEMON_ASSETS := preload("res://scripts/data/pokemon_assets.gd")
 
@@ -8,7 +7,7 @@ var failed := false
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var party_service_source := FileAccess.get_file_as_string(PARTY_SERVICE_PATH)
 	_check(
 		source.contains("if _has_pending_evolution_prompt(pokemon_id, target_species_id):"),

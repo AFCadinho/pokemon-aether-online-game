@@ -67,7 +67,7 @@ func _check_catalog_and_frames() -> void:
 			== Vector2i(64, 64),
 			"Cyclizar foreground frames match its mount frame size"
 		)
-	var bag_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var bag_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var icon_resolver_source := FileAccess.get_file_as_string("res://scripts/services/item_icon_resolver.gd")
 	_check(
 		bag_source.contains('{"id": "mounts", "labelKey": "ui.bag.category.mounts", "iconItemId": "cyclizar-mount"}')
@@ -296,7 +296,7 @@ func _check_bike_shop_owner_contract() -> void:
 	var inventory_source := FileAccess.get_file_as_string(
 		"res://scripts/services/inventory_service.gd"
 	)
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		inventory_source.contains("cached_mount_license_regions")
 		and inventory_source.contains("func has_mount_license_for_region")

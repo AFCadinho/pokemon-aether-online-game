@@ -1,12 +1,10 @@
 extends SceneTree
 
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
-
 var failures := 0
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check(source.contains("const BAG_SIZE := Vector2(1120, 660)"), "Bag has room for navigation, inventory and item details")
 	_check(source.contains("const UI_WINDOW_Z_INDEX := UI_CHAT_TABS_Z_INDEX + 1") and source.contains("const UI_BAG_Z_INDEX := UI_WINDOW_Z_INDEX"), "Bag shares the window layer above chat tabs")
