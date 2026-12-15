@@ -29,14 +29,8 @@ func build() -> void:
 	hud.pvp_room_popup.add_theme_stylebox_override("panel", ranked_shell_style)
 	hud.pvp_room_popup.gui_input.connect(hud._on_pvp_room_panel_gui_input)
 	hud.root_control.add_child(hud.pvp_room_popup)
-	hud.pvp_ai_sparring_hover_card = hud.PC_PARTY_HOVER_CARD_SCENE.instantiate() as PartyHoverCard
-	hud.pvp_ai_sparring_hover_card.name = "AiSparringPokemonHoverCard"
-	# Keep this root-level card above the entire PvP popup, just like the PC
-	# hover card. A small offset above the popup can still be covered by other
-	# modal UI layers.
-	hud.pvp_ai_sparring_hover_card.z_index = hud.UI_DRAG_Z_INDEX - 1
-	hud.pvp_ai_sparring_hover_card.set_show_storage_details(true)
-	hud.root_control.add_child(hud.pvp_ai_sparring_hover_card)
+	if not OS.has_feature("android"):
+		hud._ensure_ai_sparring_hover_card()
 
 	var margin_container := MarginContainer.new()
 	margin_container.add_theme_constant_override("margin_left", 16)
@@ -1211,7 +1205,8 @@ func build() -> void:
 
 	var rewards_tab_page := _create_pvp_ranked_tab_page("Rewards")
 	ranked_tabs.add_child(rewards_tab_page)
-	rewards_tab_page.add_child(_create_pvp_ranked_rewards_content())
+	if not OS.has_feature("android"):
+		rewards_tab_page.add_child(_create_pvp_ranked_rewards_content())
 
 	var history_tab_page := _create_pvp_ranked_tab_page("My History", 8)
 	hud.pvp_ranked_battles_tabs.add_child(history_tab_page)

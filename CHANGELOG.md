@@ -30,6 +30,8 @@
 
 - Android prepares common text while you explore so your first 2D battle with the immersive layout opens faster.
 
+- Android frees list rows when you close the PC, Bag or Pokédex and releases the region map image after use. Ranked rewards and the AI Sparring hover card load when first needed.
+
 - Android reuses battle fonts between encounters. Battle replays skip the temporary local trainer portrait, and the Friends and Guild windows load when opened.
 
 - The browser skips 3D model data during startup. Crowded towns reuse rider and outfit animations, and desktop catches up faster when many players move at once.

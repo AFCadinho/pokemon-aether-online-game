@@ -256,6 +256,37 @@ class AndroidValidationTests(unittest.TestCase):
                 sample.update(staticBytes=0, peakStaticBytes=0)
         return data
 
+    def test_menu_deltas_use_previous_close_and_keep_legacy_peak_separate(self):
+        data = self.short_world("release")
+        previous = world_metrics(data)
+        self.assertNotIn("menus", previous)
+        steps = ["base", "chat"] + [
+            f"{panel}.{phase}" for panel in ("settings", "map", "pc", "pvp", "bag", "dex")
+            for phase in ("open", "close", "reopen", "reclose")]
+        rows = data["menuSamples"] = [
+            dict(step=step, pssKiB=400 * 1024, nodes=100, resources=200, textureBytes=1024**2)
+            for step in steps]
+        rows[1]["nodes"] += 12
+        rows[3]["pssKiB"] += 3 * 1024
+        rows[4]["pssKiB"] = 500 * 1024
+        rows[5]["pssKiB"] += 1024
+        rows[6]["textureBytes"] *= 3
+        report = world_metrics(data)
+        self.assertEqual(report["pssPeakMiB"], previous["pssPeakMiB"])
+        self.assertIn("menus.peakMiB", report["review"])
+        menus = report["menus"]
+        self.assertEqual(menus["peakStep"], "settings.reopen")
+        self.assertEqual(menus["chat"]["nodes"], 12)
+        self.assertEqual(menus["panels"]["settings"]["secondClose"]["pssMiB"], -2)
+        self.assertEqual(menus["panels"]["settings"]["retained"]["pssMiB"], 1)
+        self.assertEqual(menus["panels"]["map"]["open"]["pssMiB"], -1)
+        self.assertEqual(menus["panels"]["map"]["open"]["textureMiB"], 2)
+        for invalid in (rows[:-1], list(reversed(rows)), [rows[1], *rows[1:]],
+                        [dict(rows[0], nodes=0), *rows[1:]], [dict(rows[0], pssKiB=float("nan")), *rows[1:]]):
+            data["menuSamples"] = invalid
+            with self.assertRaisesRegex(ValueError, "menu"):
+                world_metrics(data)
+
     def test_template_comparison_requires_matching_runs_and_separates_sampling(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

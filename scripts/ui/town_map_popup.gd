@@ -61,6 +61,8 @@ func _ready() -> void:
 func open_for_map(map_id: String) -> void:
 	if region_data.is_empty():
 		return
+	if map_canvas.background_texture == null:
+		_load_background()
 	var game_state := get_node_or_null("/root/GameState")
 	if game_state != null and not bool(game_state.call("is_overworld_input_locked")):
 		game_state.call("lock_overworld_input")
@@ -88,6 +90,8 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	if OS.has_feature("android"):
+		map_canvas.set_background(null)
 	_release_overworld_input_lock()
 	closed.emit()
 
@@ -245,9 +249,7 @@ func _build_ui() -> void:
 		bool(region_data.get("showConnectionOverlay", true)),
 		bool(region_data.get("showMarkerOverlay", true))
 	)
-	var background_path := str(region_data.get("backgroundPath", ""))
-	if ResourceLoader.exists(background_path):
-		map_canvas.set_background(load(background_path) as Texture2D)
+	_load_background()
 	map_canvas.configure(
 		region_data.get("locations", {}) as Dictionary,
 		region_data.get("paths", []) as Array
@@ -415,6 +417,12 @@ func _refresh_location_preview(location_id: String) -> void:
 	detail_preview_image.texture = TownMapPreviewCatalogScript.get_portrait(location_id)
 	detail_preview_panel.visible = detail_preview_image.texture != null
 	detail_preview_panel.tooltip_text = _location_name(location_id)
+
+
+func _load_background() -> void:
+	var background_path := str(region_data.get("backgroundPath", ""))
+	if ResourceLoader.exists(background_path):
+		map_canvas.set_background(load(background_path) as Texture2D)
 
 
 func _add_legend_chip(parent: Container, kind: String, color: Color) -> void:
