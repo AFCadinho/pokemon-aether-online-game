@@ -1,14 +1,17 @@
+import base64
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from tools.performance.android_validation import (
     REFERENCE, analyze, bag_timings, check_2d_resources, compare, frames, interface_metrics, review_reasons, soak, world_metrics,
-    world_soak, world_startup,
+    compare_world_templates, world_soak, world_startup,
 )
-from tools.run_android_validation import CASES, host_pressure, memory_sample, run_case
+from tools.run_android_validation import CASES, host_pressure, memory_sample, release_world_result, run_case
 
 
 def window(seconds, fps=30):
@@ -27,6 +30,51 @@ def fixture():
 
 
 class AndroidValidationTests(unittest.TestCase):
+    def test_world_release_rejects_other_suites_platforms_and_soaks_before_launch(self):
+        exporter = "tools/export_battle_entry_web_qa.py"
+        runner = "tools/run_android_validation.py"
+        for script, args in (
+            (exporter, ["--suite", "android-validation", "--platform", "web", "--architecture", "x86_64"]),
+            (exporter, ["--suite", "android-validation", "--platform", "android", "--architecture", "arm64-v8a"]),
+            (exporter, ["--suite", "android-memory", "--platform", "android", "--architecture", "x86_64"]),
+            (runner, ["--serial", "emulator-5554", "--avd", "local", "--world-soak", "world"]),
+            (runner, ["--serial", "emulator-5554", "--avd", "local", "field"]),
+        ):
+            with self.subTest(script=script, args=args), tempfile.TemporaryDirectory() as output:
+                cmd = [sys.executable, script, "--android-world-release", "--output", output, *args]
+                result = subprocess.run(cmd, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("error: --android-world-release requires", result.stderr)
+
+    def test_world_release_reads_only_the_short_offline_case_without_debug_access(self):
+        data = {"template": "release", "workload": "world_short_v1", "failed": False}
+        payload = base64.b64encode(json.dumps(data).encode()).decode()
+        parts = [f"godot : WORLD_RESULT {i} {len(payload)} {payload[i:i + 32]}" for i in range(0, len(payload), 32)]
+        log = "\n".join(parts)
+        completion = json.dumps({CASES["world"] + ".gd": 0})
+
+        def adb(*args, **kwargs):
+            self.assertNotIn("run-as", " ".join(args))
+            if args[:2] == ("shell", "pidof"):
+                return b"123"
+            if args[0] == "logcat":
+                return f"{log}\ngodot : BATTLE_ENTRY_WEB_QA_COMPLETE {completion}\n".encode()
+            return b""
+
+        with tempfile.TemporaryDirectory() as folder:
+            run_case(adb, "qa.worldrelease", "world", Path(folder), 30)
+            self.assertEqual(json.loads((Path(folder) / "world/result.json").read_text()), data)
+            for case, soak in (("field", False), ("world", True)):
+                with self.assertRaises(ValueError):
+                    run_case(adb, "qa.worldrelease", case, Path(folder), 30, world_soak=soak)
+        for bad in ("", parts[0], log + "\n" + log, "\n".join(reversed(parts))):
+            with self.assertRaises(RuntimeError):
+                release_world_result(bad)
+        for changes in ({"template": "debug"}, {"workload": "probe"}, {"failed": True}):
+            wrong = base64.b64encode(json.dumps(data | changes).encode()).decode()
+            with self.assertRaises(RuntimeError):
+                release_world_result(f"WORLD_RESULT 0 {len(wrong)} {wrong}")
+
     def world_session(self):
         data, samples = fixture()
         labels = ["scene", "city"] + [f"{kind}{i}" for i in range(30) for kind in ("battle", "return")]
@@ -169,6 +217,59 @@ class AndroidValidationTests(unittest.TestCase):
             world_metrics(data)
         del samples["city"]
         with self.assertRaisesRegex(ValueError, "samples"):
+            world_metrics(data)
+
+    def short_world(self, template):
+        data, _, _ = self.world_session()
+        data.update(template=template, workload="world_short_v1", architecture="x86_64", godot="4.6.2",
+                    gpu="emulator", viewport=[1280, 720], loadMs=2000,
+                    pvpUs=dict(menu=200, menuDraw=20000, choiceMaxFrame=39000, script=0, build=30000,
+                               localize=6000, show=1000, draw=23000, reopen=412))
+        data["entries"] = data["entries"][:3]
+        for key in ("resources", "pssMiB"):
+            data[key] = {k: v for k, v in data[key].items()
+                         if k in {"scene", "city", "battle0", "battle1", "battle2", "return0", "return1", "return2"}}
+            data[key]["pvp"] = data[key]["city"]
+        if template == "release":
+            for sample in data["resources"].values():
+                sample.update(staticBytes=0, peakStaticBytes=0)
+        return data
+
+    def test_template_comparison_requires_matching_runs_and_separates_sampling(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for template in ("debug", "release"):
+                for mode in ("sampled", "ordinary"):
+                    run = root / (mode + template) / "world"
+                    run.mkdir(parents=True)
+                    data = self.short_world(template)
+                    if mode == "sampled":
+                        data["pssMiB"]["city"] = 777
+                        peak = 620 if template == "debug" else 510
+                        (run / "startup.json").write_text(json.dumps([dict(pssKiB=peak * 1024, seconds=4)]))
+                    (run / "result.json").write_text(json.dumps(data))
+            result = compare_world_templates(root)
+            self.assertEqual(result["startup"]["peakMiB"]["delta"], -110)
+            self.assertEqual(result["play"]["cityMiB"]["release"], 450)
+            self.assertIn("startupPeak", result["review"]["sampledrelease"])
+            (run / "result.json").write_text(json.dumps(data | {"gpu": "other"}))
+            with self.assertRaisesRegex(ValueError, "Mismatched"):
+                compare_world_templates(root)
+            (run / "result.json").write_text(json.dumps(self.short_world("debug")))
+            with self.assertRaisesRegex(ValueError, "matching play"):
+                compare_world_templates(root)
+
+    def test_release_static_counters_are_unavailable_not_a_memory_saving(self):
+        data = self.short_world("release")
+        result = world_metrics(data)
+        self.assertIsNone(result["resources"]["city"]["staticMiB"])
+        self.assertIsNone(result["resources"]["city"]["peakStaticMiB"])
+        self.assertEqual(result["resources"]["city"]["textureMiB"], .5)
+        self.assertGreater(result["pssPeakMiB"], 0)
+        with self.assertRaisesRegex(ValueError, "counters"):
+            world_metrics(data | {"template": "debug"})
+        data["resources"]["city"]["staticBytes"] = 1
+        with self.assertRaisesRegex(ValueError, "counters"):
             world_metrics(data)
 
     def test_world_reports_first_draw_separately_and_checks_samples(self):

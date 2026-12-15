@@ -29,6 +29,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--platform", choices=["web", "android"], default="web")
     parser.add_argument("--web-release", action="store_true", help="Use the local Web release template for web-performance QA")
+    parser.add_argument("--android-world-release", action="store_true",
+                        help="Offline x86_64 validation only. Use the release engine with the slot debug key.")
     parser.add_argument("--sdk", type=Path)
     parser.add_argument("--templates", type=Path, default=Path.home() / ".local/share/godot/export_templates/4.6.2.stable")
     parser.add_argument("--java", type=Path, default=Path("/usr/lib/jvm/java-26-openjdk"))
@@ -62,6 +64,9 @@ def main():
     move_budget = args.suite == "android-move-budget"
     android_session = args.suite == "android-session"
     validation = args.suite == "android-validation"
+    if args.android_world_release and not (validation and args.platform == "android"
+            and args.architecture == "x86_64" and re.fullmatch("slot-[abc]", ROOT.parent.name)):
+        parser.error("--android-world-release requires the slotted Android x86_64 validation suite")
     offline_diagnostic = validation or android_session or move_budget or model_memory or arena_quality or android_advice or android_memory or android_crowd or android_stalls or android_profiles
     if offline_diagnostic and (args.platform != "android" or args.android_renderer != "mobile"):
         parser.error("Offline diagnostic requires Android Mobile")
@@ -246,6 +251,9 @@ def main():
         title = "Android Validation"
         app_name = "PokeAether Offline Validation"
         package = "com.pokeaether.validation." + ROOT.parent.name.replace("-", "_")
+        if args.android_world_release:
+            package += ".worldrelease"
+            app_name += " (Release QA)"
         report_name = "android-validation-results.json"
     if ROOT.parent.name.startswith("slot-") and os.environ.get("POKEAETHER_SLOT") != ROOT.parent.name:
         parser.error("Run slot exports through ops/worktrees/slot-env SLOT -- COMMAND")
@@ -358,13 +366,26 @@ def main():
         if validation:
             # Select an allowlisted case only. A separate process prevents shared
             # caches and retained arenas from contaminating the next sample.
-            runner += '\tvar selected := FileAccess.get_file_as_string("user://validation-case.txt").strip_edges()\n'
+            if args.android_world_release:
+                # No run-as on a non-debuggable APK. Only run the synthetic, offline city.
+                runner += '\tvar selected := "world"\n'
+            else:
+                runner += '\tvar selected := FileAccess.get_file_as_string("user://validation-case.txt").strip_edges()\n'
             runner += '\tvar paths := ' + repr(dict(zip(CASES, paths))).replace("'", '"') + '\n'
             runner += '\tif not paths.has(selected):\n\t\tpush_error("Missing or invalid validation case")\n\t\treturn\n'
             runner += '\tfor path: String in [paths[selected]]:\n'
         else:
             runner += "\tfor path: String in " + repr(paths).replace("'", '"') + ":\n"
         runner += "\t\tvar check: Node = load(path).new()\n\t\tadd_child(check)\n\t\tvar code: int = await check.completed\n\t\tresults[path.get_file()] = code\n"
+        if args.android_world_release:
+            # Godot truncates Android log lines at 1023 bytes. Leave room for offsets.
+            runner += (
+                '\t\tif code == 0:\n'
+                '\t\t\tvar payload := Marshalls.raw_to_base64(JSON.stringify(check.report).to_utf8_buffer())\n'
+                '\t\t\tconst CHUNK := 800\n'
+                '\t\t\tfor offset in range(0, payload.length(), CHUNK):\n'
+                '\t\t\t\tprint("WORLD_RESULT ", offset, " ", payload.length(), " ", payload.substr(offset, CHUNK))\n'
+            )
         if android_tab:
             runner += "\t\tif code != 0:\n\t\t\tbreak\n"
         if not mobile_collapse and not android_3d:
@@ -460,6 +481,11 @@ def main():
                                   selected, flags=re.M)
             selected = selected.replace('package/unique_name="com.pokeaether.game"', 'package/unique_name="' + package + '"')
             selected = selected.replace('package/name="PokeAether"', 'package/name="' + app_name + '"')
+            if args.android_world_release:
+                # Never sign the QA build with an Android release identity.
+                selected = selected.replace("package/signed=true", "package/signed=false")
+                if "package/signed=false" not in selected or f'package/unique_name="{package}"' not in selected:
+                    raise ValueError("Expected the unsigned local validation preset")
             if android_3d:
                 selected = re.sub(r'^custom_features=.*$', 'custom_features="android_v1,android_3d_pilot' + (',android_arena_pilot' if android_arenas else '') + (',android_battle_budget' if android_budget else '') + (',android_battle_budget_gl' if android_budget and args.android_renderer == 'gl_compatibility' else '') + (',android_outdoor_colour_baseline' if args.outdoor_colour_baseline else '') + (',android_texture_residency' if android_textures else '') + (',android_model_pairs' if android_pairs else '') + (',android_tab_benchmark' if android_tab else '') + '"', selected, flags=re.M)
                 if android_gpu:
@@ -531,7 +557,9 @@ def main():
                 android_file = "android-model-memory.apk"
             if arena_quality:
                 android_file = "android-arena-quality.apk"
-            command += ["--export-release" if args.web_release else "--export-debug", title, str(output / ("index.html" if args.platform == "web" else android_file))]
+            if args.android_world_release:
+                android_file = "android-world-release-qa.apk"
+            command += ["--export-release" if args.web_release or args.android_world_release else "--export-debug", title, str(output / ("index.html" if args.platform == "web" else android_file))]
             environment = os.environ.copy()
             if android_quality:
                 environment["JAVA_HOME"] = str(args.java.resolve())
@@ -539,6 +567,13 @@ def main():
                 environment["GRADLE_USER_HOME"] = str(ROOT.parent / ".runtime/gradle")
                 environment["GRADLE_OPTS"] = "-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=1 -Dorg.gradle.jvmargs=-Xmx1536m"
             subprocess.run(command, env=environment, stdout=log, stderr=subprocess.STDOUT, check=True)
+            if args.android_world_release:
+                signer = args.sdk / "build-tools/35.0.1/apksigner"
+                key = Path(os.environ["XDG_DATA_HOME"]) / "godot/keystores/debug.keystore"
+                apk = output / android_file
+                subprocess.run([signer, "sign", "--ks", key, "--ks-key-alias", "androiddebugkey",
+                                "--ks-pass", "pass:android", apk], stdout=log, stderr=subprocess.STDOUT, check=True)
+                subprocess.run([signer, "verify", apk], stdout=log, stderr=subprocess.STDOUT, check=True)
         print(f"{title} {args.platform} diagnostic exported:", output)
     finally:
         for file, content in originals.items():

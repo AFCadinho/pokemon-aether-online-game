@@ -142,6 +142,9 @@ def world_metrics(data, *, endurance=False):
     require(set(pss) in (labels, labels | {"pvp"})
             and all(math.isfinite(value) and value > 0 for value in pss.values()), "Missing world PSS")
     result = {key: frames(rows, key, data[key + "P95Ms"] if endurance else None) for key in ("city", "battle")}
+    if "template" in data:
+        require(data["template"] in ("debug", "release"), "Unknown engine template")
+        result["template"] = data["template"]
     result.update(hints=frames([data], "hints"), pssPeakMiB=round(max(pss.values()), 2),
                   readyMedianMs=median(row["readyMs"] for row in rows),
                   drawMedianMs=median(row["drawMs"] for row in rows))
@@ -164,14 +167,20 @@ def world_metrics(data, *, endurance=False):
     if "resources" in data:
         samples = data["resources"]
         require(set(samples) == set(pss), "Missing world resource samples")
+        # A non-debug engine can return zero for both static allocation counters.
+        # Treat only the complete all-zero pair as unavailable, never as a saving.
+        no_static = data.get("template") == "release" and all(
+            s["staticBytes"] == s["peakStaticBytes"] == 0 for s in samples.values())
+        required = ["nodes", "resources", "textureBytes"]
+        if not no_static:
+            required.extend(["staticBytes", "peakStaticBytes"])
         for sample in samples.values():
-            require(all(math.isfinite(sample[k]) and sample[k] > 0
-                        for k in ("nodes", "resources", "textureBytes", "staticBytes", "peakStaticBytes"))
+            require(all(math.isfinite(sample[k]) and sample[k] > 0 for k in required)
                     and sample["peakStaticBytes"] >= sample["staticBytes"], "Invalid world resource counters")
         result["resources"] = {
             key: dict(nodes=int(s["nodes"]), resources=int(s["resources"]),
-                      staticMiB=round(s["staticBytes"] / MIB, 2),
-                      peakStaticMiB=round(s["peakStaticBytes"] / MIB, 2),
+                      staticMiB=None if no_static else round(s["staticBytes"] / MIB, 2),
+                      peakStaticMiB=None if no_static else round(s["peakStaticBytes"] / MIB, 2),
                       textureMiB=round(s["textureBytes"] / MIB, 2))
             for key, s in samples.items()
         }
@@ -192,6 +201,55 @@ def world_metrics(data, *, endurance=False):
                 result["review"].append("pvp." + key)
     if any(row["drawMs"] >= 100 for row in rows):
         result["review"].append("drawMs")
+    return result
+
+
+def world_run(folder):
+    data = json.loads((folder / "result.json").read_text())
+    report = world_metrics(data)
+    startup = folder / "startup.json"
+    if startup.is_file():
+        report["startupPeak"] = world_startup(json.loads(startup.read_text()))
+        if report["startupPeak"]["pssMiB"] >= 500:
+            report["review"].append("startupPeak")
+    return data, report
+
+
+def compare_world_templates(folder):
+    """Keep ADB startup sampling out of the ordinary frame and gameplay measurements."""
+    groups = {name: {"startup": [], "play": []} for name in ("debug", "release")}
+    config = None
+    review = {}
+    for path in sorted(folder.glob("*/world")):
+        data, run = world_run(path)
+        require(data["workload"] == "world_short_v1" and data["platform"] == "Android"
+                and data["renderer"] == "mobile" and data["profile"] == "performance" and data["limit"] == 30,
+                "Unexpected template comparison workload")
+        observed = {k: data[k] for k in ("godot", "architecture", "renderer", "gpu", "viewport", "profile", "limit")}
+        if config is None:
+            config = observed
+        require(observed == config, "Mismatched hardware, Godot or settings")
+        group = groups[run["template"]]
+        if "startupPeak" in run:
+            group["startup"].append(dict(peakMiB=run["startupPeak"]["pssMiB"]))
+        else:
+            pss = data["pssMiB"]
+            group["play"].append(dict(cityMiB=pss["city"], battlePeakMiB=max(pss[f"battle{i}"] for i in range(3)),
+                                      pvpMiB=pss["pvp"], cityFps=run["city"]["fps"], battleFps=run["battle"]["fps"],
+                                      loadMs=data["loadMs"], firstBattleMs=data["entries"][0]["drawMs"],
+                                      repeatBattleMs=median(row["drawMs"] for row in data["entries"][1:]),
+                                      pvpMs=run["pvpMs"]["firstDraw"]))
+        if run["review"]:
+            review[path.parent.name] = run["review"]
+
+    result = dict(config=config, review=review)
+    for mode in ("startup", "play"):
+        debug, release = (groups[name][mode] for name in ("debug", "release"))
+        require(debug and len(debug) == len(release), f"Need matching {mode} runs for both templates")
+        result[mode] = {"runsPerTemplate": len(debug)}
+        for key in debug[0]:
+            before, after = (median(row[key] for row in runs) for runs in (debug, release))
+            result[mode][key] = dict(debug=round(before, 2), release=round(after, 2), delta=round(after - before, 2))
     return result
 
 
@@ -410,6 +468,7 @@ if __name__ == "__main__":
     workload = parser.add_mutually_exclusive_group()
     workload.add_argument("--soak", action="store_true")
     workload.add_argument("--world", action="store_true", help="Analyze the standalone city and HUD run")
+    workload.add_argument("--world-templates", action="store_true", help="Compare debug and release across child world runs")
     workload.add_argument("--world-soak", action="store_true", help="Analyze the 30-minute city and HUD run")
     parser.add_argument("--strict", action="store_true", help="Exit 2 on review signals or missed soak targets")
     args = parser.parse_args()
@@ -418,12 +477,9 @@ if __name__ == "__main__":
             result = world_soak(*(json.loads((args.folder / "world" / name).read_text())
                                   for name in ("result.json", "memory.json", "host.json")))
         elif args.world:
-            result = world_metrics(json.loads((args.folder / "world/result.json").read_text()))
-            startup = args.folder / "world/startup.json"
-            if startup.is_file():
-                result["startupPeak"] = world_startup(json.loads(startup.read_text()))
-                if result["startupPeak"]["pssMiB"] >= 500:
-                    result["review"].append("startupPeak")
+            _, result = world_run(args.folder / "world")
+        elif args.world_templates:
+            result = compare_world_templates(args.folder)
         else:
             result = analyze(args.folder, json.loads(args.reference.read_text()), args.soak)
             result["review"] = review_reasons(result)
