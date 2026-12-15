@@ -294,10 +294,17 @@ func _begin_sprite_tween(sprite: AnimatedSprite2D) -> Tween:
 
 
 func _finish_sprite_tween(tween: Tween, sprite: AnimatedSprite2D) -> void:
-	tween.finished.connect(func() -> void:
-		if is_instance_valid(sprite) and _sprite_tweens.get(sprite.get_instance_id()) == tween:
-			_reset_sprite_pose(sprite)
-	)
+	# A cancelled tween never emits finished. Its callback must not retain
+	# the tween itself or keep this battle's router alive.
+	tween.finished.connect(_on_sprite_tween_finished.bind(sprite, tween.get_instance_id()), CONNECT_ONE_SHOT)
+
+
+func _on_sprite_tween_finished(sprite: AnimatedSprite2D, tween_id: int) -> void:
+	if not is_instance_valid(sprite):
+		return
+	var current := _sprite_tweens.get(sprite.get_instance_id()) as Tween
+	if current != null and current.get_instance_id() == tween_id:
+		_reset_sprite_pose(sprite)
 
 
 func _reset_sprite_pose(sprite: AnimatedSprite2D) -> void:

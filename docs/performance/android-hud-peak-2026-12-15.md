@@ -82,3 +82,18 @@ fysieke hardware moet uitwijzen of die marge standhoudt.
 Voor verder onderzoek zijn de gelijktijdig aanwezige resources tijdens
 `world_scene` en de eerste weergave van een gevecht de nuttigste
 meetpunten. Houd de test met 3 en 4 GiB op echte telefoons op de agenda.
+
+## Aanvullende controle van co-op
+
+De Android-cijfers hierboven horen bij de interfacewijziging in
+`0c35fdfb5`. De daaropvolgende desktopcontrole van co-op bracht een
+afzonderlijk geheugenprobleem aan het licht. De callback voor het einde
+van een spriteanimatie hield de tween zelf vast. Na het gevecht bleven
+de animatierouter en vijf bijbehorende scripts in gebruik.
+
+De callback krijgt nu alleen de sprite en het nummer van de tween mee.
+De router herstelt de houding uitsluitend als dezelfde tween nog actief
+is. Een controle met een zwakke verwijzing in `coop_gameplay_check.gd`
+faalde vóór de wijziging en slaagde erna. Godot meldde in die proef
+geen achtergebleven scripts meer. De winst voor co-op op een telefoon
+is niet gemeten.

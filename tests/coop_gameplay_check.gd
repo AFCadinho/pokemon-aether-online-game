@@ -767,12 +767,15 @@ func _run() -> void:
 		"generic double attack and hit animation restore only the affected sprite")
 	mounted_world._on_coop_state_changed()
 	_expect(host.get_child_count() == 1, "repeated snapshots do not mount duplicate battle scenes")
+	var router_ref: WeakRef = weakref(native_router)
+	native_router = null
 	mounted_world._clear_battle_ui_instance()
 	mounted_world.free()
 	transition.queue_free()
 	host.queue_free()
 	await process_frame
 	await process_frame
+	_expect(router_ref.get_ref() == null, "sprite tweens release the co-op animation router after battle")
 	var story := root.get_node("StoryService")
 	story.apply_story({"quests": [{"questId": "oaks_parcel", "status": "completed"}, {"questId": "reach_viridian_city", "status": "completed"}]})
 	var gary = load("res://scripts/world/npcs/base_npc.gd").new()

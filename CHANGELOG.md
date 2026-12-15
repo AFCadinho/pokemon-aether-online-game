@@ -31,6 +31,8 @@
 
 - Android uses less memory while loading the world interface before you enter a map.
 
+- Ending a co-op battle now releases animation resources that could stay in memory.
+
 - Android uses less memory when entering a saved map. The PC, PvP room, region map and overworld settings tabs now load when first opened.
 
 - On Android at 30 FPS, 2D battles fade in faster. The immersive layout waits to style hidden text until it appears.
