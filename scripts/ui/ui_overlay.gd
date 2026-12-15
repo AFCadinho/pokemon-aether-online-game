@@ -1336,6 +1336,8 @@ var trainer_card_drag_offset := Vector2.ZERO
 var trainer_card_drag_popup: PanelContainer
 var bag_popup: PanelContainer
 var bag_item_grid: GridContainer
+var bag_scroll: ScrollContainer
+var bag_window_queued := false
 var _bag_loading_state: Control
 var bag_search_input: LineEdit
 var bag_category_buttons: Dictionary = {}
@@ -20470,6 +20472,12 @@ func _setup_bag_popup() -> void:
 	bag_item_grid.add_theme_constant_override("h_separation", 9)
 	bag_item_grid.add_theme_constant_override("v_separation", 9)
 	item_scroll.add_child(bag_item_grid)
+	if OS.has_feature("android"):
+		bag_scroll = item_scroll
+		bag_item_grid.sort_children.connect(_queue_bag_window)
+		item_scroll.get_v_scroll_bar().value_changed.connect(_queue_bag_window)
+		item_scroll.resized.connect(_queue_bag_window)
+		item_scroll.visibility_changed.connect(_queue_bag_window)
 
 	var detail_panel := PanelContainer.new()
 	detail_panel.custom_minimum_size = Vector2(282, 0)
@@ -22450,14 +22458,15 @@ func _bag_slot_matches(slot: HotbarBagItemSlot, item: Dictionary) -> bool:
 		return true
 	# Tap and drag share this isolated snapshot. Only a quantity change can
 	# update it in place. Other changes require new bindings and artwork.
-	if not item.has("quantity") or slot.quantity_label == null:
+	if not item.has("quantity"):
 		return false
 	var updated := slot.hotbar_item.duplicate()
 	updated.quantity = item.quantity
 	if updated != item:
 		return false
 	slot.hotbar_item.quantity = item.quantity
-	slot.quantity_label.text = _bag_item_quantity_marker(item)
+	if slot.quantity_label != null:
+		slot.quantity_label.text = _bag_item_quantity_marker(item)
 	return true
 
 
@@ -22684,6 +22693,50 @@ func _create_bag_empty_state(text: String) -> Control:
 	center.add_child(label)
 	return panel
 
+# Only the presentation moves between slots. Each slot keeps its own
+# gesture handlers, selection, tooltip and isolated item for dragging.
+class BagCard extends MarginContainer:
+	var icon := TextureRect.new()
+	var quantity_badge := PanelContainer.new()
+	var quantity_label := Label.new()
+	var name_label := Label.new()
+
+
+func _queue_bag_window(_scroll := 0.0) -> void:
+	if not bag_window_queued:
+		bag_window_queued = true
+		_refresh_bag_window.call_deferred()
+
+
+func _refresh_bag_window() -> void:
+	bag_window_queued = false
+	if not is_inside_tree() or not bag_scroll.is_visible_in_tree():
+		return
+	# Preload the adjacent row. Keep the slot itself for layout, input and
+	# inventory updates. Mount boxes with an extra movement label vary in height.
+	var area := bag_scroll.get_global_rect().grow(118.0)
+	var pending: Array[HotbarBagItemSlot] = []
+	var available: Array[BagCard] = []
+	for child in bag_item_grid.get_children():
+		var slot := child as HotbarBagItemSlot
+		if slot == null or not slot.visible or not slot.has_meta("bag_windowed"):
+			continue
+		if area.intersects(slot.get_global_rect()):
+			if slot.quantity_label == null:
+				pending.append(slot)
+		elif slot.quantity_label != null:
+			var content := slot.get_node("ItemContent") as BagCard
+			slot.quantity_label = null
+			slot.icon_texture = null
+			slot.remove_child(content)
+			available.append(content)
+	for slot in pending:
+		var card: BagCard = _build_bag_card(slot.hotbar_item) if available.is_empty() else available.pop_back()
+		_bind_bag_card(slot, card)
+	for card in available:
+		card.queue_free()
+
+
 func _create_bag_item_slot(item: Dictionary) -> Control:
 	var slot := HotbarBagItemSlot.new()
 	slot.hotbar_item = item.duplicate(true)
@@ -22709,19 +22762,26 @@ func _create_bag_item_slot(item: Dictionary) -> Control:
 	slot.set_meta("bag_hovered", false)
 	bag_item_slots[_bag_item_key(item)] = slot
 	_apply_bag_item_slot_style(slot, item)
+	if bag_scroll != null and not (item.get("category") == "mounts" and BAG_MOUNT_FILTER.is_box(item)):
+		slot.set_meta("bag_windowed", true)
+	else:
+		_bind_bag_card(slot, _build_bag_card(slot.hotbar_item))
+	return slot
 
-	var margin_container := MarginContainer.new()
-	margin_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin_container.add_theme_constant_override("margin_left", 7)
-	margin_container.add_theme_constant_override("margin_top", 7)
-	margin_container.add_theme_constant_override("margin_right", 7)
-	margin_container.add_theme_constant_override("margin_bottom", 7)
-	slot.add_child(margin_container)
+
+func _build_bag_card(item: Dictionary) -> BagCard:
+	var card := BagCard.new()
+	card.name = "ItemContent"
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_theme_constant_override("margin_left", 7)
+	card.add_theme_constant_override("margin_top", 7)
+	card.add_theme_constant_override("margin_right", 7)
+	card.add_theme_constant_override("margin_bottom", 7)
 
 	var stack := VBoxContainer.new()
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_theme_constant_override("separation", 4)
-	margin_container.add_child(stack)
+	card.add_child(stack)
 
 	var icon_wrap := Control.new()
 	icon_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -22734,7 +22794,7 @@ func _create_bag_item_slot(item: Dictionary) -> Control:
 	icon_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	icon_wrap.add_child(icon_center)
 
-	var icon := TextureRect.new()
+	var icon := card.icon
 	icon.name = "ItemIcon"
 	icon.custom_minimum_size = BAG_ITEM_GRID_ICON_SIZE
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -22742,17 +22802,10 @@ func _create_bag_item_slot(item: Dictionary) -> Control:
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.texture = ITEM_ICON_RESOLVER.load_icon(
-		str(item.get("id", "")),
-		str(item.get("machineKind", "")),
-		str(item.get("machineMoveType", "")),
-		CharacterAppearanceService.resolve_cosmetic_icon_gender(PlayerSave.gender, _bag_item_allowed_genders(item)),
-	)
-	slot.icon_texture = icon.texture
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon_center.add_child(icon)
 
-	var quantity_badge := PanelContainer.new()
+	var quantity_badge := card.quantity_badge
 	quantity_badge.anchor_left = 1.0
 	quantity_badge.anchor_right = 1.0
 	quantity_badge.offset_left = -38
@@ -22760,25 +22813,17 @@ func _create_bag_item_slot(item: Dictionary) -> Control:
 	quantity_badge.offset_right = 0
 	quantity_badge.offset_bottom = 20
 	quantity_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	quantity_badge.add_theme_stylebox_override(
-		"panel",
-		_make_panel_style(Color("#09111ce8"), Color("#62d8ff99") if bool(item.get("borrowed", false)) else Color("#b5964d99"), 6, 1)
-	)
 	icon_wrap.add_child(quantity_badge)
 
-	var quantity_label := Label.new()
+	var quantity_label := card.quantity_label
 	quantity_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.quantity_label = quantity_label
-	quantity_label.text = _bag_item_quantity_marker(item)
 	quantity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quantity_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	quantity_label.add_theme_font_size_override("font_size", 9)
-	quantity_label.add_theme_color_override("font_color", Color("#62d8ff") if bool(item.get("borrowed", false)) else UI_MONEY)
 	quantity_badge.add_child(quantity_label)
 
-	var name_label := Label.new()
+	var name_label := card.name_label
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	name_label.text = str(item.get("name", LocalizationManager.text("ui.bag.item_fallback")))
 	name_label.custom_minimum_size = Vector2(0, 29)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -22799,7 +22844,28 @@ func _create_bag_item_slot(item: Dictionary) -> Control:
 			badge.add_theme_font_size_override("font_size", 10)
 			badge.add_theme_color_override("font_color", Color("#83d8b0") if mode == "surf" else UI_MONEY)
 			stack.add_child(badge)
-	return slot
+	return card
+
+
+func _bind_bag_card(slot: HotbarBagItemSlot, card: BagCard) -> void:
+	var item := slot.hotbar_item
+	card.icon.texture = ITEM_ICON_RESOLVER.load_icon(
+		str(item.get("id", "")),
+		str(item.get("machineKind", "")),
+		str(item.get("machineMoveType", "")),
+		CharacterAppearanceService.resolve_cosmetic_icon_gender(PlayerSave.gender, _bag_item_allowed_genders(item)),
+	)
+	slot.icon_texture = card.icon.texture
+	card.quantity_badge.add_theme_stylebox_override(
+		"panel",
+		_make_panel_style(Color("#09111ce8"), Color("#62d8ff99") if bool(item.get("borrowed", false)) else Color("#b5964d99"), 6, 1)
+	)
+	slot.quantity_label = card.quantity_label
+	card.quantity_label.text = _bag_item_quantity_marker(item)
+	card.quantity_label.add_theme_color_override("font_color", Color("#62d8ff") if bool(item.get("borrowed", false)) else UI_MONEY)
+	card.name_label.text = str(item.get("name", LocalizationManager.text("ui.bag.item_fallback")))
+	slot.add_child(card)
+
 
 func _on_bag_item_slot_hover_changed(slot: HotbarBagItemSlot, hovered: bool) -> void:
 	if slot == null:

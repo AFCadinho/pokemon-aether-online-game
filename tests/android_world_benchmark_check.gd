@@ -294,6 +294,67 @@ func _memory_sample(label: String) -> Dictionary:
 		"textureBytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)}
 
 
+func _bag_sample(hud: Node, step: String) -> void:
+	for frame in 5:
+		await RenderingServer.frame_post_draw
+	var sample := _memory_sample(step)
+	sample.icons = hud.bag_item_grid.find_children("ItemIcon", "TextureRect", true, false).size()
+	report.bagSamples.append(sample)
+	print("WORLD_BAG ", JSON.stringify(sample))
+
+
+func _fill_bag(hud: Node, count: int) -> void:
+	hud.bag_inventory_items.clear()
+	for index in count:
+		hud.bag_inventory_items.append({"id": "potion", "name": "Potion", "quantity": 1,
+			"borrowed": true, "loanAssetId": str(index + 1)})
+	hud.bag_inventory_loaded = true
+	hud._refresh_bag_items()
+	for frame in 180:
+		if hud.bag_item_grid.get_child_count() == count:
+			break
+		await process_frame
+
+
+func _bag_page(hud: Node, step: String, count: int, bottom: bool) -> bool:
+	var grid: GridContainer = hud.bag_item_grid
+	var scroll := grid.get_parent() as ScrollContainer
+	if grid.get_child_count() != count or hud.bag_item_slots.size() != count:
+		return false
+	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value) if bottom else 0
+	await _bag_sample(hud, step)
+	var area := scroll.get_global_rect()
+	var visible_cards := 0
+	for slot in grid.get_children():
+		if area.intersects(slot.get_global_rect()):
+			visible_cards += 1
+			if slot.quantity_label == null or slot.find_child("ItemIcon", true, false) == null:
+				return false
+	return visible_cards > 0 and area.intersects(grid.get_child(-1 if bottom else 0).get_global_rect())
+
+
+func _close_bag(hud: Node) -> void:
+	hud._on_bag_button_pressed()
+	for frame in 90:
+		if hud._retired_bag_slots.is_empty():
+			break
+		await process_frame
+
+
+func _large_bag(hud: Node) -> bool:
+	await _bag_sample(hud, "largeBase")
+	hud.bag_popup.show()
+	hud._activate_ui_panel(hud.bag_popup)
+	await _fill_bag(hud, 240)
+	if not await _bag_page(hud, "largeTop", 240, false):
+		return false
+	if not await _bag_page(hud, "largeBottom", 240, true):
+		return false
+	await _close_bag(hud)
+	await _bag_sample(hud, "largeClose")
+	return not hud.bag_popup.visible and hud.bag_item_grid.get_child_count() == 0
+
+
 # Populate production controls locally. No account, storage requests or synthetic login.
 func _check_offline_menu(hud: Node, name: String) -> bool:
 	var panel: Control
@@ -330,16 +391,10 @@ func _check_offline_menu(hud: Node, name: String) -> bool:
 				panel = hud.bag_popup
 				panel.show()
 				hud._activate_ui_panel(panel)
-				hud.bag_inventory_items.clear()
-				for index in 60:
-					hud.bag_inventory_items.append({"id": "potion", "name": "Potion", "quantity": 1,
-						"borrowed": true, "loanAssetId": str(index + 1)})
-				hud.bag_inventory_loaded = true
-				hud._refresh_bag_items()
-				for frame in 90:
-					if hud.bag_item_grid.get_child_count() == 60:
-						break
-					await process_frame
+				if cycle == 0:
+					report.bagSamples = []
+					await _bag_sample(hud, "shell")
+				await _fill_bag(hud, 60)
 			"dex":
 				hud._setup_pokedex_popup()
 				panel = hud.pokedex_popup
@@ -363,11 +418,14 @@ func _check_offline_menu(hud: Node, name: String) -> bool:
 			"bag":
 				if hud.bag_item_grid.get_child_count() != 60:
 					return false
-				hud._on_bag_button_pressed()
-				for frame in 30:
-					if hud._retired_bag_slots.is_empty():
-						break
-					await process_frame
+				if cycle == 0:
+					if not await _bag_page(hud, "top", 60, false):
+						return false
+					if not await _bag_page(hud, "bottom", 60, true):
+						return false
+					if not await _bag_page(hud, "back", 60, false):
+						return false
+				await _close_bag(hud)
 			"dex":
 				if hud.pokedex_results_list.get_child_count() != 80:
 					return false
@@ -489,6 +547,9 @@ func _check_panels() -> bool:
 		if not await _check_offline_menu(hud, key):
 			push_error("Menu check failed: " + key)
 			return false
+	if not await _large_bag(hud):
+		push_error("Large inventory check failed")
+		return false
 	if not _check_deferred_pvp(hud):
 		push_error("Deferred PvP controls were not built on first use or reused")
 		return false
