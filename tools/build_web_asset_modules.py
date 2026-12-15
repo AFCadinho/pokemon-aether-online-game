@@ -82,8 +82,11 @@ def main():
     if missing:
         raise RuntimeError(f"Browser map partition misses current Kanto maps: {missing}")
     misty_scenes = [catalog["areas"][map_id]["scenePath"] for map_id in scope["additionalMapIds"]]
-    aether_scenes = ["res://scenes/overworld/aether_clash/" + name + ".tscn"
-                     for name in ("waiting_area", "aether_clash_duel", "aether_clash_battle_royale")]
+    aether_scenes = [
+        f"res://scenes/overworld/aether_clash/{name}{suffix}.tscn"
+        for suffix in ("", "_preview")
+        for name in ("waiting_area", "aether_clash_duel", "aether_clash_battle_royale")
+    ]
     modules = {}
     modules["aether-clash-maps"] = build_module(
         args.godot, output, "aether-clash-maps", "Web Aether Clash Maps", aether_scenes,

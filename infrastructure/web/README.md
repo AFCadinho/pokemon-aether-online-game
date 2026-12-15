@@ -217,13 +217,14 @@ Open `http://127.0.0.1:8060` and click **Play now**. Use
 only the generated export, and does not log request URLs or bodies.
 
 The core export includes Pallet Town through Pewter City plus the Aether Clash
-Lobby. Waiting Area, Guild Duel and Battle Royale maps live in the separately
-hashed `modules/aether-clash-maps.pck`; the web client verifies and mounts that
-pack before it creates or accepts a Clash or enters an arena portal.
+Lobby. The separate `modules/aether-clash-maps.pck` contains Waiting Area,
+Guild Duel, Battle Royale and their staff previews. The web client verifies and
+mounts that pack before it creates or accepts a Clash or enters an arena portal.
 The 16 maps from Route 3 through Misty are separately exported to
 `modules/kanto-through-misty-maps.pck`. They are verified and mounted before a
 transition, Cerulean teleport or saved-location login needs them. The normal
-module builder produces both packs and one manifest; the initial core stays small.
+module builder also exports later maps to `modules/kanto-extended-maps.pck`
+and writes a shared manifest for all three packs.
 The preset retains its historical `Web Misty Maps Trial` name, but its pack is
 now included in the normal browser build pipeline.
 
@@ -302,10 +303,19 @@ using HOME icons so browsing never triggers bulk animation downloads.
 python3 -m unittest discover -s .worktrees/slot-b/frontend/tests -p test_web_preview_server.py
 ops/worktrees/slot-env slot-b -- godot --headless --path .worktrees/slot-b/frontend --script res://tests/web_runtime_check.gd
 node .worktrees/slot-b/frontend/tests/web_preview_browser_smoke.cjs
+node .worktrees/slot-b/frontend/tests/web_map_packs_browser_check.cjs
 POKEAETHER_TEST_PYTHON=/absolute/path/to/account-test-python node .worktrees/slot-b/frontend/tests/web_accounts_browser_smoke.cjs
 ```
 
-The last command requires Playwright. An existing installation can be used via
+The map check requires the offline server above and the same checkout that
+produced the export. It runs in the browser candidate workflow before upload.
+Each module gets a fresh Chromium context with only the exported core available.
+An in-memory startup scene calls the real module loader, loads and instantiates
+each map and frees it without starting gameplay. The check compares coverage
+with the world catalog and checks the exported sound effects. It does not
+test account permissions, movement or encounters.
+
+The browser checks require Playwright. An existing installation can be used via
 `NODE_PATH`; a locally installed Chromium binary can be supplied via
 `POKEAETHER_CHROME_PATH`. The browser test uses a fresh isolated context, blocks
 external requests, checks startup/settings/refresh and records screenshots plus
@@ -413,9 +423,9 @@ Focused audio checks cover PCK exclusion, native animation timing and resource
 lifetimes, native Mega Evolution, browser login/world entry, and actual browser
 playback of music, an OGG cry, a battle WAV and the notification MP3.
 
-The full-world map partition is listed in `docs/browser-full-world-scope.json`:
-22 core maps (including the Aether Clash Lobby), 16 maps in the Misty module,
-and 30 later Kanto maps in `kanto-extended-maps`. The extended module also
+The file `docs/browser-full-world-scope.json` assigns the core maps, including
+the Aether Clash Lobby, and the later Kanto scenes in `kanto-extended-maps`.
+The Misty module uses `docs/browser-misty-scope.json`. The extended module
 contains interiors, connecting gates, Underground Path, Diglett's Cave, both
 Rock Tunnel floors and all three Cerulean Cave floors. Empty/unimplemented
 catalog scene paths are not turned into playable maps. Transition and Aethernet

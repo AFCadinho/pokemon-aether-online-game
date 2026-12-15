@@ -217,6 +217,7 @@ jobs:
           preview_pid="$!"
           trap 'kill "${preview_pid}" 2>/dev/null || true' EXIT
           node tests/web_preview_browser_smoke.cjs
+          node tests/web_map_packs_browser_check.cjs
 
       - name: Assemble promotable candidate artifact
         env:

@@ -8,7 +8,8 @@ const CONFIRMATION := preload("res://scenes/interface/aether_confirmation_dialog
 ## A recurring, player-specific encounter; each map actor needs its own server ID.
 @export var encounter_id := ""
 @export var encounter_area_id := ""
-@export var flute_sound: AudioStream
+# Browser audio is streamed by SfxManager. Keep the pause independent of a bundled WAV.
+@export var flute_duration_seconds := 0.0
 
 var _respawn_timer: Timer
 var _menu_layer: CanvasLayer
@@ -96,9 +97,9 @@ func _start_manual_interaction(_body: Node2D) -> void:
 		if not bool(status.get("canAwaken", false)):
 			await show_dialogue([LocalizationManager.text("static_encounter.snorlax_sleeping")])
 		elif await _confirm_awaken():
-			if flute_sound != null:
+			if flute_duration_seconds > 0.0:
 				SfxManager.play("poke_flute_awaken")
-				await get_tree().create_timer(flute_sound.get_length()).timeout
+				await get_tree().create_timer(flute_duration_seconds).timeout
 			awaken = await show_dialogue([
 				LocalizationManager.text("static_encounter.played_flute"),
 				LocalizationManager.text("static_encounter.snorlax_awoke"),

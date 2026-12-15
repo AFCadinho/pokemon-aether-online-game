@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Browser players can load the new Cinnabar and Pokémon League maps on demand. Fixed missing resources in the Celadon Game Corner and at both Snorlax encounters.
+
 - Walk through the north gate on Route 22 to visit the Pokémon League Approach.
 
 - Use the winged statues in Pokémon Mansion to switch between the sun and moon gates across all four floors.

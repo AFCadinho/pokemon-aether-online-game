@@ -101,6 +101,8 @@ class BrowserReleaseWorkflowTests(unittest.TestCase):
         self.assertLess(check, build.index("--import"))
         self.assertLess(build.index("tests.test_package_web_release"), build.index("--import"))
         self.assertIn("node tests/web_preview_browser_smoke.cjs", build)
+        self.assertLess(build.index("python3 tools/serve_web_preview.py"),
+                        build.index("node tests/web_map_packs_browser_check.cjs"))
         self.assertEqual(build.count("unzip -oq /tmp/"), 3)
 
     def test_publisher_uses_verified_source_and_candidate_sprites(self):
