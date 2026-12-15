@@ -69,8 +69,34 @@ Code 1 betekent ongeldige meetgegevens. Code 2 vraagt aandacht voor
 minder dan 29,5 FPS, een frame boven 100 ms, een PSS-meting vanaf 500 MiB
 of een overgang vanaf 100 ms. `readyMs` eindigt bij terugkeer uit
 `start_battle_replay`, `drawMs` na het eerstvolgende getekende frame.
-Dat frame kan nog de overgang tonen. De acht PSS-metingen zijn losse
+Dat frame kan nog de overgang tonen. De PSS-metingen zijn losse
 steekproeven. De proef meet geen live serververkeer of opstartpiek.
+
+### Geheugen per menu
+
+Vanaf [fase 24](android-menu-memory-2026-12-15.md) bevat `world/result.json`
+ook `menuSamples`. Na de laatste meting van de pijlen volgt een beginmeting
+en daarna een meting met 120 chatregels. Dan volgen instellingen, regiokaart,
+PC, PvP, inventaris en Pokédex. Elk menu wordt twee keer geopend en gesloten.
+De proef wacht telkens vijf getekende frames. Bij sluiten van de inventaris
+wacht ze eerst op de stapsgewijze vrijgave van de oude vakken. De PC gebruikt
+30 vakken, de inventaris 60 regels en de Pokédex 80 resultaten met lokale
+testgegevens. De eerste PvP-keuze is Tournaments, de tweede Custom / Casual.
+
+De bestaande analyse met `--world` toont onder `menus.panels` de verschillen
+in proces-PSS, textuurgeheugen, aantal nodes en resources. Voor `open`,
+`closed` en `retained` is de voorgaande eindmeting het vertrekpunt. Deze
+velden beschrijven respectievelijk de eerste opening, de eerste sluiting en
+de tweede sluiting. Voor `reopen` en `secondClose` is de eerste sluiting van
+hetzelfde menu het vertrekpunt. `menus.total` omvat ook de chat. De hoogste
+menumeting staat in `menus.peakMiB` en telt apart mee voor de grens van
+500 MiB. `pssPeakMiB` behoudt de oorspronkelijke meetpunten. Oude rapporten
+zonder menureeks blijven bruikbaar. De extra menuacties vóór PvP kunnen wel
+de waarde bij het oorspronkelijke PvP-meetpunt beïnvloeden.
+
+PSS kan dalen wanneer Android eerder gereserveerd geheugen terugneemt.
+Een verschil tussen meetpunten is geen exact aantal bytes van één menu.
+Tel proces-PSS en de textuurteller van Godot niet bij elkaar op.
 
 Vanaf [fase 16](android-world-memory-2026-12-14.md) staan bij elk
 PSS-meetpunt ook de Godot-tellers in `resources`. Vergelijk

@@ -128,6 +128,39 @@ def world_startup(samples):
     return result
 
 
+def menu_metrics(samples):
+    """Measure each panel relative to the preceding closed panel, including negative deltas."""
+    panels = ("settings", "map", "pc", "pvp", "bag", "dex")
+    phases = ("open", "close", "reopen", "reclose")
+    expected = ["base", "chat"] + [f"{panel}.{phase}" for panel in panels for phase in phases]
+    require(isinstance(samples, list) and len(samples) == len(expected), "Incomplete menu samples")
+    for row, step in zip(samples, expected):
+        require(isinstance(row, dict) and row.get("step") == step, "Unexpected menu sample order")
+        for key in ("pssKiB", "nodes", "resources", "textureBytes"):
+            value = row.get(key)
+            require(type(value) in (int, float) and math.isfinite(value) and value > 0 and int(value) == value,
+                    "Invalid menu counter")
+
+    def delta(row, before):
+        return dict(pssMiB=round((row["pssKiB"] - before["pssKiB"]) / 1024, 2),
+                    textureMiB=round((row["textureBytes"] - before["textureBytes"]) / MIB, 2),
+                    nodes=row["nodes"] - before["nodes"], resources=row["resources"] - before["resources"])
+
+    peak = max(samples, key=lambda row: row["pssKiB"])
+    result = dict(peakStep=peak["step"], peakMiB=round(peak["pssKiB"] / 1024, 2),
+                  finalMiB=round(samples[-1]["pssKiB"] / 1024, 2),
+                  total=delta(samples[-1], samples[0]), chat=delta(samples[1], samples[0]), panels={})
+    before = samples[1]
+    for index, panel in enumerate(panels):
+        start = 2 + index * len(phases)
+        opened, closed, reopened, reclosed = samples[start:start + len(phases)]
+        result["panels"][panel] = dict(open=delta(opened, before), closed=delta(closed, before),
+                                        reopen=delta(reopened, closed), secondClose=delta(reclosed, closed),
+                                        retained=delta(reclosed, before))
+        before = reclosed
+    return result
+
+
 def world_metrics(data, *, endurance=False):
     rows = data["entries"]
     count = 30 if endurance else 3
@@ -201,6 +234,10 @@ def world_metrics(data, *, endurance=False):
                         if result[key]["fps"] < 29.5 or result[key]["over100"]]
     if result["pssPeakMiB"] >= 500:
         result["review"].append("pssPeakMiB")
+    if "menuSamples" in data:
+        result["menus"] = menu_metrics(data["menuSamples"])
+        if max(row["pssKiB"] for row in data["menuSamples"]) >= 500 * 1024:
+            result["review"].append("menus.peakMiB")
     if "pvpUs" in data:
         steps = data["pvpUs"]
         first = ("script", "build", "localize", "show", "draw")

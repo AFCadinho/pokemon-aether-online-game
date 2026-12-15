@@ -24912,6 +24912,10 @@ func _hide_bag_popup() -> void:
 	_bag_build_generation += 1
 	if bag_popup != null:
 		bag_popup.visible = false
+	# Android reloads the inventory on every open. Reuse its batched disposal
+	# without dropping the inventory data used by the hotbar and item actions.
+	if OS.has_feature("android") and bag_item_grid != null and not bag_item_slots.is_empty():
+		_clear_bag_grid()
 	if bag_item_use_popup != null and bag_item_use_popup.visible and not bag_item_use_in_progress:
 		bag_item_use_popup.visible = false
 		bag_item_use_pending_item = {}
@@ -30363,7 +30367,7 @@ func _apply_collapsible_panel_state(panel_id: String) -> void:
 		if item_dex_popup != null:
 			item_dex_popup.visible = false
 		if pokedex_popup != null:
-			pokedex_popup.visible = false
+			_hide_pokedex_popup()
 	if panel_id == "chat":
 		chat_tabs_panel.visible = available and not collapsed
 		if collapsed:
@@ -35884,6 +35888,28 @@ func _hide_pokedex_popup() -> void:
 	if pokedex_popup != null:
 		pokedex_popup.visible = false
 		_deactivate_ui_panel(pokedex_popup)
+		if OS.has_feature("android"):
+			# A late search or page must not refill the hidden list.
+			pokedex_search_request_id += 1
+			pokedex_search_debounce_timer.stop()
+			pokedex_results_has_more = false
+			pokedex_results_loading_more = false
+			_retire_menu_rows(pokedex_results_list)
+			pokedex_species_list_icon_cache.clear()
+
+
+func _retire_menu_rows(container: Control) -> void:
+	# Both panels refresh on open. Only retire this snapshot, even if the
+	# player reopens while a long search result is being released.
+	var rows := container.get_children()
+	for index in rows.size():
+		if index > 0 and index % 16 == 0:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+		var row = rows[index]
+		if is_instance_valid(row) and row.get_parent() == container:
+			row.queue_free()
 
 func _on_pokedex_search_changed(_text: String) -> void:
 	pokedex_search_request_id += 1
@@ -40598,6 +40624,9 @@ func _on_pc_close_button_pressed() -> void:
 	pc_selected_source = {}
 	_set_pc_release_mode_active(false)
 	_deactivate_ui_panel(pc_popup)
+	if OS.has_feature("android"):
+		_retire_menu_rows(pc_party_list)
+		_retire_menu_rows(pc_box_grid)
 
 
 func _on_pc_loan_returns_pressed() -> void:
@@ -41049,6 +41078,8 @@ func _box_state_from_boxes(boxes: Array, box_index: int) -> Dictionary:
 
 
 func _render_pc_party() -> void:
+	if OS.has_feature("android") and not pc_popup.visible:
+		return
 	_clear_children(pc_party_list)
 	var occupied_count := 0
 	for slot_index in range(MAX_PARTY_SIZE):
@@ -41064,6 +41095,8 @@ func _render_pc_party() -> void:
 
 
 func _render_pc_box() -> void:
+	if OS.has_feature("android") and not pc_popup.visible:
+		return
 	_clear_children(pc_box_grid)
 	_set_pc_box_grid_layout()
 	var search_query := _pc_search_query()
@@ -46786,9 +46819,23 @@ func _connect_ai_sparring_catalog_hover(slot: Control, team_id: String, pokemon_
 	slot.mouse_exited.connect(_hide_ai_sparring_hover)
 
 
-func _show_ai_sparring_hover(slot: Control, pokemon_data: Dictionary) -> void:
-	if pvp_ai_sparring_hover_card == null or pokemon_data.is_empty():
+func _ensure_ai_sparring_hover_card() -> void:
+	if pvp_ai_sparring_hover_card != null:
 		return
+	pvp_ai_sparring_hover_card = PC_PARTY_HOVER_CARD_SCENE.instantiate() as PartyHoverCard
+	pvp_ai_sparring_hover_card.name = "AiSparringPokemonHoverCard"
+	# Keep this root-level card above the entire PvP popup, just like the PC
+	# hover card. A small offset above the popup can still be covered by other
+	# modal UI layers.
+	pvp_ai_sparring_hover_card.z_index = UI_DRAG_Z_INDEX - 1
+	pvp_ai_sparring_hover_card.set_show_storage_details(true)
+	root_control.add_child(pvp_ai_sparring_hover_card)
+
+
+func _show_ai_sparring_hover(slot: Control, pokemon_data: Dictionary) -> void:
+	if pokemon_data.is_empty():
+		return
+	_ensure_ai_sparring_hover_card()
 	pvp_ai_sparring_hover_generation += 1
 	pvp_ai_sparring_hover_card.show_for_pokemon(pokemon_data)
 	_position_ai_sparring_hover_card(slot)
@@ -47549,6 +47596,13 @@ func _on_pvp_ranked_tab_changed(tab_index: int) -> void:
 	if tab == null:
 		return
 	match str(tab.name):
+		"Rewards":
+			if pvp_ranked_rewards_tabs == null:
+				var builder := (load(PVP_ROOM_BUILDER_PATH) as GDScript).new(self) as RefCounted
+				tab.add_child(builder._create_pvp_ranked_rewards_content())
+				LocalizationManager.localize_tree(tab)
+				_refresh_pvp_tab_titles(pvp_ranked_rewards_tabs)
+				_refresh_pvp_ranked_rewards_state()
 		"Rules":
 			_refresh_pvp_banlists_if_selected()
 		"Leaderboard":

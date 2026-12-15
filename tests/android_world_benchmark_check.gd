@@ -221,6 +221,134 @@ func _check_chat(hud: Node) -> bool:
 		return false
 	return messages.get_child(-1).get_parsed_text().ends_with("Last")
 
+# Allow deferred frees and draws to finish. Keep these samples out of the
+# original city, replay and PvP series so older recordings remain comparable.
+func _menu_sample(label: String) -> void:
+	for frame in 5:
+		await RenderingServer.frame_post_draw
+	var debug: Object = Engine.get_singleton("JavaClassWrapper").call("wrap", "android.os.Debug")
+	var sample := {"step": label, "pssKiB": int(debug.call("getPss")),
+		"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		"resources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+		"textureBytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)}
+	report.menuSamples.append(sample)
+	print("WORLD_MENU ", JSON.stringify(sample))
+
+
+# Populate production controls locally. No account, storage requests or synthetic login.
+func _check_offline_menu(hud: Node, name: String) -> bool:
+	var panel: Control
+	var first_support: Node
+	for cycle in 2:
+		var previous := panel
+		match name:
+			"settings":
+				panel = hud.settings_menu
+				panel.open()
+				var support := panel.find_child("AndroidFieldTest", true, false)
+				if support == null or (cycle == 1 and support != first_support):
+					return false
+				first_support = support
+			"map":
+				hud._setup_town_map_popup()
+				panel = hud.town_map_popup
+				panel.open_for_map(CITY_ID)
+				if panel.map_canvas.background_texture == null:
+					return false
+			"pc":
+				hud._setup_pc_ui()
+				panel = hud.pc_popup
+				panel.show()
+				hud._activate_ui_panel(panel)
+				var slots := []
+				for index in 30:
+					var mon := {"species": "Pikachu" if index % 2 else "Eevee", "level": 20}
+					slots.append({"slotIndex": index, "pokemon": {"pokemon": mon}})
+				hud.pc_current_box = {"slots": slots}
+				hud._render_pc_party()
+				hud._render_pc_box()
+			"bag":
+				panel = hud.bag_popup
+				panel.show()
+				hud._activate_ui_panel(panel)
+				hud.bag_inventory_items.clear()
+				for index in 60:
+					hud.bag_inventory_items.append({"id": "potion", "name": "Potion", "quantity": 1,
+						"borrowed": true, "loanAssetId": str(index + 1)})
+				hud.bag_inventory_loaded = true
+				hud._refresh_bag_items()
+				for frame in 90:
+					if hud.bag_item_grid.get_child_count() == 60:
+						break
+					await process_frame
+			"dex":
+				hud._setup_pokedex_popup()
+				panel = hud.pokedex_popup
+				hud._position_pokedex_popup()
+				panel.show()
+				hud._activate_ui_panel(panel)
+				hud._clear_children(hud.pokedex_results_list)
+				for index in 80:
+					var species := {"id": "eevee" if index % 2 else "pikachu",
+						"name": "Eevee" if index % 2 else "Pikachu", "owned": index % 3 == 0}
+					hud.pokedex_results_list.add_child(hud._create_pokedex_species_button(species))
+		await _menu_sample(name + (".open" if cycle == 0 else ".reopen"))
+		if not panel.visible or (cycle == 1 and previous != panel):
+			return false
+		match name:
+			"settings", "map": panel.close()
+			"pc":
+				if hud.pc_box_grid.get_child_count() != 30:
+					return false
+				hud._on_pc_close_button_pressed()
+			"bag":
+				if hud.bag_item_grid.get_child_count() != 60:
+					return false
+				hud._on_bag_button_pressed()
+				for frame in 30:
+					if hud._retired_bag_slots.is_empty():
+						break
+					await process_frame
+			"dex":
+				if hud.pokedex_results_list.get_child_count() != 80:
+					return false
+				hud._hide_pokedex_popup()
+		await _menu_sample(name + (".close" if cycle == 0 else ".reclose"))
+		if panel.visible:
+			return false
+		match name:
+			"map":
+				if panel.map_canvas.background_texture != null:
+					return false
+			"pc":
+				if hud.pc_party_list.get_child_count() or hud.pc_box_grid.get_child_count():
+					return false
+			"bag":
+				if hud.bag_item_grid.get_child_count() or hud.bag_inventory_items.size() != 60:
+					return false
+			"dex":
+				if hud.pokedex_results_list.get_child_count() or not hud.pokedex_species_list_icon_cache.is_empty():
+					return false
+	return true
+
+
+func _check_deferred_pvp(hud: Node) -> bool:
+	if hud.pvp_ranked_rewards_tabs != null or hud.pvp_ai_sparring_hover_card != null:
+		return false
+	var tabs: TabContainer = hud.pvp_ranked_tabs
+	var rewards := tabs.get_node("Rewards")
+	tabs.current_tab = rewards.get_index()
+	var content: TabContainer = hud.pvp_ranked_rewards_tabs
+	if content == null or content.get_tab_count() < 2:
+		return false
+	tabs.current_tab = 0
+	tabs.current_tab = rewards.get_index()
+	hud._ensure_ai_sparring_hover_card()
+	var card: Control = hud.pvp_ai_sparring_hover_card
+	hud._ensure_ai_sparring_hover_card()
+	return hud.pvp_ranked_rewards_tabs == content and card != null and card == hud.pvp_ai_sparring_hover_card
+
+
 func _check_panels() -> bool:
 	var hud := world.get_node("UIOverlay")
 	for path in ["res://scenes/overworld/kanto/towns/pallet_town/players_house.tscn",
@@ -237,35 +365,21 @@ func _check_panels() -> bool:
 	if hud.pvp_poll_timer == null or hud.pvp_poll_request == null:
 		return false
 	# Stay offline. Exercise local controls after all timing and memory windows.
+	report.menuSamples = []
+	await _menu_sample("base")
 	if not await _check_chat(hud):
 		push_error("Android chat history or lazy panels failed")
 		return false
+	await _menu_sample("chat")
 	if hud.settings_menu._controls_ready:
 		return false
-	hud.settings_menu.open()
-	var support := hud.settings_menu.find_child("AndroidFieldTest", true, false) as Node
-	hud.settings_menu.close()
-	hud.settings_menu.open()
-	if support == null or hud.settings_menu.find_child("AndroidFieldTest", true, false) != support:
-		return false
-	hud.settings_menu.close()
 	hud._on_map_button_pressed()
 	if hud.town_map_popup != null:
 		return false # No Town Map in the empty inventory.
-	hud._setup_town_map_popup()
-	var town: Control = hud.town_map_popup
-	town.open_for_map(CITY_ID)
-	if not town.visible:
-		return false
-	town.close()
-	hud._setup_town_map_popup()
-	if hud.town_map_popup != town or town.visible:
-		return false
-	hud._setup_pc_ui()
-	var pc: Control = hud.pc_popup
-	hud._setup_pc_ui()
-	if pc == null or hud.pc_popup != pc:
-		return false
+	for key in ["settings", "map", "pc"]:
+		if not await _check_offline_menu(hud, key):
+			push_error("Menu check failed: " + key)
+			return false
 	if ResourceLoader.has_cached("res://scripts/ui/ui_overlay_pvp.gd"):
 		push_error("PvP layout loaded before opening the room")
 		return false
@@ -296,14 +410,29 @@ func _check_panels() -> bool:
 	var room: Control = hud.pvp_room_popup
 	if room == null or not room.visible or hud._current_pvp_section_name() != "Tournaments":
 		return false
+	await _menu_sample("pvp.open")
 	hud._hide_pvp_room_popup()
+	await _menu_sample("pvp.close")
+	if room.visible:
+		return false
 	pvp_step_start = Time.get_ticks_usec()
 	await hud._open_pvp_popup_section("Custom / Casual")
 	_pvp_step("reopen")
 	print("WORLD_PVP_US ", JSON.stringify(report.pvpUs))
 	if room != hud.pvp_room_popup or not room.visible or hud._current_pvp_section_name() != "Custom / Casual":
 		return false
+	await _menu_sample("pvp.reopen")
 	hud._hide_pvp_room_popup()
+	await _menu_sample("pvp.reclose")
+	if room.visible:
+		return false
+	for key in ["bag", "dex"]:
+		if not await _check_offline_menu(hud, key):
+			push_error("Menu check failed: " + key)
+			return false
+	if not _check_deferred_pvp(hud):
+		push_error("Deferred PvP controls were not built on first use or reused")
+		return false
 	if hud.skills_panel != null or hud.mount_loadout_panel != null:
 		return false
 	hud._on_skills_button_pressed()
