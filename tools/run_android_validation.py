@@ -1,5 +1,6 @@
 """Reproducible offline Android validation. One fresh process per scenario."""
 import argparse
+import base64
 import json
 import os
 from pathlib import Path
@@ -70,10 +71,7 @@ def host_pressure(path=Path("/proc/pressure/memory")):
         return None
 
 
-def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory=False, world_soak=False):
-    folder = output / case
-    folder.mkdir()
-    adb("shell", "am", "force-stop", package)
+def prepare_debug_case(adb, package, case, stalls_fps, probe, world_soak):
     adb("shell", f"run-as {package} mkdir -p files")
     adb("shell", f"run-as {package} sh -c 'echo {case} > files/validation-case.txt'")
     if case == "soak":
@@ -88,6 +86,37 @@ def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory
     outputs = ["android-validation-results.json", f"android-{case}-details.json"]
     outputs.extend(f"{src}.png" for src, _ in captures(case))
     adb("shell", "run-as", package, "rm", "-f", *("files/" + item for item in outputs))
+
+
+def release_world_result(log):
+    """Reassemble only the fixed offline benchmark emitted by this process."""
+    parts = re.findall(r"WORLD_RESULT (\d+) (\d+) ([A-Za-z0-9+/=]+)", log)
+    if not parts:
+        raise RuntimeError("Missing world release report")
+    total = int(parts[0][1])
+    encoded = bytearray()
+    for offset, size, chunk in parts:
+        if int(offset) != len(encoded) or int(size) != total:
+            raise RuntimeError("Out-of-order world release report")
+        encoded.extend(chunk.encode("ascii"))
+    if len(encoded) != total:
+        raise RuntimeError("Incomplete world release report")
+    detail = base64.b64decode(encoded, validate=True)
+    data = json.loads(detail)
+    if data.get("template") != "release" or data.get("workload") != "world_short_v1" or data.get("failed") is not False:
+        raise RuntimeError("Unexpected world release report")
+    return detail
+
+
+def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory=False, world_soak=False):
+    release = package.endswith(".worldrelease")
+    if release and (case != "world" or probe or world_soak):
+        raise ValueError("Release QA only supports the short world run")
+    folder = output / case
+    folder.mkdir()
+    adb("shell", "am", "force-stop", package)
+    if not release:
+        prepare_debug_case(adb, package, case, stalls_fps, probe, world_soak)
     started = time.monotonic()
     adb("shell", "am", "start", "-a", "android.intent.action.MAIN",
         "-c", "android.intent.category.LAUNCHER", "-p", package)
@@ -150,16 +179,23 @@ def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory
         if "BATTLE_ENTRY_WEB_QA_COMPLETE" in log:
             if case in ("session", "field") and not resumed:
                 raise RuntimeError("Missing background/resume check")
-            result = json.loads(adb("exec-out", "run-as", package, "cat", "files/android-validation-results.json"))
+            if release:
+                complete = re.findall(r"BATTLE_ENTRY_WEB_QA_COMPLETE (\{[^\n]*\})", log)
+                if len(complete) != 1:
+                    raise RuntimeError("Missing or ambiguous release completion")
+                result = json.loads(complete[0])
+            else:
+                result = json.loads(adb("exec-out", "run-as", package, "cat", "files/android-validation-results.json"))
             if result != {CASES[case] + ".gd": 0}:
                 raise RuntimeError(f"{case}: failed {result}")
-            detail = adb("exec-out", "run-as", package, "cat", f"files/android-{case}-details.json")
+            detail = (release_world_result(log) if release else
+                      adb("exec-out", "run-as", package, "cat", f"files/android-{case}-details.json"))
             data = json.loads(detail)
             if world_soak and data.get("workload") != ("probe" if probe else "world_2d_v1"):
                 raise RuntimeError("Unexpected world workload, check the installed APK")
             if data.get("failures") or data.get("failed"):
                 raise RuntimeError(f"{case}: failed checks")
-            for source, dest in captures(case):
+            for source, dest in (() if release else captures(case)):
                 png = adb("exec-out", "run-as", package, "cat", f"files/{source}.png")
                 if not png.startswith(b"\x89PNG\r\n\x1a\n"):
                     raise RuntimeError(f"Invalid capture for {source}")
@@ -187,10 +223,13 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--soak-probe", action="store_true", help="Two short diagnostic cycles, excluded from validation")
     parser.add_argument("--world-soak", action="store_true", help="30 minutes with the full city and HUD")
+    parser.add_argument("--android-world-release", action="store_true", help="Run the separate offline release QA package")
     parser.add_argument("--startup-memory", action="store_true", help="Profile field or world startup in a separate run")
     parser.add_argument("--stalls-fps", type=int, choices=(30, 60), default=30)
     parser.add_argument("cases", choices=CASES, nargs="+")
     args = parser.parse_args()
+    if args.android_world_release and (args.cases != ["world"] or args.world_soak or args.soak_probe):
+        parser.error("--android-world-release requires the short world case")
     if args.world_soak and (args.cases != ["world"] or args.startup_memory):
         parser.error("--world-soak requires a dedicated world run without --startup-memory")
     if args.startup_memory and args.cases not in (["field"], ["world"]):
@@ -205,6 +244,8 @@ def main():
         return subprocess.run(["adb", "-s", args.serial, *command], check=check, timeout=30, stdout=subprocess.PIPE).stdout
 
     package = "com.pokeaether.validation." + slot.replace("-", "_")
+    if args.android_world_release:
+        package += ".worldrelease"
     if len(set(args.cases)) != len(args.cases) or any((args.output / c).exists() for c in args.cases):
         parser.error("Use a fresh output directory for each repetition")
     if adb("emu", "avd", "name").decode().splitlines()[:1] != [args.avd]:

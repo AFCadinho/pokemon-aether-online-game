@@ -17,8 +17,8 @@ Gebruik een eigen, lege Android 13-emulator met twee x86_64-kernen, 2 GiB RAM,
 1280 × 720, Vulkan en de GPU van de host. Controleer de naam vóór installatie.
 Gebruik voor een ander slot ook het bijbehorende pakket, poortnummer en AVD.
 
-De export maakt een afzonderlijke debug-APK zonder internettoegang. Alleen
-deze APK bevat een ingebouwde gevechtsherhaling, een vaste selectie sprites
+De standaardexport maakt een afzonderlijke debug-APK zonder internettoegang.
+Deze APK bevat een ingebouwde gevechtsherhaling, een vaste selectie sprites
 en een lijst toegestane scenario's. De runner weigert fysieke apparaten,
 andere AVD-namen en reeds gebruikte uitvoermappen. Elk scenario start in een
 nieuw proces. De runner stopt alleen het testpakket. Houd de emulator vrij
@@ -224,6 +224,76 @@ wachten op een nieuw frame. De analyse signaleert vanaf 100 ms voor elk
 van deze vier tijdmetingen en vanaf 500 MiB voor de opstartpiek.
 Oudere resultaten blijven leesbaar zonder de nieuwe tijden. In fase 20
 eindigde de eerste meting al vóór het tekenen en ontbrak het keuzemenu.
+
+## Debug en release vergelijken
+
+De [vergelijking van fase 22](android-templates-2026-12-15.md) gebruikt de
+korte stadsproef. Bouw beide varianten vanuit dezelfde commit voordat
+de metingen starten. Gebruik de variabelen, debugexport en functie
+`run_android_cases` uit de offline proef hierboven. De andere scenario's
+hoef je hiervoor niet uit te voeren.
+
+De optie `--android-world-release` kiest de lokale release-engine.
+Godot exporteert een ongetekende offline APK voor x86_64. Daarna tekent
+`apksigner` uit Android Build Tools 35.0.1 het pakket met de lokale
+debugsleutel van het slot. Deze test gebruikt een eigen pakket met het
+achtervoegsel `.worldrelease` en is ongeschikt voor distributie.
+De vaste stadsproef levert zijn JSON via het proceslog, omdat
+`run-as` niet beschikbaar is voor dit pakket. De runner controleert de
+volgorde en lengte van de delen, de voltooiingscode en de template.
+De schermafbeeldingen worden in beide versies gemaakt. Alleen de
+debugproef haalt ze op.
+
+```sh
+ops/worktrees/slot-env "$slot" -- python3 "$base/tools/export_battle_entry_web_qa.py" \
+  --suite android-validation --platform android --android-renderer mobile \
+  --architecture x86_64 --emulator-frame-pacing-off --java /usr/lib/jvm/default \
+  --sdk "$HOME/Android/Sdk" --android-world-release --output "$run/release-qa"
+
+measure_android_template() {
+  name="$1"
+  variant="$2"
+  shift 2
+  case "$variant" in
+    debug) apk="$run/export/android-validation.apk" ;;
+    release) apk="$run/release-qa/android-world-release-qa.apk"
+             set -- --android-world-release "$@" ;;
+    *) return 1 ;;
+  esac
+  adb -s "$serial" emu avd name | tr -d '\r' | grep -Fx "$avd"
+  adb -s "$serial" install --no-incremental -r "$apk"
+  run_android_cases --output "$run/compare/$name" "$@" world
+}
+
+measure_android_template mem1 release --startup-memory
+measure_android_template mem2 debug --startup-memory
+measure_android_template mem3 debug --startup-memory
+measure_android_template mem4 release --startup-memory
+measure_android_template time1 debug
+measure_android_template time2 release
+measure_android_template time3 release
+measure_android_template time4 debug
+# Herstart voor de tweede opstartreeks dezelfde testemulator zonder snapshot.
+measure_android_template mem5 debug --startup-memory
+measure_android_template mem6 release --startup-memory
+measure_android_template mem7 release --startup-memory
+measure_android_template mem8 debug --startup-memory
+python3 "$base/tools/performance/android_validation.py" "$run/compare" \
+  --world-templates --strict > "$run/templates.json"
+```
+
+De analyse vergelijkt de medianen per template. De kolom `delta` is
+release min debug. Alleen de proeven met `startup.json` bepalen de
+opstartpiek. De overige proeven bepalen het geheugen tijdens het spelen
+en de tijden. De groepen moeten per meetsoort evenveel debug- en
+releaseresultaten bevatten. De analyse controleert onder meer Godot,
+GPU, resolutie, architectuur en profiel. Bij `--strict` verwijst code 2
+naar aandachtspunten per proef onder `review`.
+
+In de release-engine kunnen de interne tellers voor statisch geheugen
+overal nul zijn. Het rapport toont daarvoor `null`. Gebruik voor de
+vergelijking de proces-PSS. Een nul voor losstaande nodes in de
+releaseproef bewijst evenmin dat er geen geheugenlekken zijn.
 
 ## Resultaten beoordelen
 

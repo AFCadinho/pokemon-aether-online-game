@@ -50,17 +50,20 @@ func _run() -> void:
 	settings.set_android_profile("performance")
 	settings.set_android_fps_limit(30)
 	var mode := "short"
-	if FileAccess.file_exists("user://validation-world-mode.txt"):
+	if OS.is_debug_build() and FileAccess.file_exists("user://validation-world-mode.txt"):
 		mode = FileAccess.get_file_as_string("user://validation-world-mode.txt").strip_edges()
 	endurance = mode in ["soak", "probe"]
 	var full := mode == "soak"
-	if endurance:
-		report.workload = "world_2d_v1" if full else "probe"
-		report.platform = OS.get_name()
-		report.renderer = RenderingServer.get_current_rendering_method()
-		report.gpu = RenderingServer.get_video_adapter_name()
-		report.profile = settings.active_android_profile
-		report.limit = Engine.max_fps
+	report.workload = ("world_2d_v1" if full else "probe") if endurance else "world_short_v1"
+	report.template = "debug" if OS.is_debug_build() else "release"
+	report.platform = OS.get_name()
+	report.renderer = RenderingServer.get_current_rendering_method()
+	report.gpu = RenderingServer.get_video_adapter_name()
+	report.profile = settings.active_android_profile
+	report.limit = Engine.max_fps
+	report.architecture = Engine.get_architecture_name()
+	report.viewport = [root.size.x, root.size.y]
+	report.godot = Engine.get_version_info().string
 	var game := root.get_node("GameState")
 	var loader: Control = load("res://tests/fixtures/validation_loading_screen.gd").new()
 	root.add_child(loader)
