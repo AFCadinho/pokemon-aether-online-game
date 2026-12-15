@@ -21,6 +21,9 @@ func run() -> void:
 		return
 	var map := scene.instantiate()
 	var snorlax := map.get_node("Entities/StaticEncounters/Snorlax")
+	var flute := load(root.get_node("SfxManager").SOUND_DATA["poke_flute_awaken"].path) as AudioStream
+	check(flute != null and absf(flute.get_length() - snorlax.flute_duration_seconds) < 0.001,
+		"Snorlax pauses for the full streamed Poké Flute sound")
 	check(snorlax.encounter_id == "snorlax_route_12", "Independent Route 12 ID")
 	check(snorlax.blocked_tile_footprint == Vector2i(3, 3), "Three-by-three footprint")
 	var collision := map.get_node("Tiles/Collision") as TileMapLayer

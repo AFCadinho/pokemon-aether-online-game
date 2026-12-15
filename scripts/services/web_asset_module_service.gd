@@ -177,7 +177,14 @@ static func scene_for_map(map_id: String) -> String:
 
 
 static func module_for_scene(scene_path: String) -> String:
-	if scene_path in [MODULE_SCENE, "res://scenes/overworld/aether_clash/waiting_area.tscn", "res://scenes/overworld/aether_clash/aether_clash_battle_royale.tscn"]:
+	if scene_path in [
+		MODULE_SCENE,
+		"res://scenes/overworld/aether_clash/waiting_area.tscn",
+		"res://scenes/overworld/aether_clash/aether_clash_battle_royale.tscn",
+		"res://scenes/overworld/aether_clash/aether_clash_battle_royale_preview.tscn",
+		"res://scenes/overworld/aether_clash/aether_clash_duel_preview.tscn",
+		"res://scenes/overworld/aether_clash/waiting_area_preview.tscn",
+	]:
 		return MODULE_NAME
 	if scene_path in MISTY_MAP_SCENES.values():
 		return MISTY_MODULE_NAME

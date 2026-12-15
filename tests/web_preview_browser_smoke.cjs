@@ -43,7 +43,7 @@ const path = require('node:path');
     await page.screenshot({ path: path.join(output, 'login.png') });
     // Godot renders UI into the canvas. At this fixed viewport this is Options;
     // Escape can be consumed by the initially focused username LineEdit.
-    await page.mouse.click(1326, 710);
+    await page.mouse.click(1326, 755);
     await page.waitForTimeout(1000);
     await page.screenshot({ path: path.join(output, 'settings.png') });
     await page.keyboard.press('Escape');
