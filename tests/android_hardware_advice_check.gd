@@ -26,6 +26,12 @@ func _policy() -> void:
 	frames.resize(Advice.SAMPLES)
 	frames.fill(16667)
 	_check(Advice.evaluate(device, frames, 60).profile == "quality", "Healthy device")
+	# A fast login on a host GPU must still respect the phone's memory tier.
+	var tiers := {3072: "performance", 4096: "performance", 6144: "balanced", 8192: "quality"}
+	for mib in tiers:
+		var hardware := device.merged({"memory_mib": mib}, true)
+		_check(Advice.evaluate(hardware, frames, 60).profile == tiers[mib],
+			"Full advice for %d MiB at 60 FPS" % mib)
 	for key in device:
 		var partial := device.duplicate()
 		partial.erase(key)

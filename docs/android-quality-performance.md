@@ -115,9 +115,12 @@ and warmth. Compare equivalent workloads; changing Low on the S25 does not
 simulate a slow phone. Check UI sharpness, shadows, both arena passes, touch,
 app background/resume, opt-out and capped offline retry behavior.
 
-No physical-device performance gain, sustained FPS, power-use reduction or
-visual approval is established by the headless checks. Automatic recommendations
-and an admin dashboard remain subsequent work once these measurements exist.
+The [local hardware check](performance/android-advice-2026-12-13.md) recommends
+a profile. The admin dashboard groups diagnostic windows by hardware and build
+when server collection is enabled. See the backend's
+`docs/android-performance-diagnostics.md` for coverage and retention.
+The [Android assessment](performance/android-final-assessment-2026-12-15.md)
+separates emulator measurements from results on physical devices.
 
 References: [Godot Performance monitors](https://docs.godotengine.org/en/4.6/classes/class_performance.html),
 [Android thermal API](https://developer.android.com/reference/android/os/PowerManager#getCurrentThermalStatus()).

@@ -1,5 +1,8 @@
 # Android-prestaties controleren voor een volgende release
 
+De [eindbeoordeling van fase 30](android-final-assessment-2026-12-15.md)
+beschrijft de uitkomsten per geheugengrootte en de resterende risico's.
+
 Voer deze gerichte proef uit bij wijzigingen aan kaarten, avatars, sprites,
 gevechten of grafische instellingen. Herhaal hem ook op de kandidaatbuild.
 Bewaar de uitvoer lokaal in een **nieuwe** map per run. Leg alleen samengevatte
