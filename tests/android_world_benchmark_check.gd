@@ -124,12 +124,21 @@ func _run() -> void:
 		var ready := Time.get_ticks_usec()
 		await RenderingServer.frame_post_draw
 		var draw := Time.get_ticks_usec()
+		var reveal := {}
+		var observe := _observe_reveal.bind(reveal, mount)
+		observe.call()
+		RenderingServer.frame_post_draw.connect(observe)
 		var mount_steps: Dictionary = world.battle_screen_host.mount_steps_us if is_instance_valid(world.battle_screen_host) else {}
 		if is_instance_valid(world.battle_screen_host) and world.battle_screen_host.outgoing_snapshot.texture != null:
 			push_error("Unexpected fullscreen copy during Android Performance 2D replay")
 			quit(1)
 			return
 		var battle := await _window(true, 15 if full else 5)
+		RenderingServer.frame_post_draw.disconnect(observe)
+		if not reveal.has("fullMs"):
+			push_error("Battle content did not finish fading in")
+			quit(1)
+			return
 		_sample("battle%d" % index)
 		if index == 0:
 			await RenderingServer.frame_post_draw
@@ -145,7 +154,7 @@ func _run() -> void:
 			return
 		_sample("return%d" % index)
 		report.entries.append({"readyMs": (ready - mount) / 1000.0, "drawMs": (draw - mount) / 1000.0,
-			"city": city, "battle": battle, "stagesUs": stages, "mountUs": mount_steps})
+			"city": city, "battle": battle, "stagesUs": stages, "mountUs": mount_steps, "reveal": reveal})
 		if endurance:
 			var entry: Dictionary = report.entries.back()
 			entry.elapsedMs = (Time.get_ticks_usec() - started) / 1000.0
@@ -619,6 +628,22 @@ func _seed_metadata(state: SceneState) -> void:
 func _p95(intervals: PackedInt32Array) -> float:
 	intervals.sort()
 	return intervals[ceili(0.95 * intervals.size()) - 1] / 1000.0
+
+# Observe presented frames without delaying playback or changing the FPS window.
+func _observe_reveal(result: Dictionary, start: int) -> void:
+	if result.has("fullMs"):
+		return
+	var host: Control = world.battle_screen_host
+	if not is_instance_valid(host) or not host.content.is_visible_in_tree() or host.content.modulate.a <= 0.0:
+		return
+	var elapsed := (Time.get_ticks_usec() - start) / 1000.0
+	if result.is_empty():
+		result.firstMs = elapsed
+		result.frames = 0
+	result.frames += 1
+	if host.content.modulate.a >= 1.0:
+		result.fullMs = elapsed
+
 
 func _window(combat: bool, seconds := 5) -> Dictionary:
 	var stats := Stats.new()

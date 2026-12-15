@@ -107,9 +107,15 @@ func _process(delta: float) -> void:
 		labels.clear()
 		_scan(battle) # Picks up generated Bag rows, badges and popups.
 		scan_due = 0.2
-	var ui_scale := float(get_node("/root/SettingsManager").get("ui_scale")) / 100.0
+	var settings := get_node("/root/SettingsManager")
+	var ui_scale := float(settings.get("ui_scale")) / 100.0
+	# Keep hidden labels in the scan so the first frame they become visible
+	# applies their current scale without waiting for the next scan.
+	var visible_only: bool = OS.has_feature("android") and settings.battle_presentation_mode == "2d"
 	for control in labels:
 		if is_instance_valid(control) and control.is_inside_tree():
+			if visible_only and not control.is_visible_in_tree():
+				continue
 			apply_text(control, font, roundi(labels[control] * ui_scale))
 	if battle.has_meta("battle_chat_bridge"):
 		var bridge = battle.get_meta("battle_chat_bridge")

@@ -248,6 +248,20 @@ def world_metrics(data, *, endurance=False):
                   drawMedianMs=median(row["drawMs"] for row in rows))
     if "pvp" in pss:
         result["pvpPssMiB"] = round(pss["pvp"], 2)
+    if any("reveal" in row for row in rows):
+        for row in rows:
+            reveal = row.get("reveal")
+            require(isinstance(reveal, dict)
+                    and all(type(reveal.get(key)) in (int, float) and math.isfinite(reveal[key])
+                            for key in ("firstMs", "fullMs"))
+                    and row["drawMs"] <= reveal["firstMs"] <= reveal["fullMs"]
+                    and type(reveal.get("frames")) is int and reveal["frames"] > 0,
+                    "Invalid battle reveal timing")
+        result["reveal"] = {
+            "first": rows[0]["reveal"],
+            "repeatMedian": {key: median(row["reveal"][key] for row in rows[1:])
+                             for key in ("firstMs", "fullMs", "frames")},
+        }
     # Older captures have only the outer timers. Never infer missing stages.
     if any("stagesUs" in row for row in rows):
         keys = ("instantiate", "attach", "collect", "setup", "lock")
