@@ -94,6 +94,28 @@ menumeting staat in `menus.peakMiB` en telt apart mee voor de grens van
 zonder menureeks blijven bruikbaar. De extra menuacties vóór PvP kunnen wel
 de waarde bij het oorspronkelijke PvP-meetpunt beïnvloeden.
 
+#### Inventaris
+
+Vanaf [fase 26](android-bag-memory-2026-12-15.md) registreert `bagSamples`
+acht extra metingen. De proef toont eerst het lege inventarisvenster
+(`shell`). Bij 60 leenregels meet ze de bovenkant (`top`), de onderkant
+(`bottom`) en de terugkeer naar boven (`back`). Na de tweede sluiting van
+de Pokédex volgt een aparte proef met 240 leenregels. Deze meet de
+uitgangswaarde (`largeBase`), de bovenkant (`largeTop`), de onderkant
+(`largeBottom`) en de sluiting na opruimen (`largeClose`). Bij elke
+paginameting controleert de proef of alle zichtbare vakken een pictogram
+en een aantalaanduiding hebben.
+
+De analyse toont onder `bag` per stap het aantal opgebouwde pictogrammen
+(`icons`) en het totale procesgeheugen (`pssMiB`). De verschillen in nodes
+en PSS (`extraNodes`, `deltaMiB`) zijn voor `shell` gemeten vanaf de tweede
+PvP-sluiting, voor de 60 regels vanaf `shell` en voor de 240 regels vanaf
+`largeBase`. Een waarde vanaf 500 MiB geeft `bag.pssMiB` in `review`.
+De 240 regels vallen buiten `menus.peakMiB`. Rapporten zonder `bagSamples`
+blijven bruikbaar.
+
+#### Chat
+
 Vanaf [fase 25](android-chat-memory-2026-12-15.md) bevat de proef vier
 extra meetpunten in `chatSamples`. Na de beginmeting van de menu's vult de
 proef de geschiedenis met vooral systeemmeldingen (`system`). Ze vervangt

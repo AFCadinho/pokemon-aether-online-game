@@ -264,6 +264,30 @@ class AndroidValidationTests(unittest.TestCase):
             dict(step=step, pssKiB=400 * 1024, nodes=100, resources=200, textureBytes=1024**2)
             for step in steps]
 
+    def test_bag_separates_first_open_and_large_grid_from_menu_series(self):
+        data = self.short_world("release")
+        rows = data["bagSamples"] = [
+            dict(step=step, icons=icons, pssKiB=pss * 1024, nodes=100 + icons, resources=200, textureBytes=1024**2)
+            for step, icons, pss in (
+                ("shell", 0, 407), ("top", 30, 410), ("bottom", 30, 411), ("back", 30, 410),
+                ("largeBase", 0, 490), ("largeTop", 240, 500), ("largeBottom", 240, 501), ("largeClose", 0, 488))]
+        with self.assertRaisesRegex(ValueError, "bag baseline"):
+            world_metrics(data)
+        data["menuSamples"] = self.menu_samples()
+        next(row for row in data["menuSamples"] if row["step"] == "pvp.reclose")["pssKiB"] = 405 * 1024
+        report = world_metrics(data)
+        self.assertEqual(report["bag"]["shell"]["deltaMiB"], 2)
+        self.assertEqual(report["bag"]["bottom"], dict(icons=30, extraNodes=30, pssMiB=411, deltaMiB=4))
+        self.assertEqual(report["bag"]["largeTop"]["deltaMiB"], 10)
+        self.assertEqual(report["bag"]["largeClose"]["deltaMiB"], -2)
+        self.assertIn("bag.pssMiB", report["review"])
+        self.assertNotIn("menus.peakMiB", report["review"])
+        for invalid in (rows[:-1], rows[::-1], [dict(rows[0], icons=2), *rows[1:]],
+                        [rows[0], dict(rows[1], icons=61), *rows[2:]], [*rows[:-1], dict(rows[-1], nodes=0)]):
+            data["bagSamples"] = invalid
+            with self.assertRaisesRegex(ValueError, "bag"):
+                world_metrics(data)
+
     def test_chat_samples_use_pre_chat_baseline_and_validate_counters(self):
         data = self.short_world("release")
         rows = data["chatSamples"] = [
@@ -296,6 +320,7 @@ class AndroidValidationTests(unittest.TestCase):
         rows[6]["textureBytes"] *= 3
         report = world_metrics(data)
         self.assertNotIn("chat", report)
+        self.assertNotIn("bag", report)
         self.assertEqual(report["pssPeakMiB"], previous["pssPeakMiB"])
         self.assertIn("menus.peakMiB", report["review"])
         menus = report["menus"]

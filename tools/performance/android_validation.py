@@ -128,18 +128,44 @@ def world_startup(samples):
     return result
 
 
+def _check_memory_samples(samples, expected, name):
+    require(isinstance(samples, list) and len(samples) == len(expected), f"Incomplete {name} samples")
+    for row, step in zip(samples, expected):
+        require(isinstance(row, dict) and row.get("step") == step, f"Unexpected {name} sample order")
+        for key in ("pssKiB", "nodes", "resources", "textureBytes"):
+            value = row.get(key)
+            require(type(value) in (int, float) and math.isfinite(value) and value > 0 and int(value) == value,
+                    f"Invalid {name} counter")
+
+
+def bag_metrics(samples, menus):
+    """Separate the shell from the cards and give the larger run its own baseline."""
+    limits = dict(shell=0, top=60, bottom=60, back=60, largeBase=0, largeTop=240, largeBottom=240, largeClose=0)
+    _check_memory_samples(samples, limits, "bag")
+    base = next(row for row in menus if row["step"] == "pvp.reclose")
+    result = {}
+    for row in samples:
+        step = row["step"]
+        icons = row.get("icons")
+        limit = limits[step]
+        require(type(icons) is int and (1 <= icons <= min(limit, row["nodes"]) if limit else icons == 0),
+                "Invalid bag icon count")
+        if step == "largeBase":
+            base = row
+        result[step] = dict(icons=icons, extraNodes=row["nodes"] - base["nodes"],
+                            pssMiB=round(row["pssKiB"] / 1024, 2),
+                            deltaMiB=round((row["pssKiB"] - base["pssKiB"]) / 1024, 2))
+        if step == "shell":
+            base = row
+    return result
+
+
 def menu_metrics(samples):
     """Measure each panel relative to the preceding closed panel, including negative deltas."""
     panels = ("settings", "map", "pc", "pvp", "bag", "dex")
     phases = ("open", "close", "reopen", "reclose")
     expected = ["base", "chat"] + [f"{panel}.{phase}" for panel in panels for phase in phases]
-    require(isinstance(samples, list) and len(samples) == len(expected), "Incomplete menu samples")
-    for row, step in zip(samples, expected):
-        require(isinstance(row, dict) and row.get("step") == step, "Unexpected menu sample order")
-        for key in ("pssKiB", "nodes", "resources", "textureBytes"):
-            value = row.get(key)
-            require(type(value) in (int, float) and math.isfinite(value) and value > 0 and int(value) == value,
-                    "Invalid menu counter")
+    _check_memory_samples(samples, expected, "menu")
 
     def delta(row, before):
         return dict(pssMiB=round((row["pssKiB"] - before["pssKiB"]) / 1024, 2),
@@ -256,6 +282,11 @@ def world_metrics(data, *, endurance=False):
         result["menus"] = menu_metrics(data["menuSamples"])
         if max(row["pssKiB"] for row in data["menuSamples"]) >= 500 * 1024:
             result["review"].append("menus.peakMiB")
+    if "bagSamples" in data:
+        require("menuSamples" in data, "Missing bag baseline")
+        result["bag"] = bag_metrics(data["bagSamples"], data["menuSamples"])
+        if max(row["pssKiB"] for row in data["bagSamples"]) >= 500 * 1024:
+            result["review"].append("bag.pssMiB")
     if "chatSamples" in data:
         require("menuSamples" in data, "Missing chat baseline")
         result["chat"] = chat_metrics(data["chatSamples"], data["menuSamples"][0])
