@@ -94,6 +94,29 @@ menumeting staat in `menus.peakMiB` en telt apart mee voor de grens van
 zonder menureeks blijven bruikbaar. De extra menuacties vóór PvP kunnen wel
 de waarde bij het oorspronkelijke PvP-meetpunt beïnvloeden.
 
+#### PvP
+
+Vanaf [fase 27](android-pvp-memory-2026-12-15.md) registreert de wereldproef
+vijf extra metingen in `pvpSamples`. De analyse combineert die met de
+menugegevens onder `pvpMemory`. Per stap zie je het procesgeheugen
+(`pssMiB`) en het verschil in geheugen en aantal nodes met het beginpunt
+(`deltaMiB` en `extraNodes`).
+
+- De eerste reeks begint na de tweede sluiting van de PC. `prepared` meet
+  het keuzemenu na 250 ms voorbereiding. De meting valt buiten de timer
+  voor het openen. Daarna komen `tournaments`, `casual` en `retained`
+  uit de bestaande menureeks. De laatste waarde is na de tweede sluiting.
+- Na de inventaris- en Pokédex-proeven begint een aparte reeks bij
+  `extraBase`. In het verborgen venster selecteert de proef eerst
+  `ranked` en dan `sparring`. Ze wisselt nogmaals tussen alle vier modi
+  (`repeat`) en controleert hergebruik van de tabbladen. Deze stappen
+  meten alleen de lokale interface, zonder wachtrij, catalogusaanvraag
+  of eerste zichtbare frame. Beloningen en de AI-infokaart volgen later.
+
+De controle meldt `pvpMemory.pssMiB` vanaf 500 MiB bij een van de vijf
+extra meetpunten. De bestaande menugrens blijft apart. Oudere rapporten
+zonder `pvpSamples` blijven leesbaar.
+
 #### Inventaris
 
 Vanaf [fase 26](android-bag-memory-2026-12-15.md) registreert `bagSamples`

@@ -449,7 +449,36 @@ func _check_offline_menu(hud: Node, name: String) -> bool:
 	return true
 
 
+func _pvp_memory(step: String) -> void:
+	var sample := _memory_sample(step)
+	report.pvpSamples.append(sample)
+	print("WORLD_PVP_MEMORY ", JSON.stringify(sample))
+
+
 func _check_deferred_pvp(hud: Node) -> bool:
+	# Build the remaining sections locally, without entering queues or requesting
+	# an AI catalog. Keep these out of the existing menu and Bag series.
+	_pvp_memory("extraBase")
+	for section in ["Ranked", "AI Sparring"]:
+		hud._select_pvp_root_tab(section)
+		for frame in 5:
+			await RenderingServer.frame_post_draw
+		if hud._current_pvp_section_name() != section:
+			return false
+		_pvp_memory("ranked" if section == "Ranked" else "sparring")
+	if hud.pvp_ranked_tabs == null or hud.pvp_ai_sparring_tabs == null:
+		return false
+	var ranked: TabContainer = hud.pvp_ranked_tabs
+	var sparring: TabContainer = hud.pvp_ai_sparring_tabs
+	for section in ["Tournaments", "Custom / Casual", "Ranked", "AI Sparring"]:
+		hud._select_pvp_root_tab(section)
+		if hud._current_pvp_section_name() != section:
+			return false
+	for frame in 5:
+		await RenderingServer.frame_post_draw
+	_pvp_memory("repeat")
+	if hud.pvp_ranked_tabs != ranked or hud.pvp_ai_sparring_tabs != sparring:
+		return false
 	if hud.pvp_ranked_rewards_tabs != null or hud.pvp_ai_sparring_hover_card != null:
 		return false
 	var tabs: TabContainer = hud.pvp_ranked_tabs
@@ -516,6 +545,8 @@ func _check_panels() -> bool:
 		await RenderingServer.frame_post_draw
 		longest = maxi(longest, Time.get_ticks_usec() - before)
 	report.pvpUs.choiceMaxFrame = longest
+	report.pvpSamples = []
+	_pvp_memory("prepared")
 	_startup_stage("pvp_before")
 	pvp_step_start = Time.get_ticks_usec()
 	await hud._open_pvp_popup_section("Tournaments", _pvp_step)
@@ -550,7 +581,7 @@ func _check_panels() -> bool:
 	if not await _large_bag(hud):
 		push_error("Large inventory check failed")
 		return false
-	if not _check_deferred_pvp(hud):
+	if not await _check_deferred_pvp(hud):
 		push_error("Deferred PvP controls were not built on first use or reused")
 		return false
 	if hud.skills_panel != null or hud.mount_loadout_panel != null:
