@@ -1,5 +1,9 @@
 {
   "allowed": [
+    ["POST", "/auth/name-change"],
+    ["GET", "/auth/name-change/options"],
+    ["POST", "/auth/name-change/restore"],
+    ["GET", "/battle/celadon/exhibition/spectate"],
     ["GET", "/game/profile"],
     ["GET", "/game/encounter-guard"],
     ["GET", "/game/player-position"],
@@ -640,6 +644,12 @@
     ]
   ],
   "denied": [
+    ["GET", "/auth/name-change"],
+    ["POST", "/auth/name-change/options"],
+    ["GET", "/auth/name-change/restore"],
+    ["POST", "/battle/celadon/exhibition/spectate"],
+    ["POST", "/auth/name-change/other"],
+    ["GET", "/battle/celadon/exhibition/spectate/other"],
     ["GET", "/battle/wild-encounter/start"],
     ["PUT", "/battle/trainer/start"],
     ["GET", "/battle/owned-1/lead-and-resolve"],

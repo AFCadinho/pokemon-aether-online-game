@@ -94,6 +94,16 @@ assert.equal(forwarded.headers.get('cookie'), null);
 assert.equal(forwarded.headers.get('origin'), null);
 assert.equal(forwarded.headers.get('x-pokeaether-client-platform'), 'web');
 assert.equal(proxied.headers.get('set-cookie'), null);
+const exhibition = '/battle/celadon/exhibition/spectate?roundId=67b98a12-93a4-4a2d-b1ab-f1f49fa2887f';
+const spectator = await onRequest({
+  request: new Request('https://play.example.test/api' + exhibition, {
+    headers: { authorization: 'Bearer test-only' },
+  }),
+  env: { API_ORIGIN: 'https://api.example.test' },
+});
+assert.equal(spectator.status, 200);
+assert.equal(forwarded.url, 'https://api.example.test' + exhibition);
+assert.equal(forwarded.headers.get('authorization'), 'Bearer test-only');
 const exportedTeam = await onRequest({
   request: new Request('https://play.example.test/api/team/export', {
     method: 'POST', body: 'x'.repeat(20000),

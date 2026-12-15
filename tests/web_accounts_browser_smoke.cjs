@@ -37,6 +37,9 @@ const assert = require('node:assert/strict');
   await context.addInitScript(() => {
     window.pokeaetherMemoryProbe = { samples: [], record(sample) { this.samples.push(sample); } };
   });
+  const requireNameChange = Boolean(process.env.POKEAETHER_REQUIRED_NAME_CHANGE);
+  const jailTest = Boolean(process.env.POKEAETHER_THIEVING_ONLY);
+  let lastPosition = {};
   let presencePositions = 0;
   let lastPresenceMapId = '';
   let lastPresenceAppearance = {};
@@ -48,6 +51,7 @@ const assert = require('node:assert/strict');
       if (message.type === 'position') {
         presencePositions += 1;
         lastPresenceMapId = message.mapId;
+        lastPosition = message.position;
         lastPresenceAppearance = message.appearance || {};
         presenceAppearances.push(lastPresenceAppearance);
         socket.send(JSON.stringify({type: 'snapshot', rosterRevision: presencePositions, players: [
@@ -72,6 +76,19 @@ const assert = require('node:assert/strict');
 		if (url.pathname.startsWith('/pokemon-assets/battle/') || url.pathname.startsWith('/pokemon-assets/gen5/')) {
 			pokemonAssets.push(url.pathname);
 		}
+    if (jailTest && req.method() === 'POST' && url.pathname.startsWith('/api/game/thieving/')) {
+      const destination = (spawnMarker, x, y) => ({
+        mapId: 'kanto_viridian_city', facingDirection: 'down', spawnMarker, position: { x, y },
+        mapScenePath: 'res://scenes/overworld/kanto/towns/viridian_city/viridian_city.tscn',
+      });
+      if (url.pathname === '/api/game/thieving/pickpocket') return route.fulfill({ json: {
+        state: { jailed: true, jailRemainingSeconds: 600 }, outcome: 'arrested',
+        arrest: { sentenceSeconds: 600, destination: destination('ViridianJail', 1552, 1392) },
+      } });
+      if (url.pathname === '/api/game/thieving/jail/release') return route.fulfill({ json: {
+        state: { jailed: false }, destination: destination('FromPokecenter', 1136, 1488),
+      } });
+    }
     if (url.pathname.startsWith('/modules/')) modules.push(url.pathname);
     if (url.pathname.startsWith('/home-icons/')) homeAssets.push(url.pathname);
     if (!url.pathname.startsWith('/api/')) return route.continue();
@@ -97,7 +114,15 @@ const assert = require('node:assert/strict');
   };
   try {
 		await page.goto(previewUrl);
+    if (jailTest) {
+      await page.evaluate(async script => {
+        const preload = (path, text) => engine.preloadFile(new TextEncoder().encode(text), path);
+        await preload('/override.cfg', '[autoload]\nJailProbe="/jail.gd"\n');
+        await preload('/jail.gd', script);
+      }, fs.readFileSync(path.join(frontend, 'tests/web_thieving_probe.gd'), 'utf8'));
+    }
     await start();
+    if (jailTest) assert(await page.evaluate(() => window.jailProbeReady), 'Thieving test scene starts');
     if (process.env.POKEAETHER_STARTUP_ASSETS_ONLY) {
       await page.waitForFunction(() => document.getElementById('login-video').currentTime > 0);
       assert.equal(await page.evaluate(() => document.getElementById('canvas').getContext('webgl2').getContextAttributes().alpha), true);
@@ -128,7 +153,7 @@ const assert = require('node:assert/strict');
         assert.equal((await request({command: 'prepare_misty_map', checkpoint: 'trainer_school',
           mapId: 'kanto_players_house', position: {x: 432, y: 976}})).status, 200);
       }
-      assert.equal((await request({ command: 'prepare_custom_exit_state' })).status, 200);
+      assert.equal((await request({ command: 'prepare_custom_exit_state', requireNameChange })).status, 200);
     }
     await page.getByRole('button', { name: 'Back to login' }).click();
     await page.mouse.click(600, 494); // Return focus to the Godot username field.
@@ -142,6 +167,14 @@ const assert = require('node:assert/strict');
 		await page.keyboard.press('Shift+Tab');
 		await page.keyboard.press('Enter');
 		await waitForApi(item => item.path === '/api/auth/web/login' && item.status === 200, 30000);
+    if (requireNameChange) {
+      // Focus the canvas input in the required rename dialog.
+      await page.waitForTimeout(1000);
+      await page.mouse.click(667, 476);
+      await page.keyboard.type('RenamedTrainer');
+      await page.mouse.click(857, 543);
+      await waitForApi(item => item.path === '/api/auth/name-change' && item.status === 200, 30000);
+    }
 		// Godot renders the confirmation inside its canvas, so a DOM role click
 		// does not activate this button. Wait for the response to be rendered,
 		// then use its stable viewport position.
@@ -213,6 +246,30 @@ const assert = require('node:assert/strict');
 			await page.waitForTimeout(100);
 		}
 		await page.screenshot({ path: path.join(output, 'world-after-house-exit.png') });
+    if (jailTest) {
+      const at = (x, y) => lastPresenceMapId === 'kanto_viridian_city' &&
+        lastPosition.x === x && lastPosition.y === y;
+      await page.evaluate(() => { window.startJailProbe = true; });
+      const deadline = Date.now() + 60000;
+      while (!at(1552, 1392)) {
+        const error = await page.evaluate(() => window.jailProbeError);
+        assert(!error && Date.now() < deadline, error || 'Arrival at ViridianJail');
+        await page.waitForTimeout(100);
+      }
+      while (!(await page.evaluate(() => window.jailProbeDone))) {
+        assert(Date.now() < deadline, 'Finish arrival dialogue and release');
+        await page.mouse.click(720, 660);
+        await page.waitForTimeout(500);
+      }
+      while (!at(1136, 1488)) {
+        assert(Date.now() < deadline, 'Release publishes the position outside Viridian Jail');
+        await page.waitForTimeout(100);
+      }
+      assert(!errors.some(line => /^(SCRIPT ERROR|ERROR:)/.test(line)), errors.join('\n'));
+      assert.deepEqual(external, []);
+      console.log('web_accounts_browser_smoke: PASS (Thieving arrest and release in Viridian City)');
+      return;
+    }
 		await page.mouse.click(207, 27); // Open the browser PvP menu.
 		await page.waitForTimeout(500);
 		await page.screenshot({ path: path.join(output, 'pvp-menu.png') });

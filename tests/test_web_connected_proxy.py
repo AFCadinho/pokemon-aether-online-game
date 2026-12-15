@@ -249,6 +249,11 @@ class ConnectedProxyTests(unittest.TestCase):
             if path.startswith("/ws/"):
                 continue  # WebSocket routes are exercised with an actual upgrade below.
             self.assertEqual(client.request(method, "/api" + path).status_code, 200, (method, path))
+        exhibition = "/battle/celadon/exhibition/spectate?roundId=67b98a12-93a4-4a2d-b1ab-f1f49fa2887f"
+        spectator = client.get("/api" + exhibition, headers={"authorization": "Bearer test-only"})
+        self.assertEqual(spectator.status_code, 200)
+        self.assertEqual(calls[-1].url.raw_path.decode(), exhibition)
+        self.assertEqual(calls[-1].headers["authorization"], "Bearer test-only")
         accepted = len(calls)
         for method, path in routes["denied"]:
             self.assertEqual(client.request(method, "/api" + path).status_code, 403, (method, path))

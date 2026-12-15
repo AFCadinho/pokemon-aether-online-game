@@ -53,10 +53,12 @@ HTTP_ROUTES = {
     ("POST", "/battle/wild-encounter"), ("POST", "/battle/dev/wild"),
     ("GET", "/battle/wild/resume"),
     ("POST", "/battle/trainer"), ("POST", "/battle/weekly-boss"), ("GET", "/battle/trainer/resume"),
+    ("GET", "/battle/celadon/exhibition/spectate"),
     ("POST", "/battle/pvp/rooms"),
     # Public species data needed by the battle hover card (including speed tiers).
     ("GET", "/pokemon/stats"),
     ("POST", "/auth/email-verification/confirm"),
+    ("POST", "/auth/name-change"), ("GET", "/auth/name-change/options"), ("POST", "/auth/name-change/restore"),
     ("PUT", "/auth/account"), ("POST", "/auth/account-portal/launch"),
     ("GET", "/auth/account-portal/patreon/status"),
     ("POST", "/privacy/export"), ("POST", "/privacy/delete"),

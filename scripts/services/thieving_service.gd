@@ -255,7 +255,7 @@ func _apply_arrest(arrest: Dictionary, transfer_immediately := true) -> void:
 		{"amount": lost_money}
 	), true)
 	if transfer_immediately:
-		_teleport_to_destination(_dictionary_from_value(arrest.get("destination", {})))
+		_teleport_to_destination.call_deferred(_dictionary_from_value(arrest.get("destination", {})))
 	else:
 		arrest_transfer_pending = true
 	_schedule_jail_release(max(int(arrest.get("sentenceSeconds", 0)), 0))
@@ -263,18 +263,12 @@ func _apply_arrest(arrest: Dictionary, transfer_immediately := true) -> void:
 
 func complete_deferred_arrest(arrest: Dictionary) -> void:
 	var destination := _dictionary_from_value(arrest.get("destination", {}))
-	var scene_path := str(destination.get("mapScenePath", "")).strip_edges()
-	var spawn_marker := str(destination.get("spawnMarker", "")).strip_edges()
-	if scene_path == "" or spawn_marker == "":
-		arrest_transfer_pending = false
-		return
-	var world := GameState.get_world()
-	if world == null or not world.has_method("load_map"):
-		arrest_transfer_pending = false
-		return
-	await world.call("load_map", scene_path, spawn_marker)
+	var arrived := await _teleport_to_destination(destination)
 	arrest_transfer_pending = false
-	var player := world.get_node_or_null("Player") as Node2D
+	if not arrived:
+		return
+	# World reparents the player under the active map during the transfer.
+	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player == null:
 		return
 	GameState.lock_overworld_input()
@@ -311,18 +305,30 @@ func _release_after_sentence(generation: int, seconds: int) -> void:
 		return
 	var body := _dictionary_from_value(response.get("body", {}))
 	_apply_state(_dictionary_from_value(body.get("state", {})))
-	_teleport_to_destination(_dictionary_from_value(body.get("destination", {})))
-	_add_system_message(LocalizationManager.text("ui.thieving.released"))
+	if await _teleport_to_destination(_dictionary_from_value(body.get("destination", {}))):
+		_add_system_message(LocalizationManager.text("ui.thieving.released"))
 
 
-func _teleport_to_destination(destination: Dictionary) -> void:
+func _teleport_to_destination(destination: Dictionary) -> bool:
 	var scene_path := str(destination.get("mapScenePath", "")).strip_edges()
 	var spawn_marker := str(destination.get("spawnMarker", "")).strip_edges()
-	if scene_path == "" or spawn_marker == "":
-		return
 	var world := GameState.get_world()
-	if world != null and world.has_method("load_map"):
-		world.call_deferred("load_map", scene_path, spawn_marker)
+	if scene_path.is_empty() or spawn_marker.is_empty() or world == null:
+		return false
+	if OS.has_feature("web"):
+		# The server has already moved this player. Apply its full destination
+		# through the browser map loader, even for a release within the same map.
+		if not world.has_method("apply_authorized_teleport_state"):
+			return false
+		var result: Dictionary = await world.call("apply_authorized_teleport_state", destination)
+		if not bool(result.get("success", false)):
+			_add_system_message(str(result.get("error", LocalizationManager.text("ui.thieving.unavailable"))), true)
+			return false
+	elif world.has_method("load_map"):
+		await world.call("load_map", scene_path, spawn_marker)
+	else:
+		return false
+	return true
 
 
 func _request_json(endpoint: String, method: HTTPClient.Method, body: String) -> Dictionary:
