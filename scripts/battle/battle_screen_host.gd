@@ -394,6 +394,14 @@ func _apply_entry_fade() -> void:
 		outgoing_snapshot.position = Vector2.ZERO
 		outgoing_snapshot.modulate.a = 1.0
 
+static func _minimum_fade_frames(android: bool, mode: String, fps_limit: int) -> int:
+	# Keep the same ~200 ms minimum at 30 and 60 FPS. Use the configured
+	# limit, never the duration of a slow scene upload, to choose the steps.
+	if android and mode == "2d" and fps_limit == 30:
+		return MIN_FADE_FRAMES / 2
+	return MIN_FADE_FRAMES
+
+
 func _reveal_cover() -> void:
 	if released or reveal_tween != null:
 		return
@@ -401,9 +409,10 @@ func _reveal_cover() -> void:
 		return
 	loading_label.get_parent().hide()
 	var fade_seconds := FADE_SECONDS
-	var fade_frames := MIN_FADE_FRAMES
+	var mode: String = get_node("/root/SettingsManager").battle_presentation_mode
+	var fade_frames := _minimum_fade_frames(OS.has_feature("android"), mode, Engine.max_fps)
 	var presenter = battle.animation_router.model_presenter if is_instance_valid(battle) else null
-	var ready_3d: bool = is_instance_valid(presenter) and get_node("/root/SettingsManager").battle_presentation_mode == "3d" and ((early_arena_requested and entry_arena_ready) or (preparation_ready and presenter.active and presenter.preparation_metrics.get("cached_assets", false)))
+	var ready_3d: bool = is_instance_valid(presenter) and mode == "3d" and ((early_arena_requested and entry_arena_ready) or (preparation_ready and presenter.active and presenter.preparation_metrics.get("cached_assets", false)))
 	if ready_3d:
 		fade_seconds = READY_3D_FADE_SECONDS
 		fade_frames = READY_3D_FADE_FRAMES

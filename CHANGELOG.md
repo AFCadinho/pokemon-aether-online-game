@@ -29,6 +29,8 @@
 
 - Android uses less memory when entering a saved map. The PC, PvP room, region map and overworld settings tabs now load when first opened.
 
+- On Android at 30 FPS, 2D battles fade in faster. The immersive layout waits to style hidden text until it appears.
+
 - Android starts loading the PvP room in the background when you open the mode menu so you spend less time waiting after choosing a mode.
 
 - Android builds each PvP mode the first time you open it. This saves memory when you use only some modes and keeps your room input when switching back.

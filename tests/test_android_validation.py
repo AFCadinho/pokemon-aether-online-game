@@ -256,6 +256,25 @@ class AndroidValidationTests(unittest.TestCase):
                 sample.update(staticBytes=0, peakStaticBytes=0)
         return data
 
+    def test_world_reveal_separates_first_and_repeat_battles(self):
+        data = self.short_world("release")
+        self.assertNotIn("reveal", world_metrics(data))
+        for row, start in zip(data["entries"], (220, 110, 130)):
+            row["reveal"] = dict(firstMs=start, fullMs=start + 180, frames=6)
+        report = world_metrics(data)
+        self.assertEqual(report["reveal"]["first"], dict(firstMs=220, fullMs=400, frames=6))
+        self.assertEqual(report["reveal"]["repeatMedian"], dict(firstMs=120, fullMs=300, frames=6))
+        self.assertEqual(report["drawMedianMs"], 90)
+        entry = data["entries"][1]
+        for bad in (dict(firstMs=89), dict(fullMs=100), dict(fullMs=float("inf")),
+                    dict(firstMs=float("nan")), dict(frames=0), dict(frames=True)):
+            entry["reveal"] = dict(data["entries"][0]["reveal"], **bad)
+            with self.assertRaisesRegex(ValueError, "battle reveal"):
+                world_metrics(data)
+        del entry["reveal"]
+        with self.assertRaisesRegex(ValueError, "battle reveal"):
+            world_metrics(data)
+
     def menu_samples(self):
         steps = ["base", "chat"] + [
             f"{panel}.{phase}" for panel in ("settings", "map", "pc", "pvp", "bag", "dex")

@@ -72,6 +72,21 @@ of een overgang vanaf 100 ms. `readyMs` eindigt bij terugkeer uit
 Dat frame kan nog de overgang tonen. De PSS-metingen zijn losse
 steekproeven. De proef meet geen live serververkeer of opstartpiek.
 
+Vanaf [fase 28](android-battle-transition-2026-12-15.md) bevat elke
+gevechtsherhaling ook `reveal`. De klok begint bij dezelfde aanroep als
+voor `drawMs`. Direct na elk getekend frame controleert de proef de
+zichtbaarheid en dekking van de gevechtsinterface. `firstMs` is de tijd
+tot de eerste positieve dekking, `fullMs` de tijd tot volledige dekking.
+`frames` telt de zichtbare beelden tot en met dat laatste beeld. Dit meet
+de overgang in de engine. Invoervrijgave en fysieke schermvertraging
+vallen buiten deze meting. De proef wacht geen extra frames en verandert
+het meetvenster voor FPS niet.
+
+Het rapport toont het eerste gevecht (`reveal.first`) en de mediaan van
+de volgende gevechten (`reveal.repeatMedian`) apart. Oudere reeksen zonder
+deze gegevens blijven geldig. Ontbrekende metingen binnen een reeks of
+een onmogelijke volgorde van de tijdstippen maken de reeks ongeldig.
+
 ### Geheugen per menu
 
 Vanaf [fase 24](android-menu-memory-2026-12-15.md) bevat `world/result.json`
