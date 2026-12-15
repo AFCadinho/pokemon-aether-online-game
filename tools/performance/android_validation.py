@@ -161,6 +161,24 @@ def menu_metrics(samples):
     return result
 
 
+def chat_metrics(samples, base):
+    """Compare equal live history lengths, including the cost of scrolling back."""
+    steps = ("system", "mixed1", "mixed2", "top")
+    require(isinstance(samples, list) and len(samples) == len(steps), "Incomplete chat samples")
+    result = {}
+    for row, step in zip(samples, steps):
+        require(isinstance(row, dict) and row.get("step") == step, "Unexpected chat sample order")
+        for key in ("labels", "nodes", "pssKiB"):
+            value = row.get(key)
+            require(type(value) in (int, float) and math.isfinite(value) and value > 0 and int(value) == value,
+                    "Invalid chat counter")
+        require(row["labels"] <= row["nodes"], "Invalid chat label count")
+        result[step] = dict(labels=row["labels"], extraNodes=row["nodes"] - base["nodes"],
+                            pssMiB=round(row["pssKiB"] / 1024, 2),
+                            deltaMiB=round((row["pssKiB"] - base["pssKiB"]) / 1024, 2))
+    return result
+
+
 def world_metrics(data, *, endurance=False):
     rows = data["entries"]
     count = 30 if endurance else 3
@@ -238,6 +256,11 @@ def world_metrics(data, *, endurance=False):
         result["menus"] = menu_metrics(data["menuSamples"])
         if max(row["pssKiB"] for row in data["menuSamples"]) >= 500 * 1024:
             result["review"].append("menus.peakMiB")
+    if "chatSamples" in data:
+        require("menuSamples" in data, "Missing chat baseline")
+        result["chat"] = chat_metrics(data["chatSamples"], data["menuSamples"][0])
+        if max(row["pssKiB"] for row in data["chatSamples"]) >= 500 * 1024:
+            result["review"].append("chat.pssMiB")
     if "pvpUs" in data:
         steps = data["pvpUs"]
         first = ("script", "build", "localize", "show", "draw")

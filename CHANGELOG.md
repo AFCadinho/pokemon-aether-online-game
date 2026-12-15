@@ -30,6 +30,8 @@
 
 - Android keeps the latest 120 messages in the shared live chat to limit memory use. Private conversations keep their own history. Performance mode also skips an extra screen capture when entering 2D battles without a prepared transition.
 
+- Android uses less memory in busy chats by rebuilding older text messages as you scroll back. All 120 messages remain available.
+
 - Android prepares common text while you explore so your first 2D battle with the immersive layout opens faster.
 
 - Android frees list rows when you close the PC, Bag or Pokédex and releases the region map image after use. Ranked rewards and the AI Sparring hover card load when first needed.

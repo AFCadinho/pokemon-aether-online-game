@@ -94,6 +94,22 @@ menumeting staat in `menus.peakMiB` en telt apart mee voor de grens van
 zonder menureeks blijven bruikbaar. De extra menuacties vóór PvP kunnen wel
 de waarde bij het oorspronkelijke PvP-meetpunt beïnvloeden.
 
+Vanaf [fase 25](android-chat-memory-2026-12-15.md) bevat de proef vier
+extra meetpunten in `chatSamples`. Na de beginmeting van de menu's vult de
+proef de geschiedenis met vooral systeemmeldingen (`system`). Ze vervangt
+daarna twee keer alle 120 regels door een mix van berichten, vertalingen
+en bijlagen (`mixed1`, `mixed2`). De proef scrolt terug naar het oudste
+bericht (`top`) en controleert de afzender en de tekst. Na terugkeer naar
+beneden volgt de menumeting `chat`. Die bevat vanaf nu de gemengde chat.
+Vergelijk de eerdere systeemproef met `system`.
+
+Onder `chat` toont de analyse per meetpunt het aantal aanwezige
+`RichTextLabel`-velden zonder sjabloon (`labels`), het procesgeheugen
+(`pssMiB`) en de verschillen in nodes en PSS met de beginmeting van de
+menu's (`extraNodes`, `deltaMiB`). De controle meldt `chat.pssMiB` zodra
+een van deze vier metingen 500 MiB bereikt. Oudere rapporten zonder
+`chatSamples` blijven leesbaar.
+
 PSS kan dalen wanneer Android eerder gereserveerd geheugen terugneemt.
 Een verschil tussen meetpunten is geen exact aantal bytes van één menu.
 Tel proces-PSS en de textuurteller van Godot niet bij elkaar op.
