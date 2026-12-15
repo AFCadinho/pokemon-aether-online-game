@@ -163,6 +163,19 @@ def world_metrics(data, *, endurance=False):
             key: median(row["stagesUs"][key] for row in rows) / 1000 for key in keys
         }
         result["stageMedianMs"]["nextDraw"] = round(median(row["drawMs"] - row["readyMs"] for row in rows), 3)
+    if any("mountUs" in row for row in rows):
+        # These steps are inside attach, not extra time on the way to the first frame.
+        keys = ("prepare", "compose", "enterTree", "fit", "chat")
+        for row in rows:
+            parts = row.get("mountUs")
+            require(isinstance(parts, dict) and set(parts) == set(keys)
+                    and all(type(value) is int and value >= 0 for value in parts.values())
+                    and 0 < sum(parts.values()) <= row.get("stagesUs", {}).get("attach", 0),
+                    "Invalid battle mount steps")
+        result["mountMs"] = {
+            "first": {key: rows[0]["mountUs"][key] / 1000 for key in keys},
+            "repeatMedian": {key: median(row["mountUs"][key] for row in rows[1:]) / 1000 for key in keys},
+        }
     # Phase 15 recordings only have PSS. Keep them comparable with new runs.
     if "resources" in data:
         samples = data["resources"]

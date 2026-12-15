@@ -28,6 +28,8 @@ func _run() -> void:
 	settings.battle_3d_arena = "stadium"
 	settings.android_3d_idle_camera_motion = false
 	settings.android_3d_move_camera = false
+	# Apply the 3D cache policy before the fixture registers its temporary models.
+	settings.settings_changed.emit()
 	root.get_node("Android3DEnvironmentService").verified = true
 	var original := root.get_node("OnDemand3DBundleService")
 	root.remove_child(original)

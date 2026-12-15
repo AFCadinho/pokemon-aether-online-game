@@ -124,6 +124,7 @@ func _run() -> void:
 		var ready := Time.get_ticks_usec()
 		await RenderingServer.frame_post_draw
 		var draw := Time.get_ticks_usec()
+		var mount_steps: Dictionary = world.battle_screen_host.mount_steps_us if is_instance_valid(world.battle_screen_host) else {}
 		if is_instance_valid(world.battle_screen_host) and world.battle_screen_host.outgoing_snapshot.texture != null:
 			push_error("Unexpected fullscreen copy during Android Performance 2D replay")
 			quit(1)
@@ -144,7 +145,7 @@ func _run() -> void:
 			return
 		_sample("return%d" % index)
 		report.entries.append({"readyMs": (ready - mount) / 1000.0, "drawMs": (draw - mount) / 1000.0,
-			"city": city, "battle": battle, "stagesUs": stages})
+			"city": city, "battle": battle, "stagesUs": stages, "mountUs": mount_steps})
 		if endurance:
 			var entry: Dictionary = report.entries.back()
 			entry.elapsedMs = (Time.get_ticks_usec() - started) / 1000.0

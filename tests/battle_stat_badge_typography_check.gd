@@ -41,7 +41,8 @@ func _run() -> void:
 						{"label": "SpA", "value": "▼ 1"},
 						{"label": "Taunt", "line": "modifier"},
 					])
-					typography._scan(battle)
+					# Run the normal refresh, which clears references to the previous badges.
+					typography.scan_due = 0.0
 					typography._process(0.0)
 					for frame in 3:
 						await process_frame
