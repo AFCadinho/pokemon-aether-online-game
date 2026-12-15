@@ -14,13 +14,17 @@ const WINDOWS := [
 
 var failed := false
 
+class OfflineWorld extends Node:
+	func start_pvp_battle_from_response(_response: Dictionary) -> bool:
+		return true
+
 func _init() -> void:
-	if "--chat-window" in OS.get_cmdline_user_args():
+	if "--chat-window" in OS.get_cmdline_user_args() or "--pvp-sections" in OS.get_cmdline_user_args():
 		ProjectSettings.set_setting("_custom_features", "android")
 	_run.call_deferred()
 
 func _run() -> void:
-	if "--chat-window" in OS.get_cmdline_user_args():
+	if "--chat-window" in OS.get_cmdline_user_args() or "--pvp-sections" in OS.get_cmdline_user_args():
 		root.get_node("AndroidMusicPackService")._busy = true
 	var packed := load("res://scenes/interface/ui_overlay.tscn") as PackedScene
 	_expect(not ResourceLoader.has_cached("res://scripts/ui/ui_overlay_pvp.gd"),
@@ -31,6 +35,12 @@ func _run() -> void:
 	# The live tab check advances frames. Keep the unrelated queue poll offline.
 	overlay.set("pvp_ranked_queue_availability_in_flight", true)
 	root.add_child(overlay)
+	if "--pvp-sections" in OS.get_cmdline_user_args():
+		await _check_pvp_sections(overlay, packed)
+		overlay.free()
+		await process_frame
+		quit(1 if failed else 0)
+		return
 	if "--chat-window" in OS.get_cmdline_user_args():
 		await _check_chat_window(overlay)
 		overlay.free()
@@ -85,6 +95,82 @@ func _run() -> void:
 	await process_frame
 	print("startup_lazy_popups_check: %s" % ("FAIL" if failed else "PASS"))
 	quit(1 if failed else 0)
+
+func _check_pvp_sections(hud: Node, packed: PackedScene) -> void:
+	_expect(hud.pvp_room_popup == null, "Android waits for a mode")
+	hud._on_pvp_button_pressed()
+	await hud._open_pvp_popup_section("Tournaments")
+	var room: Control = hud.pvp_room_popup
+	_expect(hud._current_pvp_section_name() == "Tournaments" and hud.pvp_root_tabs.get_tab_count() == 4,
+		"The lightweight page keeps all mode positions")
+	_expect(hud.pvp_ranked_tabs == null and hud.pvp_room_form == null and hud.pvp_ai_sparring_tabs == null,
+		"Tournaments leaves all other sections unloaded")
+	hud._hide_pvp_room_popup()
+	var locale: Node = root.get_node("LocalizationManager")
+	var initial: String = locale.current_locale
+	locale.set_locale("nl")
+	hud.pvp_training_ai_catalog_loaded = true
+	await hud._open_pvp_popup_section("AI Sparring")
+	var ai: TabContainer = hud.pvp_ai_sparring_tabs
+	_expect(ai != null and ai.is_ancestor_of(hud.pvp_training_ai_bot_row) and hud.pvp_room_form == null,
+		"AI Sparring owns its inputs without a Custom room")
+	hud._set_pvp_room_busy(true)
+	_expect(hud.pvp_ai_sparring_allow_spectators.disabled, "AI busy state works without Custom")
+	hud._set_pvp_room_busy(false)
+	hud._hide_pvp_room_popup()
+	await hud._open_pvp_popup_section("Custom / Casual")
+	_expect(hud.pvp_room_popup == room and hud.pvp_ranked_tabs == null and
+		hud.pvp_popup_title_label.text == locale.text("ui.pvp.mode.custom"), "Custom uses the latest locale")
+	hud._on_pvp_room_mode_selected("join")
+	hud.pvp_room_code_input.text = "ABC123"
+	hud._hide_pvp_room_popup()
+	# Select the local page without making online queue and validation requests.
+	hud._select_pvp_root_tab("Ranked")
+	await _check_pvp_live_tab(hud)
+	hud._select_pvp_root_tab("AI Sparring")
+	hud._select_pvp_root_tab("Custom / Casual")
+	_expect(hud.pvp_ai_sparring_tabs == ai and hud.pvp_room_code_input.text == "ABC123",
+		"Switching modes keeps controls and room input")
+	locale.set_locale(initial)
+	var direct := packed.instantiate()
+	direct.pvp_ranked_queue_availability_in_flight = true
+	root.add_child(direct)
+	direct._setup_pvp_room_popup(Callable(), "Ranked")
+	direct._refresh_pvp_localized_ui()
+	_expect(direct.pvp_ranked_tabs != null and direct.pvp_room_form == null and
+		direct.pvp_ai_sparring_tabs == null, "Direct Ranked open skips both other forms")
+	var world := OfflineWorld.new()
+	root.add_child(world)
+	world.add_to_group("world")
+	direct.pvp_active_queue_entry_id = "offline"
+	await direct._start_pvp_battle_from_response({})
+	_expect(not direct.pvp_battle_starting and direct.pvp_active_queue_entry_id.is_empty() and
+		direct.pvp_room_form == null, "Ranked battle entry resets state without a Custom room")
+	world.free()
+	for frame in 4:
+		await process_frame
+	direct.free()
+	for section in ["Custom / Casual", "AI Sparring"]:
+		var first := packed.instantiate()
+		first.pvp_ranked_queue_availability_in_flight = true
+		root.add_child(first)
+		first.pvp_training_ai_catalog_loaded = true
+		await first._open_pvp_popup_section(section)
+		_expect(first._current_pvp_section_name() == section and first.pvp_ranked_tabs == null,
+			"Direct %s opens independently" % section)
+		if section == "Custom / Casual":
+			first._on_pvp_room_battle_purpose_selected("training")
+			first._on_pvp_room_mode_selected("create")
+			_expect(first.pvp_training_room_team_input.visible and first.pvp_ai_sparring_tabs == null,
+				"Training with a room code does not need the AI editor")
+		else:
+			_expect(first.pvp_training_ai_team_search != null and first.pvp_room_form == null,
+				"AI editor does not need the room form")
+		first._hide_pvp_room_popup()
+		for frame in 4:
+			await process_frame
+		first.free()
+
 
 func _check_pvp_live_tab(hud: Node) -> void:
 	# Simulate a cached response so this test never needs a live match service.

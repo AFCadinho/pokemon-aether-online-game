@@ -138,6 +138,27 @@ def _check_memory_samples(samples, expected, name):
                     f"Invalid {name} counter")
 
 
+def pvp_memory_metrics(samples, menus):
+    """Keep the later, offline section checks separate from the timed menu path."""
+    steps = ("prepared", "extraBase", "ranked", "sparring", "repeat")
+    _check_memory_samples(samples, steps, "PvP")
+    by_step = {row["step"]: row for row in menus}
+    before = by_step["pc.reclose"]
+
+    def relative(row, base):
+        return dict(extraNodes=row["nodes"] - base["nodes"],
+                    pssMiB=round(row["pssKiB"] / 1024, 2),
+                    deltaMiB=round((row["pssKiB"] - base["pssKiB"]) / 1024, 2))
+
+    result = dict(prepared=relative(samples[0], before),
+                  tournaments=relative(by_step["pvp.open"], before),
+                  casual=relative(by_step["pvp.reopen"], before),
+                  retained=relative(by_step["pvp.reclose"], before))
+    for row in samples[1:]:
+        result[row["step"]] = relative(row, samples[1])
+    return result
+
+
 def bag_metrics(samples, menus):
     """Separate the shell from the cards and give the larger run its own baseline."""
     limits = dict(shell=0, top=60, bottom=60, back=60, largeBase=0, largeTop=240, largeBottom=240, largeClose=0)
@@ -282,6 +303,11 @@ def world_metrics(data, *, endurance=False):
         result["menus"] = menu_metrics(data["menuSamples"])
         if max(row["pssKiB"] for row in data["menuSamples"]) >= 500 * 1024:
             result["review"].append("menus.peakMiB")
+    if "pvpSamples" in data:
+        require("menuSamples" in data, "Missing PvP baseline")
+        result["pvpMemory"] = pvp_memory_metrics(data["pvpSamples"], data["menuSamples"])
+        if max(row["pssKiB"] for row in data["pvpSamples"]) >= 500 * 1024:
+            result["review"].append("pvpMemory.pssMiB")
     if "bagSamples" in data:
         require("menuSamples" in data, "Missing bag baseline")
         result["bag"] = bag_metrics(data["bagSamples"], data["menuSamples"])

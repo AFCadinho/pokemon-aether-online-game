@@ -28,6 +28,8 @@
 
 - Android starts loading the PvP room in the background when you open the mode menu so you spend less time waiting after choosing a mode.
 
+- Android builds each PvP mode the first time you open it. This saves memory when you use only some modes and keeps your room input when switching back.
+
 - Android keeps the latest 120 messages in the shared live chat to limit memory use. Private conversations keep their own history. Performance mode also skips an extra screen capture when entering 2D battles without a prepared transition.
 
 - Android uses less memory in busy chats by rebuilding older text messages as you scroll back. All 120 messages remain available.

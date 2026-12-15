@@ -1,5 +1,5 @@
 extends RefCounted
-## One-shot PvP room builder. The overlay owns the controls and handles signals.
+## PvP room and section builder. The overlay owns the controls and handles signals.
 ## Keep this separate so Android can compile it on first use, after world entry.
 
 var hud: CanvasLayer
@@ -9,7 +9,7 @@ func _init(overlay: CanvasLayer) -> void:
 	hud = overlay
 
 
-func build() -> void:
+func build(first_section: String = "") -> void:
 	hud.pvp_room_popup = PanelContainer.new()
 	hud.pvp_room_popup.name = "PvpRoomPopup"
 	hud.pvp_room_popup.visible = false
@@ -144,11 +144,30 @@ func build() -> void:
 	tabs.add_theme_font_size_override("font_size", 14)
 	hud.pvp_root_tabs = tabs
 
-	var ranked_tab := VBoxContainer.new()
-	ranked_tab.name = "Ranked"
-	ranked_tab.add_theme_constant_override("separation", 10)
-	tabs.add_child(ranked_tab)
+	# Keep the tab order and names stable even when Android defers a page.
+	for section: String in ["Ranked", "Tournaments", "Custom / Casual", "AI Sparring"]:
+		var page := VBoxContainer.new()
+		page.name = section
+		page.add_theme_constant_override("separation", 12 if section == "AI Sparring" else 10)
+		if first_section.is_empty() or section == first_section:
+			build_section(section, page)
+		tabs.add_child(page)
+	hud.pvp_room_popup.add_child(margin_container)
 
+
+func build_section(section: String, page: VBoxContainer) -> void:
+	match section:
+		"Ranked":
+			_build_ranked(page)
+		"Tournaments":
+			page.add_child(_create_pvp_tournaments_placeholder())
+		"Custom / Casual":
+			_build_custom(page)
+		"AI Sparring":
+			_build_sparring(page)
+
+
+func _build_ranked(ranked_tab: VBoxContainer) -> void:
 	var ranked_tabs := TabContainer.new()
 	ranked_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ranked_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -163,7 +182,6 @@ func build() -> void:
 	ranked_tabs_container.add_theme_constant_override("margin_right", 6)
 	ranked_tabs_container.add_theme_constant_override("margin_bottom", 2)
 	ranked_tabs_container.add_child(ranked_tabs)
-	ranked_tab.add_child(ranked_tabs_container)
 	hud.pvp_ranked_tabs = ranked_tabs
 
 	var play_tab_page := _create_pvp_ranked_tab_page("Play")
@@ -398,16 +416,29 @@ func build() -> void:
 	integrity_note.add_theme_color_override("font_color", hud.UI_MUTED_TEXT)
 	matchmaking_layout.add_child(integrity_note)
 
-	var room_tab := VBoxContainer.new()
-	room_tab.name = "Custom / Casual"
-	room_tab.add_theme_constant_override("separation", 10)
-	tabs.add_child(room_tab)
+	_build_ranked_lists(ranked_tabs)
+	# Finish all nested tabs off-tree. Adding Live to an active TabContainer
+	# would emit tab_changed and request matches before Battles was selected.
+	ranked_tab.add_child(ranked_tabs_container)
+	hud._apply_button_style(hud.pvp_join_queue_button, "primary")
+	hud._apply_button_style(hud.pvp_leave_queue_button)
+	hud._apply_button_style(hud.pvp_reconnect_battle_button)
+	hud._apply_button_style(hud.pvp_bans_refresh_button)
+	hud._apply_pvp_live_refresh_button_style(hud.pvp_live_refresh_button)
+	hud._apply_button_style(hud.pvp_leaderboard_refresh_button)
+	hud._apply_button_style(hud.pvp_history_refresh_button)
+	for tab_container: TabContainer in [hud.pvp_ranked_tabs, hud.pvp_ranked_rules_tabs, hud.pvp_ranked_battles_tabs, hud.pvp_ranked_rewards_tabs]:
+		hud._refresh_pvp_tab_titles(tab_container)
+	hud._render_pvp_banlists()
+	hud._render_pvp_banlists.call_deferred()
+	hud._refresh_pvp_queue_buttons(hud._current_pvp_queue_status_for_buttons())
 
+
+func _build_custom(room_tab: VBoxContainer) -> void:
 	var room_panel := PanelContainer.new()
 	room_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	room_panel.add_theme_stylebox_override("panel", hud._make_panel_style(Color("#07111ef2"), Color("#42698d"), 10, 1))
-	room_tab.add_child(room_panel)
 
 	var room_margin := MarginContainer.new()
 	room_margin.add_theme_constant_override("margin_left", 16)
@@ -698,10 +729,30 @@ func build() -> void:
 	hud.pvp_training_room_team_note.visible = false
 	hud.pvp_room_form.add_child(hud.pvp_training_room_team_note)
 
+	_build_room_actions()
+	room_tab.add_child(room_panel)
+	var room_spacer := Control.new()
+	room_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	room_setup_layout.add_child(room_spacer)
+
+	hud._apply_button_style(hud.pvp_create_room_button, "primary")
+	hud._apply_button_style(hud.pvp_cancel_room_button, "danger")
+	hud._apply_button_style(hud.pvp_join_room_button, "primary")
+	hud._apply_button_style(hud.pvp_spectate_room_button)
+	hud._apply_button_style(hud.pvp_copy_code_button)
+	hud._apply_button_style(hud.pvp_room_create_mode_button, "primary")
+	hud._apply_button_style(hud.pvp_room_join_mode_button)
+	hud._apply_button_style(hud.pvp_room_ai_mode_button)
+	hud._apply_button_style(hud.pvp_room_spectate_mode_button)
+	hud._apply_pvp_room_type_button_style(hud.pvp_room_casual_type_button)
+	hud._apply_pvp_room_type_button_style(hud.pvp_room_training_type_button)
+	hud._refresh_pvp_room_battle_purpose_ui()
+
+
+func _build_opponent_controls() -> void:
 	hud.pvp_training_ai_bot_row = HBoxContainer.new()
 	hud.pvp_training_ai_bot_row.add_theme_constant_override("separation", 8)
 	hud.pvp_training_ai_bot_row.visible = false
-	hud.pvp_room_form.add_child(hud.pvp_training_ai_bot_row)
 	var bot_label := Label.new()
 	hud._set_localized_control_property(bot_label, "text", "ui.pvp.training.ai.mode_label")
 	bot_label.custom_minimum_size = Vector2(82, 36)
@@ -721,7 +772,6 @@ func build() -> void:
 	hud.pvp_training_ai_mode_row = HBoxContainer.new()
 	hud.pvp_training_ai_mode_row.add_theme_constant_override("separation", 8)
 	hud.pvp_training_ai_mode_row.visible = false
-	hud.pvp_room_form.add_child(hud.pvp_training_ai_mode_row)
 
 	var training_ai_mode_label := Label.new()
 	hud._set_localized_control_property(training_ai_mode_label, "text", "ui.pvp.training.ai.difficulty_label")
@@ -745,7 +795,6 @@ func build() -> void:
 	hud.pvp_training_ai_team_source_row = HBoxContainer.new()
 	hud.pvp_training_ai_team_source_row.add_theme_constant_override("separation", 8)
 	hud.pvp_training_ai_team_source_row.visible = false
-	hud.pvp_room_form.add_child(hud.pvp_training_ai_team_source_row)
 
 	var training_ai_team_source_label := Label.new()
 	hud._set_localized_control_property(training_ai_team_source_label, "text", "ui.pvp.training.ai.team_source_label")
@@ -772,7 +821,6 @@ func build() -> void:
 	hud.pvp_training_ai_custom_team_input.custom_minimum_size = Vector2(0, 116)
 	hud.pvp_training_ai_custom_team_input.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	hud.pvp_training_ai_custom_team_input.visible = false
-	hud.pvp_room_form.add_child(hud.pvp_training_ai_custom_team_input)
 	hud._apply_text_edit_style(hud.pvp_training_ai_custom_team_input)
 
 	hud.pvp_training_ai_custom_team_note = Label.new()
@@ -781,12 +829,10 @@ func build() -> void:
 	hud.pvp_training_ai_custom_team_note.add_theme_font_size_override("font_size", 11)
 	hud.pvp_training_ai_custom_team_note.add_theme_color_override("font_color", Color("#9be7b1"))
 	hud.pvp_training_ai_custom_team_note.visible = false
-	hud.pvp_room_form.add_child(hud.pvp_training_ai_custom_team_note)
 
 	hud.pvp_training_ai_archetype_row = HBoxContainer.new()
 	hud.pvp_training_ai_archetype_row.add_theme_constant_override("separation", 8)
 	hud.pvp_training_ai_archetype_row.visible = false
-	hud.pvp_room_form.add_child(hud.pvp_training_ai_archetype_row)
 
 	var training_ai_archetype_label := Label.new()
 	hud._set_localized_control_property(training_ai_archetype_label, "text", "ui.pvp.training.ai.archetype_label")
@@ -810,7 +856,6 @@ func build() -> void:
 	hud.pvp_training_ai_team_row = HBoxContainer.new()
 	hud.pvp_training_ai_team_row.add_theme_constant_override("separation", 8)
 	hud.pvp_training_ai_team_row.visible = false
-	hud.pvp_room_form.add_child(hud.pvp_training_ai_team_row)
 
 	var training_ai_team_label := Label.new()
 	hud._set_localized_control_property(training_ai_team_label, "text", "ui.pvp.training.ai.team_label")
@@ -856,6 +901,8 @@ func build() -> void:
 	suggestion_scroll.add_child(hud.pvp_training_ai_team_suggestion_list)
 	hud._refresh_pvp_training_ai_team_options()
 
+
+func _build_room_actions() -> void:
 	hud.pvp_room_code_input = LineEdit.new()
 	hud._set_localized_control_property(hud.pvp_room_code_input, "placeholder_text", "ui.pvp.room.enter_code")
 	hud.pvp_room_code_input.max_length = 12
@@ -954,13 +1001,8 @@ func build() -> void:
 	hud.pvp_copy_code_button.pressed.connect(hud._on_pvp_copy_code_pressed)
 	actions.add_child(hud.pvp_copy_code_button)
 
-	var ai_sparring_tab := _create_pvp_ai_sparring_tab()
-	tabs.add_child(ai_sparring_tab)
 
-	var room_spacer := Control.new()
-	room_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	room_setup_layout.add_child(room_spacer)
-
+func _build_ranked_lists(ranked_tabs: TabContainer) -> void:
 	var rules_tab_page := _create_pvp_ranked_tab_page("Rules")
 	ranked_tabs.add_child(rules_tab_page)
 
@@ -1247,47 +1289,9 @@ func build() -> void:
 	ranked_tabs.move_child(leaderboard_tab_page, 1)
 	ranked_tabs.move_child(battles_tab_page, 2)
 
-	var tournaments_tab := VBoxContainer.new()
-	tournaments_tab.name = "Tournaments"
-	tournaments_tab.add_theme_constant_override("separation", 10)
-	tabs.add_child(tournaments_tab)
-	tournaments_tab.add_child(_create_pvp_tournaments_placeholder())
-	tabs.move_child(tournaments_tab, 1)
 
-	hud._apply_button_style(hud.pvp_create_room_button, "primary")
-	hud._apply_button_style(hud.pvp_cancel_room_button, "danger")
-	hud._apply_button_style(hud.pvp_join_room_button, "primary")
-	hud._apply_button_style(hud.pvp_spectate_room_button)
-	hud._apply_button_style(hud.pvp_copy_code_button)
-	hud._apply_button_style(hud.pvp_room_create_mode_button, "primary")
-	hud._apply_button_style(hud.pvp_room_join_mode_button)
-	hud._apply_button_style(hud.pvp_room_ai_mode_button)
-	hud._apply_ai_sparring_start_style(hud.pvp_ai_sparring_start_button)
-	hud._apply_button_style(hud.pvp_room_spectate_mode_button)
-	hud._apply_pvp_room_type_button_style(hud.pvp_room_casual_type_button)
-	hud._apply_pvp_room_type_button_style(hud.pvp_room_training_type_button)
-	hud._refresh_pvp_room_battle_purpose_ui()
-	hud._apply_button_style(hud.pvp_join_queue_button, "primary")
-	hud._apply_button_style(hud.pvp_leave_queue_button)
-	hud._apply_button_style(hud.pvp_reconnect_battle_button)
-	hud._apply_button_style(hud.pvp_bans_refresh_button)
-	hud._apply_pvp_live_refresh_button_style(hud.pvp_live_refresh_button)
-	hud._apply_button_style(hud.pvp_leaderboard_refresh_button)
-	hud._apply_button_style(hud.pvp_history_refresh_button)
-	# Attach the finished layout once to avoid updates during construction.
-	hud.pvp_room_popup.add_child(margin_container)
-	for tab_container: TabContainer in [hud.pvp_ranked_tabs, hud.pvp_ranked_rules_tabs, hud.pvp_ranked_battles_tabs, hud.pvp_ranked_rewards_tabs, hud.pvp_ai_sparring_tabs]:
-		hud._refresh_pvp_tab_titles(tab_container)
-	hud._render_pvp_banlists()
-	hud._render_pvp_banlists.call_deferred()
-	hud._refresh_pvp_queue_buttons(hud._current_pvp_queue_status_for_buttons())
-
-
-# Queue updates must work before the Android player first opens the room.
-func _create_pvp_ai_sparring_tab() -> VBoxContainer:
-	var page := VBoxContainer.new()
-	page.name = "AI Sparring"
-	page.add_theme_constant_override("separation", 12)
+func _build_sparring(page: VBoxContainer) -> void:
+	_build_opponent_controls()
 
 	var hero := PanelContainer.new()
 	hero.name = "AiSparringPracticeHero"
@@ -1360,7 +1364,6 @@ func _create_pvp_ai_sparring_tab() -> VBoxContainer:
 	hud.pvp_ai_sparring_tabs.add_theme_font_size_override("font_size", 13)
 	hud.pvp_ai_sparring_tabs.tab_changed.connect(hud._on_pvp_ai_sparring_tab_changed)
 	hud._apply_pvp_ranked_tabs_style(hud.pvp_ai_sparring_tabs)
-	page.add_child(hud.pvp_ai_sparring_tabs)
 
 	var practice_page := _create_pvp_ranked_tab_page("Sparring", 14)
 	practice_page.set_meta("i18n_tab_key", "ui.pvp.ai_sparring.tab.practice")
@@ -1579,7 +1582,7 @@ func _create_pvp_ai_sparring_tab() -> VBoxContainer:
 	opponent_layout.add_child(opponent_step)
 
 	for row: Control in [hud.pvp_training_ai_bot_row, hud.pvp_training_ai_mode_row, hud.pvp_training_ai_team_source_row, hud.pvp_training_ai_archetype_row, hud.pvp_training_ai_team_row, hud.pvp_training_ai_custom_team_input, hud.pvp_training_ai_custom_team_note]:
-		row.reparent(opponent_layout)
+		opponent_layout.add_child(row)
 		row.visible = row != hud.pvp_training_ai_custom_team_input and row != hud.pvp_training_ai_custom_team_note
 
 	hud.pvp_training_ai_opponent_preview = VBoxContainer.new()
@@ -1989,7 +1992,10 @@ func _create_pvp_ai_sparring_tab() -> VBoxContainer:
 	hud._refresh_ai_sparring_about()
 	hud.pvp_ai_sparring_tabs.current_tab = 0
 	hud.pvp_ai_sparring_tabs.add_child(_create_ai_sparring_stats_page())
-	return page
+	page.add_child(hud.pvp_ai_sparring_tabs)
+	hud._apply_ai_sparring_start_style(hud.pvp_ai_sparring_start_button)
+	hud._refresh_pvp_tab_titles(hud.pvp_ai_sparring_tabs)
+	hud._refresh_pvp_room_battle_purpose_ui()
 
 
 func _create_ai_sparring_stats_page() -> MarginContainer:

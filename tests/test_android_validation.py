@@ -264,6 +264,35 @@ class AndroidValidationTests(unittest.TestCase):
             dict(step=step, pssKiB=400 * 1024, nodes=100, resources=200, textureBytes=1024**2)
             for step in steps]
 
+    def test_pvp_room_samples_use_pc_and_offline_baselines(self):
+        data = self.short_world("release")
+        rows = data["pvpSamples"] = [
+            dict(step=step, pssKiB=pss * 1024, nodes=nodes, resources=200, textureBytes=1024**2)
+            for step, pss, nodes in (("prepared", 411, 100), ("extraBase", 487, 300),
+                                     ("ranked", 491, 560), ("sparring", 500, 900), ("repeat", 499, 900))]
+        with self.assertRaisesRegex(ValueError, "PvP baseline"):
+            world_metrics(data)
+        data["menuSamples"] = self.menu_samples()
+        menus = {row["step"]: row for row in data["menuSamples"]}
+        menus["pc.reclose"].update(pssKiB=410 * 1024)
+        menus["pvp.open"].update(pssKiB=413 * 1024)
+        menus["pvp.reopen"].update(pssKiB=417 * 1024)
+        menus["pvp.reclose"].update(pssKiB=416 * 1024, nodes=243)
+        report = world_metrics(data)
+        pvp = report["pvpMemory"]
+        self.assertEqual(pvp["prepared"]["deltaMiB"], 1)
+        self.assertEqual(pvp["tournaments"]["deltaMiB"], 3)
+        self.assertEqual(pvp["casual"]["deltaMiB"], 7)
+        self.assertEqual(pvp["retained"], dict(extraNodes=143, pssMiB=416, deltaMiB=6))
+        self.assertEqual(pvp["ranked"]["deltaMiB"], 4)
+        self.assertEqual(pvp["repeat"]["extraNodes"], 600)
+        self.assertIn("pvpMemory.pssMiB", report["review"])
+        self.assertNotIn("menus.peakMiB", report["review"])
+        for invalid in (rows[:-1], rows[::-1], [dict(rows[0], nodes=0), *rows[1:]]):
+            data["pvpSamples"] = invalid
+            with self.assertRaisesRegex(ValueError, "PvP"):
+                world_metrics(data)
+
     def test_bag_separates_first_open_and_large_grid_from_menu_series(self):
         data = self.short_world("release")
         rows = data["bagSamples"] = [
@@ -321,6 +350,7 @@ class AndroidValidationTests(unittest.TestCase):
         report = world_metrics(data)
         self.assertNotIn("chat", report)
         self.assertNotIn("bag", report)
+        self.assertNotIn("pvpMemory", report)
         self.assertEqual(report["pssPeakMiB"], previous["pssPeakMiB"])
         self.assertIn("menus.peakMiB", report["review"])
         menus = report["menus"]

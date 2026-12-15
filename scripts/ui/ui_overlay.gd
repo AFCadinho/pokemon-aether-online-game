@@ -899,6 +899,7 @@ var dev_clear_menu_close_button: Button
 var dev_reset_game_button: Button
 var pvp_mode_menu: PanelContainer
 var pvp_builder_pending := false
+var pvp_section_builder: RefCounted
 var pvp_mode_ranked_button: Button
 var pvp_mode_tournaments_button: Button
 var pvp_mode_casual_button: Button
@@ -1931,7 +1932,7 @@ func _ready() -> void:
 	_setup_dev_clear_menu_popup()
 	_setup_alpha_tools_popup()
 	_setup_content_creator_tools_popup()
-	if OS.get_name() != "Android":
+	if not OS.has_feature("android"):
 		_setup_pvp_room_popup()
 	_setup_pvp_polling()
 	_setup_pvp_queue_compact_panel()
@@ -6526,7 +6527,7 @@ func _take_pvp_builder() -> GDScript:
 	return ResourceLoader.load_threaded_get(PVP_ROOM_BUILDER_PATH) as GDScript
 
 
-func _setup_pvp_room_popup(stage: Callable = Callable()) -> void:
+func _setup_pvp_room_popup(stage: Callable = Callable(), first_section: String = "") -> void:
 	if pvp_room_popup != null:
 		return
 	var builder_script := _take_pvp_builder()
@@ -6536,7 +6537,9 @@ func _setup_pvp_room_popup(stage: Callable = Callable()) -> void:
 	var builder = builder_script.new(self)
 	if stage.is_valid():
 		stage.call("script")
-	builder.build()
+	if not first_section.is_empty():
+		pvp_section_builder = builder
+	builder.build(first_section)
 	if stage.is_valid():
 		stage.call("build")
 
@@ -44456,7 +44459,7 @@ func _on_pvp_button_pressed() -> void:
 	pvp_mode_menu.visible = true
 	_position_pvp_mode_menu()
 	_activate_ui_panel(pvp_mode_menu)
-	if OS.get_name() == "Android":
+	if OS.has_feature("android"):
 		_request_pvp_builder()
 
 func _position_pvp_mode_menu() -> void:
@@ -44494,7 +44497,7 @@ func _on_pvp_mode_ai_sparring_pressed() -> void:
 
 func _open_pvp_popup_section(section_name: String, stage: Callable = Callable()) -> void:
 	if pvp_room_popup == null:
-		_setup_pvp_room_popup(stage)
+		_setup_pvp_room_popup(stage, section_name if OS.has_feature("android") else "")
 		_refresh_pvp_localized_ui()
 		if stage.is_valid():
 			stage.call("localize")
@@ -44581,6 +44584,9 @@ func _select_pvp_root_tab(section_name: String) -> void:
 	for index in range(pvp_root_tabs.get_child_count()):
 		var child := pvp_root_tabs.get_child(index)
 		if child != null and _pvp_root_tab_matches_section(child.name, section_name):
+			if pvp_section_builder != null and child.get_child_count() == 0:
+				pvp_section_builder.build_section(section_name, child)
+				_refresh_pvp_localized_ui()
 			pvp_root_tabs.current_tab = index
 			return
 
@@ -50102,8 +50108,11 @@ func _start_pvp_battle_from_response(response: Dictionary) -> void:
 	pvp_queue_join_in_flight = false
 	pvp_polling_active = false
 	pvp_poll_elapsed = 0.0
-	pvp_room_code_label.text = LocalizationManager.text("ui.pvp.room.code", {"code": "-"})
-	pvp_copy_code_button.disabled = true
+	# Ranked matches and reconnects can start before Custom has ever opened.
+	if pvp_room_code_label != null:
+		pvp_room_code_label.text = LocalizationManager.text("ui.pvp.room.code", {"code": "-"})
+	if pvp_copy_code_button != null:
+		pvp_copy_code_button.disabled = true
 	if pvp_room_mode_selector != null:
 		pvp_room_mode_selector.visible = true
 	if pvp_room_form != null:
@@ -50159,7 +50168,8 @@ func _create_pvp_request_node() -> HTTPRequest:
 func _set_pvp_room_busy(is_busy: bool) -> void:
 	if pvp_ai_sparring_allow_spectators != null:
 		pvp_ai_sparring_allow_spectators.disabled = is_busy
-	pvp_create_room_button.disabled = is_busy
+	if pvp_create_room_button != null:
+		pvp_create_room_button.disabled = is_busy
 	_set_pvp_room_type_locked(is_busy or pvp_active_room_code != "")
 	if pvp_room_create_mode_button != null:
 		pvp_room_create_mode_button.disabled = is_busy
@@ -50171,7 +50181,8 @@ func _set_pvp_room_busy(is_busy: bool) -> void:
 		pvp_room_spectate_mode_button.disabled = is_busy
 	if pvp_cancel_room_button != null:
 		pvp_cancel_room_button.disabled = is_busy
-	pvp_join_room_button.disabled = is_busy
+	if pvp_join_room_button != null:
+		pvp_join_room_button.disabled = is_busy
 	if pvp_spectate_room_button != null:
 		pvp_spectate_room_button.disabled = is_busy
 	if pvp_allow_spectators_check != null:
