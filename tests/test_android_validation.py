@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from tools.performance.android_validation import (
     REFERENCE, analyze, bag_timings, check_2d_resources, compare, frames, interface_metrics, review_reasons, soak, world_metrics,
-    compare_world_templates, world_soak, world_startup,
+    compare_world_templates, world_idle, world_soak, world_startup,
 )
 from tools.run_android_validation import CASES, host_pressure, memory_sample, release_world_result, run_case
 
@@ -30,14 +30,14 @@ def fixture():
 
 
 class AndroidValidationTests(unittest.TestCase):
-    def test_world_release_rejects_other_suites_platforms_and_soaks_before_launch(self):
+    def test_world_release_rejects_other_suites_platforms_and_probes_before_launch(self):
         exporter = "tools/export_battle_entry_web_qa.py"
         runner = "tools/run_android_validation.py"
         for script, args in (
             (exporter, ["--suite", "android-validation", "--platform", "web", "--architecture", "x86_64"]),
             (exporter, ["--suite", "android-validation", "--platform", "android", "--architecture", "arm64-v8a"]),
             (exporter, ["--suite", "android-memory", "--platform", "android", "--architecture", "x86_64"]),
-            (runner, ["--serial", "emulator-5554", "--avd", "local", "--world-soak", "world"]),
+            (runner, ["--serial", "emulator-5554", "--avd", "local", "--world-soak", "--soak-probe", "world"]),
             (runner, ["--serial", "emulator-5554", "--avd", "local", "field"]),
         ):
             with self.subTest(script=script, args=args), tempfile.TemporaryDirectory() as output:
@@ -75,6 +75,45 @@ class AndroidValidationTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 release_world_result(f"WORLD_RESULT 0 {len(wrong)} {wrong}")
 
+    def test_dedicated_release_cases_require_the_matching_report(self):
+        for suffix, workload in (("worldsoak", "world_2d_v1"), ("worldidle", "world_idle_v1")):
+            data = dict(template="release", workload=workload, failed=False)
+            payload = base64.b64encode(json.dumps(data).encode()).decode()
+            completion = json.dumps({CASES["world"] + ".gd": 0})
+            log = f"WORLD_RESULT 0 {len(payload)} {payload}\nBATTLE_ENTRY_WEB_QA_COMPLETE {completion}\n"
+
+            def adb(*args, **kwargs):
+                self.assertNotIn("run-as", " ".join(args))
+                if args[:2] == ("shell", "pidof"):
+                    return b"123"
+                return log.encode() if args[0] == "logcat" else b""
+
+            with tempfile.TemporaryDirectory() as folder:
+                run_case(adb, "qa." + suffix, "world", Path(folder), 30, world_soak=suffix == "worldsoak")
+                self.assertEqual(json.loads((Path(folder) / "world/result.json").read_text()), data)
+                with self.assertRaises(ValueError):
+                    run_case(adb, "qa." + suffix, "world", Path(folder), 30, world_soak=suffix != "worldsoak")
+            with self.assertRaises(RuntimeError):
+                release_world_result(log)
+
+    def test_world_idle_uses_equal_wall_time_and_separate_frame_targets(self):
+        data = dict(workload="world_idle_v1", template="release", platform="Android", renderer="mobile",
+                    profile="performance", avatars=25, failed=False, limit=30, wakeLimit=30, idleAfterMs=60200,
+                    before=dict(window(15), cpuMs=7500, limit=30),
+                    idle=dict(window(15, 15), cpuMs=4500, limit=15, over50MsFrames=225,
+                              maxFrameMs=68, histogram=[0, 0, 0, 0, 0, 0, 225, 0, 0, 0]),
+                    after=dict(window(15), cpuMs=10500, limit=30))
+        result = world_idle(data)
+        self.assertEqual(result["review"], [])
+        self.assertEqual(result["idle"]["cpuMsPerSecond"], 300)
+        self.assertEqual(result["cpuChangePercent"], -50)
+        for changes in (dict(wakeLimit=15), dict(idleAfterMs=59000), dict(workload="world_2d_v1"),
+                        dict(idle=dict(data["idle"], limit=30)), dict(after=dict(data["after"], cpuMs=0))):
+            with self.assertRaises(ValueError):
+                world_idle(data | changes)
+        data["idle"]["cpuMs"] = 8000
+        self.assertEqual(world_idle(data)["review"], ["idleCpu"])
+
     def world_session(self):
         data, samples = fixture()
         labels = ["scene", "city"] + [f"{kind}{i}" for i in range(30) for kind in ("battle", "return")]
@@ -94,6 +133,7 @@ class AndroidValidationTests(unittest.TestCase):
     def test_world_soak_reports_process_and_return_memory_separately(self):
         data, samples, host = self.world_session()
         result = world_soak(data, samples, host)
+        self.assertNotIn("power", result)
         self.assertEqual(result["review"], [])
         self.assertEqual(result["city"]["frames"], 40500)
         self.assertEqual(result["battle"]["frames"], 13500)
@@ -106,6 +146,28 @@ class AndroidValidationTests(unittest.TestCase):
         self.assertEqual(result["returns"]["pssMiB"]["delta"], 30)
         self.assertEqual(result["pssPeakMiB"], 480)
         self.assertEqual(set(result["review"]), {"adbPssPeakMiB", "growth.orphans", "growth.pssMiB", "hostCoverage"})
+
+    def test_world_soak_release_power_and_unavailable_counters(self):
+        data, samples, host = self.world_session()
+        data["template"] = "release"
+        for sample in data["resources"].values():
+            sample.update(staticBytes=0, peakStaticBytes=0)
+        for i, row in enumerate(data["entries"]):
+            row.update(cpuMs=60090 if i < 25 else 30045, power=dict(thermal=-1, saver=False))
+        result = world_soak(data, samples, host)
+        self.assertEqual(result["review"], [])
+        self.assertIsNone(result["returns"]["staticMiB"])
+        self.assertIsNone(result["power"]["thermalMax"])
+        self.assertEqual(result["power"]["first5CpuMsPerSecond"], 1000)
+        self.assertEqual(result["power"]["last5CpuMsPerSecond"], 500)
+        data["entries"][7]["power"] = dict(thermal=3, saver=True)
+        power = world_soak(data, samples, host)["power"]
+        self.assertEqual((power["thermalSamples"], power["thermalMax"], power["systemSaverSamples"]), (1, 3, 1))
+        for bad in (dict(cpuMs=0), dict(cpuMs=True), dict(power=None), dict(power=dict(thermal=7, saver=False))):
+            data["entries"][7].update(cpuMs=30045, power=dict(thermal=0, saver=False))
+            data["entries"][7].update(bad)
+            with self.assertRaisesRegex(ValueError, "CPU or power"):
+                world_soak(data, samples, host)
 
     def test_world_soak_distinguishes_steady_growth_from_warmup(self):
         data, samples, host = self.world_session()

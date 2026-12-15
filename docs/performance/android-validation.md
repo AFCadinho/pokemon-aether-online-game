@@ -270,6 +270,55 @@ als de mediaan in elk van de zes blokken van vijf rondes verder stijgt.
 Dit zijn praktische grenzen voor heronderzoek.
 Een verschil tussen meetvensters bewijst op zichzelf geen geheugenlek.
 
+## Duurtest en batterijbesparing met de release-engine
+
+De [proeven van fase 29](android-endurance-power-2026-12-15.md) gebruiken
+dezelfde offline release-engine als de korte stadsproef. Beide hebben een
+eigen pakket en een vaste opdracht. De achtervoegsels zijn `.worldsoak`
+en `.worldidle`. Gebruik de variabelen en `run_android_cases` uit de
+eerste sectie. Voer de twee proeven na elkaar uit op dezelfde emulator.
+
+```sh
+measure_android_world() {
+  case "$1" in soak|idle) ;; *) return 1 ;; esac
+  local mode="$1" out="$run/release-$1"
+  ops/worktrees/slot-env "$slot" -- python3 "$base/tools/export_battle_entry_web_qa.py" \
+    --suite android-validation --platform android --android-renderer mobile \
+    --architecture x86_64 --emulator-frame-pacing-off --java /usr/lib/jvm/default \
+    --sdk "$HOME/Android/Sdk" --android-world-release "--world-$mode" --output "$out/apk"
+  adb -s "$serial" emu avd name | tr -d '\r' | grep -Fx "$avd"
+  adb -s "$serial" install --no-incremental -r "$out/apk/android-world-$mode-qa.apk"
+  run_android_cases --output "$out" --android-world-release "--world-$mode" world
+  python3 "$base/tools/performance/android_validation.py" "$out" "--world-$mode" > "$out/report.json"
+}
+measure_android_world soak
+measure_android_world idle
+```
+
+De duurtest gebruikt de dertig rondes hierboven. Per ronde is `cpuMs`
+het verschil tussen twee metingen van `android.os.Process.getElapsedCpuTime()`
+in de app. De analyse telt de CPU-tijd van alle threads samen en deelt
+die door de verstreken tijd. `power.cpuMsPerSecond` kan daardoor meer dan
+1.000 bedragen. De eerste en laatste vijf rondes hebben elk een eigen
+gemiddelde. De proef leest per ronde ook de Android-spaarstand en de
+warmtestatus. Een onbekende warmtestatus (-1) telt niet mee voor het
+maximum. Oudere proeven zonder deze gegevens blijven leesbaar.
+
+De afzonderlijke proef `--world-idle` houdt de batterijbesparingsmodus
+van de game aan. De speler staat stil tussen 25 bewegende avatars. De
+proef wacht de echte drempel van 60 seconden af en simuleert een aanraking
+in de sessieregeling. Drie vensters van 15 seconden meten achtereenvolgens
+30, 15 en weer 30 FPS. `cpuChangePercent` vergelijkt de CPU-tijd per
+seconde tijdens inactiviteit met het gemiddelde van de twee 30 FPS-vensters.
+Een negatieve uitkomst betekent minder CPU-tijd. Controleer `review` voor
+een afwijkend tempo, frames boven 100 ms of een CPU-meting die niet onder
+beide referentiemetingen ligt.
+
+De emulator meet geen energie in mWh, batterijduur of fysieke temperatuur
+van een telefoon. Het aantal frames en de CPU-tijd geven alleen een
+indicatie van het werk dat de app doet. Voor een batterijclaim is een
+afzonderlijke proef op een fysiek toestel nodig.
+
 ## Geheugen tijdens het opstarten
 
 Voer de volgende opdracht apart uit voor de [opstartproef van fase 14](android-startup-stability-2026-12-14.md).

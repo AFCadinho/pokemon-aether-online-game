@@ -397,6 +397,55 @@ def compare_world_templates(folder):
     return result
 
 
+def world_idle(data):
+    """Compare process CPU time per wall second, not device energy."""
+    require(data["workload"] == "world_idle_v1" and data["template"] == "release"
+            and data["platform"] == "Android" and data["renderer"] == "mobile"
+            and data["profile"] == "performance" and data["avatars"] == 25
+            and data["limit"] == data["wakeLimit"] == 30 and data["failed"] is False
+            and 60000 <= data["idleAfterMs"] <= 70000, "Invalid battery saver session")
+    result = dict(idleAfterMs=data["idleAfterMs"], wakeLimit=data["wakeLimit"], review=[])
+    rates = {}
+    for key, limit in (("before", 30), ("idle", 15), ("after", 30)):
+        row = data[key]
+        require(row["limit"] == limit and 15000 <= row["durationMs"] < 16000
+                and type(row["cpuMs"]) is int and row["cpuMs"] > 0, "Invalid battery saver window")
+        metrics = frames([data], key)
+        rates[key] = row["cpuMs"] * 1000 / row["durationMs"]
+        metrics.update(cpuMsPerSecond=round(rates[key], 2))
+        result[key] = metrics
+        if abs(metrics["fps"] - limit) > 0.5 or metrics["over100"]:
+            result["review"].append(key)
+    baseline = (rates["before"] + rates["after"]) / 2
+    result["cpuChangePercent"] = round(100 * (rates["idle"] / baseline - 1), 2)
+    if rates["idle"] >= min(rates["before"], rates["after"]):
+        result["review"].append("idleCpu")
+    return result
+
+
+def world_power(rows):
+    """CPU time across all app threads can exceed one second per wall second."""
+    for row in rows:
+        power = row.get("power")
+        require(type(row.get("cpuMs")) is int and row["cpuMs"] > 0
+                and isinstance(power, dict) and type(power.get("saver")) is bool
+                and type(power.get("thermal")) is int and -1 <= power["thermal"] <= 6,
+                "Invalid world CPU or power sample")
+
+    def cpu_per_second(start, end):
+        begin = rows[start - 1]["elapsedMs"] if start else 0
+        duration = rows[end - 1]["elapsedMs"] - begin
+        return round(sum(r["cpuMs"] for r in rows[start:end]) * 1000 / duration, 2)
+
+    thermal = [row["power"]["thermal"] for row in rows if row["power"]["thermal"] >= 0]
+    return dict(cpuSeconds=sum(row["cpuMs"] for row in rows) / 1000,
+                cpuMsPerSecond=cpu_per_second(0, len(rows)),
+                first5CpuMsPerSecond=cpu_per_second(0, 5),
+                last5CpuMsPerSecond=cpu_per_second(len(rows) - 5, len(rows)),
+                thermalSamples=len(thermal), thermalMax=max(thermal, default=None),
+                systemSaverSamples=sum(row["power"]["saver"] for row in rows))
+
+
 def world_soak(data, samples, host):
     rows = data["entries"]
     require(data.get("workload") == "world_2d_v1" and data["platform"] == "Android"
@@ -410,6 +459,8 @@ def world_soak(data, samples, host):
             row["city"]["durationMs"] + row["drawMs"] + row["battle"]["durationMs"])
         for prev, row in zip([{"elapsedMs": 0}] + rows, rows)), "Incomplete 30-minute world test")
     result = world_metrics(data, endurance=True)
+    if any("cpuMs" in row or "power" in row for row in rows):
+        result["power"] = world_power(rows)
     elapsed = rows[-1]["elapsedMs"] / 1000
     result["elapsedSeconds"] = round(elapsed, 2)
     result["firstDrawMs"] = rows[0]["drawMs"]
@@ -422,6 +473,11 @@ def world_soak(data, samples, host):
     returns = [data["resources"][f"return{i}"] for i in range(len(rows))]
     result["returns"] = {}
     for key in ("pssMiB", "staticBytes", "textureBytes", "nodes", "resources", "orphans"):
+        # world_metrics validates that both release-only zero counters agree
+        # throughout the run. Missing static allocation data is not a saving.
+        if key == "staticBytes" and result["resources"]["return0"]["staticMiB"] is None:
+            result["returns"]["staticMiB"] = None
+            continue
         values = ([data["pssMiB"][f"return{i}"] for i in range(len(rows))]
                   if key == "pssMiB" else [entry[key] for entry in returns])
         require(all(math.isfinite(v) and v >= 0 for v in values), "Invalid return counters")
@@ -437,7 +493,7 @@ def world_soak(data, samples, host):
             if all(a < b for a, b in zip(blocks, blocks[1:])):
                 result["review"].append("growth." + key)
     for key, threshold in (("orphans", 0), ("staticMiB", 8), ("textureMiB", 8), ("pssMiB", 20)):
-        if result["returns"][key]["delta"] > threshold:
+        if result["returns"][key] is not None and result["returns"][key]["delta"] > threshold:
             result["review"].append("growth." + key)
     for key in ("city", "battle"):
         result[key]["first5Fps"] = frames(rows[:5], key)["fps"]
@@ -614,12 +670,15 @@ if __name__ == "__main__":
     workload.add_argument("--world", action="store_true", help="Analyze the standalone city and HUD run")
     workload.add_argument("--world-templates", action="store_true", help="Compare debug and release across child world runs")
     workload.add_argument("--world-soak", action="store_true", help="Analyze the 30-minute city and HUD run")
+    workload.add_argument("--world-idle", action="store_true", help="Analyze the battery saver city run")
     parser.add_argument("--strict", action="store_true", help="Exit 2 on review signals or missed soak targets")
     args = parser.parse_args()
     try:
         if args.world_soak:
             result = world_soak(*(json.loads((args.folder / "world" / name).read_text())
                                   for name in ("result.json", "memory.json", "host.json")))
+        elif args.world_idle:
+            result = world_idle(json.loads((args.folder / "world/result.json").read_text()))
         elif args.world:
             _, result = world_run(args.folder / "world")
         elif args.world_templates:

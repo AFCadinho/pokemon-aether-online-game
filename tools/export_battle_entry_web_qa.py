@@ -31,6 +31,9 @@ def main():
     parser.add_argument("--web-release", action="store_true", help="Use the local Web release template for web-performance QA")
     parser.add_argument("--android-world-release", action="store_true",
                         help="Offline x86_64 validation only. Use the release engine with the slot debug key.")
+    world_mode = parser.add_mutually_exclusive_group()
+    world_mode.add_argument("--world-soak", action="store_true", help="Build the 30-minute world QA package.")
+    world_mode.add_argument("--world-idle", action="store_true", help="Build the battery saver QA package.")
     parser.add_argument("--sdk", type=Path)
     parser.add_argument("--templates", type=Path, default=Path.home() / ".local/share/godot/export_templates/4.6.2.stable")
     parser.add_argument("--java", type=Path, default=Path("/usr/lib/jvm/java-26-openjdk"))
@@ -64,6 +67,8 @@ def main():
     move_budget = args.suite == "android-move-budget"
     android_session = args.suite == "android-session"
     validation = args.suite == "android-validation"
+    if (args.world_soak or args.world_idle) and not args.android_world_release:
+        parser.error("--world-soak and --world-idle require --android-world-release")
     if args.android_world_release and not (validation and args.platform == "android"
             and args.architecture == "x86_64" and re.fullmatch("slot-[abc]", ROOT.parent.name)):
         parser.error("--android-world-release requires the slotted Android x86_64 validation suite")
@@ -245,15 +250,17 @@ def main():
         package = "com.pokeaether.sessiontest." + ROOT.parent.name.replace("-", "_")
         report_name = "android-session-results.json"
     if validation:
-        from run_android_validation import CASES
+        from run_android_validation import CASES, release_world_package
         CHECKS = list(CASES.values())
         FIXTURES = ["offline_visual_choice_login", "validation_replay", "validation_sprite_service", "validation_map_loader", "validation_crowd", "validation_loading_screen"]
         title = "Android Validation"
         app_name = "PokeAether Offline Validation"
         package = "com.pokeaether.validation." + ROOT.parent.name.replace("-", "_")
         if args.android_world_release:
-            package += ".worldrelease"
-            app_name += " (Release QA)"
+            suffix = release_world_package(args)
+            package += "." + suffix
+            world_variant = suffix.removeprefix("world")
+            app_name += f" ({world_variant.title()} QA)"
         report_name = "android-validation-results.json"
     if ROOT.parent.name.startswith("slot-") and os.environ.get("POKEAETHER_SLOT") != ROOT.parent.name:
         parser.error("Run slot exports through ops/worktrees/slot-env SLOT -- COMMAND")
@@ -369,6 +376,10 @@ def main():
             if args.android_world_release:
                 # No run-as on a non-debuggable APK. Only run the synthetic, offline city.
                 runner += '\tvar selected := "world"\n'
+                if args.world_soak:
+                    runner += '\tget_tree().root.set_meta("validation_world_soak", true)\n'
+                if args.world_idle:
+                    runner += '\tget_tree().root.set_meta("validation_world_idle", true)\n'
             else:
                 runner += '\tvar selected := FileAccess.get_file_as_string("user://validation-case.txt").strip_edges()\n'
             runner += '\tvar paths := ' + repr(dict(zip(CASES, paths))).replace("'", '"') + '\n'
@@ -558,7 +569,7 @@ def main():
             if arena_quality:
                 android_file = "android-arena-quality.apk"
             if args.android_world_release:
-                android_file = "android-world-release-qa.apk"
+                android_file = f"android-world-{world_variant}-qa.apk"
             command += ["--export-release" if args.web_release or args.android_world_release else "--export-debug", title, str(output / ("index.html" if args.platform == "web" else android_file))]
             environment = os.environ.copy()
             if android_quality:

@@ -9,6 +9,7 @@ import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+RELEASE_WORLDS = {"worldrelease": "world_short_v1", "worldsoak": "world_2d_v1", "worldidle": "world_idle_v1"}
 CASES = {
     "memory": "android_memory_benchmark_check",
     "crowd": "android_crowd_benchmark_check",
@@ -88,7 +89,13 @@ def prepare_debug_case(adb, package, case, stalls_fps, probe, world_soak):
     adb("shell", "run-as", package, "rm", "-f", *("files/" + item for item in outputs))
 
 
-def release_world_result(log):
+def release_world_package(args):
+    if args.world_soak:
+        return "worldsoak"
+    return "worldidle" if args.world_idle else "worldrelease"
+
+
+def release_world_result(log, *, workload="world_short_v1"):
     """Reassemble only the fixed offline benchmark emitted by this process."""
     parts = re.findall(r"WORLD_RESULT (\d+) (\d+) ([A-Za-z0-9+/=]+)", log)
     if not parts:
@@ -103,15 +110,17 @@ def release_world_result(log):
         raise RuntimeError("Incomplete world release report")
     detail = base64.b64decode(encoded, validate=True)
     data = json.loads(detail)
-    if data.get("template") != "release" or data.get("workload") != "world_short_v1" or data.get("failed") is not False:
+    if (workload not in RELEASE_WORLDS.values() or data.get("template") != "release"
+            or data.get("workload") != workload or data.get("failed") is not False):
         raise RuntimeError("Unexpected world release report")
     return detail
 
 
 def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory=False, world_soak=False):
-    release = package.endswith(".worldrelease")
-    if release and (case != "world" or probe or world_soak):
-        raise ValueError("Release QA only supports the short world run")
+    release = RELEASE_WORLDS.get(package.rsplit(".", 1)[-1])
+    if release and (case != "world" or probe or (release == "world_2d_v1") != world_soak
+                    or (release != "world_short_v1" and startup_memory)):
+        raise ValueError("Release QA requires the matching dedicated world package")
     folder = output / case
     folder.mkdir()
     adb("shell", "am", "force-stop", package)
@@ -188,7 +197,7 @@ def run_case(adb, package, case, output, stalls_fps, probe=False, startup_memory
                 result = json.loads(adb("exec-out", "run-as", package, "cat", "files/android-validation-results.json"))
             if result != {CASES[case] + ".gd": 0}:
                 raise RuntimeError(f"{case}: failed {result}")
-            detail = (release_world_result(log) if release else
+            detail = (release_world_result(log, workload=release) if release else
                       adb("exec-out", "run-as", package, "cat", f"files/android-{case}-details.json"))
             data = json.loads(detail)
             if world_soak and data.get("workload") != ("probe" if probe else "world_2d_v1"):
@@ -222,14 +231,18 @@ def main():
     parser.add_argument("--avd", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--soak-probe", action="store_true", help="Two short diagnostic cycles, excluded from validation")
-    parser.add_argument("--world-soak", action="store_true", help="30 minutes with the full city and HUD")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--world-soak", action="store_true", help="30 minutes with the full city and HUD")
+    mode.add_argument("--world-idle", action="store_true", help="Compare active, idle and wake CPU time")
     parser.add_argument("--android-world-release", action="store_true", help="Run the separate offline release QA package")
     parser.add_argument("--startup-memory", action="store_true", help="Profile field or world startup in a separate run")
     parser.add_argument("--stalls-fps", type=int, choices=(30, 60), default=30)
     parser.add_argument("cases", choices=CASES, nargs="+")
     args = parser.parse_args()
-    if args.android_world_release and (args.cases != ["world"] or args.world_soak or args.soak_probe):
-        parser.error("--android-world-release requires the short world case")
+    if args.world_idle and (not args.android_world_release or args.startup_memory):
+        parser.error("--world-idle requires --android-world-release without --startup-memory")
+    if args.android_world_release and (args.cases != ["world"] or args.soak_probe):
+        parser.error("--android-world-release requires the world case without probes")
     if args.world_soak and (args.cases != ["world"] or args.startup_memory):
         parser.error("--world-soak requires a dedicated world run without --startup-memory")
     if args.startup_memory and args.cases not in (["field"], ["world"]):
@@ -245,7 +258,7 @@ def main():
 
     package = "com.pokeaether.validation." + slot.replace("-", "_")
     if args.android_world_release:
-        package += ".worldrelease"
+        package += "." + release_world_package(args)
     if len(set(args.cases)) != len(args.cases) or any((args.output / c).exists() for c in args.cases):
         parser.error("Use a fresh output directory for each repetition")
     if adb("emu", "avd", "name").decode().splitlines()[:1] != [args.avd]:
