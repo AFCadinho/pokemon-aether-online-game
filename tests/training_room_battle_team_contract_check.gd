@@ -3,7 +3,6 @@ extends SceneTree
 const TRAINING_TEAM_CONTEXT := preload("res://scripts/battle/battle_training_team_context.gd")
 const BATTLE_SCRIPT_PATH := "res://scripts/battle/battle.gd"
 const BATTLE_API_PATH := "res://scripts/battle/battle_api/battle_api_client.gd"
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 const WORLD_SCRIPT_PATH := "res://scripts/world/world.gd"
 const TRAINER_CATALOG_PATH := "res://data/npc_portraits/showdown_trainer_catalog.json"
 const AI_VETERAN_TEXTURE_PATH := "res://assets/sprites/trainer_cards/showdown/veteran-gen7.png"
@@ -134,7 +133,7 @@ func _check_battle_controller_isolates_training_from_player_save() -> void:
 func _check_level_five_training_ai_uses_the_same_isolation_boundary() -> void:
 	var battle_source := FileAccess.get_file_as_string(BATTLE_SCRIPT_PATH)
 	var api_source := FileAccess.get_file_as_string(BATTLE_API_PATH)
-	var overlay_source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var world_source := FileAccess.get_file_as_string(WORLD_SCRIPT_PATH)
 	var trainer_catalog_source := FileAccess.get_file_as_string(TRAINER_CATALOG_PATH)
 	_check(

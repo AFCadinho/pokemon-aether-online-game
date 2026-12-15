@@ -5,7 +5,6 @@ const STORE_SCENE := preload("res://scenes/interface/donator_store_popup.tscn")
 const ItemIcons := preload("res://scripts/services/item_icon_resolver.gd")
 
 const TRACKER_ICON := preload("res://assets/items/icons/SHINYTRACKER.png")
-const OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 const SERVICE_PATH := "res://scripts/services/shiny_tracker_service.gd"
 
 var failures := 0
@@ -169,7 +168,7 @@ func _run() -> void:
 	_check(service_source.contains('const TRACKER_ENDPOINT := "/game/shiny-tracker"'), "Tracker uses its server-authoritative API")
 	_check(service_source.contains("func share_hunt") and service_source.contains("func load_shared_hunt"), "Tracker supports live share summaries")
 
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var tracker_source := FileAccess.get_file_as_string("res://scripts/ui/shiny_tracker_popup.gd")
 	_check(tracker_source.contains("load_home_sprite(target_species, true)"), "Tracker prefers Shiny Pokémon sprites")
 	_check(overlay_source.contains('entry_type == "key_item_action" and entry_id == "shiny-tracker"'), "Tracker can be launched from the hotbar")

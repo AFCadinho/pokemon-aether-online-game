@@ -160,7 +160,7 @@ func _run() -> void:
 	auth.set("current_user", {"id": 12345})
 	service.call("restore_pending")
 	service.call("clear_pending")
-	var source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(not source.contains('"health-wing": {"stat"'), "Wing removed from normal EV item UI")
 	var overlay = load("res://scenes/interface/ui_overlay.tscn").instantiate()
 	for item_id in ["health-wing", "muscle-wing", "resist-wing", "genius-wing", "clever-wing", "swift-wing"]:

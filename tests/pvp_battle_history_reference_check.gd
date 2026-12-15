@@ -1,12 +1,10 @@
 extends SceneTree
 
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
-
 var failed := false
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check(source.contains('match.get("battleId", "")'), "history reads the authoritative Battle ID")
 	_check(source.contains('get("finalBattleId", "")'), "history supports the settled Battle ID fallback")

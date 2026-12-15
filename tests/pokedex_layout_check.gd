@@ -1,12 +1,10 @@
 extends SceneTree
 
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
-
 var failures := 0
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check(source.contains("var pokedex_shell_style := _make_glass_panel_style(14)"), "Pokédex uses the modern glass shell")
 	_check(source.contains('"ui.pokedex.subtitle"'), "Header explains the localized Pokédex workspace")

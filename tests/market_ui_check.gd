@@ -18,7 +18,7 @@ func _run() -> void:
 
 
 func _check_market_popup_contract() -> void:
-	var text := _read_text(UI_OVERLAY_SCRIPT)
+	var text := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check_true(text.contains("var market_popup: PanelContainer"), "UIOverlay tracks market popup")
 	_check_true(text.contains("_setup_market_popup()"), "UIOverlay sets up market popup")
 	_check_true(text.contains('func open_market(market: Dictionary, requested_mode: String = "player_buys"'), "UIOverlay exposes mode-aware open_market")

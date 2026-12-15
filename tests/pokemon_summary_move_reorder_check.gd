@@ -2,7 +2,6 @@ extends SceneTree
 
 const MoveReorderSlotScript := preload("res://scripts/ui/pokemon_summary_move_reorder_slot.gd")
 const PARTY_SERVICE_PATH := "res://scripts/services/player_party_state_service.gd"
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 
 var failed := false
 var received_reorder: Dictionary = {}
@@ -78,7 +77,7 @@ func _on_reorder_requested(card_key: String, pokemon_id: int, source_move_id: St
 
 func _check_source_contracts() -> void:
 	var service_source := FileAccess.get_file_as_string(PARTY_SERVICE_PATH)
-	var ui_source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var ui_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check_true(service_source.contains('/game/pokemon/%s/moves/reorder'), "party service calls the reorder endpoint")
 	_check_true(service_source.contains('JSON.stringify({"moveIds": normalized_move_ids})'), "party service sends the complete ordered move ids")
 	_check_true(service_source.contains("_apply_party_response(result)"), "successful reorder responses refresh the authoritative party")

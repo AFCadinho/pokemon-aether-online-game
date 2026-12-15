@@ -3,7 +3,6 @@ extends SceneTree
 const PLAYER_PATH := "res://scripts/world/player.gd"
 const WORLD_PATH := "res://scripts/world/world.gd"
 const SETTINGS_MENU_PATH := "res://scripts/ui/settings_menu.gd"
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 
 var failures := 0
 
@@ -12,7 +11,7 @@ func _init() -> void:
 	var player_source := FileAccess.get_file_as_string(PLAYER_PATH)
 	var world_source := FileAccess.get_file_as_string(WORLD_PATH)
 	var settings_source := FileAccess.get_file_as_string(SETTINGS_MENU_PATH)
-	var overlay_source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check(
 		player_source.contains("visible and SettingsManager.display_own_name and nameplate_label.text"),

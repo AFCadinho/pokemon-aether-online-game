@@ -4,7 +4,7 @@ var failures := 0
 
 
 func _init() -> void:
-	var ui := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var ui := preload("res://tests/fixtures/overlay_source.gd").read()
 	var selected_start := ui.find("func _on_bag_item_selected")
 	var selected_end := ui.find("func _show_bag_item_use_popup", selected_start)
 	var selected_source := ui.substr(selected_start, selected_end - selected_start)

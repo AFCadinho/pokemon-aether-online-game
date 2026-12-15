@@ -4,7 +4,7 @@ var failed := false
 
 
 func _init() -> void:
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var client_source := FileAccess.get_file_as_string(
 		"res://scripts/battle/battle_api/pokemon_data_api_client.gd"
 	)

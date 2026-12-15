@@ -1,6 +1,5 @@
 extends SceneTree
 
-const OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 const OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
 const WALLET_SERVICE_PATH := "res://scripts/services/player_wallet_service.gd"
 const HEAL_SERVICE_PATH := "res://scripts/services/party_heal_service.gd"
@@ -11,7 +10,7 @@ var failed := false
 
 
 func _init() -> void:
-	var overlay := FileAccess.get_file_as_string(OVERLAY_PATH)
+	var overlay := preload("res://tests/fixtures/overlay_source.gd").read()
 	var scene := FileAccess.get_file_as_string(OVERLAY_SCENE_PATH)
 	var wallet_service := FileAccess.get_file_as_string(WALLET_SERVICE_PATH)
 	var heal_service := FileAccess.get_file_as_string(HEAL_SERVICE_PATH)

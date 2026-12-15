@@ -39,7 +39,7 @@ func _run_checks() -> void:
 		"res://scripts/world/npcs/transit_keeper_npc.gd"
 	)
 	var world_source := FileAccess.get_file_as_string("res://scripts/world/world.gd")
-	var ui_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var ui_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var presence_source := FileAccess.get_file_as_string(
 		"res://scripts/services/world_presence_service.gd"
 	)

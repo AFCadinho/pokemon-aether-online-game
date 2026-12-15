@@ -87,7 +87,7 @@ class ConnectedProxyTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         service = (root / "scripts/services/coop_service.gd").read_text()
         world = (root / "scripts/world/world.gd").read_text()
-        overlay = (root / "scripts/ui/ui_overlay.gd").read_text()
+        overlay = (root / "scripts/ui/ui_overlay_base.gd").read_text()
         interactions = (root / "scripts/ui/player_interaction_coordinator.gd").read_text()
         battle = (root / "scripts/battle/battle.gd").read_text()
         self.assertNotIn('or OS.has_feature("web")', service)

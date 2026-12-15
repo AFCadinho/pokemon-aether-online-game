@@ -5,7 +5,7 @@ var failures := 0
 
 func _init() -> void:
 	var service_source := FileAccess.get_file_as_string("res://scripts/services/player_action_service.gd")
-	var ui_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var ui_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var scene_source := FileAccess.get_file_as_string("res://scenes/interface/ui_overlay.tscn")
 	_check(service_source.contains("/game/player-actions"), "generic status endpoint")
 	_check(service_source.contains("/game/player-actions/%s/execute"), "generic execute endpoint")

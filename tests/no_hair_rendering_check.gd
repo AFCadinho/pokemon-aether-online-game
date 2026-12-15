@@ -6,6 +6,7 @@ const RENDERER_PATHS: Array[String] = [
 	"res://scripts/world/remote_player_avatar.gd",
 	"res://scripts/ui/login_screen.gd",
 	"res://scripts/ui/ui_overlay.gd",
+	"res://scripts/ui/ui_overlay_base.gd",
 	"res://scripts/ui/donator_store_popup.gd",
 	"res://scripts/ui/aether_atelier_popup.gd",
 ]

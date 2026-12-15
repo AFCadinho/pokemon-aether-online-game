@@ -17,7 +17,6 @@ const NUGGET_BRIDGE_NPC := "res://scripts/world/kanto/routes/nugget_bridge_recru
 const BILLS_MACHINE_NPC := "res://scripts/world/kanto/routes/bills_house_machine.gd"
 const ROUTE_25_DATE_NPC := "res://scripts/world/kanto/routes/route_25_misty_date_npc.gd"
 const DAILY_SMASHABLE_ROCK := "res://scripts/world/interactables/daily_smashable_rock.gd"
-const UI_OVERLAY := "res://scripts/ui/ui_overlay.gd"
 const OAK_SCRIPT := "res://scripts/world/kanto/towns/pallet_town/oak.gd"
 const WORLD_SCRIPT := "res://scripts/world/world.gd"
 
@@ -42,7 +41,7 @@ func _init() -> void:
 	var bills_machine_source := FileAccess.get_file_as_string(BILLS_MACHINE_NPC)
 	var route_25_date_source := FileAccess.get_file_as_string(ROUTE_25_DATE_NPC)
 	var daily_smashable_rock_source := FileAccess.get_file_as_string(DAILY_SMASHABLE_ROCK)
-	var overlay_source := FileAccess.get_file_as_string(UI_OVERLAY)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var oak_source := FileAccess.get_file_as_string(OAK_SCRIPT)
 	var world_source := FileAccess.get_file_as_string(WORLD_SCRIPT)
 

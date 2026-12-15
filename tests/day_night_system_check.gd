@@ -5,7 +5,6 @@ const MapMetadataScript := preload("res://scripts/world/map_metadata.gd")
 const WorldTimeServiceScript := preload("res://scripts/services/world_time_service.gd")
 const WORLD_SCENE_PATH := "res://scenes/world.tscn"
 const WORLD_SCRIPT_PATH := "res://scripts/world/world.gd"
-const UI_OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 const OAKS_LAB_SCENE_PATH := "res://scenes/overworld/kanto/towns/pallet_town/oaks_lab.tscn"
 
 var failed := false
@@ -74,7 +73,7 @@ func _check_scene_contracts() -> void:
 	var world_scene_source := FileAccess.get_file_as_string(WORLD_SCENE_PATH)
 	var world_script_source := FileAccess.get_file_as_string(WORLD_SCRIPT_PATH)
 	var day_night_source := FileAccess.get_file_as_string("res://scripts/world/day_night_controller.gd")
-	var ui_source := FileAccess.get_file_as_string(UI_OVERLAY_SCRIPT_PATH)
+	var ui_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var oaks_lab_source := FileAccess.get_file_as_string(OAKS_LAB_SCENE_PATH)
 	_check_true(world_scene_source.contains('[node name="WorldCanvasModulate" type="CanvasModulate"'), "world owns one canvas modulator")
 	_check_true(

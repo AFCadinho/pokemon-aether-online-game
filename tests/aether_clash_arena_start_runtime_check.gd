@@ -2,7 +2,6 @@ extends SceneTree
 
 
 const DUEL_SCENE := "res://scenes/overworld/aether_clash/aether_clash_duel.tscn"
-const OVERLAY_SCRIPT := "res://scripts/ui/ui_overlay.gd"
 
 var failed := false
 
@@ -257,7 +256,7 @@ func _run() -> void:
 		"Lowered barrier allows movement between Guild halves"
 	)
 
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		overlay_source.contains('"location", not _is_in_aether_clash_duel()')
 		and overlay_source.contains('_set_collapsible_panel_available("hotkey_sidebar", not next_mode)')

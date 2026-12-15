@@ -562,7 +562,7 @@ func _check_remote_avatar_interaction_contract() -> void:
 	_check_equal(avatar_source.contains("MOUSE_BUTTON_RIGHT"), true, "remote avatar right click")
 	_check_equal(world_source.contains("_is_remote_interaction_candidate_above"), true, "overlap arbitration")
 	_check_equal(world_source.contains("close_for_map_transition"), true, "map transition cleanup")
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check_equal(overlay_source.contains("_ensure_player_interaction_coordinator()"), true, "avatar entry point initializes coordinator")
 
 func _check_equal(actual: Variant, expected: Variant, label: String) -> void:

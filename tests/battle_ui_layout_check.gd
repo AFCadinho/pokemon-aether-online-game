@@ -5,7 +5,6 @@ const BATTLE_SCRIPT_PATH := "res://scripts/battle/battle.gd"
 const BATTLE_HUD_SCENE_PATH := "res://scenes/battle/pokemon_hud_panel.tscn"
 const WORLD_SCENE_PATH := "res://scenes/world.tscn"
 const WORLD_SCRIPT_PATH := "res://scripts/world/world.gd"
-const UI_OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 const PartyGridScript := preload("res://scripts/battle/battle_ui/party_grid.gd")
 const StageViewportScript := preload("res://scripts/battle/battle_ui/battle_stage_viewport.gd")
 const STAGE_DESIGN_SIZE := Vector2(1152.0, 648.0)
@@ -356,7 +355,7 @@ func _check_scene_structure() -> void:
 func _check_world_battle_host() -> void:
 	var world_scene_source := FileAccess.get_file_as_string(WORLD_SCENE_PATH)
 	var world_script_source := FileAccess.get_file_as_string(WORLD_SCRIPT_PATH)
-	var ui_overlay_source := FileAccess.get_file_as_string(UI_OVERLAY_SCRIPT_PATH)
+	var ui_overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check_contains(world_scene_source, "[node name=\"BattleUILayer\" type=\"CanvasLayer\" parent=\".\"]", "World owns a dedicated battle UI layer")
 	_check_contains(world_scene_source, "[node name=\"BattleUIHost\" type=\"Control\" parent=\"BattleUILayer\"]", "World provides a free-positioned battle scene host")
 	_check_contains(world_scene_source, "[node name=\"WildEncounterTransitionLayer\" type=\"CanvasLayer\" parent=\".\"]", "World owns a dedicated wild encounter transition layer")

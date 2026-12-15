@@ -81,7 +81,7 @@ func _init() -> void:
 		"ordinary encounters prioritize visible leads without waiting for sprite downloads")
 	_check(world_source.contains("if wait_for_full_roster:") and world_source.contains("await WebPokemonSpriteService.prefetch_and_wait(entries)"),
 		"explicit full-roster requests can still wait until every known battle sprite is prefetched")
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(overlay_source.contains('_prefetch_web_team_sprites(pokemon, "front")') and overlay_source.contains('_prefetch_web_team_sprites(pokemon, "back")'),
 		"AI Sparring and custom-game team previews begin loading both player and opponent rosters early")
 	var sprite_scene := FileAccess.get_file_as_string("res://scenes/battle/sprite_box.tscn")

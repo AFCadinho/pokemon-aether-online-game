@@ -586,7 +586,7 @@ func _run() -> void:
 
 
 func _verify_integration_contract() -> void:
-	var overlay := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay := preload("res://tests/fixtures/overlay_source.gd").read()
 	_expect(
 		overlay.contains("quest_journal_view.open_journal()")
 		and overlay.contains("func _refresh_quest_tracker_layout()")

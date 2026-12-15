@@ -17,7 +17,7 @@ func _run() -> void:
 		return
 
 	var overlay_scene := FileAccess.get_file_as_string("res://scenes/interface/ui_overlay.tscn")
-	var overlay_script := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_script := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		overlay_scene.contains('[node name="SkillsButton" type="Button" parent="Control"]')
 		and overlay_scene.contains('path="res://assets/ui/skills.svg" id="34_skills"')

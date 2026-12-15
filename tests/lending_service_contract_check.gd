@@ -24,7 +24,7 @@ func _init() -> void:
 	_check(workspace_source.contains("loan_asset_mode") and workspace_source.contains("_request_asset_mode") and workspace_source.contains("_render_item_offer_assets"), "loan composer separates Pokemon and item offer modes")
 	_check(source.contains("A loan offer must contain only Pokemon or only items."), "loan client rejects mixed asset offers")
 	var inventory_source := FileAccess.get_file_as_string("res://scripts/services/inventory_service.gd")
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(inventory_source.contains("cached_borrowed_inventory_items") and inventory_source.contains("borrowedItems"), "inventory service keeps borrowed assets separate from owned items")
 	_check(overlay_source.contains("ui.bag.loan_marker") and overlay_source.contains("_bag_item_key") and overlay_source.contains("loanAssetId"), "Bag identifies and labels borrowed item copies")
 	var party_slot_source := FileAccess.get_file_as_string("res://scripts/ui/party_slot.gd")

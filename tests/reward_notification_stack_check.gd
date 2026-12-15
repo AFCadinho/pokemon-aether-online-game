@@ -130,7 +130,7 @@ func _run() -> void:
 		and inventory_source.contains('"walletRefreshSuccess"'),
 		"trusted NPC and pickup quest rewards refresh and announce Aetherite"
 	)
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(overlay_source.contains("func add_reward_notification("), "overlay exposes a reusable reward-card API")
 	_check(overlay_source.contains("func add_currency_reward_notification("), "reward cards support currencies")
 	_check(overlay_source.contains("func add_pokemon_level_reward_notification("), "overlay exposes level-up cards")

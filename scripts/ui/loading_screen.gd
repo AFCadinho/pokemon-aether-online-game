@@ -2,6 +2,7 @@ extends Control
 
 const WORLD_SCENE_PATH := "res://scenes/world.tscn"
 const OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
+const OVERLAY_BASE_PATH := "res://scripts/ui/ui_overlay_base.gd"
 const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 const LOGIN_SCENE_PATH := "res://scenes/interface/login_screen.tscn"
 const CharacterAppearanceService := preload("res://scripts/services/character_appearance_service.gd")
@@ -315,9 +316,11 @@ func _load_saved_map_scene_threaded(scene_path: String) -> PackedScene:
 
 static func prepare_android_overlay(tree: SceneTree, stage: Callable = Callable()) -> PackedScene:
 	# Compile the HUD before the scene loads its textures and child scenes.
-	# Keep both dependencies alive until their parent has taken ownership.
+	# Finish compiling the base class before parsing the overlay. Keep
+	# each dependency alive until its parent has taken ownership.
 	if stage.is_valid():
 		stage.call("hud_script")
+	var _base := await _prepare_resource(tree, OVERLAY_BASE_PATH, "GDScript")
 	var _script := await _prepare_resource(tree, OVERLAY_SCRIPT_PATH, "GDScript")
 	if stage.is_valid():
 		stage.call("hud_scene")

@@ -3,7 +3,6 @@ extends SceneTree
 const PokemonPcInteractableScript := preload("res://scripts/world/interactables/pokemon_pc_interactable.gd")
 const PokemonPcInteractableScene := preload("res://scenes/world/interactables/pokemon_pc_interactable.tscn")
 const PcPokemonSlotButtonScript := preload("res://scripts/ui/pc_pokemon_slot_button.gd")
-const UI_OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 const OAKS_LAB_SCENE_PATH := "res://scenes/overworld/kanto/towns/pallet_town/oaks_lab.tscn"
 
 var failed := false
@@ -81,7 +80,7 @@ func _check_pc_slot_button_script_compiles() -> void:
 
 
 func _check_ui_overlay_wrapper_exists() -> void:
-	var source := _read_text_file(UI_OVERLAY_SCRIPT_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check_equal(source.contains("func open_pokemon_pc() -> void:"), true, "UIOverlay exposes open_pokemon_pc")
 	_check_equal(source.contains("await _show_pc_popup()"), true, "open_pokemon_pc opens existing PC popup")
 	_check_equal(source.contains("func _create_pc_pokemon_slot_button"), true, "UIOverlay renders visual PC Pokemon slots")

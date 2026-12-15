@@ -3,7 +3,6 @@ extends SceneTree
 const FloorVisibilityMaskScript := preload("res://scripts/world/floor_visibility_mask.gd")
 const MapMetadataScript := preload("res://scripts/world/map_metadata.gd")
 const PLAYERS_HOUSE_SCENE_PATH := "res://scenes/overworld/kanto/towns/pallet_town/players_house.tscn"
-const UI_OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 
 var failed := false
 
@@ -41,7 +40,7 @@ func _init() -> void:
 		scene_source.contains("&\"ground_floor\": \"Player's House\""),
 		"Player's House keeps its ground-floor label"
 	)
-	var ui_source := FileAccess.get_file_as_string(UI_OVERLAY_SCRIPT_PATH)
+	var ui_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		ui_source.contains(
 			"displayed_location_map == current_map and displayed_location_name == current_location_name"

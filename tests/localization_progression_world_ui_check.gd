@@ -153,7 +153,7 @@ func _check_runtime_copy() -> void:
 
 func _check_source_contracts() -> void:
 	var fishing_source := FileAccess.get_file_as_string(FISHING_SCRIPT_PATH)
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var world_source := FileAccess.get_file_as_string(WORLD_SCRIPT_PATH)
 	_check(fishing_source.contains('"ui.fishing.rod.badges_required"'), "Fishing requirements use semantic keys")
 	_check(fishing_source.contains("LocalizationManager.locale_changed.connect"), "Fishing UI supports live locale switching")

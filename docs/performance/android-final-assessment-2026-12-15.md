@@ -11,6 +11,10 @@ Het grootste risico is het laden van de wereld. In vier afzonderlijke
 opstartproeven piekte het proces tussen **696 en 709 MiB**. Ik zou eerst
 deze laadpiek aanpakken en de huidige grafische kwaliteit behouden.
 
+De [vervolgmeting van de wereldinterface](android-hud-peak-2026-12-15.md)
+laat na het opsplitsen van het script pieken van 584 en 586 MiB zien.
+De metingen hieronder blijven de referentie van vóór die wijziging.
+
 ## Oorspronkelijke doelen
 
 | Doel | Beoordeling |

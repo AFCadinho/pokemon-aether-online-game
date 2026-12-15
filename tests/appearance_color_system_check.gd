@@ -201,7 +201,7 @@ func _run() -> void:
 		_check(_non_skin_pixels_are_preserved(base_image, deep_image), "skin tint preserves outlines and non-skin body details")
 
 	var store_source := FileAccess.get_file_as_string(STORE_SCRIPT_PATH)
-	var ui_source := FileAccess.get_file_as_string(UI_SCRIPT_PATH)
+	var ui_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var inventory_service_source := FileAccess.get_file_as_string(INVENTORY_SERVICE_PATH)
 	var player_source := FileAccess.get_file_as_string(PLAYER_SCRIPT_PATH)
 	_check(not store_source.contains("PREVIEW_COLOR_SWATCHES"), "Store preview no longer keeps a divergent local palette")

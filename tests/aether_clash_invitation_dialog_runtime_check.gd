@@ -146,7 +146,7 @@ func _run() -> void:
 		"result modal uses the themed Aether styling"
 	)
 
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		overlay_source.contains('notification.get("aetherClashSessionId"'),
 		"realtime notification identifies the exact authoritative challenge"

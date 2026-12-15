@@ -24,7 +24,7 @@ func _run() -> void:
 	slot.call("_on_click_button_gui_input", event)
 	_check(requests == [[3, Vector2(120, 80)]], "right-click requests the exact party slot context menu")
 
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	for action_name: String in ["PARTY_CONTEXT_SUMMARY", "PARTY_CONTEXT_GIVE_ITEM", "PARTY_CONTEXT_TAKE_ITEM", "PARTY_CONTEXT_SET_LEAD"]:
 		_check(overlay_source.contains(action_name), "party context menu exposes %s" % action_name)
 	_check(overlay_source.contains("_open_pokemon_summary_held_item_picker"), "give and change item open the held-item picker")

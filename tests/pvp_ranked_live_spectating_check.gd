@@ -1,13 +1,12 @@
 extends SceneTree
 
-const UI_PATH := "res://scripts/ui/ui_overlay.gd"
 const API_PATH := "res://scripts/battle/battle_api/battle_api_client.gd"
 
 var failed := false
 
 
 func _init() -> void:
-	var ui_source := FileAccess.get_file_as_string(UI_PATH) + "\n" + FileAccess.get_file_as_string("res://scripts/ui/ui_overlay_pvp.gd")
+	var ui_source := preload("res://tests/fixtures/overlay_source.gd").read() + "\n" + FileAccess.get_file_as_string("res://scripts/ui/ui_overlay_pvp.gd")
 	var api_source := FileAccess.get_file_as_string(API_PATH)
 
 	_check(

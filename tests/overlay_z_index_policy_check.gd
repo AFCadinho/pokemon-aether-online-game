@@ -1,12 +1,10 @@
 extends SceneTree
 
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
-
 var failures := 0
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 
 	_check(source.contains("const UI_ACTIVE_Z_INDEX := 1000"), "Normal focused HUD groups retain their own layer")
 	_check(source.contains("const UI_CHAT_TABS_Z_INDEX := UI_ACTIVE_Z_INDEX + 1"), "Chat tabs remain above normal HUD groups")

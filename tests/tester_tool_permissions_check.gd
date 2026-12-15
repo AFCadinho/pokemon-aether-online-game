@@ -1,12 +1,10 @@
 extends SceneTree
 
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
-
 var failed := false
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var visibility := _function_block(source, "func _refresh_dev_tools_visibility()")
 	var open_my_powers := _function_block(source, "func _on_my_powers_button_pressed()")
 	var open_dev_actions := _function_block(source, "func _can_open_dev_actions()")

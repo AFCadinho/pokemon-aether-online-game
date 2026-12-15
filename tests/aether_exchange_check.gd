@@ -5,7 +5,6 @@ const EXCHANGE_POPUP := preload("res://scenes/interface/aether_exchange_popup.ts
 const ITEM_ICON_RESOLVER := preload("res://scripts/services/item_icon_resolver.gd")
 const EXCHANGE_POPUP_PATH := "res://scripts/ui/aether_exchange_popup.gd"
 const EXCHANGE_SERVICE_PATH := "res://scripts/services/aether_exchange_service.gd"
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
 const UI_OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
 const PROJECT_PATH := "res://project.godot"
 
@@ -271,7 +270,7 @@ func _run() -> void:
 	_check(adinho_icon != null and not adinho_icon.resource_path.ends_with("/000.png"), "female Trainers see male-only cosmetic icons in the Exchange")
 	var mount_icon := popup.call("_load_item_icon", "cyclizar-mount") as Texture2D
 	_check(mount_icon != null and not mount_icon.resource_path.ends_with("/000.png"), "Exchange resolves Item Dex mount previews")
-	var item_dex_overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var item_dex_overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(item_dex_overlay_source.contains("ITEM_ICON_RESOLVER.load_icon("), "Item Dex and Exchange use the same item icon resolver")
 	_check(popup.get("quantity_spin") is SpinBox, "Item listings expose quantity input")
 	_check(popup.get("price_spin") is SpinBox, "Listings expose fixed-price input")
@@ -572,7 +571,7 @@ func _run() -> void:
 	var project_source := FileAccess.get_file_as_string(PROJECT_PATH)
 	var service_source := FileAccess.get_file_as_string(EXCHANGE_SERVICE_PATH)
 	var popup_source := FileAccess.get_file_as_string(EXCHANGE_POPUP_PATH)
-	var overlay_source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var overlay_scene_source := FileAccess.get_file_as_string(UI_OVERLAY_SCENE_PATH)
 	var guild_slot_position := overlay_scene_source.find('[node name="GuildSlot"')
 	var exchange_slot_position := overlay_scene_source.find('[node name="AetherExchangeSlot"')

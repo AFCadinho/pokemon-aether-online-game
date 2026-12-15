@@ -74,7 +74,7 @@ func _run() -> void:
 				"%s includes %s" % [locale, key]
 			)
 
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		overlay_source.contains('message_type == "system.aether_clash_announcement"')
 		and overlay_source.contains("add_system_message(clash_message)"),

@@ -38,7 +38,7 @@ func _init() -> void:
 	)
 	fresh_bubble.queue_free()
 
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var world_source := FileAccess.get_file_as_string("res://scripts/world/world.gd")
 	var remote_avatar_source := FileAccess.get_file_as_string("res://scripts/world/remote_player_avatar.gd")
 	_check(

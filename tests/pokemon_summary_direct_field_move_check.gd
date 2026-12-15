@@ -5,7 +5,7 @@ var failed := false
 
 func _init() -> void:
 	var service_source := FileAccess.get_file_as_string("res://scripts/services/field_move_service.gd")
-	var ui_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var ui_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var slot_source := FileAccess.get_file_as_string("res://scripts/ui/pokemon_summary_move_reorder_slot.gd")
 	_check_true(service_source.contains('"flash": {'), "Flash is exposed as a direct overworld move")
 	_check_true(service_source.contains('"rain-dance": {'), "Rain Dance is exposed as a direct overworld move")

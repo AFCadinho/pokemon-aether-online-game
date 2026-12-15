@@ -5,7 +5,7 @@ var failures := 0
 func _init() -> void:
 	var service := FileAccess.get_file_as_string("res://scripts/services/player_hotbar_service.gd")
 	var action_service := FileAccess.get_file_as_string("res://scripts/services/player_action_service.gd")
-	var ui := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var ui := preload("res://tests/fixtures/overlay_source.gd").read()
 	var drag_source := FileAccess.get_file_as_string("res://scripts/ui/hotbar_bag_item_slot.gd")
 	var sidebar := FileAccess.get_file_as_string("res://scenes/interface/hotkey_sidebar.tscn")
 	_check(service.contains("/game/hotbar"), "generic hotbar endpoint")

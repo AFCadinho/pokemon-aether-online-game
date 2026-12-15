@@ -177,7 +177,7 @@ func _verify_integration_contract() -> void:
 	var game_state_service := _source("res://scripts/services/player_game_state_service.gd")
 	var loading := _source("res://scripts/ui/loading_screen.gd")
 	var auth := _source("res://scripts/services/auth_service.gd")
-	var overlay := _source("res://scripts/ui/ui_overlay.gd")
+	var overlay := preload("res://tests/fixtures/overlay_source.gd").read()
 	var oak := _source("res://scripts/world/kanto/towns/pallet_town/oak.gd")
 	var oak_lab := _source("res://scenes/overworld/kanto/towns/pallet_town/oaks_lab.tscn")
 	var saffron_gate := _source("res://scenes/overworld/kanto/transition_buildings/route_6_saffron_gate.tscn")

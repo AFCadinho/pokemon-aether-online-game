@@ -767,12 +767,15 @@ func _run() -> void:
 		"generic double attack and hit animation restore only the affected sprite")
 	mounted_world._on_coop_state_changed()
 	_expect(host.get_child_count() == 1, "repeated snapshots do not mount duplicate battle scenes")
+	var router_ref: WeakRef = weakref(native_router)
+	native_router = null
 	mounted_world._clear_battle_ui_instance()
 	mounted_world.free()
 	transition.queue_free()
 	host.queue_free()
 	await process_frame
 	await process_frame
+	_expect(router_ref.get_ref() == null, "sprite tweens release the co-op animation router after battle")
 	var story := root.get_node("StoryService")
 	story.apply_story({"quests": [{"questId": "oaks_parcel", "status": "completed"}, {"questId": "reach_viridian_city", "status": "completed"}]})
 	var gary = load("res://scripts/world/npcs/base_npc.gd").new()
@@ -837,7 +840,7 @@ func _run() -> void:
 	_expect(not party_popup.visible, "party popup closes without a fixed world button")
 	party_popup.queue_free()
 	_expect(load("res://scripts/ui/ui_overlay.gd") != null, "Socials overlay compiles with the party launcher")
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_expect(overlay_source.contains("CoopService.request_failed.connect(_on_coop_request_failed)")
 		and overlay_source.contains('key = "ui.coop.wild.partner_too_far"')
 		and overlay_source.contains('key = "ui.coop.wild.level_cap_exceeded"')

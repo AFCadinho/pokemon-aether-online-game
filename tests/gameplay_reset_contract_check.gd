@@ -10,7 +10,7 @@ func _init() -> void:
 	var player_data := _source("res://scripts/data/player_data.gd")
 	var loading := _source("res://scripts/ui/loading_screen.gd")
 	var world := _source("res://scripts/world/world.gd")
-	var overlay := _source("res://scripts/ui/ui_overlay.gd")
+	var overlay := preload("res://tests/fixtures/overlay_source.gd").read()
 	var starter := _source("res://scripts/world/kanto/towns/pallet_town/oak.gd")
 	var party_service := _source("res://scripts/services/player_party_state_service.gd")
 	var chat_realtime := _source("res://scripts/services/chat_realtime_service.gd")

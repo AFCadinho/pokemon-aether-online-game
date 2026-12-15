@@ -66,7 +66,7 @@ func _init() -> void:
 		"Successful Thieving rewards use the money reward popup"
 	)
 	_check("rewardItem" in service and "load_inventory" in service, "Item loot refreshes the player inventory")
-	_check("system.thieving_arrest" in FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd"), "Arrests can appear as global system messages")
+	_check("system.thieving_arrest" in preload("res://tests/fixtures/overlay_source.gd").read(), "Arrests can appear as global system messages")
 	_check("_try_start_pickpocket" in npc and "pickpocketProfile" in npc, "Pickpocket targets load their class from NPC metadata on demand")
 	_check("_is_player_behind_npc" in npc and "behind_direction" in npc, "Pickpocket attempts require the player to stand behind the target")
 	_check("ThievingPromptButton" in npc and "assets/ui/thieving.svg" in npc, "Eligible targets show a clickable Thieving action")

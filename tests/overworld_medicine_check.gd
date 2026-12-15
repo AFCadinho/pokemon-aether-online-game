@@ -1,7 +1,6 @@
 extends SceneTree
 
 const Preview := preload("res://scripts/ui/bag_item_effect_preview.gd")
-const OVERLAY_SCRIPT := "res://scripts/ui/ui_overlay.gd"
 const SFX_MANAGER_SCRIPT := "res://scripts/services/sfx_manager.gd"
 const ITEM_HEAL_SOUND := "res://assets/audio/sfx/overworld/pokemon_item_heal.ogg"
 
@@ -110,7 +109,7 @@ func _check_ability_item_previews() -> void:
 
 
 func _check_overlay_contract() -> void:
-	var source := _read_text(OVERLAY_SCRIPT)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var sfx_source := _read_text(SFX_MANAGER_SCRIPT)
 	_check(source.contains("BAG_ITEM_EFFECT_PREVIEW.supports"), "Bag recognizes gameplay effects generically")
 	_check(source.contains("BAG_ITEM_EFFECT_PREVIEW.preview"), "Bag delegates medicine previews")

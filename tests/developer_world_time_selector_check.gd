@@ -1,7 +1,6 @@
 extends SceneTree
 
 const UI_OVERLAY_SCENE_PATH := "res://scenes/interface/ui_overlay.tscn"
-const UI_OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 const WORLD_TIME_SERVICE_PATH := "res://scripts/services/world_time_service.gd"
 const WORLD_SCRIPT_PATH := "res://scripts/world/world.gd"
 const BATTLE_API_CLIENT_PATH := "res://scripts/battle/battle_api/battle_api_client.gd"
@@ -11,7 +10,7 @@ var failed := false
 
 func _init() -> void:
 	var scene_source := FileAccess.get_file_as_string(UI_OVERLAY_SCENE_PATH)
-	var ui_source := FileAccess.get_file_as_string(UI_OVERLAY_SCRIPT_PATH)
+	var ui_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var service_source := FileAccess.get_file_as_string(WORLD_TIME_SERVICE_PATH)
 	var world_source := FileAccess.get_file_as_string(WORLD_SCRIPT_PATH)
 	var battle_api_source := FileAccess.get_file_as_string(BATTLE_API_CLIENT_PATH)

@@ -1,12 +1,10 @@
 extends SceneTree
 
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
-
 var failed := false
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check_true(source.contains("var pvp_queue_join_in_flight := false"), "queue joins keep an in-flight guard")
 	_check_true(
 		source.contains("pvp_battle_starting or pvp_queue_join_in_flight or pvp_ranked_queue_join_preparing"),

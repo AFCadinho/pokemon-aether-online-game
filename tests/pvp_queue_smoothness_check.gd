@@ -1,12 +1,10 @@
 extends SceneTree
 
-const UI_OVERLAY_PATH := "res://scripts/ui/ui_overlay.gd"
-
 var failed := false
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var open_start := source.find("func _open_pvp_popup_section(")
 	var open_end := source.find("func _pvp_popup_title_for_section", open_start)
 	var open_source := source.substr(open_start, open_end - open_start)

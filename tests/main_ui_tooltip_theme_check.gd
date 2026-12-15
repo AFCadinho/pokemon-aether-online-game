@@ -10,7 +10,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var overlay_source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(
 		overlay_source.contains("root_control.theme = _make_main_ui_tooltip_theme()"),
 		"Main UI installs one inherited hover card theme"

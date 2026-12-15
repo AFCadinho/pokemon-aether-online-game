@@ -5,7 +5,7 @@ var failures := 0
 
 func _init() -> void:
 	var service_source := FileAccess.get_file_as_string("res://scripts/services/gift_code_service.gd")
-	var overlay_source := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var project_source := FileAccess.get_file_as_string("res://project.godot")
 
 	_check(service_source.contains('const REDEEM_ENDPOINT := "/game/gift-codes/redeem"'), "Gift code service uses the authoritative redeem endpoint")

@@ -5,7 +5,7 @@ var failures := 0
 
 func _init() -> void:
 	var battle_api := FileAccess.get_file_as_string("res://scripts/battle/battle_api/battle_api_client.gd")
-	var overlay := FileAccess.get_file_as_string("res://scripts/ui/ui_overlay.gd")
+	var overlay := preload("res://tests/fixtures/overlay_source.gd").read()
 	var chat := FileAccess.get_file_as_string("res://scripts/services/chat_realtime_service.gd")
 	var player := FileAccess.get_file_as_string("res://scripts/world/player.gd")
 	var preview_proxy := FileAccess.get_file_as_string("res://tools/serve_web_connected.py")

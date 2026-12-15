@@ -1,6 +1,5 @@
 extends SceneTree
 
-const OVERLAY_SCRIPT_PATH := "res://scripts/ui/ui_overlay.gd"
 const PARTY_HOVER_SCRIPT_PATH := "res://scripts/battle/battle_ui/party_hover_card.gd"
 const PARTY_HOVER_SCENE := preload("res://scenes/battle/party_hover_card.tscn")
 const STORAGE_ICON_PATH := "res://assets/ui/pokemon_storage.svg"
@@ -9,7 +8,7 @@ var failures := 0
 
 
 func _init() -> void:
-	var source := FileAccess.get_file_as_string(OVERLAY_SCRIPT_PATH)
+	var source := preload("res://tests/fixtures/overlay_source.gd").read()
 	var hover_source := FileAccess.get_file_as_string(PARTY_HOVER_SCRIPT_PATH)
 
 	_check(source.contains("const PC_POPUP_SIZE := Vector2(1160, 720)"), "Pokémon Storage uses a spacious workspace")

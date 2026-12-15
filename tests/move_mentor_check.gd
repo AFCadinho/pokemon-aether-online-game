@@ -310,7 +310,7 @@ func _check_service_contract() -> void:
 		),
 		"Move Mentor resource errors use the localized backend error path"
 	)
-	var overlay_source := FileAccess.get_file_as_string(UI_OVERLAY_PATH)
+	var overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_check(load(UI_OVERLAY_PATH) != null, "UI overlay parses with the Move Mentor integration")
 	_check(
 		overlay_source.contains("func open_move_mentor()")

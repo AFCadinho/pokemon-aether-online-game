@@ -22,9 +22,7 @@ func _init() -> void:
 	var battle_source := FileAccess.get_file_as_string(
 		"res://scripts/battle/battle.gd"
 	)
-	var ui_overlay_source := FileAccess.get_file_as_string(
-		"res://scripts/ui/ui_overlay.gd"
-	)
+	var ui_overlay_source := preload("res://tests/fixtures/overlay_source.gd").read()
 	_assert(scene_source.contains("EVExpertMateo"), "EV expert Mateo is missing")
 	_assert(scene_source.contains("ev_expert_f_frames.tres"), "Mateo's overworld sprite does not match the Expert portrait")
 	_assert(scene_source.contains("EVAssistantRina"), "north EV assistant is missing")
