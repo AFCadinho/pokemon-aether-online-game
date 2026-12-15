@@ -155,6 +155,27 @@ class AndroidValidationTests(unittest.TestCase):
             path.write_text("unexpected")
             self.assertIsNone(host_pressure(path))
 
+    def test_world_separates_first_and_repeat_mount_cost_within_attach(self):
+        data = self.short_world("release")
+        self.assertNotIn("mountMs", world_metrics(data))
+        for row, cost in zip(data["entries"], (8100, 1100, 2100)):
+            row["mountUs"] = dict(prepare=200, compose=150, enterTree=cost, fit=3100, chat=0)
+        report = world_metrics(data)
+        self.assertEqual(report["mountMs"]["first"]["enterTree"], 8.1)
+        self.assertEqual(report["mountMs"]["repeatMedian"]["enterTree"], 1.6)
+        self.assertEqual(report["stageMedianMs"]["attach"], 15)
+        for invalid in (-1, 15000, 0.1):
+            data["entries"][1]["mountUs"]["fit"] = invalid
+            with self.assertRaisesRegex(ValueError, "mount steps"):
+                world_metrics(data)
+        del data["entries"][1]["mountUs"]
+        with self.assertRaisesRegex(ValueError, "mount steps"):
+            world_metrics(data)
+        for row in data["entries"]:
+            row["mountUs"] = {}
+        with self.assertRaisesRegex(ValueError, "mount steps"):
+            world_metrics(data)
+
     def test_world_replay_stages_need_three_complete_non_overlapping_samples(self):
         rows = [dict(city=window(5), battle=dict(window(5), advanced=True), readyMs=75, drawMs=90,
                      stagesUs=dict(instantiate=10000, attach=t, collect=0, setup=25000, lock=500))

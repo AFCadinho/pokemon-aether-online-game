@@ -28,6 +28,8 @@
 
 - Android keeps the latest 120 messages in the shared live chat to limit memory use. Private conversations keep their own history. Performance mode also skips an extra screen capture when entering 2D battles without a prepared transition.
 
+- Android prepares common text while you explore so your first 2D battle with the immersive layout opens faster.
+
 - Android reuses battle fonts between encounters. Battle replays skip the temporary local trainer portrait, and the Friends and Guild windows load when opened.
 
 - The browser skips 3D model data during startup. Crowded towns reuse rider and outfit animations, and desktop catches up faster when many players move at once.

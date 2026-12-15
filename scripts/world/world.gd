@@ -292,11 +292,26 @@ func _ready() -> void:
 	StartupTiming.record("world_restore", startup_started)
 	if is_in_battle:
 		_discard_prepared_wild_battle_ui()
+	elif OS.get_name() == "Android" and SettingsManager.battle_ui_layout == "immersive" and SettingsManager.battle_presentation_mode == "2d":
+		_warm_android_battle_text()
 	_setup_coop_controls()
 	await _refresh_fishing_progression()
 	if GameState.gameplay_reset_in_progress:
 		GameState.finish_gameplay_reset()
 	_show_pending_coop_battle_result.call_deferred()
+
+
+func _warm_android_battle_text() -> void:
+	# Prepare one glyph per rendered frame, without creating a battle scene.
+	var typography := preload("res://scripts/battle/battle_ui/immersive_typography.gd")
+	var step := 0
+	while true:
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree() or not can_process() or is_in_battle or wild_battle_resume_pending:
+			return
+		if not typography.warm_android_font_step(step):
+			return
+		step += 1
 
 
 func _on_player_overworld_steps_completed(step_count: int) -> void:

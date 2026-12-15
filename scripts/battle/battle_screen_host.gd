@@ -15,6 +15,7 @@ var loading_progress: ProgressBar
 var loading_backdrop: ColorRect
 var loading_entry_requested := false
 var mounted_at_msec := 0
+var mount_steps_us := {}
 var entry_setup_wait_ms := 0
 const FADE_SECONDS := 0.18
 const MIN_FADE_FRAMES := 12
@@ -192,6 +193,7 @@ func prewarm_battle(instance: Control, immersive := true) -> void:
 	content.add_child(battle)
 
 func mount(instance: Control, overworld_overlay: CanvasLayer = null, transition_style := WildEncounterTransition.STYLE_WILD, force_immersive := false, snapshot: Texture2D = null) -> void:
+	var started := Time.get_ticks_usec()
 	mounted_at_msec = Time.get_ticks_msec()
 	var already_prepared := battle == instance and instance.get_parent() == content
 	process_mode = Node.PROCESS_MODE_INHERIT
@@ -230,17 +232,27 @@ func mount(instance: Control, overworld_overlay: CanvasLayer = null, transition_
 		focus.release_focus()
 	battle.set_meta("dedicated_battle_screen", true)
 	battle.set_meta("battle_screen_preparing", true)
+	var prepared := Time.get_ticks_usec()
 	if not already_prepared and (force_immersive or get_node("/root/SettingsManager").battle_ui_layout == "immersive"):
 		preload("res://scripts/battle/battle_ui/immersive_layout.gd").apply(battle)
+	var composed := Time.get_ticks_usec()
 	if not already_prepared:
 		content.add_child(battle)
+	var attached := Time.get_ticks_usec()
 	resized.connect(_fit_battle)
 	battle.battle_stage.minimum_size_changed.connect(_fit_battle)
 	_fit_battle()
+	var fitted := Time.get_ticks_usec()
 	if battle.has_meta("immersive_battle_ui") and is_instance_valid(overlay) and overlay.has_node("Control/ChatPanel") and overlay.has_node("Control/ChatTabsPanel"):
 		chat_bridge = preload("res://scripts/battle/battle_ui/battle_chat_bridge.gd").new()
 		add_child(chat_bridge)
 		chat_bridge.setup(overlay,self)
+	# Non-overlapping parts of the existing world attach timer, in microseconds.
+	mount_steps_us = {
+		"prepare": prepared - started, "compose": composed - prepared,
+		"enterTree": attached - composed, "fit": fitted - attached,
+		"chat": Time.get_ticks_usec() - fitted,
+	}
 	_reveal_when_prepared.call_deferred(generation)
 
 func _suspend_ui_input(node: Node) -> void:

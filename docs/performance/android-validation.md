@@ -97,6 +97,15 @@ ophalen kan snel gaan doordat het laden al tijdens de opbouw gebeurt.
 Gebruik voor de volledige duur `readyMs` en `drawMs` uit dezelfde
 herhaling. Afzonderlijke medianen zijn niet optelbaar.
 
+[Fase 23](android-battle-text-2026-12-15.md) splitst het koppelen van het
+gevechtsscherm verder uit. `mountUs` bevat de voorbereiding (`prepare`),
+opbouw van de indeling (`compose`), toevoegen aan de scèneboom inclusief
+`_ready` (`enterTree`), eerste maatvoering inclusief tekst (`fit`) en
+koppeling met de chat (`chat`). Deze tijden vallen **binnen** `attach`.
+Het rapport toont de eerste overgang onder `mountMs.first` en de mediaan
+van de volgende onder `mountMs.repeatMedian`, beide in milliseconden.
+Oudere rapporten zonder deze uitsplitsing blijven bruikbaar.
+
 De metingen eindigen voordat de test de optionele panelen opent. Daarna
 controleert de test het openen en hergebruiken van de interface, de
 vergrendeling van de regiokaart en het laden van het starthuis vanuit

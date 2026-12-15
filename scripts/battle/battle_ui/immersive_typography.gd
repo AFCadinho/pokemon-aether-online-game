@@ -15,9 +15,28 @@ var chat_originals: Dictionary = {}
 # Only the font and its glyph atlas survive Android handoffs. Each battle
 # still owns its label list, chat overrides and per-control font sizes.
 static var _android_font: FontFile
+# Common battle labels, HP, levels and party indicators. Other glyphs and
+# the Chinese fallback stay on demand. No player or opponent strings here.
+const WARM_GLYPHS := "0123456789/ .-:abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!?%+()×♀♂éÉáãçêó…"
 
 static func release_android_font() -> void:
 	_android_font = null
+
+
+static func warm_android_font_step(step: int) -> bool:
+	# Allocate the shared face in its own frame. Never recreate it halfway
+	# through a warmup if Android asked us to release the cache.
+	if step == 0:
+		if _android_font != null:
+			return false
+		_battle_font(true)
+		return true
+	if _android_font == null or step > WARM_GLYPHS.length():
+		return false
+	var codepoint := WARM_GLYPHS.unicode_at(step - 1)
+	_android_font.render_range(0, Vector2i(_android_font.msdf_size, 0), codepoint, codepoint)
+	return step < WARM_GLYPHS.length()
+
 
 static func _battle_font(android: bool) -> FontFile:
 	if android and _android_font != null:

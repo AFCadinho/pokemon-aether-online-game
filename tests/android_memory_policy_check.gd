@@ -19,7 +19,24 @@ func _sheet(service: Node, width := 8) -> Dictionary:
 
 func _run() -> void:
 	var typography := preload("res://scripts/battle/battle_ui/immersive_typography.gd")
+	_check(typography.warm_android_font_step(0), "Create the battle font in a separate frame")
+	_check(typography.warm_android_font_step(1), "Prepare the first battle glyph")
+	typography.release_android_font()
+	_check(not typography.warm_android_font_step(2) and typography._android_font == null,
+		"A memory warning stops preparation without recreating the cache")
+	_check(typography.warm_android_font_step(0), "A fresh world can start preparation again")
 	var face := typography._battle_font(true)
+	var size := Vector2i(face.msdf_size, 0)
+	for step in range(1, typography.WARM_GLYPHS.length() + 1):
+		var before := face.get_glyph_list(0, size).size() if face.get_cache_count() else 0
+		var more := typography.warm_android_font_step(step)
+		_check(face.get_glyph_list(0, size).size() <= before + 1, "At most one new glyph per frame")
+		_check(more == (step < typography.WARM_GLYPHS.length()), "Stop after the last requested glyph")
+	var prepared := face.get_glyph_list(0, size).size()
+	face.get_string_size("HP 120/120 Lv. 50", HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
+	_check(prepared > 0 and face.get_glyph_list(0, size).size() == prepared,
+		"Measuring HP and level text reuses prepared glyphs")
+	_check(not typography.warm_android_font_step(0), "Subsequent worlds reuse the warm font")
 	_check(face == typography._battle_font(true), "Android battles share a single font")
 	_check(face != load("res://assets/fonts/DejaVuSans.ttf") and face.multichannel_signed_distance_field,
 		"Immersive font stays independent from the original font")
