@@ -4,7 +4,29 @@ Deze vergelijking betreft de lokale webexport van frontend `120dcf4ac` met backe
 `6a608db` en bijgewerkte tests. We vonden drie verschillen die spelers kunnen raken.
 De vergelijking wijzigt geen spelcode, serverrechten of buildlimieten.
 
-## Waar spelers vast kunnen lopen
+## Herstel na de vergelijking
+
+De lokale proxy en de Pages-functie laten de vier hieronder genoemde aanvragen
+nu door. De bestaande sessie- en rechtencontroles op de server blijven gelden.
+Beide proxytests controleren ook of het rondenummer van de Celadon-wedstrijd
+en de aanmeldgegevens van de toeschouwer behouden blijven.
+
+Bij arrestatie en vrijlating verwerkt de browser nu de bestemming uit het
+serverantwoord via `apply_authorized_teleport_state`. Het desktoppad blijft
+`load_map` gebruiken. De aankomstdialoog zoekt de speler ook na de kaartwissel op.
+
+Chromium doorliep met een lokaal testaccount het verplichte naamvenster, de
+wereldstart, de arrestatie en de vrijlating. De eerdere waarschuwing over een
+time-out bij het verversen van de verhaalgegevens verscheen opnieuw. De eerste
+verhaalgegevens kwamen wel binnen. Het herstel van een eerdere naam slaagde via
+de proxy en de accountservice. Die weigerde een tweede herstelpoging met HTTP 409.
+
+Voor Celadon is de doorgifte via de gateway getest met een gesimuleerde
+wedstrijdservice. De tests van de wedstrijdservice zelf controleerden onder meer
+de openbare wedstrijdgegevens, toegang zonder sessie en de overgang van de
+voorbeschouwing naar de wedstrijd. Een live wedstrijd is niet bijgewoond.
+
+## Oorspronkelijke bevindingen vóór de reparatie
 
 | Prioriteit | Functie | Bevinding | Acceptatiecriterium voor de reparatie |
 | --- | --- | --- | --- |
@@ -14,8 +36,8 @@ De vergelijking wijzigt geen spelcode, serverrechten of buildlimieten.
 
 ### Bewijs en afbakening
 
-De volgende aanroepen geven lokaal HTTP 403 bij `tools/serve_web_connected.py`.
-De Pages-functie in `functions/api/[[path]].js` geeft voor dezelfde methode en hetzelfde
+De volgende aanroepen gaven lokaal HTTP 403 bij `tools/serve_web_connected.py`.
+De Pages-functie in `functions/api/[[path]].js` gaf voor dezelfde methode en hetzelfde
 pad `false` via `isAllowedApiRoute`. Deze controles gebruikten een lokale testserver
 met een gesimuleerde upstream. De gateway kreeg de geblokkeerde aanvragen niet.
 
@@ -81,12 +103,17 @@ Gebruik een toegewezen slot met een verse webexport en de kaartmodules.
 
 - Voer `node tests/web_cloudflare_function_test.mjs` en
   `python -m unittest discover -s tests -p test_web_connected_proxy.py` uit in de frontend.
-  De gedeelde routelijst telt 194 toegestane en 36 geweigerde combinaties.
+  De bijgewerkte routelijst telt 198 toegestane en 42 geweigerde combinaties.
   De lokale tests openen de zes WebSockets via de testclient.
-  De vier blokkades hierboven zijn apart onderzocht.
+  De negatieve controles omvatten verkeerde methoden en afwijkende paden.
 - Draai `tests/web_accounts_browser_smoke.cjs` tegen de lokale preview met Playwright
   en `POKEAETHER_TEST_PYTHON` ingesteld op de backendwrapper `ops/web_browser_test_python`.
   Gebruik het runtimeslot. De test gebruikt een privépijp naar de testserver.
+  Met `POKEAETHER_REQUIRED_NAME_CHANGE=1` moet het testaccount eerst een nieuwe
+  naam kiezen. Met `POKEAETHER_THIEVING_ONLY=1` test Chromium na de huisuitgang
+  de arrestatie en vrijlating in plaats van AI Sparring. De test simuleert beide
+  Thieving-antwoorden en het verstrijken van de straftijd en controleert de
+  coördinaten die de browser voor beide aankomsten publiceert.
 - Draai in de accountservice onder meer `tests.test_web_sessions`,
   `tests.test_web_asset_transfers` en `tests.test_coop_gameplay_routes`.
   Gebruik in de gateway onder meer `tests.test_web_crossplay` en `tests.test_guild_base_presence`.

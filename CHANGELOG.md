@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Browser players can complete required trainer name changes, restore eligible names, and watch Celadon exhibition battles.
+- Fixed browser travel to and from Viridian Jail after a Thieving arrest.
+
 - Browser players can load the new Cinnabar and Pokémon League maps on demand. Fixed missing resources in the Celadon Game Corner and at both Snorlax encounters.
 
 - Walk through the north gate on Route 22 to visit the Pokémon League Approach.
