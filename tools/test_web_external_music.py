@@ -15,7 +15,7 @@ class ExternalAudioPackTests(unittest.TestCase):
         directory = struct.pack('<I', len(names))
         for name in names:
             encoded = name.encode() + b'\0'
-            directory += struct.pack('<I', len(encoded)) + encoded + bytes(36)
+            directory += struct.pack('<I', len(encoded)) + encoded + struct.pack('<QQ', 32, 123) + bytes(20)
         path = root / 'test.pck'
         path.write_bytes(header + directory)
         return path
@@ -27,6 +27,7 @@ class ExternalAudioPackTests(unittest.TestCase):
             for version in (2, 3):
                 pack = self.make_pack(root, names, version)
                 self.assertEqual(builder.pack_entry_names(pack), names)
+                self.assertEqual(builder.pack_entry_sizes(pack), dict.fromkeys(names, 123))
                 with patch.object(builder, 'ROOT', root):
                     builder.validate_external_audio_pack(pack)
 

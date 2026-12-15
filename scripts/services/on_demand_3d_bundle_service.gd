@@ -7,7 +7,7 @@ const RELEASE_V9 = preload("res://data/approved_3d_release_v9.json")
 const RELEASE_V10 = preload("res://data/approved_3d_release_v10.json")
 const RELEASE_V11 = preload("res://data/approved_3d_release_v11.json")
 const RELEASE_V12 = preload("res://data/approved_3d_release_v12.json")
-const PUBLICATION_V12 = preload("res://release/approved_3d_bundles_v12_r2_receipt.json")
+const PUBLICATION_V12_PATH := "res://release/approved_3d_bundles_v12_r2_receipt.json"
 const ReviewedModels = preload("res://scripts/battle/battle_ui/reviewed_model_catalog.gd")
 const DesktopAssetStorage = preload("res://scripts/services/desktop_asset_storage.gd")
 const ModelPlatform = preload("res://scripts/battle/battle_ui/model_platform.gd")
@@ -60,6 +60,8 @@ static func _clear_directory(path: String) -> bool:
 		if DirAccess.remove_absolute(child) != OK:
 			return false
 	return true
+
+static var _publication_v12: JSON
 
 var active_request: HTTPRequest
 var active_label := ""
@@ -438,9 +440,14 @@ static func _v11_publication_verified() -> bool:
 
 
 static func _v12_publication_verified() -> bool:
-	# A compiled resource includes the publication proof in exported clients and
-	# avoids repeatedly reading/parsing the full catalog during encounter setup.
-	var receipt: Variant = PUBLICATION_V12.data
+	# The sprite-only web export omits the native publication receipts.
+	if not ModelPlatform.supported():
+		return false
+	if _publication_v12 == null:
+		_publication_v12 = load(PUBLICATION_V12_PATH) as JSON
+		if _publication_v12 == null:
+			return false
+	var receipt: Variant = _publication_v12.data
 	if not receipt is Dictionary or receipt.get("revision") != RELEASE_V12.data.revision or receipt.get("content_index") != RELEASE_V12.data.index:
 		return false
 	if receipt.get("source_repair_qualification_sha256") != ReviewedModels.DATA.data.get("hawlucha_source_repair_qualification_sha256"):

@@ -14,6 +14,7 @@ from tools.build_web_preview import (
     copy_browser_audio,
     copy_web_shell_assets,
     initial_size_limit,
+    pack_size_report,
     parse_export_progress,
     run_export,
     write_browser_audio_catalog,
@@ -29,9 +30,34 @@ class SpriteOnlyPackTests(unittest.TestCase):
         for name in ('scripts/battle/battle_ui/reviewed_model_catalog.json',
                      'data/battle_move_attachments_3d.json.remap',
                      'data/model_pair_catalog.json', 'data/model_pair_geometry_catalog.json',
-                     'data/model_pair_release_v17_catalog.json'):
+                     'data/model_pair_release_v17_catalog.json',
+                     'data/approved_3d_bundles_v17_index.json',
+                     'resources/battle/model_animations/test.res',
+                     'data/model_pair_qualified.json', 'data/model_pair_geometry.json',
+                     'data/shared_model_readiness_checks.json'):
             with self.subTest(name=name), self.assertRaisesRegex(RuntimeError, '3D metadata'):
                 validate_sprite_only_pack({name})
+
+    def test_build_inputs_stay_out_of_the_game_pack(self):
+        for name in ('release/future/audit.json', 'res://release/index.json.remap',
+                     'infrastructure/web/pokeaether-logo.webp.import', 'package.json', 'package-lock.json'):
+            with self.subTest(name=name), self.assertRaisesRegex(RuntimeError, 'build-only'):
+                validate_sprite_only_pack({name})
+
+    def test_receipt_attributes_imports_without_double_counting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            metadata = root / 'assets/ui/icon.png.import'
+            metadata.parent.mkdir(parents=True)
+            metadata.write_text('path="res://.godot/imported/icon.ctex"')
+            with patch('tools.build_web_preview.ROOT', root):
+                report = pack_size_report({
+                    'assets/ui/icon.png.import': 20, '.godot/imported/icon.ctex': 2000,
+                    '.godot/uid_cache.bin': 400, 'data/items.json': 100,
+                }, 2600)
+            self.assertEqual(report['folderBytes'], {'assets/ui': 2020, '.godot': 400, 'data': 100})
+            self.assertEqual(report['largestFiles']['assets/ui/icon.png'], 2000)
+            self.assertEqual(report['directoryAndPaddingBytes'], 80)
 
 
 class WebMapPartitionPreflightTests(unittest.TestCase):

@@ -267,21 +267,39 @@ identifiable without including user settings, sessions, or credentials.
 
 ## Asset selection
 
-The preset includes the shared client code, all player appearance assets, the
-interiors/exteriors reachable inside the three-map demo, its login, Pallet Town,
-Route 1, Viridian City, Oak's Lab, Pokémon Center, wild-battle and trainer-battle
-music, localization and the lightweight UI, item-icon, gender, badge and battle-indicator collections. The full animated
-Gen 5 collection is deliberately excluded: in this checkout it is about 1.1 GiB
-before Godot export and is not a viable initial browser download. A later
-on-demand asset delivery phase can add those animations without blocking play.
+The initial download contains the engine, shared client code, localization,
+player appearance assets, 2D battle environments and core world maps. Kanto
+expansions and Aether Clash use separate map packs. The browser requests
+audio, login media, HOME icons and Gen 5 animations separately.
 
-Generated demo-map textures are stored as self-contained, lossless compressed
-resources. This preserves their pixels and works on desktop and Web without
-duplicating the project. The build command verifies required/excluded pack
-markers and rejects an initial payload above 312 MiB. The audio-complete browser
-demo is expected to be about 303 MiB before
-HTTP compression, down from the phase-4 baseline of 559 MiB while adding the
-static battle sprite catalog.
+The core and map pack checks reject release reports, infrastructure files,
+package manifests, native 3D indexes and model animation libraries. The shell
+still serves its own logo and world preview. Keep the 2D battle backgrounds,
+field textures and icon sources referenced by the client when updating the
+web presets. Some of these are loaded by name during battle.
+
+The build receipt records the initial payload in `initialBytes`. For the Godot
+pack, `packSize.folderBytes` groups payload bytes by folder and maps imported
+files back to their sources where available. `packSize.largestFiles` lists the
+15 largest payloads. Adding `directoryAndPaddingBytes` to the folder totals
+gives the exact pack size. The largest files are already in the totals.
+
+### Local size comparison, 15 December 2026
+
+The same Godot 4.6.2 export on either side of the cleanup measured as follows.
+The initial payload includes the six files in the build receipt. Downloaded
+map modules, media, sprites and browser memory are separate measurements.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Initial payload before HTTP compression | 211.9 MiB | 168.8 MiB |
+| Space remaining under the 312 MiB limit | 100.1 MiB | 143.2 MiB |
+| Local gzip estimate, level 6 per file | 141.8 MiB | 117.3 MiB |
+
+Removing release metadata saved 22.5 MiB before compression. The rest came
+from unused battle artwork and video, 3D-only resources and duplicate build
+inputs. The local gzip estimate depends on the compressor. Actual transfer
+sizes also depend on the serving configuration and browser cache.
 
 The preview workflow normally enforces the 312 MiB limit. For an explicitly
 approved, one-release exception, its manual dispatch can allow a payload up to
@@ -312,8 +330,9 @@ produced the export. It runs in the browser candidate workflow before upload.
 Each module gets a fresh Chromium context with only the exported core available.
 An in-memory startup scene calls the real module loader, loads and instantiates
 each map and frees it without starting gameplay. The check compares coverage
-with the world catalog and checks the exported sound effects. It does not
-test account permissions, movement or encounters.
+with the world catalog and checks the exported sound effects. In the core it
+also loads the 2D battle environments, co-op platform, field effects and icons.
+Account permissions, movement and encounters have separate checks.
 
 The browser checks require Playwright. An existing installation can be used via
 `NODE_PATH`; a locally installed Chromium binary can be supplied via
