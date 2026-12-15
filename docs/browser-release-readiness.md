@@ -1,5 +1,7 @@
 # Browser releasecheck — 12 september 2026
 
+> Dit is een historische momentopname. Zie de [vergelijking van 15 december 2026](browser-gameplay-parity-2026-12-15.md) voor de huidige status van onder meer ruilen, uitlenen, Guild Bank en mailbijlagen.
+
 Deze check betreft de lokale development-versie. Er is niets gepusht, naar
 `main` gepromoveerd of naar productie/Cloudflare gedeployed. Dit is geen
 volledige paired releasecertificering.

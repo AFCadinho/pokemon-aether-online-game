@@ -200,6 +200,7 @@ const assert = require('node:assert/strict');
     }
 		assert(api.some(item => item.path === '/api/game/profile' && item.status === 200), 'browser profile supplies the initial world position');
     assert(api.some(item => ['/api/game/story', '/api/game/story/bootstrap'].includes(item.path) && item.status === 200), 'shared story loads through the browser boundary');
+		await waitForApi(item => item.path === '/api/game/encounter-guard' && item.status === 200, 30000);
 		assert(api.some(item => item.path.startsWith('/api/npcs/') && item.status === 200), 'demo NPC metadata really loads');
 		assert(presencePositions > 0, 'browser publishes its world position through the websocket');
 		assert(api.some(item => item.path === '/api/game/player-position/teleport-ack' && item.status === 200), 'browser acknowledges the pending staff teleport through its scoped route');
