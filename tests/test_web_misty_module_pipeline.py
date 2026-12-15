@@ -60,6 +60,10 @@ class MistyModulePipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "outside-module"):
             self.build(["res://map.tscn.remap", "res://outside.tscn.remap"], (b"outside.tscn",))
 
+    def test_module_cannot_reintroduce_release_artifacts(self):
+        with self.assertRaisesRegex(RuntimeError, "build-only"):
+            self.build(["res://map.tscn.remap", "res://release/next_index.json"])
+
     def test_missing_map_is_rejected(self):
         with self.assertRaisesRegex(RuntimeError, "misses required"):
             self.build([])

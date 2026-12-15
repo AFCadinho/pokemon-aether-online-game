@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The browser downloads less data before login. The initial download skips unused battle artwork, native 3D files and build reports.
+
 - Browser players can complete required trainer name changes, restore eligible names, and watch Celadon exhibition battles.
 - Fixed browser travel to and from Viridian Jail after a Thieving arrest.
 

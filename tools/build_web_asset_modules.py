@@ -8,7 +8,7 @@ import os
 import subprocess
 import tempfile
 from pathlib import Path
-from build_web_preview import run_export, validate_world_map_export_partition
+from build_web_preview import run_export, validate_sprite_only_pack, validate_world_map_export_partition
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_MODULE_BYTES = 64 * 1024 * 1024
@@ -35,6 +35,8 @@ def build_module(godot, output, name, preset, scenes, required, forbidden):
                                capture_output=True, text=True, timeout=120, check=True)
     files = set(json.loads(next(line.removeprefix("MODULE_FILES ") for line in probe.stdout.splitlines()
                                if line.startswith("MODULE_FILES "))))
+    validate_sprite_only_pack(files)
+
     def contains(marker):
         path = "res://" + marker.decode()
         return path in files or path + ".remap" in files

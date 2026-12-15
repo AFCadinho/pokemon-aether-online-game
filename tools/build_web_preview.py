@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from fnmatch import fnmatchcase
 import hashlib
 import json
@@ -153,7 +154,7 @@ def pack_contains(path: Path, marker: bytes) -> bool:
     return False
 
 
-def pack_entry_names(path: Path) -> list[str]:
+def pack_entry_sizes(path: Path) -> dict[str, int]:
     """Read the unencrypted Godot PCK directory, not payload string references."""
     with path.open('rb') as stream:
         header = stream.read(40)
@@ -164,12 +165,43 @@ def pack_entry_names(path: Path) -> list[str]:
             raise RuntimeError('Encrypted PCK directory cannot be audited')
         stream.seek(struct.unpack_from('<Q', header, 32)[0] if version == 3 else 96)
         count, = struct.unpack('<I', stream.read(4))
-        names = []
+        sizes = {}
         for _ in range(count):
             length, = struct.unpack('<I', stream.read(4))
-            names.append(stream.read(length).rstrip(b'\0').decode('utf-8').removeprefix('res://'))
-            stream.seek(36, 1)
-        return names
+            name = stream.read(length).rstrip(b'\0').decode('utf-8').removeprefix('res://')
+            # Both directory versions store offset, size, MD5 and flags.
+            _, size = struct.unpack('<QQ', stream.read(16))
+            stream.seek(20, 1)
+            sizes[name] = size
+        return sizes
+
+
+def pack_entry_names(path: Path) -> list[str]:
+    return list(pack_entry_sizes(path))
+
+
+def pack_size_report(sizes: dict[str, int], pack_bytes: int) -> dict:
+    """Attribute imported payloads to their source folders for the build receipt."""
+    sources = {}
+    for name in sizes:
+        if name.endswith('.import'):
+            metadata = ROOT / name
+            if metadata.is_file():
+                for imported in re.findall(r'res://(\.godot/imported/[^"\n]+)', metadata.read_text()):
+                    sources[imported] = name.removesuffix('.import')
+    folders = Counter()
+    files = Counter()
+    for name, size in sizes.items():
+        source = sources.get(name, name)
+        files[source] += size
+        parts = source.split('/')
+        folder = '/'.join(parts[:2]) if len(parts) > 2 and parts[0] == 'assets' else parts[0]
+        folders[folder] += size
+    return {
+        'folderBytes': dict(folders.most_common()),
+        'largestFiles': dict(files.most_common(15)),
+        'directoryAndPaddingBytes': pack_bytes - sum(sizes.values()),
+    }
 
 
 def validate_sprite_only_pack(names: set[str]) -> None:
@@ -178,10 +210,17 @@ def validate_sprite_only_pack(names: set[str]) -> None:
         'data/battle_move_attachments_3d.json',
         'data/model_pair_catalog.json',
         'data/model_pair_geometry_catalog.json',
+        'data/shared_model_readiness_checks.json',
+        'data/model_pair_qualified.json',
+        'data/model_pair_geometry.json',
     }
     for name in names:
-        source = name.removesuffix('.remap')
-        if source in excluded or fnmatchcase(source, 'data/model_pair_release_v*_catalog.json'):
+        source = name.removeprefix('res://').removesuffix('.remap')
+        if source.startswith(('release/', 'infrastructure/')) or source in ('package.json', 'package-lock.json'):
+            raise RuntimeError(f'Web PCK embeds build-only files: {name}')
+        if (source in excluded or fnmatchcase(source, 'data/model_pair_release_v*_catalog.json')
+                or fnmatchcase(source, 'data/approved_3d_bundles_v*_index.json')
+                or fnmatchcase(source, 'resources/battle/model_animations/*.res')):
             raise RuntimeError(f'Web PCK embeds native 3D metadata: {name}')
 
 
@@ -304,7 +343,8 @@ def main():
 
     initial_bytes = sum(item['bytes'] for item in files)
     validate_external_audio_pack(pck_path)
-    packed_names = set(pack_entry_names(pck_path))
+    packed_sizes = pack_entry_sizes(pck_path)
+    packed_names = set(packed_sizes)
     validate_sprite_only_pack(packed_names)
     excluded_sources = ('assets/sprites/pokemon/pokemon_home/', 'assets/sprites/pokemon/pokemon_home_shiny/', 'assets/video/login_background.ogv')
     if any(name.startswith(excluded_sources) for name in packed_names):
@@ -340,6 +380,7 @@ def main():
         'browserAudioFiles': len(browser_audio_files),
         'browserAudioBytes': sum(int(item['bytes']) for item in browser_audio_files),
         'initialBytes': initial_bytes,
+        'packSize': pack_size_report(packed_sizes, pck_path.stat().st_size),
         'homeIconBytes': home_bytes,
         'loginMediaBytes': media_bytes,
         'mobileAssetBytes': mobile_bytes,
