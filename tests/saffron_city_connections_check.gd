@@ -26,22 +26,41 @@ func _run() -> void:
 	var validator = load("res://addons/tiled_tmx_importer/importer/tmx_atlas_layout_validator.gd").new()
 	var atlas_errors: Array = validator.validate(city.get_node("Visual"), "res://generated/tiled_visuals/saffron_city/saffron_city.visual.tileset.tres")
 	_expect(atlas_errors.is_empty(), "Saffron import passes compact atlas validation")
-	var ground := city.get_node("Visual/Ground") as TileMapLayer
-	_expect(ground.get_used_rect() == Rect2i(0, 0, 96, 88), "Saffron uses the complete 96x88 city")
-	_expect(ground.get_used_cells().size() == 8448, "all city ground tiles were imported")
-	_expect(city.get_node("Visual").scene_file_path == "res://generated/tiled_visuals/saffron_city/saffron_city.visual.tscn", "city instances the current generated visual")
-	var tree_bottom := city.get_node("Visual/TreeBottom") as TileMapLayer
-	var tree_top := city.get_node("Visual/TreeTop") as TileMapLayer
-	_expect(tree_bottom.get_used_cells().size() == 2828 and tree_top.get_used_cells().size() == 2648, "latest import preserves the authored tree bases and canopies")
-	var gate_border_complete := true
-	for cell in [Vector2i(0, 34), Vector2i(4, 34), Vector2i(90, 34), Vector2i(95, 34), Vector2i(6, 43), Vector2i(88, 43)]:
-		gate_border_complete = gate_border_complete and tree_bottom.get_cell_source_id(cell) != -1
-	_expect(gate_border_complete, "updated tree bases close both side-gate borders")
-	_expect(tree_bottom.get_cell_source_id(Vector2i(6, 35)) == -1 and tree_bottom.get_cell_source_id(Vector2i(88, 35)) == -1, "side-gate openings match the updated Tiled visual")
-	_expect(city.get_node("Visual/ObjectsTop") is TileMapLayer, "city includes upper building scenery")
-	_expect(city.get_node("Spawns/FromRoute5").position == Vector2(1520, 176), "north arrival matches Tiled connection")
-	_expect(city.get_node("Spawns/FromRoute6").position == Vector2(1584, 2672), "south arrival matches Tiled connection")
-	_expect(city.get_node("Spawns/FromRoute8").position == Vector2(2848, 1248), "Route 8 arrival matches the authored Saffron gate")
+	var visual := city.get_node("Visual")
+	_expect(visual.scene_file_path == "res://generated/tiled_visuals/saffron_city/saffron_city.visual.tscn", "city instances the current generated visual")
+	var layers := {
+		"Capa de patrones 1": 5600,
+		"Capa de patrones 2": 3245,
+		"Capa de patrones 3": 1689,
+		"Doors": 14,
+		"Capa de patrones 4": 2264,
+	}
+	for layer_name in layers:
+		var layer := visual.get_node_or_null(layer_name) as TileMapLayer
+		_expect(layer != null and layer.get_used_cells().size() == layers[layer_name], "imported tile count for " + layer_name)
+	var ground := visual.get_node_or_null("Capa de patrones 1") as TileMapLayer
+	_expect(ground != null and ground.get_used_rect() == Rect2i(0, 0, 80, 70), "Saffron uses the complete 80x70 city")
+	var gates := visual.get_node_or_null("Capa de patrones 3") as TileMapLayer
+	if gates != null:
+		var north := []
+		var south := []
+		var west := []
+		var east := []
+		for x in range(80):
+			if gates.get_cell_source_id(Vector2i(x, 0)) != -1:
+				north.append(x)
+			if gates.get_cell_source_id(Vector2i(x, 69)) != -1:
+				south.append(x)
+		for y in range(70):
+			if gates.get_cell_source_id(Vector2i(0, y)) != -1:
+				west.append(y)
+			if gates.get_cell_source_id(Vector2i(79, y)) != -1:
+				east.append(y)
+		_expect(north == range(21, 27) and south == range(45, 51), "north and south gate artwork matches the TMX")
+		_expect(west == range(45, 53) and east == range(28, 36), "west and east gate artwork matches the TMX")
+	_expect(city.get_node("Spawns/FromRoute5").position == Vector2(1520, 176), "Route 5 gameplay arrival is unchanged")
+	_expect(city.get_node("Spawns/FromRoute6").position == Vector2(1584, 2672), "Route 6 gameplay arrival is unchanged")
+	_expect(city.get_node("Spawns/FromRoute8").position == Vector2(2848, 1248), "Route 8 gameplay arrival is unchanged")
 	_expect(maps[ROUTE8].get_node("Spawns/FromSaffronGate").position == Vector2(144, 528), "Route 8 arrival matches its authored Saffron gate")
 	for gate_path in [GATE5, GATE6]:
 		var gate: Node = maps[gate_path]
