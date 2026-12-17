@@ -1359,8 +1359,8 @@
       ],
       "arrivals": [],
       "bounds": [
-        864.0,
-        892.0,
+        928.0,
+        668.0,
         32.0,
         34.0
       ],
@@ -1368,9 +1368,9 @@
       "exit": "",
       "id": "Door83",
       "kind": "hinge",
-      "label": "tile_[27, 28]",
+      "label": "tile_[29, 21]",
       "layers": [
-        "Objects",
+        "Capa de patrones 3",
         "Doors"
       ],
       "lock": "",
@@ -1387,8 +1387,8 @@
         "FromSaffronGym"
       ],
       "bounds": [
-        2456.0,
-        912.0,
+        2104.0,
+        368.0,
         48.0,
         38.0
       ],
@@ -1398,7 +1398,7 @@
       "kind": "gym",
       "label": "ToSaffronGym",
       "layers": [
-        "Objects",
+        "Capa de patrones 3",
         "Doors"
       ],
       "lock": "",
@@ -1413,8 +1413,8 @@
       ],
       "arrivals": [],
       "bounds": [
-        512.0,
-        1692.0,
+        416.0,
+        1788.0,
         32.0,
         34.0
       ],
@@ -1422,9 +1422,9 @@
       "exit": "",
       "id": "Door85",
       "kind": "hinge",
-      "label": "tile_[16, 53]",
+      "label": "tile_[13, 56]",
       "layers": [
-        "Objects",
+        "Capa de patrones 3",
         "Doors"
       ],
       "lock": "",
@@ -1439,8 +1439,8 @@
       ],
       "arrivals": [],
       "bounds": [
-        2176.0,
-        1692.0,
+        576.0,
+        372.0,
         32.0,
         34.0
       ],
@@ -1448,9 +1448,9 @@
       "exit": "",
       "id": "Door86",
       "kind": "hinge",
-      "label": "tile_[68, 53]",
+      "label": "tile_[18, 12]",
       "layers": [
-        "Objects",
+        "Capa de patrones 3",
         "Doors"
       ],
       "lock": "",
@@ -1465,8 +1465,8 @@
       ],
       "arrivals": [],
       "bounds": [
-        572.0,
-        2216.0,
+        1596.0,
+        904.0,
         40.0,
         44.0
       ],
@@ -1474,9 +1474,9 @@
       "exit": "",
       "id": "Door87",
       "kind": "slide",
-      "label": "tile_[18, 69]",
+      "label": "tile_[50, 29]",
       "layers": [
-        "Objects",
+        "Capa de patrones 3",
         "Doors"
       ],
       "lock": "",

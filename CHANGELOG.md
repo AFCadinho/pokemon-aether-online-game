@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Updated the streets and buildings in Saffron City.
+
 - The browser downloads less data before login. The initial download skips unused battle artwork, native 3D files and build reports.
 
 - Browser players can complete required trainer name changes, restore eligible names, and watch Celadon exhibition battles.
