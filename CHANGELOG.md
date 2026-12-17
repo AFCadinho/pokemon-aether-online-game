@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Updated the streets and buildings in Saffron City.
+- Updated the streets and buildings in Saffron City. Players now walk behind trees and rooftops.
 
 - The browser downloads less data before login. The initial download skips unused battle artwork, native 3D files and build reports.
 

@@ -29,18 +29,20 @@ func _run() -> void:
 	var visual := city.get_node("Visual")
 	_expect(visual.scene_file_path == "res://generated/tiled_visuals/saffron_city/saffron_city.visual.tscn", "city instances the current generated visual")
 	var layers := {
-		"Capa de patrones 1": 5600,
-		"Capa de patrones 2": 3245,
-		"Capa de patrones 3": 1689,
+		"Ground": 5600,
+		"GroundDetail": 3245,
+		"Objects": 1689,
 		"Doors": 14,
-		"Capa de patrones 4": 2264,
+		"ObjectsTop": 2264,
 	}
 	for layer_name in layers:
 		var layer := visual.get_node_or_null(layer_name) as TileMapLayer
 		_expect(layer != null and layer.get_used_cells().size() == layers[layer_name], "imported tile count for " + layer_name)
-	var ground := visual.get_node_or_null("Capa de patrones 1") as TileMapLayer
+	var ground := visual.get_node_or_null("Ground") as TileMapLayer
 	_expect(ground != null and ground.get_used_rect() == Rect2i(0, 0, 80, 70), "Saffron uses the complete 80x70 city")
-	var gates := visual.get_node_or_null("Capa de patrones 3") as TileMapLayer
+	var top := visual.get_node_or_null("ObjectsTop") as TileMapLayer
+	_expect(top != null and top.z_index >= 2048, "upper scenery renders above players")
+	var gates := visual.get_node_or_null("Objects") as TileMapLayer
 	if gates != null:
 		var north := []
 		var south := []
@@ -58,9 +60,9 @@ func _run() -> void:
 				east.append(y)
 		_expect(north == range(21, 27) and south == range(45, 51), "north and south gate artwork matches the TMX")
 		_expect(west == range(45, 53) and east == range(28, 36), "west and east gate artwork matches the TMX")
-	_expect(city.get_node("Spawns/FromRoute5").position == Vector2(1520, 176), "Route 5 gameplay arrival is unchanged")
-	_expect(city.get_node("Spawns/FromRoute6").position == Vector2(1584, 2672), "Route 6 gameplay arrival is unchanged")
-	_expect(city.get_node("Spawns/FromRoute8").position == Vector2(2848, 1248), "Route 8 gameplay arrival is unchanged")
+	_expect(city.get_node("Spawns/FromRoute5").position == Vector2(784, 176), "Route 5 arrival matches the new city layout")
+	_expect(city.get_node("Spawns/FromRoute6").position == Vector2(1520, 2032), "Route 6 arrival matches the new city layout")
+	_expect(city.get_node("Spawns/FromRoute8").position == Vector2(2384, 1040), "Route 8 arrival matches the new city layout")
 	_expect(maps[ROUTE8].get_node("Spawns/FromSaffronGate").position == Vector2(144, 528), "Route 8 arrival matches its authored Saffron gate")
 	for gate_path in [GATE5, GATE6]:
 		var gate: Node = maps[gate_path]
