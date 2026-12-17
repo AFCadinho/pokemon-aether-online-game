@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://pgfb2wn67hvr"]
 
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/saffron_fighting_dojo/assets/saffron_fighting_dojo.visual.tileset.compact_source_1_0.texture.res" id="1_g7g3d"]
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/saffron_fighting_dojo/assets/saffron_fighting_dojo.visual.tileset.compact_source_1025_0.texture.res" id="2_esgct"]
