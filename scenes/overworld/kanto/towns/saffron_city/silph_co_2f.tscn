@@ -168,10 +168,10 @@ weather_profile = "disabled"
 [node name="Spawns" type="Node2D" parent="." unique_id=773292512]
 
 [node name="From1F" type="Marker2D" parent="Spawns" unique_id=134411058]
-position = Vector2(1040, 240)
+position = Vector2(1136, 240)
 
 [node name="From3F" type="Marker2D" parent="Spawns" unique_id=826868931]
-position = Vector2(1040, 272)
+position = Vector2(1008, 240)
 
 [node name="FromLift" type="Marker2D" parent="Spawns" unique_id=666679486]
 position = Vector2(784, 336)
@@ -325,7 +325,7 @@ visible = false
 
 [node name="BlockDown" type="TileMapLayer" parent="Tiles/BlockDirection" unique_id=1120703204]
 z_index = 4096
-tile_map_data = PackedByteArray("AAAiAAYAAAAEAAAAAAA=")
+tile_map_data = PackedByteArray("AAAiAAYAAAAEAAAAAAAeAAYAAAAEAAAAAAA=")
 tile_set = SubResource("TileSet_bv5fe")
 
 [connection signal="body_entered" from="Exits/To1F" to="Exits/To1F" method="_on_body_entered"]
