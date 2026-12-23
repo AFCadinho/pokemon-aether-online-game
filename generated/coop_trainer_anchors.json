@@ -4946,7 +4946,7 @@
 				"x": 272.0,
 				"y": 336.0
 			},
-			"radius": 144.0,
+			"radius": 336.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
 			"trainerId": "kanto_saffron_dojo_commander"
 		},
@@ -4956,7 +4956,7 @@
 				"x": 272.0,
 				"y": 848.0
 			},
-			"radius": 144.0,
+			"radius": 336.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
 			"trainerId": "kanto_saffron_dojo_grunt_1"
 		},
@@ -4966,7 +4966,7 @@
 				"x": 432.0,
 				"y": 720.0
 			},
-			"radius": 144.0,
+			"radius": 336.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
 			"trainerId": "kanto_saffron_dojo_grunt_2"
 		},
@@ -4976,7 +4976,7 @@
 				"x": 272.0,
 				"y": 624.0
 			},
-			"radius": 144.0,
+			"radius": 336.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
 			"trainerId": "kanto_saffron_dojo_grunt_3"
 		},
@@ -4986,7 +4986,7 @@
 				"x": 432.0,
 				"y": 528.0
 			},
-			"radius": 144.0,
+			"radius": 336.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
 			"trainerId": "kanto_saffron_dojo_grunt_4"
 		},
