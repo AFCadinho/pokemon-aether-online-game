@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Visit the Saffron City Pokémon Center to heal your team, access storage and set your respawn point.
+- Free the Fighting Dojo in Saffron City and speak to the Dojo Master to open the Gym and Silph Co.
 
 - Street lamps and building windows now light up at dusk in Saffron City.
 
