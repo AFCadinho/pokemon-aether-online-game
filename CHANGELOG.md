@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Street lamps and building windows now light up at dusk in Saffron City.
+
 - Fixed hidden stair and elevator arrows in Silph Co. Players now face away from the stairs when they arrive.
 
 - Updated the streets and buildings in Saffron City. Players now walk behind trees and rooftops.
