@@ -4,6 +4,8 @@
 
 - Team Rocket now guards the full width of the Fighting Dojo in Saffron City. Defeat each guard to pass.
 
+- Saffron Fighting Dojo battles now use a dedicated 3D dojo and the PokeAether stadium in 2D.
+
 - Fixed gray borders around the Saffron City Fighting Dojo and Gym.
 
 - Ren, Iris and Kai in Saffron City now have their own dialogue portraits instead of Professor Oak’s.

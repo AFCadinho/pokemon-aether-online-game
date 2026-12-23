@@ -7,6 +7,7 @@ const Renderer = preload("res://scripts/battle/battle_ui/experimental_battle_3d.
 const MAPS := {
 	"vermilion_city_gym": ["vermilion_city/vermilion_gym", ["GymLeaderLtSurge", "WorkerDax", "ScientistMira", "GentlemanEdwin"]],
 	"fuchsia_gym": ["fuchsia_city/fuchsia_gym", ["GymLeaderKoga", "JugglerNate", "JugglerKirk", "JugglerShawn", "TamerEdgar"]],
+	"saffron_fighting_dojo": ["saffron_city/saffron_fighting_dojo", ["RocketGrunt1", "RocketGrunt2", "RocketGrunt3", "RocketGrunt4", "RocketCommander", "DailyBout1", "DailyBout2", "DailyBout3", "DailyBout4", "DailyBout5"]],
 	"pewter_city_gym": ["pewter_city/pewter_gym", ["GymLeaderBrock", "HikerFlint", "YoungsterStone"]],
 	"cerulean_city_gym": ["cerulean_city/cerulean_gym", ["GymLeaderMisty", "SwimmerLuis", "PicnickerDiana", "SwimmerBriana"]],
 }
@@ -49,6 +50,13 @@ func _run() -> void:
 			"cerulean_city_gym": assert(arena.has_node("MistyDais/MistyParasol"))
 			"vermilion_city_gym": assert(arena.get_node("SwitchBins").get_child_count() == 15)
 			"fuchsia_gym": assert(arena.has_node("MirrorMaze") and arena.has_node("MoonGate"))
+			"saffron_fighting_dojo":
+				assert(arena.has_node("Tatami") and arena.has_node("MasterDais"))
+				var dojo := Profiles.get_profile(StringName(id)).get_2d_profile(false)
+				var stadium := Profiles.get_profile(&"pvp_stadium")
+				assert(dojo.background_texture == stadium.background_texture)
+				assert(dojo.background_video == stadium.background_video)
+				assert(dojo.platform_texture == stadium.platform_texture)
 		var meshes: Array[MeshInstance3D] = []
 		_collect(arena, meshes)
 		assert(meshes.size() < 650, "Keep standalone arena passes modest")
