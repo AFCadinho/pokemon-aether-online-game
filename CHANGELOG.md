@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed gray borders around the Saffron City Fighting Dojo and Gym.
+
 - Ren, Iris and Kai in Saffron City now have their own dialogue portraits instead of Professor Oak’s.
 
 - GlitchxCity’s Silph Co. remix now plays on all eleven floors and in the elevator.

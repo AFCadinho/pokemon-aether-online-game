@@ -48,6 +48,8 @@ func _run() -> void:
 			var doors = scene.get_node("MapDoors")
 			doors.prepare_player_arrival("FromSaffronGym")
 			_check(doors.doors["Door84"].arrival_open, "Gym door opens on return")
+		if scene.map_id in ["kanto_saffron_gym", "kanto_saffron_fighting_dojo"]:
+			_check_indoor_mask(scene)
 		if scene.map_id == "kanto_saffron_gym":
 			_check_gym(scene)
 		if scene.map_id == "kanto_saffron_fighting_dojo":
@@ -62,6 +64,19 @@ func _run() -> void:
 		scene.free()
 	print("SAFFRON_INTERIORS ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+func _check_indoor_mask(scene: Node) -> void:
+	var mask := scene.get_node_or_null("FloorVisibilityMask") as FloorVisibilityMask
+	_check(mask != null, scene.map_id + " has an indoor mask")
+	if mask == null:
+		return
+	var visual: Dictionary = scene.get_node("Visual").get_meta("tiled_visual_map")
+	var size := Vector2(visual.width * visual.tile_width, visual.height * visual.tile_height)
+	_check(mask.get_active_floor_region() == Rect2(Vector2.ZERO, size), scene.map_id + " full canvas remains visible")
+	_check(mask.is_visible_in_tree() and not mask.follow_player_floor, scene.map_id + " fixed mask")
+	for edge in ["Top", "Bottom", "Left", "Right"]:
+		var panel := mask.get_node(edge) as Polygon2D
+		_check(panel.color == Color.BLACK and panel.polygon.size() == 4, scene.map_id + " black " + edge)
 
 func _check_dojo_floor(scene: Node) -> void:
 	# The hand-painted collision layer leaves the exterior void empty.
