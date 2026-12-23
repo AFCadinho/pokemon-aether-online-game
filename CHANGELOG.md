@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Team Rocket now guards the full width of the Fighting Dojo in Saffron City. Defeat each guard to pass.
+
 - Fixed gray borders around the Saffron City Fighting Dojo and Gym.
 
 - Ren, Iris and Kai in Saffron City now have their own dialogue portraits instead of Professor Oak’s.

@@ -5312,7 +5312,7 @@
         "x": 272.0,
         "y": 336.0
       },
-      "radius": 144.0,
+      "radius": 336.0,
       "rivalPrefix": "",
       "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
       "story": {
@@ -5340,7 +5340,7 @@
         "x": 272.0,
         "y": 848.0
       },
-      "radius": 144.0,
+      "radius": 336.0,
       "rivalPrefix": "",
       "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
       "story": {
@@ -5368,7 +5368,7 @@
         "x": 432.0,
         "y": 720.0
       },
-      "radius": 144.0,
+      "radius": 336.0,
       "rivalPrefix": "",
       "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
       "story": {
@@ -5396,7 +5396,7 @@
         "x": 272.0,
         "y": 624.0
       },
-      "radius": 144.0,
+      "radius": 336.0,
       "rivalPrefix": "",
       "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
       "story": {
@@ -5424,7 +5424,7 @@
         "x": 432.0,
         "y": 528.0
       },
-      "radius": 144.0,
+      "radius": 336.0,
       "rivalPrefix": "",
       "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
       "story": {
