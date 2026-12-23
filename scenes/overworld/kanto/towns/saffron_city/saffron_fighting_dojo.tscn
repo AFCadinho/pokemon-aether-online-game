@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://blb6k7q437ufk"]
 
+[ext_resource type="Script" path="res://scripts/world/npcs/daily_dojo_trainer.gd" id="daily_trainer"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision_texture"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
@@ -231,6 +232,8 @@ interaction_id = "kanto_saffron_dojo_commander_challenge"
 [node name="DojoMaster" parent="Entities/NPCs" instance=ExtResource("master")]
 position = Vector2(336, 208)
 npc_id = "kanto_saffron_dojo_master"
+visibility_hidden_quest_id = "free_fighting_dojo"
+visibility_hidden_quest_step_id = "speak_to_master"
 display_name = "Dojo Master"
 npc_sprite_frames = ExtResource("master_frames")
 portrait_id = "showdown_blackbelt_gen6"
@@ -240,6 +243,81 @@ preload_quest_markers = true
 [node name="StoryHook" type="Node" parent="Entities/NPCs/DojoMaster"]
 script = ExtResource("hook")
 interaction_id = "kanto_saffron_dojo_briefing"
+
+[node name="DailyBout1" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(272, 848)
+script = ExtResource("daily_trainer")
+bout = 1
+trainer_id = "kanto_saffron_daily_belt_1"
+sight_range_tiles = 0
+npc_id = "kanto_saffron_daily_belt_1"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_required_quest_step_id = "speak_to_master"
+npc_sprite_frames = ExtResource("master_frames")
+portrait_id = "showdown_blackbelt_gen6"
+battle_sprite_id = "showdown_blackbelt_gen6"
+localized_display_name_key = "dojo.daily.belt_1"
+facing_direction = Vector2(1, 0)
+
+[node name="DailyBout2" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(432, 720)
+script = ExtResource("daily_trainer")
+bout = 2
+trainer_id = "kanto_saffron_daily_belt_2"
+sight_range_tiles = 0
+npc_id = "kanto_saffron_daily_belt_2"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_required_quest_step_id = "speak_to_master"
+npc_sprite_frames = ExtResource("master_frames")
+portrait_id = "showdown_blackbelt_gen6"
+battle_sprite_id = "showdown_blackbelt_gen6"
+localized_display_name_key = "dojo.daily.belt_2"
+facing_direction = Vector2(-1, 0)
+
+[node name="DailyBout3" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(272, 528)
+script = ExtResource("daily_trainer")
+bout = 3
+trainer_id = "kanto_saffron_daily_belt_3"
+sight_range_tiles = 0
+npc_id = "kanto_saffron_daily_belt_3"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_required_quest_step_id = "speak_to_master"
+npc_sprite_frames = ExtResource("master_frames")
+portrait_id = "showdown_blackbelt_gen6"
+battle_sprite_id = "showdown_blackbelt_gen6"
+localized_display_name_key = "dojo.daily.belt_3"
+facing_direction = Vector2(1, 0)
+
+[node name="DailyBout4" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(432, 336)
+script = ExtResource("daily_trainer")
+bout = 4
+trainer_id = "kanto_saffron_daily_belt_4"
+sight_range_tiles = 0
+npc_id = "kanto_saffron_daily_belt_4"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_required_quest_step_id = "speak_to_master"
+npc_sprite_frames = ExtResource("master_frames")
+portrait_id = "showdown_blackbelt_gen6"
+battle_sprite_id = "showdown_blackbelt_gen6"
+localized_display_name_key = "dojo.daily.belt_4"
+facing_direction = Vector2(-1, 0)
+
+[node name="DailyBout5" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(336, 208)
+script = ExtResource("daily_trainer")
+bout = 5
+trainer_id = "kanto_saffron_daily_master"
+sight_range_tiles = 0
+npc_id = "kanto_saffron_daily_master"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_required_quest_step_id = "speak_to_master"
+npc_sprite_frames = ExtResource("master_frames")
+portrait_id = "showdown_blackbelt_gen6"
+battle_sprite_id = "showdown_blackbelt_gen6"
+localized_display_name_key = "npc.saffron.dojo_master"
+facing_direction = Vector2(0, 1)
 
 [node name="Tiles" type="Node2D" parent="." unique_id=1829813187]
 

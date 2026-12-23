@@ -4890,6 +4890,56 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 			"trainerId": ""
 		},
+		"kanto_saffron_daily_belt_1": {
+			"mapId": "kanto_saffron_fighting_dojo",
+			"position": {
+				"x": 272.0,
+				"y": 848.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+			"trainerId": "kanto_saffron_daily_belt_1"
+		},
+		"kanto_saffron_daily_belt_2": {
+			"mapId": "kanto_saffron_fighting_dojo",
+			"position": {
+				"x": 432.0,
+				"y": 720.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+			"trainerId": "kanto_saffron_daily_belt_2"
+		},
+		"kanto_saffron_daily_belt_3": {
+			"mapId": "kanto_saffron_fighting_dojo",
+			"position": {
+				"x": 272.0,
+				"y": 528.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+			"trainerId": "kanto_saffron_daily_belt_3"
+		},
+		"kanto_saffron_daily_belt_4": {
+			"mapId": "kanto_saffron_fighting_dojo",
+			"position": {
+				"x": 432.0,
+				"y": 336.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+			"trainerId": "kanto_saffron_daily_belt_4"
+		},
+		"kanto_saffron_daily_master": {
+			"mapId": "kanto_saffron_fighting_dojo",
+			"position": {
+				"x": 336.0,
+				"y": 208.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+			"trainerId": "kanto_saffron_daily_master"
+		},
 		"kanto_saffron_dojo_commander": {
 			"mapId": "kanto_saffron_fighting_dojo",
 			"position": {

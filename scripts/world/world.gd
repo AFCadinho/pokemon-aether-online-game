@@ -5341,6 +5341,13 @@ func _award_trainer_battle_rewards(
 		var reward: Dictionary = reward_result.get("reward", {}) as Dictionary
 		var money_awarded: int = max(int(reward.get("money", max(int(PlayerSave.money), 0) - previous_money)), 0)
 		_notify_trainer_battle_rewards_awarded(trainer_name, money_awarded)
+		for item: Dictionary in reward.get("items", []):
+			if item.get("source") == "daily_dojo":
+				var item_id := str(item.itemId)
+				get_tree().call_group("ui_overlay", "add_system_message",
+					LocalizationManager.text("dojo.daily.prize", {"item": ItemLocalization.display_name(item_id)}))
+				get_tree().call_group("ui_overlay", "add_item_reward_notification", item_id, 1)
+				SfxManager.play("item_found")
 		_notify_reward_experience_gains(reward)
 		_notify_reward_level_ups(reward)
 		_notify_gym_badge_award(reward_result.get("gymBadgeAward", {}))
