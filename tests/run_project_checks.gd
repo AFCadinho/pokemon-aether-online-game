@@ -242,6 +242,7 @@ const CHECK_SCRIPTS: Array[String] = [
 	"res://tests/saffron_pokemon_center_check.gd",
 	"res://tests/saffron_population_check.gd",
 	"res://tests/saffron_dojo_check.gd",
+	"res://tests/saffron_interiors_check.gd",
 	"res://tests/fuchsia_city_connections_check.gd",
 	"res://tests/fuchsia_pokemon_center_check.gd",
 	"res://tests/fuchsia_population_check.gd",
