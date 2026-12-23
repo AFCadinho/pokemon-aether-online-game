@@ -256,6 +256,9 @@ position = Vector2(2384, 1040)
 [node name="CityCenter" type="Marker2D" parent="Spawns" unique_id=1412905573]
 position = Vector2(1296, 1040)
 
+[node name="FromPokecenter" type="Marker2D" parent="Spawns"]
+position = Vector2(1616, 976)
+
 [node name="FromSaffronGym" type="Marker2D" parent="Spawns" unique_id=309351920]
 position = Vector2(2128, 432)
 
@@ -269,6 +272,20 @@ position = Vector2(1552, 1456)
 position = Vector2(208, 1584)
 
 [node name="Exits" type="Node2D" parent="." unique_id=614527486]
+
+[node name="ToPokecenter" type="Area2D" parent="Exits"]
+position = Vector2(1616, 944)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/pokemon_center.tscn"
+target_spawn_name = "FromOutside"
+transition_id = "kanto_saffron_city__to_pokemon_center"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToPokecenter"]
+shape = SubResource("trigger_1x1")
+
+[node name="DoorTransitionHint" parent="Exits/ToPokecenter" instance=ExtResource("hint")]
+z_as_relative = false
 
 [node name="ToSaffronGym" type="Area2D" parent="Exits" unique_id=1331350530]
 position = Vector2(2128, 400)
@@ -734,6 +751,7 @@ position = Vector2(400, 912)
 [node name="NightLight3" parent="NightLights/Buildings/Park" instance=ExtResource("night_light")]
 position = Vector2(464, 880)
 
+[connection signal="body_entered" from="Exits/ToPokecenter" to="Exits/ToPokecenter" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToSaffronGym" to="Exits/ToSaffronGym" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToFightingDojo" to="Exits/ToFightingDojo" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToSilphCo" to="Exits/ToSilphCo" method="_on_body_entered"]

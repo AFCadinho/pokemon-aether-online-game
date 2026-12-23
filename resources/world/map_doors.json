@@ -1463,18 +1463,20 @@
         32.0,
         96.0
       ],
-      "arrivals": [],
+      "arrivals": [
+        "FromPokecenter"
+      ],
       "bounds": [
         1596.0,
         904.0,
         40.0,
         44.0
       ],
-      "enabled": false,
-      "exit": "",
+      "enabled": true,
+      "exit": "Exits/ToPokecenter",
       "id": "Door87",
       "kind": "slide",
-      "label": "tile_[50, 29]",
+      "label": "ToPokecenter",
       "layers": [
         "Objects",
         "Doors"

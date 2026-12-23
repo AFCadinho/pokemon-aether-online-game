@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Visit the Saffron City Pokémon Center to heal your team, access storage and set your respawn point.
+
 - Street lamps and building windows now light up at dusk in Saffron City.
 
 - Fixed hidden stair and elevator arrows in Silph Co. Players now face away from the stairs when they arrive.
