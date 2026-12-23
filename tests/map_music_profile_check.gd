@@ -147,15 +147,25 @@ func _run() -> void:
 	_check_equal(music_manager.call("get_map_music_path", fuchsia_map), CERULEAN_CITY_TRACK,
 		"Fuchsia City resolves the shared Cerulean City track")
 	fuchsia_map.free()
-	var inherited_tracks := {
+	var saffron := (load(SAFFRON_CITY_SCENE_PATH) as PackedScene).instantiate()
+	var saffron_track: String = music_manager.call("get_map_music_path", saffron)
+	_check_equal(saffron_track, music_manager.call("get_music_profile_track_path", "kanto.pewter_city"),
+		"Saffron City resolves its shared Pewter theme")
+	saffron.free()
+	var expected_tracks := {
+		"towns/saffron_city/saffron_fighting_dojo.tscn": saffron_track,
+		"towns/saffron_city/saffron_gym.tscn": GYM_TRACK,
+		"towns/saffron_city/pokemon_center.tscn": POKEMON_CENTER_TRACK,
 		"towns/celadon_city/celadon_prize_corner.tscn": CELADON_CITY_TRACK,
 		"towns/cerulean_city/bike_store.tscn": CERULEAN_CITY_TRACK,
 		"transition_buildings/safari_zone_gate.tscn": CERULEAN_CITY_TRACK,
 	}
-	for relative_path: String in inherited_tracks:
+	for route in [5, 6, 7, 8]:
+		expected_tracks["transition_buildings/route_%d_saffron_gate.tscn" % route] = music_manager.call("get_music_track_path", "overworld.kanto.route.1")
+	for relative_path: String in expected_tracks:
 		var map := (load("res://scenes/overworld/kanto/" + relative_path) as PackedScene).instantiate()
-		_check_equal(music_manager.call("get_map_music_path", map), inherited_tracks[relative_path],
-			"%s resolves the theme of its city" % relative_path)
+		_check_equal(music_manager.call("get_map_music_path", map), expected_tracks[relative_path],
+			"%s resolves the expected map theme" % relative_path)
 		map.free()
 	for scene_path: String in [
 		"res://scenes/overworld/kanto/towns/celadon_city/celadon_city.tscn",
