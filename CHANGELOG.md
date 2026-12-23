@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The Town Map now shows Cinnabar Island on every floor of Pokémon Mansion.
+
+- Fixed early door transitions in Saffron City and on Cinnabar Island and aligned Cinnabar entrance hints with their doors.
+
 - Sign up for the daily Fighting Dojo challenge with the guide by the entrance in Saffron City.
 
 - Team Rocket now guards the full width of the Fighting Dojo in Saffron City. Defeat each guard to pass.

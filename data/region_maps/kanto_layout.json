@@ -100,7 +100,8 @@
       "needsReview": false,
       "hitSize": 60,
       "locationGroupIds": [
-        "kanto_cinnabar_island"
+        "kanto_cinnabar_island",
+        "kanto_pokemon_mansion"
       ]
     },
     "kanto_map_point_04": {

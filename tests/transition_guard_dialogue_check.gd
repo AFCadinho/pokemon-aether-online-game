@@ -27,7 +27,7 @@ func _run() -> void:
 			file + " uses its configured conversation and access denial behavior")
 		count += 1
 		scene.free()
-	_check(count == 12, "all twelve transition buildings audited")
+	_check(count == 13, "all thirteen transition buildings audited")
 	var guard: Node = load("res://scenes/npcs/gate_npc.tscn").instantiate()
 	guard.set_script(load("res://tests/fixtures/transition_guard_dialogue_probe.gd"))
 	guard.separate_passage_dialogue = true

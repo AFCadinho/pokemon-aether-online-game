@@ -40,10 +40,10 @@ func _run() -> void:
 			var entry = catalog.transitions[trigger.transition_id]
 			_check(entry.sourceMapId == scene.map_id and entry.destinationAreaId == dest.map_id, trigger.transition_id)
 			_check(entry.destination.spawnMarker == spawn.name, trigger.transition_id + " marker")
-			var width = int(trigger.get_node("CollisionShape2D").shape.size.x) + 2
+			var width := roundi(trigger.get_node("CollisionShape2D").shape.size.x / 32.0) * 32
 			for offset in range(16, width, 32):
 				var tile = trigger.position + Vector2(offset - width * 0.5, 0)
-				_check(trigger.contains_world_position(tile) and player.can_move_to(tile), trigger.transition_id + " entry")
+				_check(player.overlaps_exit_at(trigger, tile) and player.can_move_to(tile), trigger.transition_id + " entry")
 		if scene.map_id == "kanto_saffron_city":
 			var doors = scene.get_node("MapDoors")
 			doors.prepare_player_arrival("FromSaffronGym")

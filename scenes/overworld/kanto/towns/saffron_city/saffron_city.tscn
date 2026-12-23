@@ -25,6 +25,9 @@
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/poke_fan_f_frames.tres" id="resident_poke_fan_f"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/biker_frames.tres" id="resident_biker"]
 
+[sub_resource type="RectangleShape2D" id="shape_standard_door"]
+size = Vector2(32, 32)
+
 [sub_resource type="RectangleShape2D" id="trigger_1x1"]
 size = Vector2(30, 30)
 
@@ -298,7 +301,8 @@ transition_id = "kanto_saffron_city__to_pokemon_center"
 transition_facing_direction = "up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToPokecenter"]
-shape = SubResource("trigger_1x1")
+position = Vector2(0, -16)
+shape = SubResource("shape_standard_door")
 
 [node name="DoorTransitionHint" parent="Exits/ToPokecenter" instance=ExtResource("hint")]
 z_as_relative = false
@@ -312,7 +316,8 @@ transition_id = "kanto_saffron_city__to_saffron_gym"
 transition_facing_direction = "up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToSaffronGym" unique_id=1375196209]
-shape = SubResource("trigger_1x1")
+position = Vector2(0, -16)
+shape = SubResource("shape_standard_door")
 
 [node name="DoorTransitionHint" parent="Exits/ToSaffronGym" unique_id=52830413 instance=ExtResource("hint")]
 z_as_relative = false

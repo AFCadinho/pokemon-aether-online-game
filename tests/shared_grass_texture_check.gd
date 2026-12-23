@@ -20,10 +20,16 @@ func _run() -> void:
 		_check(source_import.get_section_keys("params") == terrain_import.get_section_keys("params"), "Texture import parameter keys match")
 		for key in source_import.get_section_keys("params"):
 			_check(source_import.get_value("params", key) == terrain_import.get_value("params", key), "Import parameter %s remains equal" % key)
-	# Hold the real preloaded terrain resource, as the world holds battle.tscn.
-	var scene: PackedScene = load("res://scenes/battle/battle.tscn")
-	var terrain := ResourceLoader.get_cached_ref(CANONICAL) as Texture2D
-	_check(scene != null and terrain != null, "Real battle scene keeps Grass terrain prepared")
+	# Terrain sheets are loaded on first display. Keep the visible layer alive
+	# while the move and effect animations acquire the same resource.
+	var battle: Node = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(battle)
+	var visual := battle.find_child("GrassyTerrainVisual") as TerrainFieldVisual
+	visual.get_parent().show()
+	while visual._loading:
+		await process_frame
+	var terrain := visual.source_texture
+	_check(terrain != null and terrain == ResourceLoader.get_cached_ref(CANONICAL), "Visible Grass terrain uses the canonical sheet")
 	if terrain == null:
 		quit(1)
 		return
@@ -50,6 +56,7 @@ func _run() -> void:
 	_check(unique.size() == (2 if expect_distinct else 1), "Distinct sheet count matches control/candidate")
 	router.clear_move_animation_cache()
 	_check(router.threaded_resource_requests.is_empty(), "Prewarm tokens are collected on cleanup")
+	battle.free()
 	print("GRASS_TEXTURE_CHECK ", JSON.stringify({"control": expect_distinct,
 		"uniqueSheets": unique.size(), "estimatedRGBABytes": unique.size() * 960 * 1920 * 4,
 		"headless": true, "realBrowserBattle": false, "success": failures == 0}))
