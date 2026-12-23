@@ -1,6 +1,8 @@
 [gd_scene format=4 uid="uid://blb6k7q437ufk"]
 
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision_texture"]
+[ext_resource type="Script" uid="uid://datqtiv023orl" path="res://scripts/world/npcs/daily_dojo_guide.gd" id="guide"]
+[ext_resource type="SpriteFrames" uid="uid://bxh5nxs12bywr" path="res://assets/npcs/gym_guide_frames.tres" id="guide_frames"]
 [ext_resource type="Script" uid="uid://inajm04qx3m6" path="res://scripts/world/npcs/daily_dojo_trainer.gd" id="daily_trainer"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
@@ -262,6 +264,17 @@ localized_display_name_key = "npc.saffron.dojo_master"
 [node name="StoryHook" type="Node" parent="Entities/NPCs/DojoMaster" unique_id=1636780566]
 script = ExtResource("hook")
 interaction_id = "kanto_saffron_dojo_briefing"
+
+[node name="DojoGuide" parent="Entities/NPCs" instance=ExtResource("master")]
+position = Vector2(400, 944)
+script = ExtResource("guide")
+npc_id = "kanto_saffron_dojo_guide"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_required_quest_step_id = "speak_to_master"
+facing_direction = Vector2(-1, 0)
+display_name = "Dojo Guide"
+npc_sprite_frames = ExtResource("guide_frames")
+localized_display_name_key = "dojo.daily.guide"
 
 [node name="DailyBout1" parent="Entities/NPCs" unique_id=208729837 instance=ExtResource("trainer")]
 position = Vector2(272, 848)
