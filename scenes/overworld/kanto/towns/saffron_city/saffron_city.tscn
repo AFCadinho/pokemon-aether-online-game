@@ -230,6 +230,7 @@ sources/0 = SubResource("TileSetAtlasSource_a3uci")
 [node name="SaffronCity" type="Node2D" unique_id=80066832]
 script = ExtResource("2_metadata")
 map_id = "kanto_saffron_city"
+music_profile_id = "kanto.pewter_city"
 map_region_name = "Kanto"
 map_display_name = "Saffron City"
 world_access_group_id = "kanto_saffron_city"

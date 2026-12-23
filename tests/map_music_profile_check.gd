@@ -20,6 +20,7 @@ const SS_ANNE_SCENE_PATHS := [
 	"res://scenes/overworld/kanto/towns/ss_anne/ss_anne_3f.tscn",
 ]
 const CERULEAN_CITY_SCENE_PATH := "res://scenes/overworld/kanto/towns/cerulean_city/cerulean_city.tscn"
+const SAFFRON_CITY_SCENE_PATH := "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn"
 const PEWTER_GYM_SCENE_PATH := "res://scenes/overworld/kanto/towns/pewter_city/pewter_gym.tscn"
 const CERULEAN_GYM_SCENE_PATH := "res://scenes/overworld/kanto/towns/cerulean_city/cerulean_gym.tscn"
 const MT_MOON_SCENE_PATHS := [
@@ -111,6 +112,7 @@ func _run() -> void:
 	_check_equal(str((tracks.get(GYM_TRACK_ID, {}) as Dictionary).get("path", "")), GYM_TRACK, "Gym catalog track has the expected path")
 	_check_equal(str(profiles.get("aether_clash.duel", "")), AETHER_CLASH_DUEL_TRACK_ID, "Aether Clash Duel profile resolves to its dedicated track")
 	_check_equal(str((tracks.get(AETHER_CLASH_DUEL_TRACK_ID, {}) as Dictionary).get("path", "")), AETHER_CLASH_DUEL_TRACK, "Aether Clash Duel catalog track has the expected path")
+	_check_scene_track(SAFFRON_CITY_SCENE_PATH, 'music_profile_id = "kanto.pewter_city"', "Saffron City plays the Pewter City theme")
 	_check_scene_track(PEWTER_GYM_SCENE_PATH, 'music_profile_id = "%s"' % GYM_PROFILE_ID, "Pewter Gym uses the shared gym interior profile")
 	_check_scene_track(CERULEAN_GYM_SCENE_PATH, 'music_profile_id = "%s"' % GYM_PROFILE_ID, "Cerulean Gym uses the shared gym interior profile")
 	_check(FileAccess.file_exists(OAKS_LAB_TRACK), "Oak's Lab OGG is included in the project")

@@ -4,7 +4,7 @@
 
 - Fixed hidden stair and elevator arrows in Silph Co. Players now face away from the stairs when they arrive.
 
-- Updated the streets and buildings in Saffron City. Players now walk behind trees and rooftops.
+- Saffron City now plays the Pewter City theme. Updated the streets and buildings in Saffron City. Players now walk behind trees and rooftops.
 
 - The browser downloads less data before login. The initial download skips unused battle artwork, native 3D files and build reports.
 
