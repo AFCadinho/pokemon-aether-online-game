@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sign up for the daily Fighting Dojo challenge with the guide by the entrance in Saffron City.
+
 - Team Rocket now guards the full width of the Fighting Dojo in Saffron City. Defeat each guard to pass.
 
 - Saffron Fighting Dojo battles now use a dedicated 3D dojo and the PokeAether stadium in 2D.

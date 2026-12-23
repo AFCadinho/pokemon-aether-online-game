@@ -44,6 +44,9 @@ func _run() -> void:
 		var trainers := {}
 		var daily := {}
 		for npc in dojo.get_node("Entities/NPCs").get_children():
+			if npc.name == "DojoGuide":
+				_check(npc.visible != locked, "Guide appears after briefing")
+				continue
 			if npc.name == "DojoMaster":
 				_check(npc.visible == locked and npc.get_node("StoryHook").interaction_id == "kanto_saffron_dojo_briefing", "Master briefing")
 				continue
@@ -68,17 +71,39 @@ func _run() -> void:
 			await _check_approach(dojo.get_node("Entities/NPCs/RocketGrunt1"), runner, 112)
 			await _check_approach(dojo.get_node("Entities/NPCs/RocketGrunt2"), runner, 592)
 		if not locked:
+			var registration := {"success": true, "progress": {"dojoWins": 0, "dojoStarted": false}}
+			await daily[1].refresh_opponents(registration)
+			for trainer in daily.values():
+				_check(not trainer.rematch_marker.visible and trainer.wins == -1, "Register before fighting")
+			registration.progress.dojoStarted = true
+			await daily[1].refresh_opponents(registration)
+			_check(daily[1].rematch_marker.visible, "Guide activates the first opponent")
 			for count in range(6):
 				for index in daily:
 					var trainer: Node = daily[index]
-					trainer.apply_battle_victory_progress("daily", {"dojoWins": count})
+					trainer.apply_battle_victory_progress("daily", {"dojoWins": count, "dojoStarted": true})
 					_check(trainer.rematch_marker.visible == (index == count + 1), "Only the next opponent is marked")
 			_check(daily[5].position == dojo.get_node("Entities/NPCs/DojoMaster").position, "Master stays in place")
+	var guide := dojo.get_node("Entities/NPCs/DojoGuide")
+	var previous_scene := current_scene
+	current_scene = dojo
+	for accept in [false, true]:
+		_answer_guide.call_deferred(dojo, accept)
+		var accepted: bool = await guide._confirm_start()
+		_check(accepted == accept, "Guide respects the start or cancel choice")
+		await process_frame
+	current_scene = previous_scene
 	state.current_map = previous
 	city.free()
 	dojo.free()
 	print("SAFFRON_DOJO ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+
+func _answer_guide(dojo: Node, accept: bool) -> void:
+	var dialog := dojo.get_child(-1).get_child(0) as AetherConfirmationDialog
+	var button := dialog.confirm_button if accept else dialog.cancel_button
+	button.pressed.emit()
 
 
 func _check_approach(guard: Node2D, runner: Node2D, wall_x: int) -> void:
