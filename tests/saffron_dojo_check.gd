@@ -35,7 +35,7 @@ func _run() -> void:
 		for guard in ["RocketGym", "RocketSilphLeft", "RocketSilphRight"]:
 			var npc := city.get_node("Entities/NPCs/" + guard)
 			var door := city.get_node("Exits/ToSaffronGym" if guard == "RocketGym" else "Exits/ToSilphCo")
-			_check(door.contains_world_position(npc.position), guard + " guards the exit")
+			_check(player.overlaps_exit_at(door, npc.position), guard + " guards the exit")
 			_check(npc.visible == locked and player.can_move_to(npc.position) != locked, guard + " phase " + str(phase))
 		_check(player.can_move_to(city.get_node("Exits/ToFightingDojo").position), "Dojo entrance stays open")
 		var trainers := {}

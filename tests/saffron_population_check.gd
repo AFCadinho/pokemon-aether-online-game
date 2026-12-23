@@ -17,7 +17,7 @@ func _run() -> void:
 	root.add_child(city)
 	var residents := city.get_node("Entities/NPCs")
 	var pokemon := city.get_node("Entities/Pokemon")
-	_check(residents.get_child_count() == 12 and pokemon.get_child_count() == 10, "Saffron population")
+	_check(residents.get_child_count() == 15 and pokemon.get_child_count() == 10, "Saffron population")
 	var visitor := Visitor.new()
 	city.add_child(visitor)
 	var occupied := {}
@@ -28,6 +28,10 @@ func _run() -> void:
 		actor.set_process(false)
 		var human: bool = actor.get_parent() == residents
 		var id: String = actor.npc_id if human else actor.overworld_pokemon_id
+		if id.begins_with("kanto_saffron_rocket_"):
+			_check(actor.movement_behavior == "idle", id + " stays at the door")
+			occupied[actor.position] = id
+			continue
 		_check(id.begins_with("kanto_saffron_city_") and not identities.has(id), id)
 		identities[id] = true
 		if human:
