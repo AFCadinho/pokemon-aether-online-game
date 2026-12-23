@@ -6276,6 +6276,16 @@
 						"y": 13
 					}
 				},
+				"from_pokecenter": {
+					"facingDirection": "down",
+					"label": "Pokémon Center",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromPokecenter",
+					"tile": {
+						"x": 50,
+						"y": 30
+					}
+				},
 				"from_route_5": {
 					"facingDirection": "down",
 					"label": "Route 5",
@@ -6361,6 +6371,39 @@
 				}
 			},
 			"weatherProfile": "outdoor"
+		},
+		"kanto_saffron_city_pokemon_center": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Saffron City Pokémon Center",
+			"locationGroupId": "kanto_saffron_city",
+			"locationGroupLabel": "Saffron City",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/pokemon_center.tscn",
+			"spawnPoints": {
+				"from_outside": {
+					"facingDirection": "down",
+					"label": "Outside",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromOutside",
+					"tile": {
+						"x": 14,
+						"y": 31
+					}
+				},
+				"heal_npc": {
+					"facingDirection": "down",
+					"label": "Heal NPC",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "HealNPC",
+					"tile": {
+						"x": 14,
+						"y": 23
+					}
+				}
+			},
+			"weatherProfile": "disabled"
 		},
 		"kanto_saffron_city_south": {
 			"areaType": "transition",
@@ -14864,6 +14907,20 @@
 			"destinationAreaId": "kanto_safari_4",
 			"sourceMapId": "kanto_safari_4_secret_house"
 		},
+		"kanto_saffron_city__to_pokemon_center": {
+			"destination": {
+				"mapId": "kanto_saffron_city_pokemon_center",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/pokemon_center.tscn",
+				"position": {
+					"x": 464.0,
+					"y": 1008.0
+				},
+				"spawnMarker": "FromOutside"
+			},
+			"destinationAreaId": "kanto_saffron_city_pokemon_center",
+			"sourceMapId": "kanto_saffron_city"
+		},
 		"kanto_saffron_city__to_route5_gate": {
 			"destination": {
 				"mapId": "kanto_route_5_saffron_gate",
@@ -14981,6 +15038,22 @@
 			},
 			"destinationAreaId": "kanto_route_5_saffron_gate",
 			"sourceMapId": "kanto_saffron_city_north"
+		},
+		"kanto_saffron_city_pokemon_center__to_outside": {
+			"destination": {
+				"mapId": "kanto_saffron_city",
+				"mapSceneAliases": [
+					"uid://b6o4fbr2olrkm"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+				"position": {
+					"x": 1616.0,
+					"y": 976.0
+				},
+				"spawnMarker": "FromPokecenter"
+			},
+			"destinationAreaId": "kanto_saffron_city",
+			"sourceMapId": "kanto_saffron_city_pokemon_center"
 		},
 		"kanto_saffron_city_south__to_route6_saffron_gate": {
 			"destination": {
