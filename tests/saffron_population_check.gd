@@ -1,6 +1,11 @@
 extends SceneTree
 
 const CITY := "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn"
+const RESIDENT_PORTRAITS := {
+	"kanto_saffron_city_black_belt_ren": "showdown_blackbelt_gen6",
+	"kanto_saffron_city_cyclist_kai": "showdown_triathletebiker_gen6",
+	"kanto_saffron_city_gardener_iris": "showdown_madame_gen7",
+}
 var failed := false
 
 class Visitor extends Node2D:
@@ -18,6 +23,13 @@ func _run() -> void:
 	var residents := city.get_node("Entities/NPCs")
 	var pokemon := city.get_node("Entities/Pokemon")
 	_check(residents.get_child_count() == 15 and pokemon.get_child_count() == 10, "Saffron population")
+	var catalog := root.get_node("TrainerPortraitCatalog")
+	for npc in residents.get_children():
+		var portrait: String = npc.portrait_id
+		_check(portrait.begins_with("showdown_") and portrait != "showdown_oak", npc.npc_id + " Showdown portrait")
+		_check(npc.mugshot != null and npc.mugshot == catalog.get_texture(portrait), npc.npc_id + " loaded portrait")
+		if RESIDENT_PORTRAITS.has(npc.npc_id):
+			_check(portrait == RESIDENT_PORTRAITS[npc.npc_id], npc.npc_id + " matching portrait")
 	var visitor := Visitor.new()
 	city.add_child(visitor)
 	var occupied := {}
