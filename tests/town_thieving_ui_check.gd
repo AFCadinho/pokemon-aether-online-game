@@ -12,6 +12,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+	_check_approaches(catalog.targets)
 	var targets: Array = []
 	for npc_id: String in catalog.targets:
 		var target: Dictionary = catalog.targets[npc_id].duplicate(true)
@@ -46,6 +47,34 @@ func _run() -> void:
 	host.free()
 	print("TOWN_THIEVING_UI ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+func _check_approaches(targets: Dictionary) -> void:
+	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://generated/world_access_catalog.json"))
+	var towns := {}
+	for target in targets.values():
+		towns[target.mapId] = true
+	var state := root.get_node("GameState")
+	var previous = state.current_map
+	var checked := {}
+	for town in towns:
+		var city = load(world.areas[town].scenePath).instantiate()
+		state.current_map = city
+		root.add_child(city)
+		var player = load("res://scenes/player.tscn").instantiate()
+		player.set_script(load("res://tests/support/fuchsia_movement_probe.gd"))
+		city.get_node("Entities/Players").add_child(player)
+		player.refresh_map_layers()
+		for npc in city.get_node("Entities/NPCs").get_children():
+			var id = npc.get("npc_id")
+			if not targets.has(id):
+				continue
+			var tile: Vector2i = npc._to_tile(npc.get_feet_position())
+			var behind: Vector2 = npc._tile_to_world(tile - Vector2i(npc.facing_direction))
+			_check(player.can_move_to(behind), "%s has a walkable approach from behind" % id)
+			checked[id] = true
+		city.free()
+	state.current_map = previous
+	_check(checked.size() == targets.size(), "checked all town targets")
 
 func _check(ok: bool, message: String) -> void:
 	if not ok:

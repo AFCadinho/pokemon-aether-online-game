@@ -62,6 +62,11 @@ def check(backend):
     for locale in ('en', 'nl', 'pt_BR', 'zh_CN'):
         translations = json.loads((frontend / f'localization/{locale}.json').read_text())
         for profile in targets.values():
+            if profile['npcType'] != 'law_enforcement':
+                for prefix in ('ui.skills.unlock.', 'ui.skills.thieving.target_type.', 'ui.item_dex.thieving_target.'):
+                    key = prefix + profile['npcType']
+                    if not translations.get(key):
+                        errors.append(f'{locale}: missing {key}')
             for field in ('nameKey', 'townKey', 'locationKey'):
                 if not translations.get(profile[field]):
                     errors.append(f'{locale}: missing {profile[field]}')

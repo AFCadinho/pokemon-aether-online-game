@@ -387,6 +387,7 @@ position = Vector2(1456, 560)
 npc_id = "kanto_pewter_city_museum_guide_theo"
 npc_definition_id = "trainer_class_scientist_m"
 display_name = "Museum Guide Theo"
+facing_direction = Vector2(1, 0)
 npc_sprite_frames = ExtResource("19_scientist")
 
 [node name="HikerBruno" parent="Entities/NPCs" unique_id=1591412735 instance=ExtResource("18_dialogue")]
