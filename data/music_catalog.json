@@ -89,6 +89,10 @@
       "label": "Pokémon Tower Remastered (FireRed & LeafGreen) - Zame",
       "path": "res://assets/music/overworld/kanto/interiors/pokemon_tower_remastered_zame.ogg"
     },
+    "overworld.kanto.interior.silph_co_remix_glitchxcity": {
+      "label": "Silph Co. (Remix) (Pokémon Red and Blue) - GlitchxCity",
+      "path": "res://assets/music/overworld/kanto/interiors/silph_co_remix_glitchxcity.ogg"
+    },
     "overworld.kanto.interior.rocket_hideout_remastered_zame": {
       "label": "Team Rocket Hideout Remastered (FireRed & LeafGreen) - Zame",
       "path": "res://assets/music/overworld/kanto/interiors/rocket_hideout_remastered_zame.ogg"
@@ -120,6 +124,7 @@
     "kanto.routes_3_10_16_22": "overworld.kanto.routes_3_10_16_22",
     "kanto.safari_zone": "overworld.kanto.safari_zone_field_remastered_zame",
     "aether_clash.duel": "overworld.aether_clash.duel",
+    "kanto.silph_co": "overworld.kanto.interior.silph_co_remix_glitchxcity",
     "kanto.rocket_hideout": "overworld.kanto.interior.rocket_hideout_remastered_zame"
   },
   "location_group_profiles": {
@@ -133,6 +138,7 @@
     "kanto_fuchsia_city": "kanto.cerulean_city",
     "kanto_safari_zone": "kanto.safari_zone",
     "kanto_ss_anne": "kanto.ss_anne",
+    "kanto_silph_co": "kanto.silph_co",
     "kanto_rocket_hideout": "kanto.rocket_hideout"
   }
 }
