@@ -212,6 +212,16 @@ func _run() -> void:
 		_check_equal(music_manager.call("get_map_music_path", map), hideout_track,
 			"%s selects the shared Rocket Hideout soundtrack at runtime" % floor_id)
 		map.free()
+	var silph_track := "res://assets/music/overworld/kanto/interiors/silph_co_remix_glitchxcity.ogg"
+	var silph_stream := load(silph_track) as AudioStreamOggVorbis
+	_check(silph_stream != null and absf(silph_stream.get_length() - 350.928) < 0.1,
+		"GlitchxCity's full Silph Co. remix decodes as Ogg Vorbis")
+	for floor_id: String in ["1f", "2f", "3f", "4f", "5f", "6f", "7f", "8f", "9f", "10f", "11f", "elevator"]:
+		var scene_path := "res://scenes/overworld/kanto/towns/saffron_city/silph_co_%s.tscn" % floor_id
+		var map := (load(scene_path) as PackedScene).instantiate()
+		_check_equal(music_manager.call("get_map_music_path", map), silph_track,
+			"Silph Co. %s shares the building's soundtrack" % floor_id)
+		map.free()
 	var safari_track := "res://assets/music/overworld/kanto/safari_zone/safari_zone_field_remastered_zame.ogg"
 	var safari_stream := load(safari_track) as AudioStreamOggVorbis
 	_check(safari_stream != null and absf(safari_stream.get_length() - 132.2) < 1.0,
