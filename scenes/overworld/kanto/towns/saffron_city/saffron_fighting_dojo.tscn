@@ -1,22 +1,21 @@
 [gd_scene format=4 uid="uid://blb6k7q437ufk"]
 
-[ext_resource type="Script" path="res://scripts/world/npcs/daily_dojo_trainer.gd" id="daily_trainer"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision_texture"]
+[ext_resource type="Script" uid="uid://inajm04qx3m6" path="res://scripts/world/npcs/daily_dojo_trainer.gd" id="daily_trainer"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
-[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
-[ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="map"]
 [ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
+[ext_resource type="Script" uid="uid://bbl2ecb3px31p" path="res://scripts/world/story/story_hook.gd" id="hook"]
+[ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="map"]
+[ext_resource type="PackedScene" uid="uid://cqj4cmsw38oxt" path="res://scenes/npcs/dialogue_npc.tscn" id="master"]
+[ext_resource type="SpriteFrames" uid="uid://bgt5h7r4aixq5" path="res://assets/npcs/classes/black_belt_frames.tres" id="master_frames"]
+[ext_resource type="Script" uid="uid://cgckf7rrktho2" path="res://scripts/world/npcs/saffron_dojo_rocket.gd" id="rocket"]
+[ext_resource type="SpriteFrames" uid="uid://ndd4lyovddgq" path="res://assets/npcs/classes/rocket_grunt_m_frames.tres" id="rocket_frames"]
+[ext_resource type="PackedScene" uid="uid://dv2jhka7evdtn" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/saffron_fighting_dojo/saffron_fighting_dojo.visual.tscn" id="visual"]
 
-[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
-[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="master"]
-[ext_resource type="Script" path="res://scripts/world/npcs/saffron_dojo_rocket.gd" id="rocket"]
-[ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="hook"]
-[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/rocket_grunt_m_frames.tres" id="rocket_frames"]
-[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/black_belt_frames.tres" id="master_frames"]
-
 [sub_resource type="RectangleShape2D" id="trigger_4x1"]
-size = Vector2(126, 30)
+size = Vector2(127, 32)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_y3bai"]
 texture = ExtResource("collision_texture")
@@ -99,7 +98,7 @@ weather_profile = "disabled"
 
 [node name="Visual" parent="." unique_id=666904467 instance=ExtResource("visual")]
 
-[node name="FloorVisibilityMask" type="Node2D" parent="."]
+[node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=154514611]
 z_index = 4096
 z_as_relative = false
 script = ExtResource("floor_mask")
@@ -108,13 +107,13 @@ floor_regions = {
 }
 follow_player_floor = false
 
-[node name="Top" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Top" type="Polygon2D" parent="FloorVisibilityMask" unique_id=2134429094]
 
-[node name="Bottom" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Bottom" type="Polygon2D" parent="FloorVisibilityMask" unique_id=530385636]
 
-[node name="Left" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Left" type="Polygon2D" parent="FloorVisibilityMask" unique_id=2079056417]
 
-[node name="Right" type="Polygon2D" parent="FloorVisibilityMask"]
+[node name="Right" type="Polygon2D" parent="FloorVisibilityMask" unique_id=1322639931]
 
 [node name="Spawns" type="Node2D" parent="." unique_id=324977147]
 
@@ -132,11 +131,13 @@ transition_id = "kanto_saffron_fighting_dojo__to_saffron_city"
 transition_facing_direction = "down"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToSaffronCity" unique_id=1338454323]
+position = Vector2(0.5, 16)
 shape = SubResource("trigger_4x1")
 
 [node name="DoorTransitionHint" parent="Exits/ToSaffronCity" unique_id=213453938 instance=ExtResource("hint")]
 z_as_relative = false
-position = Vector2(0, -32)
+position = Vector2(-16, 0)
+tile_footprint = Vector2i(3, 1)
 flow_direction = "down"
 
 [node name="Entities" type="Node2D" parent="." unique_id=1302629482]
@@ -147,7 +148,7 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=2027979487]
 
-[node name="RocketGrunt1" parent="Entities/NPCs" instance=ExtResource("trainer")]
+[node name="RocketGrunt1" parent="Entities/NPCs" unique_id=68106832 instance=ExtResource("trainer")]
 position = Vector2(272, 848)
 script = ExtResource("rocket")
 trainer_id = "kanto_saffron_dojo_grunt_1"
@@ -163,11 +164,11 @@ portrait_id = "showdown_rainbowrocketgrunt"
 battle_sprite_id = "showdown_rainbowrocketgrunt"
 localized_display_name_key = "npc.game_corner.rocket_guard"
 
-[node name="StoryHook" type="Node" parent="Entities/NPCs/RocketGrunt1"]
+[node name="StoryHook" type="Node" parent="Entities/NPCs/RocketGrunt1" unique_id=1486931714]
 script = ExtResource("hook")
 interaction_id = "kanto_saffron_dojo_grunt_1_challenge"
 
-[node name="RocketGrunt2" parent="Entities/NPCs" instance=ExtResource("trainer")]
+[node name="RocketGrunt2" parent="Entities/NPCs" unique_id=149750447 instance=ExtResource("trainer")]
 position = Vector2(432, 720)
 script = ExtResource("rocket")
 trainer_id = "kanto_saffron_dojo_grunt_2"
@@ -183,11 +184,11 @@ portrait_id = "showdown_rainbowrocketgrunt"
 battle_sprite_id = "showdown_rainbowrocketgrunt"
 localized_display_name_key = "npc.game_corner.rocket_guard"
 
-[node name="StoryHook" type="Node" parent="Entities/NPCs/RocketGrunt2"]
+[node name="StoryHook" type="Node" parent="Entities/NPCs/RocketGrunt2" unique_id=2065022825]
 script = ExtResource("hook")
 interaction_id = "kanto_saffron_dojo_grunt_2_challenge"
 
-[node name="RocketGrunt3" parent="Entities/NPCs" instance=ExtResource("trainer")]
+[node name="RocketGrunt3" parent="Entities/NPCs" unique_id=1860873373 instance=ExtResource("trainer")]
 position = Vector2(272, 624)
 script = ExtResource("rocket")
 trainer_id = "kanto_saffron_dojo_grunt_3"
@@ -203,11 +204,11 @@ portrait_id = "showdown_rainbowrocketgrunt"
 battle_sprite_id = "showdown_rainbowrocketgrunt"
 localized_display_name_key = "npc.game_corner.rocket_guard"
 
-[node name="StoryHook" type="Node" parent="Entities/NPCs/RocketGrunt3"]
+[node name="StoryHook" type="Node" parent="Entities/NPCs/RocketGrunt3" unique_id=797043180]
 script = ExtResource("hook")
 interaction_id = "kanto_saffron_dojo_grunt_3_challenge"
 
-[node name="RocketGrunt4" parent="Entities/NPCs" instance=ExtResource("trainer")]
+[node name="RocketGrunt4" parent="Entities/NPCs" unique_id=50951405 instance=ExtResource("trainer")]
 position = Vector2(432, 528)
 script = ExtResource("rocket")
 trainer_id = "kanto_saffron_dojo_grunt_4"
@@ -223,11 +224,11 @@ portrait_id = "showdown_rainbowrocketgrunt"
 battle_sprite_id = "showdown_rainbowrocketgrunt"
 localized_display_name_key = "npc.game_corner.rocket_guard"
 
-[node name="StoryHook" type="Node" parent="Entities/NPCs/RocketGrunt4"]
+[node name="StoryHook" type="Node" parent="Entities/NPCs/RocketGrunt4" unique_id=1300508244]
 script = ExtResource("hook")
 interaction_id = "kanto_saffron_dojo_grunt_4_challenge"
 
-[node name="RocketCommander" parent="Entities/NPCs" instance=ExtResource("trainer")]
+[node name="RocketCommander" parent="Entities/NPCs" unique_id=1846331190 instance=ExtResource("trainer")]
 position = Vector2(272, 336)
 script = ExtResource("rocket")
 trainer_id = "kanto_saffron_dojo_commander"
@@ -243,11 +244,11 @@ portrait_id = "showdown_rainbowrocketgrunt"
 battle_sprite_id = "showdown_rainbowrocketgrunt"
 localized_display_name_key = "npc.saffron.commander"
 
-[node name="StoryHook" type="Node" parent="Entities/NPCs/RocketCommander"]
+[node name="StoryHook" type="Node" parent="Entities/NPCs/RocketCommander" unique_id=1596213387]
 script = ExtResource("hook")
 interaction_id = "kanto_saffron_dojo_commander_challenge"
 
-[node name="DojoMaster" parent="Entities/NPCs" instance=ExtResource("master")]
+[node name="DojoMaster" parent="Entities/NPCs" unique_id=1729560425 instance=ExtResource("master")]
 position = Vector2(336, 208)
 npc_id = "kanto_saffron_dojo_master"
 visibility_hidden_quest_id = "free_fighting_dojo"
@@ -255,14 +256,14 @@ visibility_hidden_quest_step_id = "speak_to_master"
 display_name = "Dojo Master"
 npc_sprite_frames = ExtResource("master_frames")
 portrait_id = "showdown_blackbelt_gen6"
-localized_display_name_key = "npc.saffron.dojo_master"
 preload_quest_markers = true
+localized_display_name_key = "npc.saffron.dojo_master"
 
-[node name="StoryHook" type="Node" parent="Entities/NPCs/DojoMaster"]
+[node name="StoryHook" type="Node" parent="Entities/NPCs/DojoMaster" unique_id=1636780566]
 script = ExtResource("hook")
 interaction_id = "kanto_saffron_dojo_briefing"
 
-[node name="DailyBout1" parent="Entities/NPCs" instance=ExtResource("trainer")]
+[node name="DailyBout1" parent="Entities/NPCs" unique_id=208729837 instance=ExtResource("trainer")]
 position = Vector2(272, 848)
 script = ExtResource("daily_trainer")
 bout = 1
@@ -271,13 +272,13 @@ sight_range_tiles = 0
 npc_id = "kanto_saffron_daily_belt_1"
 visibility_required_quest_id = "free_fighting_dojo"
 visibility_required_quest_step_id = "speak_to_master"
+facing_direction = Vector2(1, 0)
 npc_sprite_frames = ExtResource("master_frames")
 portrait_id = "showdown_blackbelt_gen6"
 battle_sprite_id = "showdown_blackbelt_gen6"
 localized_display_name_key = "dojo.daily.belt_1"
-facing_direction = Vector2(1, 0)
 
-[node name="DailyBout2" parent="Entities/NPCs" instance=ExtResource("trainer")]
+[node name="DailyBout2" parent="Entities/NPCs" unique_id=1338463448 instance=ExtResource("trainer")]
 position = Vector2(432, 720)
 script = ExtResource("daily_trainer")
 bout = 2
@@ -286,13 +287,13 @@ sight_range_tiles = 0
 npc_id = "kanto_saffron_daily_belt_2"
 visibility_required_quest_id = "free_fighting_dojo"
 visibility_required_quest_step_id = "speak_to_master"
+facing_direction = Vector2(-1, 0)
 npc_sprite_frames = ExtResource("master_frames")
 portrait_id = "showdown_blackbelt_gen6"
 battle_sprite_id = "showdown_blackbelt_gen6"
 localized_display_name_key = "dojo.daily.belt_2"
-facing_direction = Vector2(-1, 0)
 
-[node name="DailyBout3" parent="Entities/NPCs" instance=ExtResource("trainer")]
+[node name="DailyBout3" parent="Entities/NPCs" unique_id=1481970277 instance=ExtResource("trainer")]
 position = Vector2(272, 528)
 script = ExtResource("daily_trainer")
 bout = 3
@@ -301,13 +302,13 @@ sight_range_tiles = 0
 npc_id = "kanto_saffron_daily_belt_3"
 visibility_required_quest_id = "free_fighting_dojo"
 visibility_required_quest_step_id = "speak_to_master"
+facing_direction = Vector2(1, 0)
 npc_sprite_frames = ExtResource("master_frames")
 portrait_id = "showdown_blackbelt_gen6"
 battle_sprite_id = "showdown_blackbelt_gen6"
 localized_display_name_key = "dojo.daily.belt_3"
-facing_direction = Vector2(1, 0)
 
-[node name="DailyBout4" parent="Entities/NPCs" instance=ExtResource("trainer")]
+[node name="DailyBout4" parent="Entities/NPCs" unique_id=264718361 instance=ExtResource("trainer")]
 position = Vector2(432, 336)
 script = ExtResource("daily_trainer")
 bout = 4
@@ -316,13 +317,13 @@ sight_range_tiles = 0
 npc_id = "kanto_saffron_daily_belt_4"
 visibility_required_quest_id = "free_fighting_dojo"
 visibility_required_quest_step_id = "speak_to_master"
+facing_direction = Vector2(-1, 0)
 npc_sprite_frames = ExtResource("master_frames")
 portrait_id = "showdown_blackbelt_gen6"
 battle_sprite_id = "showdown_blackbelt_gen6"
 localized_display_name_key = "dojo.daily.belt_4"
-facing_direction = Vector2(-1, 0)
 
-[node name="DailyBout5" parent="Entities/NPCs" instance=ExtResource("trainer")]
+[node name="DailyBout5" parent="Entities/NPCs" unique_id=830573180 instance=ExtResource("trainer")]
 position = Vector2(336, 208)
 script = ExtResource("daily_trainer")
 bout = 5
@@ -335,7 +336,6 @@ npc_sprite_frames = ExtResource("master_frames")
 portrait_id = "showdown_blackbelt_gen6"
 battle_sprite_id = "showdown_blackbelt_gen6"
 localized_display_name_key = "npc.saffron.dojo_master"
-facing_direction = Vector2(0, 1)
 
 [node name="Tiles" type="Node2D" parent="." unique_id=1829813187]
 
