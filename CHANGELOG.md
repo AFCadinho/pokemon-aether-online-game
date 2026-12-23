@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Meet 12 residents and 10 Pokémon on the streets of Saffron City. All 12 residents can be pickpocketed with the required Thieving level.
+
 - Visit the Saffron City Pokémon Center to heal your team, access storage and set your respawn point.
 - Free the Fighting Dojo in Saffron City and speak to the Dojo Master to open the Gym and Silph Co.
 

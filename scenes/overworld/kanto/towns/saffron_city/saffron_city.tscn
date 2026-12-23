@@ -1,6 +1,5 @@
 [gd_scene format=4 uid="uid://b6o4fbr2olrkm"]
 
-[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="rocket_guard"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/rocket_grunt_m_frames.tres" id="rocket_frames"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/saffron_city/saffron_city.visual.tscn" id="1_visual"]
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="night_light"]
@@ -10,6 +9,21 @@
 [ext_resource type="Script" uid="uid://cisf4rdrl8y3y" path="res://scripts/world/map_door_set.gd" id="90_map_doors"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="west_gate_collision_texture"]
+
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="overworld_pokemon"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/gentleman_frames.tres" id="resident_gentleman"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/school_kid_m_frames.tres" id="resident_school_kid_m"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/black_belt_frames.tres" id="resident_black_belt"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/hex_maniac_frames.tres" id="resident_hex_maniac"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/elder_f_frames.tres" id="resident_elder_f"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/worker_frames.tres" id="resident_worker"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/lass_frames.tres" id="resident_lass"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="resident_scientist_f"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="resident_scientist_m"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_m_frames.tres" id="resident_ace_trainer_m"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/poke_fan_f_frames.tres" id="resident_poke_fan_f"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/biker_frames.tres" id="resident_biker"]
 
 [sub_resource type="RectangleShape2D" id="trigger_1x1"]
 size = Vector2(30, 30)
@@ -411,7 +425,7 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=112841270]
 
-[node name="RocketSilphRight" parent="Entities/NPCs" instance=ExtResource("rocket_guard")]
+[node name="RocketSilphRight" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
 position = Vector2(1552, 1424)
 npc_id = "kanto_saffron_rocket_silph_right"
 display_name = "Team Rocket Grunt"
@@ -421,7 +435,7 @@ localized_display_name_key = "npc.game_corner.rocket_guard"
 visibility_hidden_quest_id = "free_fighting_dojo"
 visibility_hidden_quest_step_id = "speak_to_master"
 
-[node name="RocketSilphLeft" parent="Entities/NPCs" instance=ExtResource("rocket_guard")]
+[node name="RocketSilphLeft" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
 position = Vector2(1520, 1424)
 npc_id = "kanto_saffron_rocket_silph_left"
 display_name = "Team Rocket Grunt"
@@ -431,7 +445,7 @@ localized_display_name_key = "npc.game_corner.rocket_guard"
 visibility_hidden_quest_id = "free_fighting_dojo"
 visibility_hidden_quest_step_id = "speak_to_master"
 
-[node name="RocketGym" parent="Entities/NPCs" instance=ExtResource("rocket_guard")]
+[node name="RocketGym" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
 position = Vector2(2128, 400)
 npc_id = "kanto_saffron_rocket_gym"
 display_name = "Team Rocket Grunt"
@@ -440,6 +454,290 @@ portrait_id = "showdown_rainbowrocketgrunt"
 localized_display_name_key = "npc.game_corner.rocket_guard"
 visibility_hidden_quest_id = "free_fighting_dojo"
 visibility_hidden_quest_step_id = "speak_to_master"
+
+[node name="CommuterBram" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(464, 464)
+npc_id = "kanto_saffron_city_commuter_bram"
+npc_definition_id = "trainer_class_gentleman"
+dialogue_id = "kanto_saffron_city_commuter_bram_default"
+display_name = "Commuter Bram"
+npc_sprite_frames = ExtResource("resident_gentleman")
+movement_behavior = "pace_horizontal"
+movement_tiles = 2
+movement_wait_seconds = 2.1
+movement_speed_pixels = 24.0
+movement_wait_jitter_seconds = 0.6
+
+[node name="StudentJun" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1040, 496)
+npc_id = "kanto_saffron_city_student_jun"
+npc_definition_id = "trainer_class_school_kid_m"
+dialogue_id = "kanto_saffron_city_student_jun_default"
+display_name = "Student Jun"
+npc_sprite_frames = ExtResource("resident_school_kid_m")
+movement_behavior = "pace_horizontal"
+movement_tiles = 2
+movement_wait_seconds = 2.9
+movement_speed_pixels = 31.0
+movement_wait_jitter_seconds = 0.7
+
+[node name="BlackBeltRen" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1776, 464)
+npc_id = "kanto_saffron_city_black_belt_ren"
+npc_definition_id = "trainer_class_black_belt"
+dialogue_id = "kanto_saffron_city_black_belt_ren_default"
+display_name = "Black Belt Ren"
+npc_sprite_frames = ExtResource("resident_black_belt")
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 3.7
+movement_speed_pixels = 38.0
+movement_wait_jitter_seconds = 0.8
+
+[node name="PsychicAya" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(2224, 464)
+npc_id = "kanto_saffron_city_psychic_aya"
+npc_definition_id = "trainer_class_hex_maniac"
+dialogue_id = "kanto_saffron_city_psychic_aya_default"
+display_name = "Psychic Aya"
+npc_sprite_frames = ExtResource("resident_hex_maniac")
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 2.4
+movement_speed_pixels = 26.0
+movement_wait_jitter_seconds = 0.9
+
+[node name="GardenerIris" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(592, 784)
+npc_id = "kanto_saffron_city_gardener_iris"
+npc_definition_id = "trainer_class_elder_f"
+dialogue_id = "kanto_saffron_city_gardener_iris_default"
+display_name = "Gardener Iris"
+npc_sprite_frames = ExtResource("resident_elder_f")
+movement_behavior = "pace_horizontal"
+movement_tiles = 2
+movement_wait_seconds = 2.8
+movement_speed_pixels = 33.0
+movement_wait_jitter_seconds = 1.0
+
+[node name="WorkerDaan" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1200, 1008)
+npc_id = "kanto_saffron_city_worker_daan"
+npc_definition_id = "trainer_class_worker"
+dialogue_id = "kanto_saffron_city_worker_daan_default"
+display_name = "Worker Daan"
+npc_sprite_frames = ExtResource("resident_worker")
+movement_behavior = "pace_horizontal"
+movement_tiles = 2
+movement_wait_seconds = 3.6
+movement_speed_pixels = 40.0
+movement_wait_jitter_seconds = 1.1
+
+[node name="VisitorLia" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1808, 1008)
+npc_id = "kanto_saffron_city_visitor_lia"
+npc_definition_id = "trainer_class_lass"
+dialogue_id = "kanto_saffron_city_visitor_lia_default"
+display_name = "Visitor Lia"
+npc_sprite_frames = ExtResource("resident_lass")
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 2.3
+movement_speed_pixels = 28.0
+movement_wait_jitter_seconds = 0.6
+
+[node name="ResearcherYuna" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1296, 1360)
+npc_id = "kanto_saffron_city_researcher_yuna"
+npc_definition_id = "trainer_class_scientist_f"
+dialogue_id = "kanto_saffron_city_researcher_yuna_default"
+display_name = "Researcher Yuna"
+npc_sprite_frames = ExtResource("resident_scientist_f")
+movement_behavior = "pace_horizontal"
+movement_tiles = 2
+movement_wait_seconds = 3.1
+movement_speed_pixels = 35.0
+movement_wait_jitter_seconds = 0.7
+
+[node name="TechnicianSol" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(2096, 1456)
+npc_id = "kanto_saffron_city_technician_sol"
+npc_definition_id = "trainer_class_scientist_m"
+dialogue_id = "kanto_saffron_city_technician_sol_default"
+display_name = "Technician Sol"
+npc_sprite_frames = ExtResource("resident_scientist_m")
+movement_behavior = "pace_vertical"
+movement_tiles = 2
+movement_wait_seconds = 3.5
+movement_speed_pixels = 42.0
+movement_wait_jitter_seconds = 0.8
+
+[node name="CourierNico" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1136, 1904)
+npc_id = "kanto_saffron_city_courier_nico"
+npc_definition_id = "trainer_class_ace_trainer_m"
+dialogue_id = "kanto_saffron_city_courier_nico_default"
+display_name = "Courier Nico"
+npc_sprite_frames = ExtResource("resident_ace_trainer_m")
+movement_behavior = "pace_horizontal"
+movement_tiles = 2
+movement_wait_seconds = 2.2
+movement_speed_pixels = 30.0
+movement_wait_jitter_seconds = 0.9
+
+[node name="ResidentFien" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(464, 1584)
+npc_id = "kanto_saffron_city_resident_fien"
+npc_definition_id = "trainer_class_poke_fan_f"
+dialogue_id = "kanto_saffron_city_resident_fien_default"
+display_name = "Resident Fien"
+npc_sprite_frames = ExtResource("resident_poke_fan_f")
+movement_behavior = "pace_horizontal"
+movement_tiles = 2
+movement_wait_seconds = 3.0
+movement_speed_pixels = 37.0
+movement_wait_jitter_seconds = 1.0
+
+[node name="CyclistKai" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1968, 1904)
+npc_id = "kanto_saffron_city_cyclist_kai"
+npc_definition_id = "trainer_class_biker"
+dialogue_id = "kanto_saffron_city_cyclist_kai_default"
+display_name = "Cyclist Kai"
+npc_sprite_frames = ExtResource("resident_biker")
+movement_behavior = "pace_horizontal"
+movement_tiles = 2
+movement_wait_seconds = 3.8
+movement_speed_pixels = 25.0
+movement_wait_jitter_seconds = 1.1
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Pidgey" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(336, 432)
+overworld_pokemon_id = "kanto_saffron_city_pidgey_1"
+species_id = "pidgey"
+level = 17
+dialogue_id = "kanto_saffron_city_pidgey_cry"
+display_name = "Pidgey"
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 2.1
+movement_speed_pixels = 32.0
+movement_wait_jitter_seconds = 0.6
+
+[node name="Hitmonlee" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(1936, 496)
+overworld_pokemon_id = "kanto_saffron_city_hitmonlee_1"
+species_id = "hitmonlee"
+level = 32
+dialogue_id = "kanto_saffron_city_hitmonlee_cry"
+display_name = "Hitmonlee"
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.9
+movement_speed_pixels = 39.0
+movement_wait_jitter_seconds = 0.7
+
+[node name="Abra" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(2064, 432)
+overworld_pokemon_id = "kanto_saffron_city_abra_1"
+species_id = "abra"
+level = 24
+dialogue_id = "kanto_saffron_city_abra_cry"
+display_name = "Abra"
+facing_direction = Vector2(-1, 0)
+
+[node name="Meowth" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(496, 1200)
+overworld_pokemon_id = "kanto_saffron_city_meowth_1"
+species_id = "meowth"
+level = 21
+dialogue_id = "kanto_saffron_city_meowth_cry"
+display_name = "Meowth"
+movement_behavior = "pace_horizontal"
+movement_tiles = 2
+movement_wait_seconds = 2.4
+movement_speed_pixels = 34.0
+movement_wait_jitter_seconds = 0.9
+
+[node name="Machop" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(1072, 1008)
+overworld_pokemon_id = "kanto_saffron_city_machop_1"
+species_id = "machop"
+level = 26
+dialogue_id = "kanto_saffron_city_machop_cry"
+display_name = "Machop"
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 2.8
+movement_speed_pixels = 41.0
+movement_wait_jitter_seconds = 1.0
+
+[node name="Chansey" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(1552, 1008)
+overworld_pokemon_id = "kanto_saffron_city_chansey_1"
+species_id = "chansey"
+level = 28
+dialogue_id = "kanto_saffron_city_chansey_cry"
+display_name = "Chansey"
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 3.6
+movement_speed_pixels = 29.0
+movement_wait_jitter_seconds = 1.1
+
+[node name="Porygon" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(1328, 1456)
+overworld_pokemon_id = "kanto_saffron_city_porygon_1"
+species_id = "porygon"
+level = 30
+dialogue_id = "kanto_saffron_city_porygon_cry"
+display_name = "Porygon"
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.3
+movement_speed_pixels = 36.0
+movement_wait_jitter_seconds = 0.6
+
+[node name="Magnemite" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(1872, 1392)
+overworld_pokemon_id = "kanto_saffron_city_magnemite_1"
+species_id = "magnemite"
+level = 25
+dialogue_id = "kanto_saffron_city_magnemite_cry"
+display_name = "Magnemite"
+movement_behavior = "pace_horizontal"
+movement_tiles = 2
+movement_wait_seconds = 3.1
+movement_speed_pixels = 24.0
+movement_wait_jitter_seconds = 0.7
+
+[node name="Growlithe" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(592, 1616)
+overworld_pokemon_id = "kanto_saffron_city_growlithe_1"
+species_id = "growlithe"
+level = 23
+dialogue_id = "kanto_saffron_city_growlithe_cry"
+display_name = "Growlithe"
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 3.5
+movement_speed_pixels = 31.0
+movement_wait_jitter_seconds = 0.8
+
+[node name="Eevee" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(1968, 1840)
+overworld_pokemon_id = "kanto_saffron_city_eevee_1"
+species_id = "eevee"
+level = 19
+dialogue_id = "kanto_saffron_city_eevee_cry"
+display_name = "Eevee"
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 2.2
+movement_speed_pixels = 38.0
+movement_wait_jitter_seconds = 0.9
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=195648780]
 

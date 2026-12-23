@@ -4770,6 +4770,126 @@
 			"scenePath": "res://scenes/overworld/kanto/safari_zone/safari_4_secret_house.tscn",
 			"trainerId": ""
 		},
+		"kanto_saffron_city_black_belt_ren": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 1776.0,
+				"y": 464.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_commuter_bram": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 464.0,
+				"y": 464.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_courier_nico": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 1136.0,
+				"y": 1904.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_cyclist_kai": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 1968.0,
+				"y": 1904.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_gardener_iris": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 592.0,
+				"y": 784.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_psychic_aya": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 2224.0,
+				"y": 464.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_researcher_yuna": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 1296.0,
+				"y": 1360.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_resident_fien": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 464.0,
+				"y": 1584.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_student_jun": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 1040.0,
+				"y": 496.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_technician_sol": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 2096.0,
+				"y": 1456.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_visitor_lia": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 1808.0,
+				"y": 1008.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_worker_daan": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 1200.0,
+				"y": 1008.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
 		"kanto_saffron_dojo_commander": {
 			"mapId": "kanto_saffron_fighting_dojo",
 			"position": {
