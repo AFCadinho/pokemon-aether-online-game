@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ren, Iris and Kai in Saffron City now have their own dialogue portraits instead of Professor Oak’s.
+
 - GlitchxCity’s Silph Co. remix now plays on all eleven floors and in the elevator.
 
 - Thieving now unlocks new targets every five levels through level 100. Some residents require a higher level and offer more XP and money at greater risk.
