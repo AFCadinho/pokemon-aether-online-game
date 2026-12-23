@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed a missing Game Corner texture that prevented the Celadon map from loading in the browser.
+
 - The Town Map now shows Cinnabar Island on every floor of Pokémon Mansion.
 
 - Fixed early door transitions in Saffron City and on Cinnabar Island and aligned Cinnabar entrance hints with their doors.
