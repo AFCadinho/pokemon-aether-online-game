@@ -129,7 +129,7 @@ script = ExtResource("exit")
 target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn"
 target_spawn_name = "From1F"
 transition_id = "kanto_silph_co_1f__to_2f"
-transition_facing_direction = "left"
+transition_facing_direction = "right"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/To2F" unique_id=1957320437]
 position = Vector2(15.5, 0.5)
@@ -152,6 +152,7 @@ position = Vector2(0, -16)
 shape = SubResource("trigger_3x1")
 
 [node name="DoorTransitionHint" parent="Exits/ToElevator" unique_id=1283655337 instance=ExtResource("hint")]
+z_index = 2052
 z_as_relative = false
 
 [node name="Entities" type="Node2D" parent="." unique_id=11855473]

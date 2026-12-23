@@ -6262,8 +6262,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "CityCenter",
 					"tile": {
-						"x": 47,
-						"y": 54
+						"x": 40,
+						"y": 32
 					}
 				},
 				"from_fighting_dojo": {
@@ -6272,8 +6272,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromFightingDojo",
 					"tile": {
-						"x": 66,
-						"y": 31
+						"x": 57,
+						"y": 13
 					}
 				},
 				"from_route_5": {
@@ -6282,7 +6282,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromRoute5",
 					"tile": {
-						"x": 47,
+						"x": 24,
 						"y": 5
 					}
 				},
@@ -6292,8 +6292,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromRoute6",
 					"tile": {
-						"x": 49,
-						"y": 83
+						"x": 47,
+						"y": 63
 					}
 				},
 				"from_route_7": {
@@ -6302,8 +6302,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromRoute7",
 					"tile": {
-						"x": 5,
-						"y": 40
+						"x": 6,
+						"y": 49
 					}
 				},
 				"from_route_8": {
@@ -6312,8 +6312,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromRoute8",
 					"tile": {
-						"x": 89,
-						"y": 39
+						"x": 74,
+						"y": 32
 					}
 				},
 				"from_saffron_gym": {
@@ -6322,8 +6322,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromSaffronGym",
 					"tile": {
-						"x": 77,
-						"y": 31
+						"x": 66,
+						"y": 13
 					}
 				},
 				"from_silph_co": {
@@ -6332,8 +6332,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromSilphCo",
 					"tile": {
-						"x": 47,
-						"y": 52
+						"x": 48,
+						"y": 45
 					}
 				}
 			},
@@ -6392,7 +6392,9 @@
 			"locationGroupId": "kanto_saffron_city",
 			"locationGroupLabel": "Saffron City",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://blb6k7q437ufk"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
 			"spawnPoints": {
 				"from_saffron_city": {
@@ -6953,7 +6955,9 @@
 			"locationGroupId": "kanto_silph_co",
 			"locationGroupLabel": "Silph Co.",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://stinaibktdav"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn",
 			"spawnPoints": {
 				"from_11f": {
@@ -6962,8 +6966,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From11F",
 					"tile": {
-						"x": 10,
-						"y": 7
+						"x": 9,
+						"y": 6
 					}
 				},
 				"from_9f": {
@@ -6972,7 +6976,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From9F",
 					"tile": {
-						"x": 10,
+						"x": 13,
 						"y": 6
 					}
 				},
@@ -7026,7 +7030,9 @@
 			"locationGroupId": "kanto_silph_co",
 			"locationGroupLabel": "Silph Co.",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://by315vrvyhx4p"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
 			"spawnPoints": {
 				"from_10f": {
@@ -7035,7 +7041,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From10F",
 					"tile": {
-						"x": 11,
+						"x": 8,
 						"y": 6
 					}
 				},
@@ -7069,7 +7075,9 @@
 			"locationGroupId": "kanto_silph_co",
 			"locationGroupLabel": "Silph Co.",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://cu5uti3evepa5"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn",
 			"spawnPoints": {
 				"from_2f": {
@@ -7079,7 +7087,7 @@
 					"spawnMarker": "From2F",
 					"tile": {
 						"x": 32,
-						"y": 8
+						"y": 6
 					}
 				},
 				"from_lift": {
@@ -7112,7 +7120,9 @@
 			"locationGroupId": "kanto_silph_co",
 			"locationGroupLabel": "Silph Co.",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://dxh6wjdckmuj7"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
 			"spawnPoints": {
 				"from_1f": {
@@ -7121,7 +7131,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From1F",
 					"tile": {
-						"x": 32,
+						"x": 35,
 						"y": 7
 					}
 				},
@@ -7131,8 +7141,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From3F",
 					"tile": {
-						"x": 32,
-						"y": 8
+						"x": 31,
+						"y": 7
 					}
 				},
 				"from_lift": {
@@ -7195,7 +7205,9 @@
 			"locationGroupId": "kanto_silph_co",
 			"locationGroupLabel": "Silph Co.",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://p2ygqtnavpsp"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
 			"spawnPoints": {
 				"from_2f": {
@@ -7204,7 +7216,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From2F",
 					"tile": {
-						"x": 31,
+						"x": 28,
 						"y": 7
 					}
 				},
@@ -7214,8 +7226,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From4F",
 					"tile": {
-						"x": 31,
-						"y": 8
+						"x": 32,
+						"y": 7
 					}
 				},
 				"from_lift": {
@@ -7308,7 +7320,9 @@
 			"locationGroupId": "kanto_silph_co",
 			"locationGroupLabel": "Silph Co.",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://cf4oggw8jtkun"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
 			"spawnPoints": {
 				"from_3f": {
@@ -7317,7 +7331,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From3F",
 					"tile": {
-						"x": 32,
+						"x": 35,
 						"y": 7
 					}
 				},
@@ -7327,8 +7341,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From5F",
 					"tile": {
-						"x": 32,
-						"y": 8
+						"x": 31,
+						"y": 7
 					}
 				},
 				"from_lift": {
@@ -7381,7 +7395,9 @@
 			"locationGroupId": "kanto_silph_co",
 			"locationGroupLabel": "Silph Co.",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://b85bmuit2c5al"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
 			"spawnPoints": {
 				"from_4f": {
@@ -7390,7 +7406,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From4F",
 					"tile": {
-						"x": 31,
+						"x": 28,
 						"y": 7
 					}
 				},
@@ -7400,8 +7416,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From6F",
 					"tile": {
-						"x": 31,
-						"y": 8
+						"x": 32,
+						"y": 7
 					}
 				},
 				"from_lift": {
@@ -7454,7 +7470,9 @@
 			"locationGroupId": "kanto_silph_co",
 			"locationGroupLabel": "Silph Co.",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://lxpwuiodmria"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
 			"spawnPoints": {
 				"from_5f": {
@@ -7463,7 +7481,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From5F",
 					"tile": {
-						"x": 33,
+						"x": 36,
 						"y": 7
 					}
 				},
@@ -7473,8 +7491,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From7F",
 					"tile": {
-						"x": 19,
-						"y": 8
+						"x": 18,
+						"y": 7
 					}
 				},
 				"from_lift": {
@@ -7517,7 +7535,9 @@
 			"locationGroupId": "kanto_silph_co",
 			"locationGroupLabel": "Silph Co.",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://cif7jujxx4ks1"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
 			"spawnPoints": {
 				"from_6f": {
@@ -7537,7 +7557,7 @@
 					"spawnMarker": "From8F",
 					"tile": {
 						"x": 35,
-						"y": 8
+						"y": 7
 					}
 				},
 				"from_lift": {
@@ -7590,7 +7610,9 @@
 			"locationGroupId": "kanto_silph_co",
 			"locationGroupLabel": "Silph Co.",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://dmulv5xhsuoo7"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
 			"spawnPoints": {
 				"from_7f": {
@@ -7599,7 +7621,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From7F",
 					"tile": {
-						"x": 35,
+						"x": 38,
 						"y": 7
 					}
 				},
@@ -7609,8 +7631,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From9F",
 					"tile": {
-						"x": 23,
-						"y": 8
+						"x": 22,
+						"y": 7
 					}
 				},
 				"from_lift": {
@@ -7673,7 +7695,9 @@
 			"locationGroupId": "kanto_silph_co",
 			"locationGroupLabel": "Silph Co.",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://e7pt862sxmnp"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_9f.tscn",
 			"spawnPoints": {
 				"from_10f": {
@@ -7682,8 +7706,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From10F",
 					"tile": {
-						"x": 22,
-						"y": 8
+						"x": 23,
+						"y": 7
 					}
 				},
 				"from_8f": {
@@ -7692,7 +7716,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "From8F",
 					"tile": {
-						"x": 21,
+						"x": 18,
 						"y": 7
 					}
 				},
@@ -14246,7 +14270,7 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
-					"x": 1520.0,
+					"x": 784.0,
 					"y": 176.0
 				},
 				"spawnMarker": "FromRoute5"
@@ -14324,8 +14348,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
-					"x": 1584.0,
-					"y": 2672.0
+					"x": 1520.0,
+					"y": 2032.0
 				},
 				"spawnMarker": "FromRoute6"
 			},
@@ -14402,8 +14426,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
-					"x": 176.0,
-					"y": 1296.0
+					"x": 208.0,
+					"y": 1584.0
 				},
 				"spawnMarker": "FromRoute7"
 			},
@@ -14482,8 +14506,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
-					"x": 2848.0,
-					"y": 1248.0
+					"x": 2384.0,
+					"y": 1040.0
 				},
 				"spawnMarker": "FromRoute8"
 			},
@@ -14901,7 +14925,9 @@
 		"kanto_saffron_city__to_saffron_fighting_dojo": {
 			"destination": {
 				"mapId": "kanto_saffron_fighting_dojo",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://blb6k7q437ufk"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
 				"position": {
 					"x": 336.0,
@@ -14929,7 +14955,9 @@
 		"kanto_saffron_city__to_silph_co": {
 			"destination": {
 				"mapId": "kanto_silph_co_1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cu5uti3evepa5"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn",
 				"position": {
 					"x": 304.0,
@@ -14976,8 +15004,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
-					"x": 2128.0,
-					"y": 1008.0
+					"x": 1840.0,
+					"y": 432.0
 				},
 				"spawnMarker": "FromFightingDojo"
 			},
@@ -15454,8 +15482,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
-					"x": 2480.0,
-					"y": 1008.0
+					"x": 2128.0,
+					"y": 432.0
 				},
 				"spawnMarker": "FromSaffronGym"
 			},
@@ -15717,7 +15745,9 @@
 		"kanto_silph_co_10f__pad_01": {
 			"destination": {
 				"mapId": "kanto_silph_co_4f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cf4oggw8jtkun"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
 				"position": {
 					"x": 656.0,
@@ -15731,7 +15761,9 @@
 		"kanto_silph_co_10f__pad_02": {
 			"destination": {
 				"mapId": "kanto_silph_co_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://p2ygqtnavpsp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
 				"position": {
 					"x": 144.0,
@@ -15745,7 +15777,9 @@
 		"kanto_silph_co_10f__pad_03": {
 			"destination": {
 				"mapId": "kanto_silph_co_4f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cf4oggw8jtkun"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
 				"position": {
 					"x": 112.0,
@@ -15759,10 +15793,12 @@
 		"kanto_silph_co_10f__to_11f": {
 			"destination": {
 				"mapId": "kanto_silph_co_11f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://by315vrvyhx4p"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
 				"position": {
-					"x": 368.0,
+					"x": 272.0,
 					"y": 208.0
 				},
 				"spawnMarker": "From10F"
@@ -15773,11 +15809,13 @@
 		"kanto_silph_co_10f__to_9f": {
 			"destination": {
 				"mapId": "kanto_silph_co_9f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://e7pt862sxmnp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_9f.tscn",
 				"position": {
-					"x": 720.0,
-					"y": 272.0
+					"x": 752.0,
+					"y": 240.0
 				},
 				"spawnMarker": "From10F"
 			},
@@ -15801,7 +15839,9 @@
 		"kanto_silph_co_11f__pad_01": {
 			"destination": {
 				"mapId": "kanto_silph_co_7f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cif7jujxx4ks1"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
 				"position": {
 					"x": 240.0,
@@ -15815,11 +15855,13 @@
 		"kanto_silph_co_11f__to_10f": {
 			"destination": {
 				"mapId": "kanto_silph_co_10f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://stinaibktdav"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn",
 				"position": {
-					"x": 336.0,
-					"y": 240.0
+					"x": 304.0,
+					"y": 208.0
 				},
 				"spawnMarker": "From11F"
 			},
@@ -15843,10 +15885,12 @@
 		"kanto_silph_co_1f__to_2f": {
 			"destination": {
 				"mapId": "kanto_silph_co_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dxh6wjdckmuj7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
 				"position": {
-					"x": 1040.0,
+					"x": 1136.0,
 					"y": 240.0
 				},
 				"spawnMarker": "From1F"
@@ -15876,8 +15920,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 				"position": {
-					"x": 1520.0,
-					"y": 1680.0
+					"x": 1552.0,
+					"y": 1456.0
 				},
 				"spawnMarker": "FromSilphCo"
 			},
@@ -15887,7 +15931,9 @@
 		"kanto_silph_co_2f__pad_01": {
 			"destination": {
 				"mapId": "kanto_silph_co_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://p2ygqtnavpsp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
 				"position": {
 					"x": 1168.0,
@@ -15901,7 +15947,9 @@
 		"kanto_silph_co_2f__pad_02": {
 			"destination": {
 				"mapId": "kanto_silph_co_8f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dmulv5xhsuoo7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
 				"position": {
 					"x": 144.0,
@@ -15915,7 +15963,9 @@
 		"kanto_silph_co_2f__pad_03": {
 			"destination": {
 				"mapId": "kanto_silph_co_6f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://lxpwuiodmria"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
 				"position": {
 					"x": 1200.0,
@@ -15929,7 +15979,9 @@
 		"kanto_silph_co_2f__pad_04": {
 			"destination": {
 				"mapId": "kanto_silph_co_8f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dmulv5xhsuoo7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
 				"position": {
 					"x": 464.0,
@@ -15943,11 +15995,13 @@
 		"kanto_silph_co_2f__to_1f": {
 			"destination": {
 				"mapId": "kanto_silph_co_1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cu5uti3evepa5"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn",
 				"position": {
 					"x": 1040.0,
-					"y": 272.0
+					"y": 208.0
 				},
 				"spawnMarker": "From2F"
 			},
@@ -15957,10 +16011,12 @@
 		"kanto_silph_co_2f__to_3f": {
 			"destination": {
 				"mapId": "kanto_silph_co_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://p2ygqtnavpsp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
 				"position": {
-					"x": 1008.0,
+					"x": 912.0,
 					"y": 240.0
 				},
 				"spawnMarker": "From2F"
@@ -15985,7 +16041,9 @@
 		"kanto_silph_co_3f__pad_01": {
 			"destination": {
 				"mapId": "kanto_silph_co_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dxh6wjdckmuj7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
 				"position": {
 					"x": 112.0,
@@ -15999,7 +16057,9 @@
 		"kanto_silph_co_3f__pad_02": {
 			"destination": {
 				"mapId": "kanto_silph_co_5f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://b85bmuit2c5al"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
 				"position": {
 					"x": 592.0,
@@ -16013,7 +16073,9 @@
 		"kanto_silph_co_3f__pad_03": {
 			"destination": {
 				"mapId": "kanto_silph_co_9f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://e7pt862sxmnp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_9f.tscn",
 				"position": {
 					"x": 400.0,
@@ -16027,7 +16089,9 @@
 		"kanto_silph_co_3f__pad_04": {
 			"destination": {
 				"mapId": "kanto_silph_co_7f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cif7jujxx4ks1"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
 				"position": {
 					"x": 240.0,
@@ -16041,7 +16105,9 @@
 		"kanto_silph_co_3f__pad_05": {
 			"destination": {
 				"mapId": "kanto_silph_co_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://p2ygqtnavpsp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
 				"position": {
 					"x": 1136.0,
@@ -16055,7 +16121,9 @@
 		"kanto_silph_co_3f__pad_06": {
 			"destination": {
 				"mapId": "kanto_silph_co_10f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://stinaibktdav"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn",
 				"position": {
 					"x": 432.0,
@@ -16069,7 +16137,9 @@
 		"kanto_silph_co_3f__pad_07": {
 			"destination": {
 				"mapId": "kanto_silph_co_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://p2ygqtnavpsp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
 				"position": {
 					"x": 1040.0,
@@ -16083,11 +16153,13 @@
 		"kanto_silph_co_3f__to_2f": {
 			"destination": {
 				"mapId": "kanto_silph_co_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dxh6wjdckmuj7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
 				"position": {
-					"x": 1040.0,
-					"y": 272.0
+					"x": 1008.0,
+					"y": 240.0
 				},
 				"spawnMarker": "From3F"
 			},
@@ -16097,10 +16169,12 @@
 		"kanto_silph_co_3f__to_4f": {
 			"destination": {
 				"mapId": "kanto_silph_co_4f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cf4oggw8jtkun"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
 				"position": {
-					"x": 1040.0,
+					"x": 1136.0,
 					"y": 240.0
 				},
 				"spawnMarker": "From3F"
@@ -16125,7 +16199,9 @@
 		"kanto_silph_co_4f__pad_01": {
 			"destination": {
 				"mapId": "kanto_silph_co_6f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://lxpwuiodmria"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
 				"position": {
 					"x": 112.0,
@@ -16139,7 +16215,9 @@
 		"kanto_silph_co_4f__pad_02": {
 			"destination": {
 				"mapId": "kanto_silph_co_10f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://stinaibktdav"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn",
 				"position": {
 					"x": 624.0,
@@ -16153,7 +16231,9 @@
 		"kanto_silph_co_4f__pad_03": {
 			"destination": {
 				"mapId": "kanto_silph_co_10f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://stinaibktdav"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn",
 				"position": {
 					"x": 624.0,
@@ -16167,11 +16247,13 @@
 		"kanto_silph_co_4f__to_3f": {
 			"destination": {
 				"mapId": "kanto_silph_co_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://p2ygqtnavpsp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
 				"position": {
-					"x": 1008.0,
-					"y": 272.0
+					"x": 1040.0,
+					"y": 240.0
 				},
 				"spawnMarker": "From4F"
 			},
@@ -16181,10 +16263,12 @@
 		"kanto_silph_co_4f__to_5f": {
 			"destination": {
 				"mapId": "kanto_silph_co_5f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://b85bmuit2c5al"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
 				"position": {
-					"x": 1008.0,
+					"x": 912.0,
 					"y": 240.0
 				},
 				"spawnMarker": "From4F"
@@ -16209,7 +16293,9 @@
 		"kanto_silph_co_5f__pad_01": {
 			"destination": {
 				"mapId": "kanto_silph_co_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://p2ygqtnavpsp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
 				"position": {
 					"x": 176.0,
@@ -16223,7 +16309,9 @@
 		"kanto_silph_co_5f__pad_02": {
 			"destination": {
 				"mapId": "kanto_silph_co_7f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cif7jujxx4ks1"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
 				"position": {
 					"x": 1040.0,
@@ -16237,7 +16325,9 @@
 		"kanto_silph_co_5f__pad_03": {
 			"destination": {
 				"mapId": "kanto_silph_co_9f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://e7pt862sxmnp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_9f.tscn",
 				"position": {
 					"x": 880.0,
@@ -16251,11 +16341,13 @@
 		"kanto_silph_co_5f__to_4f": {
 			"destination": {
 				"mapId": "kanto_silph_co_4f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cf4oggw8jtkun"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
 				"position": {
-					"x": 1040.0,
-					"y": 272.0
+					"x": 1008.0,
+					"y": 240.0
 				},
 				"spawnMarker": "From5F"
 			},
@@ -16265,10 +16357,12 @@
 		"kanto_silph_co_5f__to_6f": {
 			"destination": {
 				"mapId": "kanto_silph_co_6f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://lxpwuiodmria"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
 				"position": {
-					"x": 1072.0,
+					"x": 1168.0,
 					"y": 240.0
 				},
 				"spawnMarker": "From5F"
@@ -16293,7 +16387,9 @@
 		"kanto_silph_co_6f__pad_01": {
 			"destination": {
 				"mapId": "kanto_silph_co_4f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cf4oggw8jtkun"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
 				"position": {
 					"x": 656.0,
@@ -16307,7 +16403,9 @@
 		"kanto_silph_co_6f__pad_02": {
 			"destination": {
 				"mapId": "kanto_silph_co_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dxh6wjdckmuj7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
 				"position": {
 					"x": 272.0,
@@ -16321,11 +16419,13 @@
 		"kanto_silph_co_6f__to_5f": {
 			"destination": {
 				"mapId": "kanto_silph_co_5f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://b85bmuit2c5al"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
 				"position": {
-					"x": 1008.0,
-					"y": 272.0
+					"x": 1040.0,
+					"y": 240.0
 				},
 				"spawnMarker": "From6F"
 			},
@@ -16335,7 +16435,9 @@
 		"kanto_silph_co_6f__to_7f": {
 			"destination": {
 				"mapId": "kanto_silph_co_7f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cif7jujxx4ks1"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
 				"position": {
 					"x": 816.0,
@@ -16363,7 +16465,9 @@
 		"kanto_silph_co_7f__pad_01": {
 			"destination": {
 				"mapId": "kanto_silph_co_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://p2ygqtnavpsp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
 				"position": {
 					"x": 496.0,
@@ -16377,7 +16481,9 @@
 		"kanto_silph_co_7f__pad_02": {
 			"destination": {
 				"mapId": "kanto_silph_co_11f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://by315vrvyhx4p"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
 				"position": {
 					"x": 112.0,
@@ -16391,7 +16497,9 @@
 		"kanto_silph_co_7f__pad_03": {
 			"destination": {
 				"mapId": "kanto_silph_co_5f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://b85bmuit2c5al"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
 				"position": {
 					"x": 1168.0,
@@ -16405,11 +16513,13 @@
 		"kanto_silph_co_7f__to_6f": {
 			"destination": {
 				"mapId": "kanto_silph_co_6f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://lxpwuiodmria"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
 				"position": {
-					"x": 624.0,
-					"y": 272.0
+					"x": 592.0,
+					"y": 240.0
 				},
 				"spawnMarker": "From7F"
 			},
@@ -16419,10 +16529,12 @@
 		"kanto_silph_co_7f__to_8f": {
 			"destination": {
 				"mapId": "kanto_silph_co_8f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dmulv5xhsuoo7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
 				"position": {
-					"x": 1136.0,
+					"x": 1232.0,
 					"y": 240.0
 				},
 				"spawnMarker": "From7F"
@@ -16447,7 +16559,9 @@
 		"kanto_silph_co_8f__pad_01": {
 			"destination": {
 				"mapId": "kanto_silph_co_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dxh6wjdckmuj7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
 				"position": {
 					"x": 1168.0,
@@ -16461,7 +16575,9 @@
 		"kanto_silph_co_8f__pad_02": {
 			"destination": {
 				"mapId": "kanto_silph_co_8f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dmulv5xhsuoo7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
 				"position": {
 					"x": 144.0,
@@ -16475,7 +16591,9 @@
 		"kanto_silph_co_8f__pad_03": {
 			"destination": {
 				"mapId": "kanto_silph_co_8f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dmulv5xhsuoo7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
 				"position": {
 					"x": 496.0,
@@ -16489,7 +16607,9 @@
 		"kanto_silph_co_8f__pad_04": {
 			"destination": {
 				"mapId": "kanto_silph_co_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dxh6wjdckmuj7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
 				"position": {
 					"x": 528.0,
@@ -16503,11 +16623,13 @@
 		"kanto_silph_co_8f__to_7f": {
 			"destination": {
 				"mapId": "kanto_silph_co_7f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cif7jujxx4ks1"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
 				"position": {
 					"x": 1136.0,
-					"y": 272.0
+					"y": 240.0
 				},
 				"spawnMarker": "From8F"
 			},
@@ -16517,10 +16639,12 @@
 		"kanto_silph_co_8f__to_9f": {
 			"destination": {
 				"mapId": "kanto_silph_co_9f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://e7pt862sxmnp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_9f.tscn",
 				"position": {
-					"x": 688.0,
+					"x": 592.0,
 					"y": 240.0
 				},
 				"spawnMarker": "From8F"
@@ -16545,7 +16669,9 @@
 		"kanto_silph_co_9f__pad_01": {
 			"destination": {
 				"mapId": "kanto_silph_co_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://p2ygqtnavpsp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
 				"position": {
 					"x": 112.0,
@@ -16559,7 +16685,9 @@
 		"kanto_silph_co_9f__pad_02": {
 			"destination": {
 				"mapId": "kanto_silph_co_5f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://b85bmuit2c5al"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
 				"position": {
 					"x": 400.0,
@@ -16573,10 +16701,12 @@
 		"kanto_silph_co_9f__to_10f": {
 			"destination": {
 				"mapId": "kanto_silph_co_10f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://stinaibktdav"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn",
 				"position": {
-					"x": 336.0,
+					"x": 432.0,
 					"y": 208.0
 				},
 				"spawnMarker": "From9F"
@@ -16587,11 +16717,13 @@
 		"kanto_silph_co_9f__to_8f": {
 			"destination": {
 				"mapId": "kanto_silph_co_8f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dmulv5xhsuoo7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
 				"position": {
-					"x": 752.0,
-					"y": 272.0
+					"x": 720.0,
+					"y": 240.0
 				},
 				"spawnMarker": "From9F"
 			},
@@ -16769,7 +16901,9 @@
 		"kanto_silph_co_elevator__to_10f": {
 			"destination": {
 				"mapId": "kanto_silph_co_10f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://stinaibktdav"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn",
 				"position": {
 					"x": 624.0,
@@ -16783,7 +16917,9 @@
 		"kanto_silph_co_elevator__to_11f": {
 			"destination": {
 				"mapId": "kanto_silph_co_11f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://by315vrvyhx4p"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
 				"position": {
 					"x": 592.0,
@@ -16797,7 +16933,9 @@
 		"kanto_silph_co_elevator__to_1f": {
 			"destination": {
 				"mapId": "kanto_silph_co_1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cu5uti3evepa5"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn",
 				"position": {
 					"x": 752.0,
@@ -16811,7 +16949,9 @@
 		"kanto_silph_co_elevator__to_2f": {
 			"destination": {
 				"mapId": "kanto_silph_co_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dxh6wjdckmuj7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
 				"position": {
 					"x": 784.0,
@@ -16825,7 +16965,9 @@
 		"kanto_silph_co_elevator__to_3f": {
 			"destination": {
 				"mapId": "kanto_silph_co_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://p2ygqtnavpsp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
 				"position": {
 					"x": 784.0,
@@ -16839,7 +16981,9 @@
 		"kanto_silph_co_elevator__to_4f": {
 			"destination": {
 				"mapId": "kanto_silph_co_4f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cf4oggw8jtkun"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
 				"position": {
 					"x": 848.0,
@@ -16853,7 +16997,9 @@
 		"kanto_silph_co_elevator__to_5f": {
 			"destination": {
 				"mapId": "kanto_silph_co_5f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://b85bmuit2c5al"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
 				"position": {
 					"x": 784.0,
@@ -16867,7 +17013,9 @@
 		"kanto_silph_co_elevator__to_6f": {
 			"destination": {
 				"mapId": "kanto_silph_co_6f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://lxpwuiodmria"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
 				"position": {
 					"x": 816.0,
@@ -16881,7 +17029,9 @@
 		"kanto_silph_co_elevator__to_7f": {
 			"destination": {
 				"mapId": "kanto_silph_co_7f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cif7jujxx4ks1"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
 				"position": {
 					"x": 976.0,
@@ -16895,7 +17045,9 @@
 		"kanto_silph_co_elevator__to_8f": {
 			"destination": {
 				"mapId": "kanto_silph_co_8f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://dmulv5xhsuoo7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
 				"position": {
 					"x": 944.0,
@@ -16909,7 +17061,9 @@
 		"kanto_silph_co_elevator__to_9f": {
 			"destination": {
 				"mapId": "kanto_silph_co_9f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://e7pt862sxmnp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_9f.tscn",
 				"position": {
 					"x": 976.0,

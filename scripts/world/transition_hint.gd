@@ -16,7 +16,7 @@ var _elapsed := 0.0
 
 func _ready() -> void:
 	z_as_relative = false
-	z_index = GROUND_OVERLAY_Z_INDEX
+	z_index = maxi(z_index, GROUND_OVERLAY_Z_INDEX)
 	if OS.has_feature("android") and not Engine.is_editor_hint():
 		_chevrons = Chevrons.new()
 	set_process(true)
