@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://d0b1su8enmanw"]
 
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/silph_co_9f/assets/silph_co_9f.visual.tileset.compact_source_1_0.texture.res" id="1_ayhmv"]
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/silph_co_9f/assets/silph_co_9f.visual.tileset.compact_source_2049_0.texture.res" id="2_0lq6d"]
