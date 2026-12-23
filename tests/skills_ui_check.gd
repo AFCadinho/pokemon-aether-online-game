@@ -145,8 +145,20 @@ func _run() -> void:
 				{"id": "hiker", "requiredLevel": 20, "unlocked": true, "labelKey": "ui.skills.unlock.hiker"},
 				{"id": "trainer", "requiredLevel": 25, "unlocked": false, "labelKey": "ui.skills.unlock.trainer"},
 				{"id": "scientist", "requiredLevel": 30, "unlocked": false, "labelKey": "ui.skills.unlock.scientist"},
+				{"id": "guide", "requiredLevel": 35, "unlocked": false, "labelKey": "ui.skills.unlock.guide"},
 				{"id": "ace_trainer", "requiredLevel": 40, "unlocked": false, "labelKey": "ui.skills.unlock.ace_trainer"},
+				{"id": "traveler", "requiredLevel": 45, "unlocked": false, "labelKey": "ui.skills.unlock.traveler"},
+				{"id": "skilled_worker", "requiredLevel": 50, "unlocked": false, "labelKey": "ui.skills.unlock.skilled_worker"},
+				{"id": "gym_visitor", "requiredLevel": 55, "unlocked": false, "labelKey": "ui.skills.unlock.gym_visitor"},
 				{"id": "veteran_trainer", "requiredLevel": 60, "unlocked": false, "labelKey": "ui.skills.unlock.veteran_trainer"},
+				{"id": "sailor", "requiredLevel": 65, "unlocked": false, "labelKey": "ui.skills.unlock.sailor"},
+				{"id": "black_belt", "requiredLevel": 70, "unlocked": false, "labelKey": "ui.skills.unlock.black_belt"},
+				{"id": "safari_guide", "requiredLevel": 75, "unlocked": false, "labelKey": "ui.skills.unlock.safari_guide"},
+				{"id": "technician", "requiredLevel": 80, "unlocked": false, "labelKey": "ui.skills.unlock.technician"},
+				{"id": "elite_trainer", "requiredLevel": 85, "unlocked": false, "labelKey": "ui.skills.unlock.elite_trainer"},
+				{"id": "researcher", "requiredLevel": 90, "unlocked": false, "labelKey": "ui.skills.unlock.researcher"},
+				{"id": "psychic", "requiredLevel": 95, "unlocked": false, "labelKey": "ui.skills.unlock.psychic"},
+				{"id": "lead_researcher", "requiredLevel": 100, "unlocked": false, "labelKey": "ui.skills.unlock.lead_researcher"},
 			],
 			"targets": [
 				{"npcId": "kanto_viridian_city_league_fan_dorian", "npcType": "elderly", "nameKey": "ui.skills.thieving.target.dorian", "townKey": "ui.skills.thieving.location.viridian_city", "locationKey": "ui.skills.thieving.location.viridian_city", "requiredLevel": 1, "unlocked": true, "attemptedToday": true, "availableToday": false},
@@ -260,7 +272,7 @@ func _run() -> void:
 	_check((panel.get("wanted_value_label") as Label).text == "65%", "Wanted meter keeps an exact percentage label")
 	var unlocks_container := panel.get("unlocks_container") as GridContainer
 	_check(panel.get("unlocks_scroll") is ScrollContainer, "level unlocks use an internal scroll area")
-	_check(unlocks_container.get_child_count() == 10, "class-based target unlocks are listed")
+	_check(unlocks_container.get_child_count() == 22, "class-based target unlocks are listed")
 	_check(unlocks_container.columns == 2, "wide progression roadmaps use two columns")
 	var unlocked_meta := ((((unlocks_container.get_child(0) as PanelContainer).get_child(0) as HBoxContainer).get_child(1) as VBoxContainer).get_child(0) as Label)
 	var next_unlock_meta := ((((unlocks_container.get_child(6) as PanelContainer).get_child(0) as HBoxContainer).get_child(1) as VBoxContainer).get_child(0) as Label)

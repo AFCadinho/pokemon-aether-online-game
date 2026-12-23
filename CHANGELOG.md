@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Thieving now unlocks new targets every five levels through level 100. Some residents require a higher level and offer more XP and money at greater risk.
+
 - Meet 12 residents and 10 Pokémon on the streets of Saffron City. All 12 residents can be pickpocketed with the required Thieving level.
 
 - Visit the Saffron City Pokémon Center to heal your team, access storage and set your respawn point.
