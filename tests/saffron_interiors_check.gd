@@ -9,6 +9,12 @@ func _run() -> void:
 	var loader = load("res://scripts/services/web_asset_module_service.gd")
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://generated/world_access_catalog.json"))
 	var maps := {}
+	# Exercise the unlocked doors here. saffron_dojo_check covers the occupation.
+	var story := root.get_node("StoryService")
+	story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [{
+		"questId": "free_fighting_dojo", "status": "active",
+		"steps": [{"stepId": "speak_to_master", "status": "completed"}],
+	}]})
 	for id in ["kanto_saffron_city", "kanto_saffron_gym", "kanto_saffron_fighting_dojo"]:
 		var scene = load(loader.scene_for_map(id)).instantiate()
 		root.add_child(scene)
@@ -45,8 +51,7 @@ func _run() -> void:
 		if scene.map_id == "kanto_saffron_gym":
 			_check_gym(scene)
 		if scene.map_id == "kanto_saffron_fighting_dojo":
-			var tiles = scene.get_node("Tiles/Collision")
-			_check(22 * 35 - tiles.get_used_cells().size() == 354, "dojo floor and seven trainer positions")
+			_check_dojo_floor(scene)
 			for y in range(7, 31):
 				_check(player.can_move_to(Vector2(336, y * 32 + 16)), "dojo central aisle")
 			for y in [12, 18, 24]:
@@ -57,6 +62,28 @@ func _run() -> void:
 		scene.free()
 	print("SAFFRON_INTERIORS ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+func _check_dojo_floor(scene: Node) -> void:
+	# The hand-painted collision layer leaves the exterior void empty.
+	# Count only tiles connected to the entrance inside the dojo walls.
+	var tiles := scene.get_node("Tiles/Collision") as TileMapLayer
+	var start := tiles.local_to_map(scene.get_node("Spawns/FromSaffronCity").position)
+	var pending: Array[Vector2i] = [start]
+	var floor_cells := {start: true}
+	while not pending.is_empty():
+		var cell: Vector2i = pending.pop_back()
+		for neighbor in tiles.get_surrounding_cells(cell):
+			if floor_cells.has(neighbor) or tiles.get_cell_source_id(neighbor) != -1:
+				continue
+			if not Rect2i(0, 0, 22, 35).has_point(neighbor):
+				_check(false, "dojo floor must be enclosed")
+				return
+			floor_cells[neighbor] = true
+			pending.append(neighbor)
+	_check(floor_cells.size() == 354, "dojo floor reachable from entrance")
+	for npc in scene.get_node("Entities/NPCs").get_children():
+		_check(floor_cells.has(tiles.local_to_map(npc.position)), str(npc.name) + " on dojo floor")
+
 
 func _check_gym(scene: Node) -> void:
 	var pads := {}

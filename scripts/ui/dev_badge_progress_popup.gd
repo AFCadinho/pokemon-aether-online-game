@@ -90,6 +90,9 @@ const STORY_CHECKPOINTS: Array[Dictionary] = [
 	{"id": "saffron_collect_tea", "chapter_id": "saffron_reopening", "label_key": "ui.staff.story_checkpoint.saffron_collect_tea"},
 	{"id": "saffron_give_tea", "chapter_id": "saffron_reopening", "label_key": "ui.staff.story_checkpoint.saffron_give_tea"},
 	{"id": "enter_saffron", "chapter_id": "saffron_reopening", "label_key": "ui.staff.story_checkpoint.enter_saffron"},
+	{"id": "dojo_rockets", "chapter_id": "saffron_reopening", "label_key": "story.kanto.free_fighting_dojo.defeat_rockets"},
+	{"id": "dojo_master", "chapter_id": "saffron_reopening", "label_key": "story.kanto.free_fighting_dojo.speak_to_master"},
+	{"id": "enter_silph", "chapter_id": "saffron_reopening", "label_key": "story.kanto.free_fighting_dojo.enter_silph"},
 ]
 const STORY_CHAPTERS: Array[Dictionary] = [
 	{"id": "pallet", "label_key": "ui.staff.story_chapter.pallet"},

@@ -5305,6 +5305,146 @@
         }
       }
     },
+    "kanto_saffron_dojo_commander": {
+      "entityId": "kanto_saffron_dojo_commander",
+      "mapId": "kanto_saffron_fighting_dojo",
+      "position": {
+        "x": 272.0,
+        "y": 336.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+      "story": {
+        "eventId": "kanto_saffron_dojo_commander_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "free_fighting_dojo",
+        "stepId": "defeat_rockets"
+      },
+      "trainerIds": [
+        "kanto_saffron_dojo_commander"
+      ],
+      "trainers": {
+        "kanto_saffron_dojo_commander": {
+          "gymBadge": null,
+          "name": "Team Rocket Commander",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_saffron_dojo_grunt_1": {
+      "entityId": "kanto_saffron_dojo_grunt_1",
+      "mapId": "kanto_saffron_fighting_dojo",
+      "position": {
+        "x": 272.0,
+        "y": 848.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+      "story": {
+        "eventId": "kanto_saffron_dojo_grunt_1_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "free_fighting_dojo",
+        "stepId": "defeat_rockets"
+      },
+      "trainerIds": [
+        "kanto_saffron_dojo_grunt_1"
+      ],
+      "trainers": {
+        "kanto_saffron_dojo_grunt_1": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 2,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_saffron_dojo_grunt_2": {
+      "entityId": "kanto_saffron_dojo_grunt_2",
+      "mapId": "kanto_saffron_fighting_dojo",
+      "position": {
+        "x": 432.0,
+        "y": 720.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+      "story": {
+        "eventId": "kanto_saffron_dojo_grunt_2_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "free_fighting_dojo",
+        "stepId": "defeat_rockets"
+      },
+      "trainerIds": [
+        "kanto_saffron_dojo_grunt_2"
+      ],
+      "trainers": {
+        "kanto_saffron_dojo_grunt_2": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 2,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_saffron_dojo_grunt_3": {
+      "entityId": "kanto_saffron_dojo_grunt_3",
+      "mapId": "kanto_saffron_fighting_dojo",
+      "position": {
+        "x": 272.0,
+        "y": 624.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+      "story": {
+        "eventId": "kanto_saffron_dojo_grunt_3_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "free_fighting_dojo",
+        "stepId": "defeat_rockets"
+      },
+      "trainerIds": [
+        "kanto_saffron_dojo_grunt_3"
+      ],
+      "trainers": {
+        "kanto_saffron_dojo_grunt_3": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 2,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_saffron_dojo_grunt_4": {
+      "entityId": "kanto_saffron_dojo_grunt_4",
+      "mapId": "kanto_saffron_fighting_dojo",
+      "position": {
+        "x": 432.0,
+        "y": 528.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+      "story": {
+        "eventId": "kanto_saffron_dojo_grunt_4_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "free_fighting_dojo",
+        "stepId": "defeat_rockets"
+      },
+      "trainerIds": [
+        "kanto_saffron_dojo_grunt_4"
+      ],
+      "trainers": {
+        "kanto_saffron_dojo_grunt_4": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
     "kanto_ss_anne_gary": {
       "entityId": "kanto_ss_anne_rival",
       "mapId": "kanto_ss_anne_2f",
@@ -5940,6 +6080,11 @@
     "kanto_route_9_hiker_jeremy": "kanto_route_9_hiker_jeremy",
     "kanto_route_9_picnicker_alicia": "kanto_route_9_picnicker_alicia",
     "kanto_route_9_picnicker_caitlin": "kanto_route_9_picnicker_caitlin",
+    "kanto_saffron_dojo_commander": "kanto_saffron_dojo_commander",
+    "kanto_saffron_dojo_grunt_1": "kanto_saffron_dojo_grunt_1",
+    "kanto_saffron_dojo_grunt_2": "kanto_saffron_dojo_grunt_2",
+    "kanto_saffron_dojo_grunt_3": "kanto_saffron_dojo_grunt_3",
+    "kanto_saffron_dojo_grunt_4": "kanto_saffron_dojo_grunt_4",
     "kanto_ss_anne_gary": "kanto_ss_anne_gary",
     "kanto_ss_anne_gary_bulbasaur": "kanto_ss_anne_gary",
     "kanto_ss_anne_gary_charmander": "kanto_ss_anne_gary",

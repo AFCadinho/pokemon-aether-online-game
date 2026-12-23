@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://b6o4fbr2olrkm"]
 
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/rocket_grunt_m_frames.tres" id="rocket_frames"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/saffron_city/saffron_city.visual.tscn" id="1_visual"]
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="night_light"]
 [ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="2_metadata"]
@@ -423,6 +424,36 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities" unique_id=1207219042]
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=112841270]
+
+[node name="RocketSilphRight" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1552, 1424)
+npc_id = "kanto_saffron_rocket_silph_right"
+display_name = "Team Rocket Grunt"
+npc_sprite_frames = ExtResource("rocket_frames")
+portrait_id = "showdown_rainbowrocketgrunt"
+localized_display_name_key = "npc.game_corner.rocket_guard"
+visibility_hidden_quest_id = "free_fighting_dojo"
+visibility_hidden_quest_step_id = "speak_to_master"
+
+[node name="RocketSilphLeft" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1520, 1424)
+npc_id = "kanto_saffron_rocket_silph_left"
+display_name = "Team Rocket Grunt"
+npc_sprite_frames = ExtResource("rocket_frames")
+portrait_id = "showdown_rainbowrocketgrunt"
+localized_display_name_key = "npc.game_corner.rocket_guard"
+visibility_hidden_quest_id = "free_fighting_dojo"
+visibility_hidden_quest_step_id = "speak_to_master"
+
+[node name="RocketGym" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(2128, 400)
+npc_id = "kanto_saffron_rocket_gym"
+display_name = "Team Rocket Grunt"
+npc_sprite_frames = ExtResource("rocket_frames")
+portrait_id = "showdown_rainbowrocketgrunt"
+localized_display_name_key = "npc.game_corner.rocket_guard"
+visibility_hidden_quest_id = "free_fighting_dojo"
+visibility_hidden_quest_step_id = "speak_to_master"
 
 [node name="CommuterBram" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
 position = Vector2(464, 464)
