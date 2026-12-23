@@ -131,9 +131,6 @@ size = Vector2(32, 32)
 [sub_resource type="RectangleShape2D" id="shape_Route20"]
 size = Vector2(32, 384)
 
-[sub_resource type="RectangleShape2D" id="trigger_1x1"]
-size = Vector2(30, 30)
-
 [node name="CinnabarIsland" type="Node2D" unique_id=1944561431]
 script = ExtResource("2_metadata")
 water_reference_tile = Vector2i(32, 1)
@@ -193,11 +190,11 @@ transition_id = "kanto_cinnabar_island__to_pokemon_mansion_1f"
 transition_facing_direction = "up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToPokemonMansion"]
-shape = SubResource("trigger_1x1")
+position = Vector2(0, -16)
+shape = SubResource("shape_standard_door")
 
 [node name="DoorTransitionHint" parent="Exits/ToPokemonMansion" instance=ExtResource("center_door_hint")]
 z_as_relative = false
-position = Vector2(0, 32)
 
 [node name="ToGym" type="Area2D" parent="Exits"]
 position = Vector2(1488, 816)
@@ -208,11 +205,11 @@ transition_id = "kanto_cinnabar_island__to_cinnabar_gym"
 transition_facing_direction = "up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToGym"]
-shape = SubResource("trigger_1x1")
+position = Vector2(0, -16)
+shape = SubResource("shape_standard_door")
 
 [node name="DoorTransitionHint" parent="Exits/ToGym" instance=ExtResource("center_door_hint")]
 z_as_relative = false
-position = Vector2(0, 32)
 
 [node name="ToPokemonLab" type="Area2D" parent="Exits"]
 position = Vector2(464, 1872)
@@ -223,11 +220,11 @@ transition_id = "kanto_cinnabar_island__to_cinnabar_lab_entrance"
 transition_facing_direction = "up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToPokemonLab"]
-shape = SubResource("trigger_1x1")
+position = Vector2(0, -16)
+shape = SubResource("shape_standard_door")
 
 [node name="DoorTransitionHint" parent="Exits/ToPokemonLab" instance=ExtResource("center_door_hint")]
 z_as_relative = false
-position = Vector2(0, 32)
 
 [node name="ToPokecenter" type="Area2D" parent="Exits" unique_id=1608535628]
 position = Vector2(1072, 1520)

@@ -4990,6 +4990,16 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
 			"trainerId": "kanto_saffron_dojo_grunt_4"
 		},
+		"kanto_saffron_dojo_guide": {
+			"mapId": "kanto_saffron_fighting_dojo",
+			"position": {
+				"x": 400.0,
+				"y": 944.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
+			"trainerId": ""
+		},
 		"kanto_saffron_dojo_master": {
 			"mapId": "kanto_saffron_fighting_dojo",
 			"position": {
