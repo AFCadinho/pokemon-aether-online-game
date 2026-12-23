@@ -58,6 +58,23 @@ func _run() -> void:
 				_check(not door.monitoring and door.get_child_count() == 0, id + " manual travel")
 				continue
 			_check(door.is_connected("body_entered", Callable(door, "_on_body_entered")), id + " entry")
+			if map != maps[CITY] and map != maps[CABIN] and not str(door.name).begins_with("Pad"):
+				_check(door.has_node("DoorTransitionHint"), id + " arrow present")
+				if not door.has_node("DoorTransitionHint"):
+					continue
+				var hint := door.get_node("DoorTransitionHint").duplicate() as Node2D
+				root.add_child(hint)
+				_check(hint.position == Vector2.ZERO, id + " arrow aligned with exit")
+				var top := map.get_node("Visual/ObjectsTop") as TileMapLayer
+				if top.get_cell_source_id(top.local_to_map(door.position)) != -1:
+					_check(not hint.z_as_relative and hint.z_index > top.z_index, id + " arrow above tiles")
+				if target != maps[CITY] and target != maps[CABIN]:
+					var return_exit := target.get_node("Exits/To" + str(spawn.name).trim_prefix("From")) as Area2D
+					var direction := "right" if spawn.position.x > return_exit.position.x else "left"
+					_check(door._resolve_arrival_facing_direction(player) == direction, id + " face away from stairs")
+					var approach := map.get_node("Spawns/From" + str(door.name).trim_prefix("To")) as Marker2D
+					_check(hint.get_flow_vector() == approach.position.direction_to(door.position), id + " arrow toward stairs")
+				hint.free()
 			if str(door.name).begins_with("Pad"):
 				pads += 1
 				var layer := map.get_node("Visual/GroundDetail") as TileMapLayer

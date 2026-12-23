@@ -213,6 +213,7 @@ position = Vector2(-15.5, 0.5)
 shape = SubResource("trigger_2x1")
 
 [node name="DoorTransitionHint" parent="Exits/To7F" unique_id=2072960797 instance=ExtResource("hint")]
+z_index = 2052
 z_as_relative = false
 flow_direction = "left"
 
@@ -229,6 +230,7 @@ position = Vector2(0, -16)
 shape = SubResource("trigger_3x1")
 
 [node name="DoorTransitionHint" parent="Exits/ToElevator" unique_id=1925791041 instance=ExtResource("hint")]
+z_index = 2052
 z_as_relative = false
 
 [node name="Pad01" type="Area2D" parent="Exits" unique_id=456388190]

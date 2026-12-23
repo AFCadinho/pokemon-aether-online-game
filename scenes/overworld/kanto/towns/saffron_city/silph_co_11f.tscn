@@ -204,6 +204,7 @@ position = Vector2(0, -16)
 shape = SubResource("trigger_3x1")
 
 [node name="DoorTransitionHint" parent="Exits/ToElevator" unique_id=256506636 instance=ExtResource("hint")]
+z_index = 2052
 z_as_relative = false
 
 [node name="Pad01" type="Area2D" parent="Exits" unique_id=1842406616]
