@@ -10,6 +10,8 @@
 
 - GlitchxCity’s Silph Co. remix now plays on all eleven floors and in the elevator.
 
+- Saffron City’s music now continues inside the Fighting Dojo and other buildings without their own theme.
+
 - Thieving now unlocks new targets every five levels through level 100. Some residents require a higher level and offer more XP and money at greater risk.
 
 - Meet 12 residents and 10 Pokémon on the streets of Saffron City. All 12 residents can be pickpocketed with the required Thieving level.
