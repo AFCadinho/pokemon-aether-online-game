@@ -1,5 +1,7 @@
 [gd_scene format=4 uid="uid://e7pt862sxmnp"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/heal_npc.tscn" id="staff"]
+[ext_resource type="Script" path="res://scripts/world/interactables/silph_door.gd" id="door"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision_texture"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
@@ -265,6 +267,16 @@ y_sort_enabled = true
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=686450240]
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=1808405435]
+
+[node name="Staff" parent="Entities/NPCs" instance=ExtResource("staff")]
+position = Vector2(304, 720)
+npc_id = "kanto_silph_co_9f_staff"
+public_service = false
+update_respawn_point = false
+
+[node name="SecurityDoor" type="Node2D" parent="Entities/Interactables"]
+position = Vector2(880, 496)
+script = ExtResource("door")
 
 [node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=948488038]
 z_index = 4096
