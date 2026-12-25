@@ -1,5 +1,8 @@
 [gd_scene format=4 uid="uid://cif7jujxx4ks1"]
 
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/blue_frames.tres" id="gary_frames"]
+[ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="hook"]
+[ext_resource type="Script" path="res://scripts/world/story/story_trigger.gd" id="trigger"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="staff"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="employee"]
 [ext_resource type="Script" path="res://scripts/world/interactables/silph_door.gd" id="door"]
@@ -152,6 +155,9 @@ texture_region_size = Vector2i(32, 32)
 tile_size = Vector2i(32, 32)
 sources/0 = SubResource("TileSetAtlasSource_mj1pe")
 
+[sub_resource type="RectangleShape2D" id="passage"]
+size = Vector2(152, 16)
+
 [node name="SilphCo7F" type="Node2D" unique_id=895508789]
 script = ExtResource("map")
 map_id = "kanto_silph_co_7f"
@@ -294,6 +300,59 @@ portrait_id = "showdown_scientistf_gen6"
 [node name="SecurityDoor" type="Node2D" parent="Entities/Interactables"]
 position = Vector2(496, 496)
 script = ExtResource("door")
+
+[node name="GaryOak" parent="Entities/NPCs" instance=ExtResource("staff")]
+position = Vector2(112, 464)
+npc_id = "kanto_silph_co_7f_gary"
+npc_definition_id = "trainer_class_blue"
+visibility_required_quest_id = "silph_rival"
+visibility_required_quest_step_id = "battle_gary"
+visibility_required_quest_status = "active"
+display_name = "Gary Oak"
+facing_direction = Vector2(0, -1)
+npc_sprite_frames = ExtResource("gary_frames")
+portrait_id = "showdown_blue_lgpe"
+battle_sprite_id = "showdown_blue_lgpe"
+preload_quest_markers = true
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/GaryOak"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_7f_gary_challenge"
+sync_position_before_interaction = true
+
+[node name="Caretaker" parent="Entities/NPCs" instance=ExtResource("staff")]
+position = Vector2(112, 528)
+npc_id = "kanto_silph_co_7f_caretaker"
+visibility_required_quest_id = "silph_rival"
+visibility_required_quest_step_id = "battle_gary"
+display_name = "Silph employee"
+localized_display_name_key = "npc.silph.staff"
+npc_sprite_frames = ExtResource("employee")
+portrait_id = "showdown_scientistf_gen6"
+preload_quest_markers = true
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/Caretaker"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_7f_lapras"
+sync_position_before_interaction = true
+
+[node name="StoryTriggers" type="Node2D" parent="."]
+
+[node name="GaryChallenge" type="Area2D" parent="StoryTriggers"]
+position = Vector2(112, 432)
+script = ExtResource("trigger")
+story_host_path = NodePath("../../Entities/NPCs/GaryOak")
+required_quest_id = "silph_rival"
+required_step_id = "battle_gary"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StoryTriggers/GaryChallenge"]
+shape = SubResource("passage")
+
+[node name="StoryHook" type="Node" parent="StoryTriggers/GaryChallenge"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_7f_gary_auto_challenge"
+sync_position_before_interaction = true
+entity_id = "kanto_silph_co_7f_gary"
 
 [node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=1960849533]
 z_index = 4096

@@ -11,6 +11,7 @@ const PLAYER_ACTIONABLE_SEQUENCE_ERROR_CODES: Array[String] = [
 @export var interaction_id := ""
 @export var entity_id := ""
 @export var enabled := true
+@export var sync_position_before_interaction := false
 
 var _in_flight := false
 
@@ -37,6 +38,14 @@ func try_handle_interaction(host: Node, player: Node2D, trigger: String) -> Dict
 		}
 
 	_in_flight = true
+	if sync_position_before_interaction:
+		var world := GameState.get_world()
+		var sync: Dictionary = {}
+		if world and world.has_method("sync_player_position_for_world_action"):
+			sync = await world.call("sync_player_position_for_world_action")
+		if not sync.get("success", false):
+			await _show_generic_error()
+			return _finish({"success": false, "handled": true, "status": "position_sync_failed"})
 	var resolve_result: Dictionary = await PlayerGameStateService.resolve_story_interaction(
 		interaction_id,
 		map_id,
@@ -119,7 +128,10 @@ func try_handle_interaction(host: Node, player: Node2D, trigger: String) -> Dict
 			break
 
 	if not bool(completion_result.get("success", false)):
-		await _show_generic_error()
+		if BackendErrorLocalizationService.error_code(completion_result) == "reward_pokemon_storage_full":
+			await GameErrorDialogService.show_message([LocalizationManager.text("ui.silph_co.storage_full")])
+		else:
+			await _show_generic_error()
 		return _finish({
 			"success": false,
 			"handled": true,
@@ -132,6 +144,13 @@ func try_handle_interaction(host: Node, player: Node2D, trigger: String) -> Dict
 	# newer state while still treating this completion receipt as successful.
 	StoryService.apply_story_if_not_stale(completion_result.get("story", {}))
 	var effects := completion_result.get("effects", []) as Array
+	for effect: Dictionary in effects:
+		if effect.effectId == "kanto_silph_co_7f_lapras" and not effect.alreadyGranted:
+			var storage: Dictionary = effect.grants[0].storageLocation
+			if storage.type == "party":
+				await PlayerPartyStateService.refresh_party()
+			SfxManager.play("item_received")
+			await GameErrorDialogService.show_message([LocalizationManager.text("ui.silph_co.lapras_" + str(storage.type))])
 	if not effects.is_empty() or bool(completion_result.get("refreshInventory", false)):
 		await InventoryService.load_inventory()
 	if InventoryService.notify_story_reward_effects(effects):

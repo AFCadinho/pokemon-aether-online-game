@@ -560,6 +560,36 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
 			"trainerId": ""
 		},
+		"interaction:kanto_silph_co_7f_gary_auto_challenge": {
+			"mapId": "kanto_silph_co_7f",
+			"position": {
+				"x": 112.0,
+				"y": 432.0
+			},
+			"radius": 92.4198913574219,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
+			"trainerId": ""
+		},
+		"interaction:kanto_silph_co_7f_gary_challenge": {
+			"mapId": "kanto_silph_co_7f",
+			"position": {
+				"x": 112.0,
+				"y": 464.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
+			"trainerId": ""
+		},
+		"interaction:kanto_silph_co_7f_lapras": {
+			"mapId": "kanto_silph_co_7f",
+			"position": {
+				"x": 112.0,
+				"y": 528.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
+			"trainerId": ""
+		},
 		"interaction:kanto_silph_co_8f_grunt_challenge": {
 			"mapId": "kanto_silph_co_8f",
 			"position": {
@@ -5228,6 +5258,26 @@
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
+			"trainerId": ""
+		},
+		"kanto_silph_co_7f_caretaker": {
+			"mapId": "kanto_silph_co_7f",
+			"position": {
+				"x": 112.0,
+				"y": 528.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
+			"trainerId": ""
+		},
+		"kanto_silph_co_7f_gary": {
+			"mapId": "kanto_silph_co_7f",
+			"position": {
+				"x": 112.0,
+				"y": 464.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
 			"trainerId": ""
 		},
 		"kanto_silph_co_7f_staff": {
