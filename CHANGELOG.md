@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Face Gary on Silph Co. 7F and give a rescued Lapras a home.
+
 - Infiltrate Silph Co. after the Fighting Dojo, recover the Card Key and defeat Team Rocket’s security detail.
 
 - Fixed a missing Game Corner texture that prevented the Celadon map from loading in the browser.

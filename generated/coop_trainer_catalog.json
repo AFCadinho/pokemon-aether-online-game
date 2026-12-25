@@ -5585,6 +5585,48 @@
         }
       }
     },
+    "kanto_silph_co_7f_gary": {
+      "entityId": "kanto_silph_co_7f_gary",
+      "mapId": "kanto_silph_co_7f",
+      "position": {
+        "x": 112.0,
+        "y": 464.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "kanto_silph_co_7f_gary",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
+      "story": {
+        "eventId": "kanto_silph_co_7f_gary_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "silph_rival",
+        "stepId": "battle_gary"
+      },
+      "trainerIds": [
+        "kanto_silph_co_7f_gary_bulbasaur",
+        "kanto_silph_co_7f_gary_squirtle",
+        "kanto_silph_co_7f_gary_charmander"
+      ],
+      "trainers": {
+        "kanto_silph_co_7f_gary_bulbasaur": {
+          "gymBadge": null,
+          "name": "Gary Oak",
+          "teamSize": 5,
+          "trainerClass": "rival"
+        },
+        "kanto_silph_co_7f_gary_charmander": {
+          "gymBadge": null,
+          "name": "Gary Oak",
+          "teamSize": 5,
+          "trainerClass": "rival"
+        },
+        "kanto_silph_co_7f_gary_squirtle": {
+          "gymBadge": null,
+          "name": "Gary Oak",
+          "teamSize": 5,
+          "trainerClass": "rival"
+        }
+      }
+    },
     "kanto_silph_co_8f_grunt": {
       "entityId": "kanto_silph_co_8f_grunt",
       "mapId": "kanto_silph_co_8f",
@@ -6258,6 +6300,12 @@
     "kanto_silph_co_4f_scientist": "kanto_silph_co_4f_scientist",
     "kanto_silph_co_5f_grunt": "kanto_silph_co_5f_grunt",
     "kanto_silph_co_6f_scientist": "kanto_silph_co_6f_scientist",
+    "kanto_silph_co_7f_gary": "kanto_silph_co_7f_gary",
+    "kanto_silph_co_7f_gary_bulbasaur": "kanto_silph_co_7f_gary",
+    "kanto_silph_co_7f_gary_charmander": "kanto_silph_co_7f_gary",
+    "kanto_silph_co_7f_gary_oak": "kanto_silph_co_7f_gary",
+    "kanto_silph_co_7f_gary_rival": "kanto_silph_co_7f_gary",
+    "kanto_silph_co_7f_gary_squirtle": "kanto_silph_co_7f_gary",
     "kanto_silph_co_8f_grunt": "kanto_silph_co_8f_grunt",
     "kanto_ss_anne_gary": "kanto_ss_anne_gary",
     "kanto_ss_anne_gary_bulbasaur": "kanto_ss_anne_gary",

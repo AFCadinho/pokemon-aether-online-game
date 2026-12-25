@@ -105,6 +105,7 @@ func _run() -> void:
 	_check(pads == 32 and seen.size() == 87, "All warp panels, stairs, city doors and lift links")
 	player.free()
 	_check_card_key()
+	_check_rival()
 	await _check_cabin(maps[CABIN])
 	for map: Node in maps.values():
 		map.free()
@@ -143,6 +144,39 @@ func _check_card_key() -> void:
 					var point: Vector2 = gate.global_position + Vector2(x, y) * 32
 					_check(MapCharacterBlocking.is_position_blocked_by_character(level, point) == (phase < 2),
 						level.map_id + " security door " + str(steps[phase]))
+
+
+func _check_rival() -> void:
+	var story := root.get_node("StoryService")
+	var level: Node = maps[DIRECTORY + "silph_co_7f.tscn"]
+	var gary := level.get_node("Entities/NPCs/GaryOak")
+	var employee := level.get_node("Entities/NPCs/Caretaker")
+	var trigger := level.get_node("StoryTriggers/GaryChallenge")
+	_check(not gary.visible and not employee.visible, "Clear security before Gary appears")
+	_check(trigger._resolve_story_host() == gary, "7F challenge uses Gary")
+	for phase in range(3):
+		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [{
+			"questId": "silph_rival", "status": "active" if phase < 2 else "completed",
+			"steps": [
+				{"stepId": "battle_gary", "status": "active" if phase == 0 else "completed"},
+				{"stepId": "receive_lapras", "status": ["locked", "active", "completed"][phase]},
+			],
+		}]})
+		_check(gary.visible == (phase == 0) and trigger._story_step_is_active() == (phase == 0), "Gary only before win")
+		_check(employee.visible == (phase > 0), "Employee after Gary")
+		for marker in ["FromPad01", "FromPad02"]:
+			var spawn := level.get_node("Spawns/" + marker) as Marker2D
+			_check(not MapCharacterBlocking.is_position_blocked_by_character(level, spawn.position), marker + " clear of NPCs")
+	var service := root.get_node("PlayerGameStateService")
+	var gift := "kanto_silph_co_7f_lapras"
+	var location := {"type": "party", "partySlot": 3, "boxIndex": null, "slotIndex": null}
+	var grant := {"pokemonId": 15, "level": 25, "species": "Lapras", "shiny": false, "storageLocation": location}
+	var effects := [{"effectId": gift, "rewardId": gift, "alreadyGranted": false, "grants": [grant]}]
+	_check(service._is_valid_story_effects(JSON.parse_string(JSON.stringify(effects))), "Party Lapras receipt")
+	grant.storageLocation = {"type": "box", "partySlot": null, "boxIndex": 0, "slotIndex": 2}
+	_check(service._is_valid_story_effects(effects), "PC Lapras receipt")
+	grant.storageLocation.slotIndex = 30
+	_check(not service._is_valid_story_effects(effects), "Reject invalid PC slot")
 
 
 func _check_cabin(cabin: Node) -> void:

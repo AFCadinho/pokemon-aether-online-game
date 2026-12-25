@@ -478,10 +478,37 @@ func _is_valid_story_effects(value: Variant) -> bool:
 		var grants: Array = effect.get("grants") as Array
 		if grants.is_empty() or grants.size() > 32:
 			return false
+		if effect.effectId == "kanto_silph_co_7f_lapras":
+			if effect.rewardId != effect.effectId or grants.size() != 1 or not _is_valid_lapras_grant(grants[0]):
+				return false
+			continue
 		for grant_value: Variant in grants:
 			if not _is_valid_story_item_grant(grant_value):
 				return false
 	return true
+
+
+func _is_valid_lapras_grant(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var grant := value as Dictionary
+	if not _has_exact_fields(grant, ["pokemonId", "species", "level", "shiny", "storageLocation"]):
+		return false
+	if not _is_nonnegative_integer(grant.pokemonId) or grant.pokemonId == 0:
+		return false
+	if grant.species != "Lapras" or grant.level != 25 or grant.shiny != false:
+		return false
+	if not grant.storageLocation is Dictionary:
+		return false
+	var location := grant.storageLocation as Dictionary
+	if not _has_exact_fields(location, ["type", "partySlot", "boxIndex", "slotIndex"]):
+		return false
+	if location.type == "party":
+		return (_is_nonnegative_integer(location.partySlot) and location.partySlot < 6
+			and location.boxIndex == null and location.slotIndex == null)
+	return (location.type == "box" and location.partySlot == null
+		and _is_nonnegative_integer(location.boxIndex) and location.boxIndex < 32
+		and _is_nonnegative_integer(location.slotIndex) and location.slotIndex < 30)
 
 
 func _is_valid_story_item_grant(value: Variant) -> bool:
