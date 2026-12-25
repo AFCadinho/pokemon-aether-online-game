@@ -5445,6 +5445,174 @@
         }
       }
     },
+    "kanto_silph_co_10f_grunt": {
+      "entityId": "kanto_silph_co_10f_grunt",
+      "mapId": "kanto_silph_co_10f",
+      "position": {
+        "x": 560.0,
+        "y": 688.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn",
+      "story": {
+        "eventId": "kanto_silph_co_10f_grunt_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "silph_under_occupation",
+        "stepId": "clear_security"
+      },
+      "trainerIds": [
+        "kanto_silph_co_10f_grunt"
+      ],
+      "trainers": {
+        "kanto_silph_co_10f_grunt": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_2f_grunt": {
+      "entityId": "kanto_silph_co_2f_grunt",
+      "mapId": "kanto_silph_co_2f",
+      "position": {
+        "x": 912.0,
+        "y": 656.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
+      "story": {
+        "eventId": "kanto_silph_co_2f_grunt_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "silph_under_occupation",
+        "stepId": "clear_security"
+      },
+      "trainerIds": [
+        "kanto_silph_co_2f_grunt"
+      ],
+      "trainers": {
+        "kanto_silph_co_2f_grunt": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_4f_scientist": {
+      "entityId": "kanto_silph_co_4f_scientist",
+      "mapId": "kanto_silph_co_4f",
+      "position": {
+        "x": 464.0,
+        "y": 912.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
+      "story": {
+        "eventId": "kanto_silph_co_4f_scientist_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "silph_under_occupation",
+        "stepId": "clear_security"
+      },
+      "trainerIds": [
+        "kanto_silph_co_4f_scientist"
+      ],
+      "trainers": {
+        "kanto_silph_co_4f_scientist": {
+          "gymBadge": null,
+          "name": "Scientist",
+          "teamSize": 3,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_silph_co_5f_grunt": {
+      "entityId": "kanto_silph_co_5f_grunt",
+      "mapId": "kanto_silph_co_5f",
+      "position": {
+        "x": 1072.0,
+        "y": 1008.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
+      "story": {
+        "eventId": "kanto_silph_co_5f_grunt_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "silph_under_occupation",
+        "stepId": "secure_key"
+      },
+      "trainerIds": [
+        "kanto_silph_co_5f_grunt"
+      ],
+      "trainers": {
+        "kanto_silph_co_5f_grunt": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_6f_scientist": {
+      "entityId": "kanto_silph_co_6f_scientist",
+      "mapId": "kanto_silph_co_6f",
+      "position": {
+        "x": 816.0,
+        "y": 592.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
+      "story": {
+        "eventId": "kanto_silph_co_6f_scientist_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "silph_under_occupation",
+        "stepId": "clear_security"
+      },
+      "trainerIds": [
+        "kanto_silph_co_6f_scientist"
+      ],
+      "trainers": {
+        "kanto_silph_co_6f_scientist": {
+          "gymBadge": null,
+          "name": "Scientist",
+          "teamSize": 3,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_silph_co_8f_grunt": {
+      "entityId": "kanto_silph_co_8f_grunt",
+      "mapId": "kanto_silph_co_8f",
+      "position": {
+        "x": 880.0,
+        "y": 976.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
+      "story": {
+        "eventId": "kanto_silph_co_8f_grunt_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "silph_under_occupation",
+        "stepId": "clear_security"
+      },
+      "trainerIds": [
+        "kanto_silph_co_8f_grunt"
+      ],
+      "trainers": {
+        "kanto_silph_co_8f_grunt": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
     "kanto_ss_anne_gary": {
       "entityId": "kanto_ss_anne_rival",
       "mapId": "kanto_ss_anne_2f",
@@ -6085,6 +6253,12 @@
     "kanto_saffron_dojo_grunt_2": "kanto_saffron_dojo_grunt_2",
     "kanto_saffron_dojo_grunt_3": "kanto_saffron_dojo_grunt_3",
     "kanto_saffron_dojo_grunt_4": "kanto_saffron_dojo_grunt_4",
+    "kanto_silph_co_10f_grunt": "kanto_silph_co_10f_grunt",
+    "kanto_silph_co_2f_grunt": "kanto_silph_co_2f_grunt",
+    "kanto_silph_co_4f_scientist": "kanto_silph_co_4f_scientist",
+    "kanto_silph_co_5f_grunt": "kanto_silph_co_5f_grunt",
+    "kanto_silph_co_6f_scientist": "kanto_silph_co_6f_scientist",
+    "kanto_silph_co_8f_grunt": "kanto_silph_co_8f_grunt",
     "kanto_ss_anne_gary": "kanto_ss_anne_gary",
     "kanto_ss_anne_gary_bulbasaur": "kanto_ss_anne_gary",
     "kanto_ss_anne_gary_charmander": "kanto_ss_anne_gary",

@@ -37,6 +37,15 @@ func _run() -> void:
 	var pads := 0
 	var seen := {}
 	for map: Node in maps.values():
+		var painted := {}
+		if map != maps[CITY] and map != maps[CABIN] and map.map_id != "kanto_silph_co_1f":
+			var detail := map.get_node("Visual/GroundDetail") as TileMapLayer
+			for tile in detail.get_used_cells():
+				if detail.get_cell_atlas_coords(tile) != Vector2i.ZERO:
+					continue
+				var atlas := detail.tile_set.get_source(detail.get_cell_source_id(tile)) as TileSetAtlasSource
+				if atlas and atlas.texture.resource_path.contains("compact_source_5865_"):
+					painted[tile] = true
 		for door: Area2D in map.get_node("Exits").get_children():
 			if map == maps[CITY] and door.name != &"ToSilphCo":
 				continue
@@ -79,18 +88,61 @@ func _run() -> void:
 				pads += 1
 				var layer := map.get_node("Visual/GroundDetail") as TileMapLayer
 				var cell := layer.local_to_map(door.position)
-				var source := layer.tile_set.get_source(layer.get_cell_source_id(cell)) as TileSetAtlasSource
-				_check(source != null and source.texture.resource_path.contains("compact_source_5865_"), id + " painted pad")
+				_check(painted.erase(cell), id + " unique painted pad")
+				var shape := door.get_node("CollisionShape2D") as CollisionShape2D
+				var standing := Transform2D(0.0, layer.map_to_local(cell)) * body.transform
+				_check(door.can_trigger_automatically() and door.monitoring and not shape.disabled
+					and (door.collision_mask & player.collision_layer) != 0
+					and body.shape.collide(standing, shape.shape, door.transform * shape.transform),
+					id + " stepping on the panel triggers travel")
 				var reverse := target.get_node("Exits/" + str(spawn.name).trim_prefix("From"))
 				_check(reverse.target_scene_path == map.scene_file_path and reverse.target_spawn_name == "From" + str(door.name), id + " reciprocal pad")
+				var facing := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
+				_check(facing.get(door._resolve_arrival_facing_direction(player)) == reverse.position.direction_to(spawn.position),
+					id + " face away from the return panel")
 				_check(spawn.position.distance_to(reverse.position) == 32.0, id + " one step from return pad")
+		_check(painted.is_empty(), map.map_id + " every painted panel has an exit")
 	_check(pads == 32 and seen.size() == 87, "All warp panels, stairs, city doors and lift links")
 	player.free()
+	_check_card_key()
 	await _check_cabin(maps[CABIN])
 	for map: Node in maps.values():
 		map.free()
 	print("SILPH_CO ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+
+func _check_card_key() -> void:
+	var story := root.get_node("StoryService")
+	var floor_five: Node = maps[DIRECTORY + "silph_co_5f.tscn"]
+	var key := floor_five.get_node("Entities/Interactables/CardKey")
+	var guard := floor_five.get_node("Entities/NPCs/Rocket")
+	for number in range(2, 12):
+		root.add_child(maps[DIRECTORY + "silph_co_%df.tscn" % number])
+	var nurse := (maps[DIRECTORY + "silph_co_9f.tscn"] as Node).get_node("Entities/NPCs/Staff")
+	_check(not nurse.public_service and nurse._build_respawn_point_payload().is_empty(), "9F heal preserves respawn")
+	_check(key.sync_position_before_claim and key.item_id == "card-key", "Server checks Card Key location")
+	var steps := ["secure_key", "collect_key", "clear_security"]
+	for phase in range(3):
+		var progress := []
+		for i in range(3):
+			progress.append({"stepId": steps[i], "status": "active" if phase == i else ("completed" if phase > i else "locked")})
+		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [{
+			"questId": "silph_under_occupation", "status": "active", "steps": progress,
+		}]})
+		_check(guard.visible == (phase == 0), "Guard before Card Key")
+		_check(key.visible == (phase == 1), "Collect Card Key once")
+		for number in range(2, 12):
+			var level: Node = maps[DIRECTORY + "silph_co_%df.tscn" % number]
+			var gate := level.get_node("Entities/Interactables/SecurityDoor")
+			var patrol := level.get_node_or_null("Entities/NPCs/Rocket")
+			if patrol and patrol != guard:
+				_check(patrol.visible == (phase == 2), level.map_id + " patrol after Card Key")
+			for x in gate.span.x:
+				for y in gate.span.y:
+					var point: Vector2 = gate.global_position + Vector2(x, y) * 32
+					_check(MapCharacterBlocking.is_position_blocked_by_character(level, point) == (phase < 2),
+						level.map_id + " security door " + str(steps[phase]))
 
 
 func _check_cabin(cabin: Node) -> void:

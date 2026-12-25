@@ -14,6 +14,7 @@ const MACHINE_BALL_TEXTURE := preload(
 @export var item_id := ""
 @export_range(1, 999, 1) var quantity := 1
 @export var hidden_pickup := false
+@export var sync_position_before_claim := false
 
 @onready var item_sprite := $Sprite2D as Sprite2D
 
@@ -60,6 +61,15 @@ func interact_with_player(_player: Node2D) -> void:
 		return
 
 	claim_in_flight = true
+	if sync_position_before_claim:
+		var world := GameState.get_world()
+		var sync: Dictionary = {}
+		if world and world.has_method("sync_player_position_for_world_action"):
+			sync = await world.call("sync_player_position_for_world_action")
+		if not sync.get("success", false):
+			claim_in_flight = false
+			_notify_pickup_warning(LocalizationManager.text("ui.overworld_item.unavailable"))
+			return
 	var result: Dictionary = await InventoryService.claim_world_pickup(pickup_id)
 	claim_in_flight = false
 	if not bool(result.get("success", false)):

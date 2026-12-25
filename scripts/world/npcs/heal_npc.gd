@@ -31,6 +31,7 @@ const DEFAULT_HEAL_ANIMATION_DURATION_SECONDS := 0.8
 @export var respawn_spawn_marker := "HealNPC"
 @export_enum("up", "down", "left", "right") var respawn_facing_direction := "down"
 @export var public_service := true
+@export var update_respawn_point := true
 
 
 func interact_with_player(_player: Node2D) -> void:
@@ -236,6 +237,8 @@ func _save_respawn_point() -> void:
 
 
 func _build_respawn_point_payload() -> Dictionary:
+	if not update_respawn_point:
+		return {}
 
 	var current_map: Node = GameState.current_map
 	if current_map == null:

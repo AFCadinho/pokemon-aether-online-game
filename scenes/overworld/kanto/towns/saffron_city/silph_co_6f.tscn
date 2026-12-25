@@ -1,5 +1,12 @@
 [gd_scene format=4 uid="uid://lxpwuiodmria"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="staff"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="employee"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
+[ext_resource type="Script" path="res://scripts/world/npcs/silph_trainer.gd" id="occupation"]
+[ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="hook"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="opponent"]
+[ext_resource type="Script" path="res://scripts/world/interactables/silph_door.gd" id="door"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision_texture"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
@@ -265,6 +272,38 @@ y_sort_enabled = true
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=2114046343]
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=2012145136]
+
+[node name="Staff" parent="Entities/NPCs" instance=ExtResource("staff")]
+position = Vector2(496, 400)
+npc_id = "kanto_silph_co_6f_staff"
+display_name = "Silph employee"
+localized_display_name_key = "npc.silph.staff"
+npc_sprite_frames = ExtResource("employee")
+portrait_id = "showdown_scientist_gen7"
+
+[node name="Rocket" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(816, 592)
+script = ExtResource("occupation")
+trainer_id = "kanto_silph_co_6f_scientist"
+sight_range_tiles = 3
+npc_id = "kanto_silph_co_6f_scientist"
+visibility_required_quest_id = "silph_under_occupation"
+visibility_required_quest_step_id = "clear_security"
+visibility_required_quest_status = "active"
+display_name = "Scientist"
+facing_direction = Vector2(1, 0)
+npc_sprite_frames = ExtResource("opponent")
+portrait_id = "showdown_scientistf_gen6"
+battle_sprite_id = "showdown_scientistf_gen6"
+localized_display_name_key = "ui.item_dex.thieving_target.scientist"
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/Rocket"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_6f_scientist_challenge"
+
+[node name="SecurityDoor" type="Node2D" parent="Entities/Interactables"]
+position = Vector2(912, 496)
+script = ExtResource("door")
 
 [node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=1810705339]
 z_index = 4096

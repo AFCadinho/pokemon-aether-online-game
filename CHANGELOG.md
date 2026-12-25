@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Infiltrate Silph Co. after the Fighting Dojo, recover the Card Key and defeat Team Rocket’s security detail.
+
 - Fixed a missing Game Corner texture that prevented the Celadon map from loading in the browser.
 
 - The Town Map now shows Cinnabar Island on every floor of Pokémon Mansion.
