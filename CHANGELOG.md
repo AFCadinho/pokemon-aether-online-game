@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Alakazam now sends a psychic pulse to the player before teleporting them from Silph Co. to Mr. Fuji’s house.
+
 - A blackout and psychic shockwave now herald the encounter in the Silph president’s office.
 
 - Browser sign-in now previews 3D battles and lets you keep playing in the browser or download the client with the same account and progress.

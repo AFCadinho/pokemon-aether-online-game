@@ -27,7 +27,8 @@ func _refresh(_revision: int) -> void:
 	if returned:
 		_spawn_rescuers(true)
 		modulate.a = 1.0
-	elif not ambush and not rescue:
+	# The transition response completes escape before the departure plays.
+	elif not ambush and not rescue and not running:
 		for actor in get_children():
 			actor.queue_free()
 
@@ -65,11 +66,55 @@ func _process(_delta: float) -> void:
 	_release_lock()
 	if result.get("success", false):
 		var warp := owner.get_node("Exits/SabrinaRescue")
+		warp.authorized_departure_effect = _cast_teleport
 		warp.is_transitioning = true
 		await warp._enter_authorized_transition(world.player, world, warp.transition_id, "up")
 	if is_inside_tree():
 		await get_tree().create_timer(2.0).timeout
 		running = false
+		_refresh(0)
+
+
+func _cast_teleport(player: Node2D, world: Node) -> void:
+	var caster := get_node_or_null("Alakazam") as AnimatedSprite2D
+	if caster:
+		var pulse := PsychicPulse.new()
+		caster.add_child(pulse)
+		pulse.z_as_relative = false
+		pulse.z_index = 4095
+		pulse.destination = pulse.to_local(player.get_feet_position() - Vector2(0, 18))
+		var tween := pulse.create_tween()
+		tween.tween_method(pulse.advance, 0.0, 1.0, 0.95)
+		await tween.finished
+		pulse.queue_free()
+	await world.play_authorized_teleport_departure_effect()
+
+
+class PsychicPulse extends Node2D:
+	var destination: Vector2
+	var progress := 0.0
+
+	func advance(value: float) -> void:
+		progress = value
+		queue_redraw()
+
+	func _draw() -> void:
+		var violet := Color("bd77ff")
+		var core := Color("fff3ff")
+		var charge := smoothstep(0.0, 0.32, progress) * (1.0 - smoothstep(0.42, 0.85, progress))
+		for i in range(2):
+			var radius := lerpf(28.0, 5.0, smoothstep(0.0, 0.52, progress)) + i * 5
+			draw_arc(Vector2.ZERO, radius, 0, TAU, 48, Color(violet, charge * 0.55), 3.0)
+			draw_arc(Vector2.ZERO, radius, 0, TAU, 48, Color(core, charge), 1.0)
+		var control := destination * 0.5 + Vector2.DOWN * 44.0
+		for i in range(16):
+			var t := smoothstep(0.31, 0.87, progress - i * 0.012)
+			var point := Vector2.ZERO.bezier_interpolate(control, control, destination, t)
+			var strength := (1.0 - i / 16.0) * smoothstep(0.1, 0.31, progress)
+			draw_circle(point, 10.0 * strength, Color(violet, 0.18))
+			draw_circle(point, 3.5 * strength, core)
+		var arrival := smoothstep(0.75, 1.0, progress)
+		draw_arc(destination, 2.0 + 24.0 * arrival, 0, TAU, 48, Color(violet, arrival), 2.0)
 
 
 func _spawn_rescuers(returned := false) -> void:
