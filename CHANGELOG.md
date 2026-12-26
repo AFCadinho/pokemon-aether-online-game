@@ -6,6 +6,8 @@
 
 - Android battles prepare Rock Slide during loading when possible. Settings tabs do less work, hidden Pokédex previews pause, and Android can reclaim unused 3D arenas under memory pressure.
 
+- The Silph Co. finale reveals the masked trainer’s past and opens Saffron Gym after the farewell.
+
 - Added artwork for the Pokémon League Reception Gate, all three floors of Victory Road and Indigo Plateau, including animated Elite Four rooms, the Champion’s chamber and the Hall of Fame.
 
 - Enter the Johto League Hall in Indigo Plateau’s west castle and reach Lorelei through the Kanto League Hall in the east.

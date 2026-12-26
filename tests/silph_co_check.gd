@@ -33,7 +33,11 @@ func _run() -> void:
 		_cache_quest_npc("kanto_silph_co_11f_guard_" + guard, [{"questId": "silph_showdown", "stepId": "clear_guards", "statuses": ["active"]}])
 	_cache_quest_npc("kanto_silph_co_11f_giovanni", [{"questId": "silph_showdown", "stepId": "defeat_giovanni", "statuses": ["active"]}])
 	_cache_quest_npc("kanto_lavender_mr_fuji", [{"questId": "fuji_z_power", "statuses": ["active"]}])
+	_cache_quest_npc("kanto_silph_co_11f_president", [
+		{"questId": "silph_finale", "stepId": "master_ball", "statuses": ["active"]},
+	])
 	_cache_quest_npc("kanto_silph_co_11f_future_self", [
+		{"questId": "silph_finale", "stepId": "farewell", "statuses": ["active"]},
 		{"questId": "fuji_z_power", "stepId": "return_to_silph", "statuses": ["active"]},
 		{"questId": "silph_bond", "stepId": "guard", "statuses": ["active"]},
 		{"questId": "silph_bond", "stepId": "strike", "statuses": ["active"]},
@@ -385,6 +389,7 @@ func _check_z_gift() -> void:
 	_check(dialog.message_label.text.contains("Bulbasaur") and dialog.message_label.text.contains("Grassium Z"), "Equipment offer")
 	dialog._cancel()
 	await _check_bond(story, mentor, rescue)
+	await _check_finale(story, mentor, rescue, office.get_node("Entities/NPCs/President"))
 	home.free()
 
 
@@ -543,3 +548,65 @@ func _check_bond(story: Node, mentor: Node, rescue: Node) -> void:
 	host.release()
 	host.queue_free()
 	await process_frame
+
+
+func _check_finale(story: Node, mentor: Node, rescue: Node, president: Node) -> void:
+	for phase in range(3):
+		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [
+			{"questId": "fuji_z_power", "status": "completed", "steps": [
+				{"stepId": "visit_fuji", "status": "completed"}]},
+			{"questId": "silph_bond", "status": "completed", "steps": []},
+			{"questId": "silph_finale", "status": "completed" if phase == 2 else "active", "steps": [
+				{"stepId": "farewell", "status": "active" if phase == 0 else "completed"},
+				{"stepId": "master_ball", "status": ["locked", "active", "completed"][phase]}]},
+		]})
+		await process_frame
+		_check(mentor.visible == (phase == 0), "Future Self departs after farewell")
+		_check(president.get_node("QuestMarker").visible == (phase == 1), "Master Ball once")
+		if phase > 0:
+			_check(rescue.get_child_count() == 0, "Office remains clear")
+			continue
+		_check(mentor._find_story_hook().name == &"Farewell", "Resume after armor break")
+		var previous := current_scene
+		var stage := Node.new()
+		root.add_child(stage)
+		current_scene = stage
+		var dialogue := Node.new()
+		dialogue.name = "DialogueBox"
+		stage.add_child(dialogue)
+		var box := FinaleBox.new()
+		box.name = "Box"
+		dialogue.add_child(box)
+		var camera := Camera2D.new()
+		stage.add_child(camera)
+		camera.make_current()
+		var portrait: Texture2D = mentor.mugshot
+		var player: Dictionary = root.get_node("PlayerSave").to_appearance_state()
+		var revealed: Dictionary = mentor.FutureSelfAppearance.build_revealed_state(player)
+		_check(revealed.facegear == "" and revealed.hair == player.get("hair", ""), "Player under mask")
+		for beat: String in ["order", "defiance", "retreat", "mask", "moon", "past", "rift", "farewell"]:
+			var lines: Array[String] = [beat]
+			var ok: bool = await mentor.present_story_dialogue("kanto_silph_co_11f_finale_" + beat, lines, beat, {})
+			_check(ok and box.last == beat, "Finale dialogue " + beat)
+			if beat == "retreat":
+				_check(mentor.finale.boss.modulate.a == 0 and mentor.finale.mewtwo.modulate.a == 0, "Retreat")
+			if beat == "moon":
+				_check(box.face != null and box.face != portrait, "Unmasked portrait")
+		_check(mentor.sprite.modulate.a == 0, "Aether departure")
+		mentor.finale.finish()
+		_check(mentor.mugshot == portrait and mentor.finale.boss.modulate.a == 1, "Safe retry")
+		_check(camera.zoom == Vector2.ONE and camera.offset == Vector2.ZERO, "Camera restored")
+		current_scene = previous
+		stage.free()
+		await process_frame
+
+
+class FinaleBox extends Node:
+	signal dialogue_finished
+	var last := ""
+	var face: Texture2D
+
+	func start_dialogue(_lines: Array, speaker: String, portrait: Texture2D, _visible: bool) -> void:
+		last = speaker
+		face = portrait
+		dialogue_finished.emit.call_deferred()

@@ -15,6 +15,14 @@ static func build_state(player_appearance: Dictionary) -> Dictionary:
 	return state
 
 
+static func build_revealed_state(player: Dictionary) -> Dictionary:
+	var state := build_state(player)
+	state.facegear = ""
+	for part in ["hair", "facial_hair"]:
+		state[part] = player.get(part, "")
+	return state
+
+
 static func build_overworld_frames(state: Dictionary) -> SpriteFrames:
 	var gender := Appearance.normalize_gender(str(state.get("gender", "male")))
 	var body_id := Appearance.resolve_body_model_id(str(state.get("body", "")), gender)
@@ -34,7 +42,20 @@ static func build_overworld_frames(state: Dictionary) -> SpriteFrames:
 		Appearance.BODY_MOVEMENT_DEFAULT,
 		Color.from_string(str(state.get("eye_color", "white")), Color.WHITE)
 	))
-	layers.append(Appearance.get_part_frames("facegear", str(state["facegear"]), gender))
+	if state.facegear != "":
+		layers.append(Appearance.get_part_frames("facegear", str(state.facegear), gender))
+	else:
+		for part in ["eyebrows", "hair", "facial_hair"]:
+			if str(state.get(part, "")) == "":
+				continue
+			if part != "eyebrows" and not Appearance.is_tintable_part(part, str(state[part])):
+				layers.append(Appearance.get_part_frames(part, str(state[part]), gender))
+				continue
+			var tint := str(state.get("facial_hair_color", "white"))
+			if part != "facial_hair":
+				tint = Appearance.resolve_hair_color(str(state.get("hair_color", "")), gender)
+			layers.append(Appearance.get_tinted_part_frames(part, str(state[part]), gender,
+				Appearance.BODY_MOVEMENT_DEFAULT, Color.from_string(tint, Color.WHITE), true))
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	for animation: StringName in body.get_animation_names():

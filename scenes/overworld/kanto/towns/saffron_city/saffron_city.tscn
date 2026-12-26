@@ -458,8 +458,8 @@ display_name = "Team Rocket Grunt"
 npc_sprite_frames = ExtResource("rocket_frames")
 portrait_id = "showdown_rainbowrocketgrunt"
 localized_display_name_key = "npc.game_corner.rocket_guard"
-visibility_hidden_quest_id = "free_fighting_dojo"
-visibility_hidden_quest_step_id = "speak_to_master"
+visibility_hidden_quest_id = "silph_finale"
+visibility_hidden_quest_step_id = "farewell"
 
 [node name="CommuterBram" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
 position = Vector2(464, 464)

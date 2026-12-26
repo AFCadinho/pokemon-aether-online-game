@@ -128,7 +128,7 @@ func _run() -> void:
 					actual.append(str(story_checkpoint_select.get_item_metadata(checkpoint_index)))
 				var expected_by_chapter := {
 					"silph_co": ["silph_key_guard", "silph_card_key", "silph_gary", "silph_office_guards", "silph_giovanni", "silph_mewtwo", "silph_escape"],
-					"silph_rescue": ["fuji_z_gift", "silph_return", "silph_wide_guard", "silph_z_move"],
+					"silph_rescue": ["fuji_z_gift", "silph_return", "silph_wide_guard", "silph_z_move", "silph_farewell", "silph_master_ball"],
 					"celadon": ["rocket_route7", "rocket_celadon_battle", "rocket_celadon_escape", "celadon_mira_inquiry", "challenge_erika", "celadon_erika_inquiry"],
 					"game_corner": ["game_corner_guard", "game_corner_guard_escape", "rocket_hideout_boss", "rocket_hideout_plan", "rocket_hideout_scope", "rocket_hideout_return"],
 					"pokemon_tower": ["fuji_helper", "pokemon_tower_entry", "pokemon_tower_gary"],

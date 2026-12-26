@@ -104,6 +104,8 @@ const STORY_CHECKPOINTS: Array[Dictionary] = [
 	{"id": "silph_return", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.silph_return"},
 	{"id": "silph_wide_guard", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.silph_wide_guard"},
 	{"id": "silph_z_move", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.silph_z_move"},
+	{"id": "silph_farewell", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.silph_farewell"},
+	{"id": "silph_master_ball", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.silph_master_ball"},
 ]
 const STORY_CHAPTERS: Array[Dictionary] = [
 	{"id": "pallet", "label_key": "ui.staff.story_chapter.pallet"},

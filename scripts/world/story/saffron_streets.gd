@@ -36,7 +36,7 @@ func _ready() -> void:
 
 func _refresh(_revision: int) -> void:
 	var next := Phase.OCCUPIED
-	if StoryService.is_requirement_met("silph_bond"):
+	if StoryService.is_requirement_met("silph_finale", "farewell"):
 		next = Phase.FREE
 	elif StoryService.is_requirement_met("free_fighting_dojo", "speak_to_master") \
 			or StoryService.is_requirement_met("free_fighting_dojo"):

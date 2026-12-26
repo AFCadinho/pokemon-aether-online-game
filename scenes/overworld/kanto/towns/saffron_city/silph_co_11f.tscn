@@ -297,6 +297,8 @@ display_name = "Masked Trainer"
 facing_direction = Vector2(-1, 0)
 visibility_required_quest_id = "fuji_z_power"
 visibility_required_quest_step_id = "visit_fuji"
+visibility_hidden_quest_id = "silph_finale"
+visibility_hidden_quest_step_id = "farewell"
 
 [node name="StoryHook" type="Node" parent="Entities/NPCs/FutureSelf"]
 script = ExtResource("hook")
@@ -313,11 +315,22 @@ script = ExtResource("hook")
 interaction_id = "kanto_silph_co_11f_bond_strike"
 sync_position_before_interaction = true
 
+[node name="Farewell" type="Node" parent="Entities/NPCs/FutureSelf"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_11f_farewell"
+sync_position_before_interaction = true
+
 [node name="President" parent="Entities/NPCs" instance=ExtResource("staff")]
 position = Vector2(368, 496)
 npc_id = "kanto_silph_co_11f_president"
 display_name = "Silph President"
 npc_sprite_frames = ExtResource("president")
+preload_quest_markers = true
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/President"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_11f_master_ball"
+sync_position_before_interaction = true
 
 [node name="West" parent="Entities/NPCs" instance=ExtResource("trainer")]
 position = Vector2(272, 848)
