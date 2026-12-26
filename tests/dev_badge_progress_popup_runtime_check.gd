@@ -84,11 +84,12 @@ func _run() -> void:
 			story_checkpoint_ids.append(str(story_checkpoint_select.get_item_metadata(index)))
 	_check("saffron_gate_closed" in story_checkpoint_ids, "trainer progress exposes the Saffron lockdown story checkpoint")
 	_check("oak_rock_tunnel_advice" in story_checkpoint_ids, "trainer progress exposes Oak's Rock Tunnel advice checkpoint")
-	_check(side_quest_select != null and side_quest_select.item_count == 13, "trainer progress exposes all side-quest controls")
+	_check(side_quest_select != null and side_quest_select.item_count == 14, "trainer progress exposes all side-quest controls")
 	var side_quest_ids: Array[String] = []
 	if side_quest_select != null:
 		for index in side_quest_select.item_count:
 			side_quest_ids.append(str(side_quest_select.get_item_metadata(index)))
+	_check("silph_lapras" in side_quest_ids, "Lapras is an optional side quest")
 	_check(
 		"pokemon_fan_club_chairman" in side_quest_ids,
 		"trainer progress exposes the Pokemon Fan Club Chairman side quest"
@@ -109,14 +110,14 @@ func _run() -> void:
 		"resetting Rock Smash refreshes removed training-rock nodes in the open map"
 	)
 	if story_chapter_select != null and story_checkpoint_select != null:
-		_check(story_chapter_select.item_count == 17, "story checkpoints cover all chapters through the reopening of Saffron")
+		_check(story_chapter_select.item_count == 19, "story checkpoints cover all chapters through the Silph rescue")
 		var largest_chapter_size := 0
 		for chapter_index in story_chapter_select.item_count:
 			story_chapter_select.select(chapter_index)
 			popup.call("_on_story_chapter_selected", chapter_index)
 			largest_chapter_size = maxi(largest_chapter_size, story_checkpoint_select.item_count)
 		_check(largest_chapter_size <= 8, "no story chapter opens an unbounded checkpoint list")
-		for chapter_id in ["celadon", "game_corner", "pokemon_tower", "pokemon_tower_return"]:
+		for chapter_id in ["celadon", "game_corner", "pokemon_tower", "pokemon_tower_return", "silph_co", "silph_rescue"]:
 			for chapter_index in story_chapter_select.item_count:
 				if str(story_chapter_select.get_item_metadata(chapter_index)) != chapter_id:
 					continue
@@ -126,6 +127,8 @@ func _run() -> void:
 				for checkpoint_index in story_checkpoint_select.item_count:
 					actual.append(str(story_checkpoint_select.get_item_metadata(checkpoint_index)))
 				var expected_by_chapter := {
+					"silph_co": ["silph_key_guard", "silph_card_key", "silph_gary", "silph_office_guards", "silph_giovanni", "silph_mewtwo", "silph_escape"],
+					"silph_rescue": ["fuji_z_gift", "silph_return", "silph_wide_guard", "silph_z_move"],
 					"celadon": ["rocket_route7", "rocket_celadon_battle", "rocket_celadon_escape", "celadon_mira_inquiry", "challenge_erika", "celadon_erika_inquiry"],
 					"game_corner": ["game_corner_guard", "game_corner_guard_escape", "rocket_hideout_boss", "rocket_hideout_plan", "rocket_hideout_scope", "rocket_hideout_return"],
 					"pokemon_tower": ["fuji_helper", "pokemon_tower_entry", "pokemon_tower_gary"],

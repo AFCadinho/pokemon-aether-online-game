@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Trainer Progress now lists the Silph Co. occupation and rescue chapters and the optional Lapras quest.
+
 - Silph Crystal Lapras now has distinct normal and shiny overworld sprites.
 
 - The masked trainer now speaks in a speech bubble during the Silph Co. rescue.

@@ -93,6 +93,17 @@ const STORY_CHECKPOINTS: Array[Dictionary] = [
 	{"id": "dojo_rockets", "chapter_id": "saffron_reopening", "label_key": "story.kanto.free_fighting_dojo.defeat_rockets"},
 	{"id": "dojo_master", "chapter_id": "saffron_reopening", "label_key": "story.kanto.free_fighting_dojo.speak_to_master"},
 	{"id": "enter_silph", "chapter_id": "saffron_reopening", "label_key": "story.kanto.free_fighting_dojo.enter_silph"},
+	{"id": "silph_key_guard", "chapter_id": "silph_co", "label_key": "ui.staff.story_checkpoint.silph_key_guard"},
+	{"id": "silph_card_key", "chapter_id": "silph_co", "label_key": "ui.staff.story_checkpoint.silph_card_key"},
+	{"id": "silph_gary", "chapter_id": "silph_co", "label_key": "ui.staff.story_checkpoint.silph_gary"},
+	{"id": "silph_office_guards", "chapter_id": "silph_co", "label_key": "ui.staff.story_checkpoint.silph_office_guards"},
+	{"id": "silph_giovanni", "chapter_id": "silph_co", "label_key": "ui.staff.story_checkpoint.silph_giovanni"},
+	{"id": "silph_mewtwo", "chapter_id": "silph_co", "label_key": "ui.staff.story_checkpoint.silph_mewtwo"},
+	{"id": "silph_escape", "chapter_id": "silph_co", "label_key": "ui.staff.story_checkpoint.silph_escape"},
+	{"id": "fuji_z_gift", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.fuji_z_gift"},
+	{"id": "silph_return", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.silph_return"},
+	{"id": "silph_wide_guard", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.silph_wide_guard"},
+	{"id": "silph_z_move", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.silph_z_move"},
 ]
 const STORY_CHAPTERS: Array[Dictionary] = [
 	{"id": "pallet", "label_key": "ui.staff.story_chapter.pallet"},
@@ -112,6 +123,8 @@ const STORY_CHAPTERS: Array[Dictionary] = [
 	{"id": "pokemon_tower_return", "label_key": "ui.staff.story_chapter.pokemon_tower_return"},
 	{"id": "fuchsia", "label_key": "ui.staff.story_chapter.fuchsia"},
 	{"id": "saffron_reopening", "label_key": "ui.staff.story_chapter.saffron_reopening"},
+	{"id": "silph_co", "label_key": "ui.staff.story_chapter.silph_co"},
+	{"id": "silph_rescue", "label_key": "ui.staff.story_chapter.silph_rescue"},
 ]
 const SIDE_QUESTS: Array[Dictionary] = [
 	{"id": "train_starter_to_level_10", "label_key": "ui.staff.side_quest.starter_training"},
@@ -127,6 +140,7 @@ const SIDE_QUESTS: Array[Dictionary] = [
 	{"id": "ss_anne_titanic_pose", "label_key": "ui.staff.side_quest.ss_anne_titanic_pose"},
 	{"id": "route16_bird_research", "label_key": "story.kanto.bird_research.title"},
 	{"id": "fuchsia_gold_teeth", "label_key": "story.kanto.fuchsia_gold_teeth.title"},
+	{"id": "silph_lapras", "label_key": "story.kanto.silph_lapras.title"},
 ]
 
 const UI_BG := Color("#050b14fa")
