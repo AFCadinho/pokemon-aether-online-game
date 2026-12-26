@@ -1476,6 +1476,8 @@ func _set_native_mechanic_buttons(can_mega: bool, can_z_move: bool) -> void:
 		return
 	var available := (can_mega or can_z_move) and selected_move <= 0 and not _bag_open and not _playing
 	_native_mechanics.visible = available
+	embedded_hosts["stage"].owner.call("_update_mechanic_glow",
+		available and can_z_move, _z_move_selected or _mega_evolution_selected)
 	if _mega_evolution_button != null:
 		_mega_evolution_button.visible = can_mega
 		_mega_evolution_button.disabled = not available or not can_mega

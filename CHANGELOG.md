@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Z-Move button glows when ready, including during the Silph Co. rescue.
+
 - The Silph Co. rescue now uses the regular double battle screen and Z-Move controls in both 2D and 3D.
 
 - Join the masked trainer on Silph Co. 11F and use your starter’s Z-Move to break the armor.

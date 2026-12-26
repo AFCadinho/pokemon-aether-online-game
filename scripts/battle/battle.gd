@@ -2745,13 +2745,11 @@ func _update_mechanic_button_states() -> void:
 		z_move_selected = false
 		z_move_button.modulate = Color(0.45, 0.45, 0.45, 0.65)
 		z_move_button.tooltip_text = _t("battle.mechanic.z_move_unavailable")
-		_stop_z_move_pulse()
 	elif z_move_selected:
 		z_move_mechanic_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.56, 1.0))
 		z_move_mechanic_label.add_theme_color_override("font_shadow_color", Color(1.0, 0.22, 0.28, 1.0))
 		z_move_button.modulate = Color(1.0, 0.72, 0.24, 1.0)
 		z_move_button.tooltip_text = _t("battle.mechanic.z_move_ready")
-		_start_z_move_pulse()
 	else:
 		z_move_mechanic_label.add_theme_color_override("font_color", Color(0.9, 0.98, 1.0, 1.0))
 		z_move_mechanic_label.add_theme_color_override("font_shadow_color", Color(0.15, 0.82, 1.0, 0.95))
@@ -2762,11 +2760,24 @@ func _update_mechanic_button_states() -> void:
 			if crystal_name != ""
 			else _t("battle.mechanic.z_move")
 		)
-		_stop_z_move_pulse()
 
-	if mega_evolution_selected or z_move_selected:
+	_update_mechanic_glow(can_use_z_move, mega_evolution_selected or z_move_selected)
+
+
+func _update_mechanic_glow(z_ready: bool, selected: bool) -> void:
+	if z_ready:
+		_start_z_move_pulse()
+	else:
+		_stop_z_move_pulse()
+	if mechanic_orb_style == null:
+		return
+	mechanic_orb_style.shadow_size = 14 if z_ready else 7
+	if selected:
 		mechanic_orb_style.border_color = Color(1.0, 0.78, 0.24, 1.0)
 		mechanic_orb_style.shadow_color = Color(0.8, 0.32, 1.0, 0.55)
+	elif z_ready:
+		mechanic_orb_style.border_color = Color("ffe178")
+		mechanic_orb_style.shadow_color = Color(1.0, 0.62, 0.06, 0.85)
 	else:
 		mechanic_orb_style.border_color = Color(0.196, 0.816, 1.0, 0.95)
 		mechanic_orb_style.shadow_color = Color(0.078, 0.722, 1.0, 0.42)
