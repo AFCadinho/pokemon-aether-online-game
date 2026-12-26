@@ -3,8 +3,8 @@
 Android offers [game-wide profiles](performance/android-profiles-2026-12-13.md)
 and separate 3D presets. Manual preserves previous settings. Automatic is
 opt-in and uses the [local hardware check](performance/android-advice-2026-12-13.md).
-Accepting the recommendation selects 2D. Players can still select 3D where
-available. Diagnostic sharing is independent of the test.
+On supported builds a short local 3D test selects High, Medium or Low.
+Accepting applies the displayed mode and budget. Failed or skipped probes keep 2D. Diagnostic sharing is independent of the test.
 
 ## Player controls
 

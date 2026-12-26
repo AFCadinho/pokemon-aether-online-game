@@ -1,5 +1,5 @@
 extends RefCounted
-## Only the resulting tier is saved locally. No network or 3D assets.
+## Only the resulting tier and preset are saved locally.
 const Profile := preload("res://scripts/services/android_performance_profile.gd")
 const SAMPLES := 24
 const WARMUP := 5
@@ -62,3 +62,29 @@ static func evaluate(info: Dictionary, intervals: Array[int], cap: int) -> Dicti
 		tier = "balanced"
 	result.profile = tier
 	return result
+
+# The 3D raster is capped independently of the phone's native resolution.
+# Only remove the screen-size ceiling when we can measure that raster.
+static func candidates(info: Dictionary, intervals: Array[int], cap: int, supported: bool) -> Array:
+	if not supported or int(info.get("screen_width", 0)) <= 0 or int(info.get("screen_height", 0)) <= 0:
+		return []
+	var bounded := info.merged({"screen_width": 1920, "screen_height": 1080}, true)
+	match evaluate(bounded, intervals, cap).profile:
+		"quality":
+			if info.memory_mib >= 10240 and info.available_mib >= 2048:
+				return ["high", "medium", "low"]
+			return ["medium", "low"]
+		"balanced":
+			return ["low"]
+	return []
+
+static func stable_3d(intervals: Array[int], preset: String) -> bool:
+	if intervals.size() != SAMPLES or intervals.min() <= 0:
+		return false
+	intervals.sort()
+	var strict := preset == "high"
+	return intervals[SAMPLES / 2] <= (17500 if strict else 18700) \
+		and intervals[ceili(SAMPLES * 0.95) - 1] <= (20000 if strict else 24500)
+
+static func valid_preset(tier: String, preset: String) -> bool:
+	return (tier == "quality" and preset in ["high", "medium"]) or (tier == "balanced" and preset == "low")

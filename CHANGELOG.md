@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android can now recommend 3D battles after a short local graphics test. Try it again in Graphics to find a suitable quality level.
+
 - Silph Co. battles now use a dedicated 3D research atrium or the PokeAether stadium in 2D. The Card Key has its own inventory icon.
 
 - Battle 22 more trainers during the Silph Co. occupation, including Rocket Grunts, Scientists and a Juggler on 5F.

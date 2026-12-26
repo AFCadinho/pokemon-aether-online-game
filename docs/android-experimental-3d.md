@@ -3,8 +3,8 @@
 ## Player behavior
 
 Regular Android builds offer the login-screen 2D/3D choice automatically.
-Neither button is preselected. The Android copy recommends the lighter 2D option
-and describes 3D as a regular option. `android_visual_choice_version` records the
+The local graphics test recommends a mode. Manual setup leaves both buttons
+unselected. `android_visual_choice_version` records the
 choice independently of desktop. Saved choices survive restart and can be changed
 in Settings; Android offers only 2D and 3D. Browser remains sprite-only.
 
@@ -35,7 +35,7 @@ the player can copy a report to staff. No automatic telemetry was added.
 Release 0.3.109 restores the experiment in the signed Android build using the
 same 1,420 approved normal/shiny pairs as desktop. Existing consent and saved
 choices are preserved; players without Android consent receive the choice once.
-Choosing 2D is recommended. The GitHub candidate must use a version code higher
+The GitHub candidate must use a version code higher
 than the current public Android release.
 
 `data/android_3d_experiment.json` pins the immutable arena object. The already
