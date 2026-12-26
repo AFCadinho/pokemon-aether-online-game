@@ -111,8 +111,9 @@ func _check_followers() -> void:
 	player.add_child(player.feet_marker)
 	player._setup_pokemon_follower()
 	var follower = player.pokemon_follower
-	for species: String in SKIN_IDS:
-		var id := "skin-" + str(SKIN_IDS[species])
+	var followers := SKIN_IDS.merged({"lapras": "lapras-silph-crystal"})
+	for species: String in followers:
+		var id := "skin-" + str(followers[species])
 		var payload := {"species": species.capitalize(), "speciesId": species, "shiny": false}
 		save.replace_party_from_state([payload])
 		var unskinned: SpriteFrames = follower.sprite.sprite_frames
@@ -129,7 +130,7 @@ func _check_followers() -> void:
 		_check(dressed != base, "Stationary follower changed skin")
 		for node in [follower, remote.pokemon_follower]:
 			_check(node.visible and node.current_shiny, "Shiny follower visible")
-			_check(node.current_skin == SKIN_IDS[species] and node.sprite.sprite_frames == dressed, "Both players see the same skin")
+			_check(node.current_skin == followers[species] and node.sprite.sprite_frames == dressed, "Both players see the same skin")
 		payload.shiny = false
 		save.replace_party_from_state([payload])
 		var normal: SpriteFrames = follower.sprite.sprite_frames
@@ -139,6 +140,8 @@ func _check_followers() -> void:
 		_check(icon != null and icon.region == Rect2(0, 0, 64, 64), "Skin icon on " + species)
 		if species == "mewtwo":
 			_check_armored_sheet(normal, dressed)
+		elif species == "lapras":
+			_check_crystal_followers(normal, dressed)
 		else:
 			_check_sheet(species, base, dressed, normal, unskinned)
 		payload.shiny = true
@@ -209,6 +212,26 @@ func _check_sheet(species: String, base: SpriteFrames, dressed: SpriteFrames, no
 	_check(marked_frames.size() == 16, "Shiny markings in all 16 frames of " + species)
 
 
+func _check_crystal_followers(normal: SpriteFrames, shiny: SpriteFrames) -> void:
+	for direction in ["down", "left", "right", "up"]:
+		var walk := "walk_" + str(direction)
+		for frame in 4:
+			var regular := normal.get_frame_texture(walk, frame) as AtlasTexture
+			var variant := shiny.get_frame_texture(walk, frame) as AtlasTexture
+			_check(regular.region == variant.region and regular.region.size == Vector2(64, 64),
+				"Crystal Lapras keeps its frame alignment")
+			var a := regular.atlas.get_image().get_region(regular.region)
+			var b := variant.atlas.get_image().get_region(variant.region)
+			_check(a.get_data() != b.get_data(), "Shiny crystal Lapras has a distinct palette")
+			var facets := 0
+			for y in range(0, 64, 2):
+				for x in range(0, 64, 2):
+					if a.get_pixel(x, y).to_html(false) == "26e7f2":
+						facets += 1
+						_check(b.get_pixel(x, y) == a.get_pixel(x, y), "Shiny preserves crystal facets")
+			_check(facets > 0, "Crystal facets visible in " + walk)
+
+
 func _check_lapras() -> void:
 	var catalog := preload("res://scripts/services/pokemon_skin_catalog.gd")
 	var item := "skin-lapras-silph-crystal"
@@ -216,8 +239,6 @@ func _check_lapras() -> void:
 	_check(skin == "lapras-silph-crystal", "Silph gift maps to Lapras")
 	_check(catalog.equipped_id("Ditto", item).is_empty(), "Only Lapras can wear the crystal skin")
 	_check(ItemIconResolver.load_icon(item) != null, "Silph skin has a bag icon")
-	var pokemon := PokemonFactory.create_pokemon_from_backend_payload({"species": "lapras", "skinItemId": item})
-	_check(catalog.follower_frames(pokemon, skin) == catalog.follower_frames(pokemon, ""), "2D follower unchanged")
 	var pack := OS.get_environment("LAPRAS_MODEL_PACK")
 	if pack.is_empty():
 		return

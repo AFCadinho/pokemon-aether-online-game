@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Silph Crystal Lapras now has distinct normal and shiny overworld sprites.
+
 - The masked trainer now speaks in a speech bubble during the Silph Co. rescue.
 
 - The Z-Move button glows when ready, including during the Silph Co. rescue.
