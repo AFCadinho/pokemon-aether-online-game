@@ -43,7 +43,11 @@ static func resolve(context: Dictionary) -> StringName:
 
 	# Authored interiors retain their environment on every floor. Explicit/PvP wins.
 	if battle_kind in ["wild", "trainer"]:
-		match str(context.get("map_id", "")).strip_edges():
+		match location:
+			"kanto_silph_co_1f", "kanto_silph_co_2f", "kanto_silph_co_3f", "kanto_silph_co_4f", \
+			"kanto_silph_co_5f", "kanto_silph_co_6f", "kanto_silph_co_7f", "kanto_silph_co_8f", \
+			"kanto_silph_co_9f", "kanto_silph_co_10f", "kanto_silph_co_11f", "kanto_silph_co_elevator":
+				return &"silph_co"
 			"kanto_celadon_game_corner": return &"celadon_game_corner"
 			"kanto_vermilion_city_gym": return &"vermilion_city_gym"
 			"kanto_fuchsia_gym": return &"fuchsia_gym"
