@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Battle 22 more trainers during the Silph Co. occupation, including Rocket Grunts, Scientists and a Juggler on 5F.
+
 - Return to Mr. Fuji after the Silph Co. rescue to receive a Z-Ring and a Z-Crystal matching your starter’s primary type.
 
 - Continue the Silph Co. story on 11F with two Rocket guards, Giovanni, Armored Mewtwo and a rescue by Sabrina.

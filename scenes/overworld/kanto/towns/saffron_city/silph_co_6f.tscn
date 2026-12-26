@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://lxpwuiodmria"]
 
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/rocket_grunt_m_frames.tres" id="patrol_grunt"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="staff"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="employee"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
@@ -304,6 +305,38 @@ interaction_id = "kanto_silph_co_6f_scientist_challenge"
 [node name="SecurityDoor" type="Node2D" parent="Entities/Interactables"]
 position = Vector2(912, 496)
 script = ExtResource("door")
+
+[node name="PatrolGrunt1" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(432, 624)
+script = ExtResource("occupation")
+trainer_id = "kanto_silph_co_6f_patrol_grunt_1"
+sight_range_tiles = 3
+npc_id = "kanto_silph_co_6f_patrol_grunt_1"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_hidden_quest_id = "silph_showdown"
+visibility_hidden_quest_step_id = "defeat_giovanni"
+display_name = "Team Rocket Grunt"
+localized_display_name_key = "npc.game_corner.rocket_guard"
+facing_direction = Vector2(0, -1)
+npc_sprite_frames = ExtResource("patrol_grunt")
+portrait_id = "showdown_rainbowrocketgrunt"
+battle_sprite_id = "showdown_rainbowrocketgrunt"
+
+[node name="PatrolGrunt2" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(1040, 752)
+script = ExtResource("occupation")
+trainer_id = "kanto_silph_co_6f_patrol_grunt_2"
+sight_range_tiles = 3
+npc_id = "kanto_silph_co_6f_patrol_grunt_2"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_hidden_quest_id = "silph_showdown"
+visibility_hidden_quest_step_id = "defeat_giovanni"
+display_name = "Team Rocket Grunt"
+localized_display_name_key = "npc.game_corner.rocket_guard"
+facing_direction = Vector2(1, 0)
+npc_sprite_frames = ExtResource("patrol_grunt")
+portrait_id = "showdown_rainbowrocketgrunt"
+battle_sprite_id = "showdown_rainbowrocketgrunt"
 
 [node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=1810705339]
 z_index = 4096
