@@ -3048,7 +3048,7 @@ func _update_camera(delta: float) -> void:
 	move_atmosphere.apply(self)
 
 func _sync_story_armor() -> bool:
-	var needed: bool = story_mewtwo_armor and not double_mode and identities[1] == "mewtwo"
+	var needed: bool = story_mewtwo_armor and identities[1] == "mewtwo"
 	if is_instance_valid(_story_armor):
 		if needed and _story_armor.get_parent() == actors[1]:
 			return true

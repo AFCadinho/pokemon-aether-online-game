@@ -2013,8 +2013,11 @@ func set_double_pokemon(pokemon_1: Pokemon, pokemon_2: Pokemon, side: String) ->
 
 func set_double_pokemon_species(species_1: String, species_2: String, side: String,
 		shiny_1 := false, shiny_2 := false) -> void:
+	var armored := story_mewtwo_armor and side == "front" and species_1.to_lower() == "mewtwo" and species_2.is_empty()
 	var identity := {"species_1": species_1, "shiny_1": shiny_1,
 		"species_2": species_2, "shiny_2": shiny_2, "side": side}
+	if armored:
+		identity["armor"] = true
 	if double_container.visible and current_double_web_identity == identity:
 		return
 	web_sprite_request_generation += 1
@@ -2022,6 +2025,7 @@ func set_double_pokemon_species(species_1: String, species_2: String, side: Stri
 	set_battle_type(true)
 	current_single_species = ""
 	current_double_web_identity = identity
+	_showing_story_armor = armored
 	for entry: Array in [[double_sprite_1, species_1, shiny_1], [double_sprite_2, species_2, shiny_2]]:
 		var sprite := entry[0] as AnimatedSprite2D
 		var species := str(entry[1])
@@ -2029,7 +2033,7 @@ func set_double_pokemon_species(species_1: String, species_2: String, side: Stri
 		_reset_sprite_pose(sprite)
 		if species.is_empty():
 			continue
-		var frames := _load_sprite_frames(species, side, bool(entry[2]))
+		var frames := _story_armor_frames() if armored else _load_sprite_frames(species, side, bool(entry[2]))
 		if frames == null:
 			continue
 		sprite.sprite_frames = frames
@@ -2040,7 +2044,7 @@ func set_double_pokemon_species(species_1: String, species_2: String, side: Stri
 		_snap_sprite_to_pixel_grid(sprite)
 		sprite.visible = true
 		_apply_sprite_playback_mode(sprite)
-	if web_sprite_upgrades_allowed and (not species_1.is_empty() or not species_2.is_empty()):
+	if not armored and web_sprite_upgrades_allowed and (not species_1.is_empty() or not species_2.is_empty()):
 		_upgrade_double_web_sprites.call_deferred(request_generation, species_1, shiny_1,
 			species_2, shiny_2, side)
 

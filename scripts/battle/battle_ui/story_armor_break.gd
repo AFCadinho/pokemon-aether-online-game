@@ -23,7 +23,7 @@ func play(sprite_box: Control, presenter: Node, reveal: Callable, speed: float) 
 	z_index = 12
 	# The supplied 170px image includes a sweeping tail. Keep the flash on
 	# the breastplate even when the replacement sprite has a different pivot.
-	var sprite: AnimatedSprite2D = box.single_sprite
+	var sprite: AnimatedSprite2D = box.double_sprite_1 if box.double_container.visible else box.single_sprite
 	var frame := get_global_transform().affine_inverse() * sprite.global_transform
 	sprite_center = frame * (sprite.offset + Vector2(102, 80) - Vector2(85, 85))
 	sprite_height = frame.y.length() * 140.0

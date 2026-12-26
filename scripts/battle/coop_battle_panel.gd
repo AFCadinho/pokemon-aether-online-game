@@ -354,6 +354,10 @@ func _ready() -> void:
 	if not _native_mode:
 		for controller: String in SLOTS:
 			_effects.bind_pair(controller, controller, cards).prewarm_common_battle_sounds()
+	_bind_session()
+
+
+func _bind_session() -> void:
 	CoopService.state_changed.connect(_sync)
 	CoopService.partner_connection_changed.connect(_on_partner_connection_changed)
 	CoopService.request_failed.connect(_show_error)
@@ -1463,6 +1467,10 @@ func _disconnect_mechanic_button(button: TextureButton) -> void:
 			button.pressed.disconnect(callable)
 
 
+func _mechanic_moves() -> Array:
+	return CoopService.view.get("moves", [])
+
+
 func _set_native_mechanic_buttons(can_mega: bool, can_z_move: bool) -> void:
 	if _native_mechanics == null:
 		return
@@ -1474,7 +1482,7 @@ func _set_native_mechanic_buttons(can_mega: bool, can_z_move: bool) -> void:
 		_mega_evolution_button.modulate = Color(1.0, 0.82, 0.2, 1.0) if _mega_evolution_selected else Color.WHITE
 	if _z_move_button != null:
 		var available_z_moves: Array = []
-		for move: Dictionary in CoopService.view.get("moves", []):
+		for move: Dictionary in _mechanic_moves():
 			if move.get("zMove") is Dictionary:
 				available_z_moves.append(move["zMove"])
 		# Reuse the ordinary battle icon resolver, including signature fallback.
@@ -2065,7 +2073,8 @@ func _play_native_mechanic_effect(controller: String, effect_key: String, form :
 
 
 func _exit_tree() -> void:
-	CoopService.clear_presentation(displayed_battle)
+	if not displayed_battle.is_empty():
+		CoopService.clear_presentation(displayed_battle)
 	var model: Node = _model_presenter()
 	if model != null:
 		model.set_coop_camera_focus("", false)

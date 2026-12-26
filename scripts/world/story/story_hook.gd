@@ -77,6 +77,8 @@ func try_handle_interaction(host: Node, player: Node2D, trigger: String) -> Dict
 			"attempted": true,
 		})
 
+	if host.has_method("prepare_bond_battle"):
+		host.call("prepare_bond_battle", resolve_result.get("bondBattle", {}))
 	var sequence_result: Dictionary = await StorySequenceRunner.run_sequence(
 		resolve_result.get("actions", []),
 		host,

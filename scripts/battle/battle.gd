@@ -875,7 +875,7 @@ func _t(key: String, replacements: Dictionary = {}) -> String:
 	return LocalizationManager.text(key, replacements)
 
 
-func setup_coop_battle() -> bool:
+func setup_coop_battle(presenter: Control = null) -> bool:
 	if coop_mode:
 		return true
 	if not is_node_ready():
@@ -992,7 +992,7 @@ func setup_coop_battle() -> bool:
 	action_side_panel.custom_minimum_size.y = 82.0
 	action_side_panel.visible = true
 	current_action_panel.visible = true
-	coop_presenter = preload("res://scripts/battle/coop_battle_panel.gd").new()
+	coop_presenter = presenter if presenter != null else preload("res://scripts/battle/coop_battle_panel.gd").new()
 	coop_presenter.embedded_hosts = {"stage": battle_stage, "prompt": current_action_panel, "rail": battle_log_rail,
 		"dock_content": dock_content,
 		"capture_player": capture_ball_animation_player,
@@ -10584,7 +10584,10 @@ func _set_story_armor(enabled: bool) -> void:
 func _drop_story_armor() -> void:
 	_set_story_armor(false)
 	if enemy_sprite_box._showing_story_armor:
-		enemy_sprite_box.set_single_pokemon_species("Mewtwo", "front", false)
+		if enemy_sprite_box.double_container.visible:
+			enemy_sprite_box.set_double_pokemon_species("Mewtwo", "", "front")
+		else:
+			enemy_sprite_box.set_single_pokemon_species("Mewtwo", "front", false)
 
 
 func _break_story_armor(skip: bool) -> void:
