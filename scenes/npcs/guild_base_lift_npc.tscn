@@ -48,6 +48,7 @@ size = Vector2(96, 192)
 
 [node name="GuildBaseLiftAttendant" type="Node2D"]
 script = ExtResource("1_banker")
+portrait_id = "showdown_gentleman_gen6"
 service_kind = "lift"
 pickpocket_enabled = false
 display_name = ""

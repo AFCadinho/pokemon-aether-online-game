@@ -19,7 +19,9 @@ func _run() -> void:
 	var npc_sprite := dialogue_box.get_node(
 		"PanelContainer/MarginContainer/HBoxContainer/VBoxContainer/PortraitPanel/PortraitMargin/NPCSprite"
 	) as TextureRect
-	var default_mugshot: Texture2D = npc_sprite.texture
+	var panel: Control = dialogue_box.portrait_panel
+	var oak: Texture2D = root.get_node("TrainerPortraitCatalog").get_texture("showdown_oak")
+	_check(oak != null and npc_sprite.texture == null, "Dialogue has no baked-in NPC")
 	var system_mugshot := load(SYSTEM_MUGSHOT_PATH) as Texture2D
 
 	dialogue_box.start_dialogue(["System notice"], "System")
@@ -30,12 +32,26 @@ func _run() -> void:
 	)
 	dialogue_box.hide_dialogue()
 
-	dialogue_box.start_dialogue(["Ordinary dialogue"], "Professor Oak")
-	_check(npc_sprite.texture == default_mugshot, "Ordinary dialogue retains its default mugshot")
+	dialogue_box.start_dialogue(["Ordinary dialogue"], "Professor Oak", oak)
+	_check(panel.visible and npc_sprite.texture == oak, "Oak retains his assigned portrait")
 	dialogue_box.hide_dialogue()
 
-	dialogue_box.start_dialogue(["Explicit override"], "System", default_mugshot)
-	_check(npc_sprite.texture == default_mugshot, "An explicit mugshot overrides the System default")
+	dialogue_box.start_dialogue(["Missing portrait"], "Visitor")
+	_check(not panel.visible and npc_sprite.texture == null, "Unknown speakers never inherit Oak")
+	dialogue_box.hide_dialogue()
+
+	dialogue_box.start_quest_offer({}, "Visitor")
+	await process_frame
+	await process_frame
+	_check(not panel.visible and npc_sprite.texture == null, "Missing quest portraits leave no empty frame")
+	dialogue_box.hide_dialogue()
+
+	dialogue_box.start_dialogue(["Portrait disabled"], "System", oak, false)
+	_check(not panel.visible and npc_sprite.texture == null, "Explicitly hidden portraits stay hidden")
+	dialogue_box.hide_dialogue()
+
+	dialogue_box.start_dialogue(["Explicit override"], "System", oak)
+	_check(panel.visible and npc_sprite.texture == oak, "An explicit mugshot overrides the System default")
 	dialogue_box.hide_dialogue()
 
 	var trainer_portrait := BattlePlayerTrainerCatalog.build_dialogue_portrait({"gender": "female"})
@@ -46,6 +62,7 @@ func _run() -> void:
 	dialogue_box.hide_dialogue()
 
 	dialogue_layer.queue_free()
+	await process_frame
 	quit(1 if failed else 0)
 
 

@@ -38,7 +38,6 @@ signal quest_offer_resolved(accepted: bool)
 @onready var quest_offer_accept_button: Button = $PanelContainer/MarginContainer/HBoxContainer/Panel/MarginContainer/VBoxContainer/QuestOfferActions/AcceptButton
 @onready var continue_arrow: Label = $PanelContainer/MarginContainer/HBoxContainer/ConitinueArrow
 
-var default_mugshot: Texture2D
 
 var is_open := false
 var just_started := false
@@ -57,7 +56,6 @@ var current_line_index := 0
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	touch_input_enabled = WindowFit.is_touch_ui()
-	default_mugshot = npc_sprite.texture
 	quest_offer_decline_button.pressed.connect(_on_quest_offer_declined)
 	quest_offer_accept_button.pressed.connect(_on_quest_offer_accepted)
 	quest_offer_close_button.pressed.connect(hide_dialogue)
@@ -108,11 +106,7 @@ func start_dialogue(new_lines: Array, speaker_name := "", mugshot: Texture2D = n
 	lines = new_lines
 	name_label.text = speaker_name
 	name_label.visible = speaker_name != ""
-	portrait_panel.visible = show_mugshot
-	if show_mugshot:
-		_set_portrait_texture(_resolve_mugshot(speaker_name, mugshot))
-	else:
-		_set_portrait_texture(null)
+	_set_portrait_texture(_resolve_mugshot(speaker_name, mugshot) if show_mugshot else null)
 	
 	current_line_index = 0
 	is_open = true
@@ -133,7 +127,6 @@ func start_quest_offer(quest: Dictionary, speaker_name := "", mugshot: Texture2D
 	quest_offer_pending = false
 	name_label.text = speaker_name
 	name_label.visible = not speaker_name.is_empty()
-	portrait_panel.visible = true
 	_set_portrait_texture(_resolve_mugshot(speaker_name, mugshot))
 	_populate_quest_offer(offered_quest)
 	text_label.visible = false
@@ -155,6 +148,7 @@ func start_quest_offer(quest: Dictionary, speaker_name := "", mugshot: Texture2D
 
 
 func _set_portrait_texture(texture: Texture2D) -> void:
+	portrait_panel.visible = texture != null
 	npc_sprite.texture = texture
 	var is_trainer_card := texture != null and (
 		texture.resource_path.begins_with(TRAINER_CARD_TEXTURE_ROOT)
@@ -178,7 +172,7 @@ func _resolve_mugshot(speaker_name: String, mugshot: Texture2D) -> Texture2D:
 		return mugshot
 	if speaker_name.strip_edges().to_lower() == SYSTEM_SPEAKER_NAME:
 		return load(SYSTEM_MUGSHOT_PATH)
-	return default_mugshot
+	return null
 	
 func show_current_line() -> void:
 	text_label.text = str(lines[current_line_index])

@@ -5392,7 +5392,6 @@ func _show_trainer_outro_dialogue(dialogue_id: String, mugshot: Texture2D) -> vo
 	var dialogue_box := get_tree().current_scene.get_node_or_null("DialogueBox/Box") if get_tree().current_scene != null else null
 	if dialogue_box == null or lines.is_empty():
 		return
-	# A missing Trainer portrait must not inherit DialogueBox's Oak default.
 	dialogue_box.start_dialogue(lines, str(metadata.get("speakerName", "")), mugshot, mugshot != null)
 	await dialogue_box.dialogue_finished
 

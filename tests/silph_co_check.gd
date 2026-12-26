@@ -566,6 +566,8 @@ func _check_finale(story: Node, mentor: Node, rescue: Node, president: Node) -> 
 		if phase > 0:
 			_check(rescue.get_child_count() == 0, "Office remains clear")
 			continue
+		_check(president.mugshot == root.get_node("TrainerPortraitCatalog").get_texture("showdown_gentleman_lgpe")
+			and president.mugshot != null, "Silph president portrait")
 		_check(mentor._find_story_hook().name == &"Farewell", "Resume after armor break")
 		var previous := current_scene
 		var stage := Node.new()
@@ -588,6 +590,12 @@ func _check_finale(story: Node, mentor: Node, rescue: Node, president: Node) -> 
 			var lines: Array[String] = [beat]
 			var ok: bool = await mentor.present_story_dialogue("kanto_silph_co_11f_finale_" + beat, lines, beat, {})
 			_check(ok and box.last == beat, "Finale dialogue " + beat)
+			if beat == "order":
+				_check(box.face == root.get_node("TrainerPortraitCatalog").get_texture("showdown_giovanni_lgpe"), "Giovanni orders")
+			if beat in ["defiance", "retreat"]:
+				_check(box.face != null and box.face == PokemonAssets.load_home_sprite("Mewtwo"), "Mewtwo speaks for itself")
+			if beat == "mask":
+				_check(box.face == portrait, "Masked trainer speaks after Mewtwo")
 			if beat == "retreat":
 				_check(mentor.finale.boss.modulate.a == 0 and mentor.finale.mewtwo.modulate.a == 0, "Retreat")
 			if beat == "moon":
