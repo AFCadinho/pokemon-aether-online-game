@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://by315vrvyhx4p"]
 
-[ext_resource type="Script" path="res://scripts/world/npcs/silph_sabrina.gd" id="sabrina"]
+[ext_resource type="Script" path="res://scripts/world/npcs/silph_future_self.gd" id="future_self"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
 [ext_resource type="Script" path="res://scripts/world/npcs/silph_trainer.gd" id="occupation"]
 [ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="hook"]
@@ -288,27 +288,27 @@ interaction_id = "kanto_silph_co_11f_armored_mewtwo_auto_challenge"
 sync_position_before_interaction = true
 entity_id = "kanto_silph_co_11f_armored_mewtwo"
 
-[node name="Sabrina" parent="Entities/NPCs" instance=ExtResource("staff")]
-script = ExtResource("sabrina")
+[node name="FutureSelf" parent="Entities/NPCs" instance=ExtResource("staff")]
+script = ExtResource("future_self")
 position = Vector2(432, 592)
-npc_id = "kanto_silph_co_11f_sabrina"
-display_name = "Sabrina"
-portrait_id = "showdown_sabrina_lgpe"
+npc_id = "kanto_silph_co_11f_future_self"
+preload_quest_markers = true
+display_name = "Masked Trainer"
 facing_direction = Vector2(-1, 0)
 visibility_required_quest_id = "fuji_z_power"
 visibility_required_quest_step_id = "visit_fuji"
 
-[node name="StoryHook" type="Node" parent="Entities/NPCs/Sabrina"]
+[node name="StoryHook" type="Node" parent="Entities/NPCs/FutureSelf"]
 script = ExtResource("hook")
 interaction_id = "kanto_silph_co_11f_sabrina_briefing"
 sync_position_before_interaction = true
 
-[node name="Guard" type="Node" parent="Entities/NPCs/Sabrina"]
+[node name="Guard" type="Node" parent="Entities/NPCs/FutureSelf"]
 script = ExtResource("hook")
 interaction_id = "kanto_silph_co_11f_bond_guard"
 sync_position_before_interaction = true
 
-[node name="Strike" type="Node" parent="Entities/NPCs/Sabrina"]
+[node name="Strike" type="Node" parent="Entities/NPCs/FutureSelf"]
 script = ExtResource("hook")
 interaction_id = "kanto_silph_co_11f_bond_strike"
 sync_position_before_interaction = true
@@ -326,6 +326,7 @@ trainer_id = "kanto_silph_co_11f_guard_west"
 sight_range_tiles = 1
 npc_sprite_frames = ExtResource("opponent")
 npc_id = "kanto_silph_co_11f_guard_west"
+preload_quest_markers = true
 visibility_required_quest_id = "silph_showdown"
 visibility_required_quest_step_id = "clear_guards"
 visibility_required_quest_status = "active"
@@ -345,6 +346,7 @@ trainer_id = "kanto_silph_co_11f_guard_east"
 sight_range_tiles = 1
 npc_sprite_frames = ExtResource("opponent")
 npc_id = "kanto_silph_co_11f_guard_east"
+preload_quest_markers = true
 visibility_required_quest_id = "silph_showdown"
 visibility_required_quest_step_id = "clear_guards"
 visibility_required_quest_status = "active"
@@ -364,6 +366,7 @@ trainer_id = "kanto_silph_co_11f_giovanni"
 sight_range_tiles = 0
 npc_sprite_frames = ExtResource("boss")
 npc_id = "kanto_silph_co_11f_giovanni"
+preload_quest_markers = true
 facing_direction = Vector2(0, -1)
 visibility_required_quest_id = "free_fighting_dojo"
 visibility_hidden_quest_id = "silph_showdown"

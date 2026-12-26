@@ -19,12 +19,12 @@ func _run_story_or_legacy_interaction(body: Node2D, trigger: String) -> Dictiona
 		await GameErrorDialogService.show_response(result)
 		return {"success": false, "handled": true, "status": "position_sync_failed"}
 	if has_node("ZGift") and StoryService.is_requirement_met("fuji_z_power", "return_to_silph", "active"):
-		_return_to_sabrina.call_deferred(body, world)
+		_return_to_silph.call_deferred(body, world)
 		return {"success": true, "handled": true}
 	return await super._run_story_or_legacy_interaction(body, trigger)
 
 
-func _return_to_sabrina(body: Node2D, world: Node) -> void:
+func _return_to_silph(body: Node2D, world: Node) -> void:
 	# Hand off to the normal map transition after the conversation releases its input lock.
 	while is_interacting:
 		await get_tree().process_frame

@@ -307,6 +307,7 @@ script = ExtResource("occupation")
 trainer_id = "kanto_silph_co_5f_grunt"
 sight_range_tiles = 3
 npc_id = "kanto_silph_co_5f_grunt"
+preload_quest_markers = true
 visibility_required_quest_id = "silph_under_occupation"
 visibility_required_quest_step_id = "secure_key"
 visibility_required_quest_status = "active"
