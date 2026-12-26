@@ -3,12 +3,11 @@
 ## Spelerskeuze
 
 Op het eerste inlogscherm na installatie of update verschijnt een korte
-lokale 2D-test. Op een nieuwe installatie met weinig RAM of onbekende
+lokale test. Op een nieuwe installatie met weinig RAM of onbekende
 hardware begint het spel al met Prestaties, 2D en 30 FPS. Bestaande
 handmatige keuzes blijven staan totdat de speler het advies accepteert.
 
-- **Advies gebruiken** kiest Automatisch met 2D. FPS en 3D-kwaliteit volgen
-  het profiel. De eerder opgeslagen losse waarden zijn via Handmatig terug
+- **Advies gebruiken** kiest Automatisch met de getoonde modus, FPS-limiet en kwaliteit. De eerder opgeslagen losse waarden zijn via Handmatig terug
   te halen. Batterijbesparing blijft voorrang krijgen.
 - **Zelf instellen** opent Beeld, ook tijdens de test. De huidige instellingen
   blijven gelden. Op builds met 3D blijft de aparte keuze voor de
@@ -26,11 +25,32 @@ handmatige keuzes blijven staan totdat de speler het advies accepteert.
   de herstelmelding heen.
 
 De nieuwe velden in het lokale bestand `user://settings.json` zijn
-`android_advice_seen` en `android_advice_tier`. De reguliere client bewaart
+`android_advice_seen`, `android_advice_tier` en `android_auto_preset`. De reguliere client bewaart
 geen ruwe testgegevens en verstuurt het advies niet. Bestaande instellingen
 voor het delen van diagnostiek blijven onafhankelijk.
 
-## Beslisregels
+Spelers met een eerder automatisch 2D-advies voor Gebalanceerd of Kwaliteit
+krijgen de proef opnieuw aangeboden. Prestaties blijft behouden omdat die
+keuze ook uit crashherstel kan komen. Opnieuw testen kan altijd via Beeld.
+
+## 3D-proef
+
+Na de 2D-meting hieronder testen geschikte Android-builds twee aparte
+renderpasses met 96 draaiende bollen, een lichtbron en de echte raster-,
+MSAA- en schaduwinstellingen. Er zijn geen downloads nodig. De schermgrens
+van 3,2 miljoen pixels vervalt voor deze proef omdat het raster begrensd is.
+Prestaties slaat de proef over. Gebalanceerd begint op Laag, Kwaliteit op
+Gemiddeld en Kwaliteit met minstens 10 GiB RAM en 2 GiB vrij op Hoog.
+
+Per niveau geldt tijdelijk een limiet van 60 FPS. Na vijf opwarmframes
+moeten 24 intervallen binnen twee seconden binnenkomen. Voor Hoog zijn
+de grenzen 17,5 ms mediaan en 20 ms p95, anders 18,7 en 24,5 ms.
+Bij overschrijding volgt het volgende lagere niveau. Als Laag ook faalt
+volgt 2D op 30 FPS. Laag gebruikt Gebalanceerd, Gemiddeld en Hoog gebruiken
+Kwaliteit. Dit is een korte schatting zonder echte arena of langdurige
+warmtebelasting. De grenzen zijn nog niet op fysieke toestellen gevalideerd.
+
+## Beslisregels voor de 2D-meting
 
 De grenzen zijn voorlopige veiligheidsmarges. De korte proef meet
 frame-intervallen tijdens het tekenen van een raster van 384 vlakjes in de

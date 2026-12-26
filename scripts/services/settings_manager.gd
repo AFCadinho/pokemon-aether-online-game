@@ -110,6 +110,7 @@ var android_override_quality := false
 var android_recommendation := "performance"
 var android_memory_known := false
 var android_advice_seen := false
+var _android_auto_preset := ""
 var _android_saved_tier := ""
 var _android_ceiling := "performance"
 # Non-Android platforms always use the authored presentation.
@@ -210,6 +211,7 @@ func _process(_delta: float) -> void:
 
 func load_settings() -> void:
 	android_advice_seen = false
+	_android_auto_preset = ""
 	_android_saved_tier = ""
 	android_recommendation = _android_ceiling
 	battle_visual_choice_completed = false
@@ -261,6 +263,7 @@ func load_settings() -> void:
 		# Do not start a probe or stack another prompt over the recovery report.
 		data["android_advice_seen"] = true
 		data["android_advice_tier"] = "performance"
+		data["android_auto_preset"] = ""
 		var recovery_file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 		if recovery_file != null:
 			recovery_file.store_string(JSON.stringify(data))
@@ -297,6 +300,13 @@ func load_settings() -> void:
 		if tier is String and tier in HardwareAdvice.TIERS:
 			_android_saved_tier = tier
 			android_recommendation = tier
+			var preset := str(data.get("android_auto_preset", ""))
+			if HardwareAdvice.valid_preset(tier, preset):
+				_android_auto_preset = preset
+			# Offer the new test once to previous automatic 2D users. Preserve recovery.
+			if not data.has("android_auto_preset") and tier != "performance" and is_android_3d_experimental() \
+					and android_profile == "auto" and battle_presentation_mode == "2d":
+				android_advice_seen = false
 	android_adaptive = data.get("android_adaptive") is bool and data.android_adaptive
 	android_battery_saver = data.get("android_battery_saver") is bool and data.android_battery_saver
 	android_override_fps = data.get("android_override_fps") is bool and data.android_override_fps
@@ -452,6 +462,7 @@ func save_settings() -> bool:
 	if OS.has_feature("android"):
 		data["android_advice_seen"] = android_advice_seen
 		data["android_advice_tier"] = _android_saved_tier
+		data["android_auto_preset"] = _android_auto_preset
 
 	var file: FileAccess = FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if file == null:
@@ -688,26 +699,27 @@ func android_settings_heavy() -> bool:
 		or battle_presentation_mode == "3d"
 
 
-func finish_android_advice(tier: String, apply: bool) -> bool:
+func finish_android_advice(tier: String, apply: bool, preset := "") -> bool:
 	if not OS.has_feature("android") or tier not in HardwareAdvice.TIERS:
 		return false
 	# Persist the complete decision in one write, before changing runtime budgets.
 	var previous := effective_android_quality()
 	var before := {}
-	for key in ["android_advice_seen", "_android_saved_tier", "android_recommendation", "android_profile",
+	for key in ["_android_auto_preset", "android_advice_seen", "_android_saved_tier", "android_recommendation", "android_profile",
 			"android_override_fps", "android_override_quality", "battle_presentation_mode",
 			"battle_visual_choice_completed", "battle_visual_choice_version", "android_visual_choice_version"]:
 		before[key] = get(key)
 	android_advice_seen = true
 	# Choosing manual setup must not change an existing automatic profile.
 	if apply or android_profile != "auto":
+		_android_auto_preset = preset if is_android_3d_experimental() and HardwareAdvice.valid_preset(tier, preset) else ""
 		_android_saved_tier = tier
 		android_recommendation = tier
 	if apply:
 		android_profile = "auto"
 		android_override_fps = false
 		android_override_quality = false
-		battle_presentation_mode = "2d"
+		battle_presentation_mode = "2d" if _android_auto_preset.is_empty() else "3d"
 		if supports_3d_presentation():
 			battle_visual_choice_completed = true
 			battle_visual_choice_version = BATTLE_VISUAL_CHOICE_VERSION
@@ -729,6 +741,8 @@ func _resolve_android_profile() -> void:
 func effective_android_quality() -> String:
 	if active_android_profile == "manual" or (android_override_quality and not android_battery_saver):
 		return android_quality_preset
+	if android_profile == "auto" and HardwareAdvice.valid_preset(active_android_profile, _android_auto_preset):
+		return _android_auto_preset
 	return AndroidProfile.battle_quality(active_android_profile)
 
 
