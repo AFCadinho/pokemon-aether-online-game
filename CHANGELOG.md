@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Giovanni now faces the Silph president on 11F from your first visit, even before you defeat the guards.
+
 - The Silph employee can now finish handing over Lapras in the first conversation after a temporary conflict.
 
 - Automatic Android graphics now recommend up to Medium 3D for longer sessions. Effects, battle resolution and frame limits adapt to heat, with lower limits in menus and while idle. High and Ultra remain available manually.

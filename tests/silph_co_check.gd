@@ -226,19 +226,24 @@ func _check_showdown() -> void:
 	var floor_scene: Node = maps[DIRECTORY + "silph_co_11f.tscn"]
 	var actors := floor_scene.get_node("Entities/NPCs")
 	var steps := ["clear_guards", "defeat_giovanni", "face_mewtwo", "escape"]
-	for phase in range(5):
+	var boss := actors.get_node("Giovanni") as Node2D
+	var president := actors.get_node("President") as Node2D
+	_check(boss.facing_direction == boss.position.direction_to(president.position), "Giovanni faces the president")
+	for phase in range(-1, 5):
 		var progress := []
 		for i in range(4):
 			progress.append({"stepId": steps[i], "status": "active" if i == phase else ("completed" if i < phase else "locked")})
 		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [
 			{"questId": "silph_under_occupation", "status": "completed", "steps": [
 				{"stepId": "collect_key", "status": "completed"}]},
-			{"questId": "silph_showdown", "status": "active" if phase < 4 else "completed", "steps": progress},
+			{"questId": "free_fighting_dojo", "status": "completed", "steps": []},
+			{"questId": "silph_showdown", "status": "locked" if phase < 0 else ("active" if phase < 4 else "completed"), "steps": progress},
 		]})
-		_check(floor_scene.get_node("Entities/Interactables/SecurityDoor").locked == (phase == 0), "Guard clearance")
+		_check(floor_scene.get_node("Entities/Interactables/SecurityDoor").locked == (phase <= 0), "Guard clearance")
 		for guard in ["West", "East"]:
 			_check(actors.get_node(guard).visible == (phase == 0), guard + " on duty")
-		_check(actors.get_node("Giovanni").visible == (phase == 1), "Giovanni available")
+		_check(boss.visible == (phase <= 1), "Giovanni present throughout occupation")
+		_check(boss._challenge_unlocked() == (phase == 1), "Giovanni battle requires both guards")
 		_check(actors.get_node("Mewtwo").visible == (phase == 2), "Armored Mewtwo available")
 		_check(floor_scene.get_node("Ambush")._story_step_is_active() == (phase == 2), "Automatic ambush")
 		if phase == 3:
