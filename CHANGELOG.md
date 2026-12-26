@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added artwork for the Pokémon League Reception Gate, all three floors of Victory Road and Indigo Plateau, including animated Elite Four rooms, the Champion’s chamber and the Hall of Fame.
+
 - Team Rocket occupies Saffron’s streets until the Fighting Dojo joins the fight. Freeing Mewtwo restores peace to the city.
 
 - Trainer Progress now lists the Silph Co. occupation and rescue chapters and the optional Lapras quest.
