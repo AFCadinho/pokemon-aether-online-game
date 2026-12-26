@@ -32,8 +32,10 @@ static func entry_key(available: Array) -> String:
 
 # Borrow one existing Android entry frame without waiting for more frames,
 # guessing moves or locking input. The longer trial stays behind its flag.
-func prepare_entry(stage: Control, key: String) -> void:
-	if busy or not retained.is_empty() or key not in REUSABLE or not _valid(stage, generation):
+func prepare_entry(stage: Control, key: String, second := false) -> void:
+	if second and (key != "rockslide" or retained.size() != 1 or retained.has(key)):
+		return
+	if busy or (not second and not retained.is_empty()) or key not in REUSABLE or not _valid(stage, generation):
 		return
 	if not is_instance_valid(stage.world) or not is_instance_valid(stage.camera) or stage._preview_wants_3d():
 		return

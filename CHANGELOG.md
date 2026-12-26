@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android battles prepare Rock Slide during loading when possible. Settings tabs do less work, hidden Pokédex previews pause, and Android can reclaim unused 3D arenas under memory pressure.
+
 - Team Rocket occupies Saffron’s streets until the Fighting Dojo joins the fight. Freeing Mewtwo restores peace to the city.
 
 - Trainer Progress now lists the Silph Co. occupation and rescue chapters and the optional Lapras quest.

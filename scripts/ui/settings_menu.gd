@@ -161,10 +161,13 @@ var account_status_is_error := false
 var account_dialog_status_key := ""
 var account_dialog_status_values: Dictionary = {}
 var account_dialog_status_is_error := false
+var _styled_navigation_tab := -1
 
 
 func _ready() -> void:
 	add_to_group("performance_menu")
+	if is_instance_valid(SettingsManager.android_session):
+		visibility_changed.connect(SettingsManager.android_session.menu_visibility_changed)
 	custom_minimum_size = MINIMUM_MENU_SIZE
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	# Only the permanent overworld HUD opts in. Login and battle menus
@@ -284,16 +287,27 @@ func _fit_to_viewport() -> void:
 	var available := get_viewport_rect().size - Vector2(24, 24)
 	var menu_size := get_combined_minimum_size().max(custom_minimum_size)
 	var factor := minf(1.0, minf(available.x / menu_size.x, available.y / menu_size.y))
-	set_anchors_preset(Control.PRESET_TOP_LEFT)
-	size = menu_size
-	scale = Vector2.ONE * maxf(factor, 0.1)
-	position = (get_viewport_rect().size - size * scale) * 0.5
+	if anchor_left or anchor_right or anchor_top or anchor_bottom:
+		set_anchors_preset(Control.PRESET_TOP_LEFT)
+	if size != menu_size:
+		size = menu_size
+	var desired_scale := Vector2.ONE * maxf(factor, 0.1)
+	if scale != desired_scale:
+		scale = desired_scale
+	var centered := (get_viewport_rect().size - size * scale) * 0.5
+	if position != centered:
+		position = centered
 	if compact_navigation != null:
 		for index in compact_navigation.item_count:
 			var tab_index := compact_navigation.get_item_id(index)
-			compact_navigation.set_item_text(index, tab_container.get_tab_title(tab_index))
-			compact_navigation.set_item_disabled(index, tab_container.is_tab_hidden(tab_index))
-		compact_navigation.select(tab_container.current_tab)
+			var title := tab_container.get_tab_title(tab_index)
+			if compact_navigation.get_item_text(index) != title:
+				compact_navigation.set_item_text(index, title)
+			var hidden := tab_container.is_tab_hidden(tab_index)
+			if compact_navigation.is_item_disabled(index) != hidden:
+				compact_navigation.set_item_disabled(index, hidden)
+		if compact_navigation.selected != tab_container.current_tab:
+			compact_navigation.select(tab_container.current_tab)
 
 
 func show_impersonation_return_confirmation() -> void:
@@ -745,6 +759,7 @@ func _apply_context(context: String) -> void:
 
 
 func _build_navigation() -> void:
+	_styled_navigation_tab = -1
 	if settings_navigation == null or tab_container == null:
 		return
 
@@ -785,8 +800,9 @@ func _refresh_navigation_state() -> void:
 	if tab_container == null:
 		return
 	for index: int in range(settings_navigation_buttons.size()):
-		var button := settings_navigation_buttons[index]
-		_apply_navigation_button_style(button, index == tab_container.current_tab)
+		if _styled_navigation_tab < 0 or (tab_container.current_tab != _styled_navigation_tab and index in [_styled_navigation_tab, tab_container.current_tab]):
+			_apply_navigation_button_style(settings_navigation_buttons[index], index == tab_container.current_tab)
+	_styled_navigation_tab = tab_container.current_tab
 	_update_focus_links()
 
 
@@ -1789,6 +1805,7 @@ func _on_locale_changed(_locale: String) -> void:
 
 
 func _apply_premium_styles() -> void:
+	_styled_navigation_tab = -1
 	add_theme_stylebox_override("panel", _make_glass_panel_style(14, 1))
 	if settings_navigation_panel != null:
 		settings_navigation_panel.add_theme_stylebox_override(

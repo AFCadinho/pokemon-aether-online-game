@@ -27,8 +27,16 @@ signal model_failed
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	visibility_changed.connect(_sync_preview)
 	if not OS.has_feature("android"):
 		_ensure_viewport()
+
+func _sync_preview() -> void:
+	if not is_instance_valid(world):
+		return
+	var showing := is_visible_in_tree()
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if showing else SubViewport.UPDATE_DISABLED
+	world.process_mode = Node.PROCESS_MODE_INHERIT if showing else Node.PROCESS_MODE_DISABLED
 
 func _ensure_viewport() -> void:
 	if viewport != null:
@@ -80,6 +88,7 @@ func _ensure_viewport() -> void:
 	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	status.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(status)
+	_sync_preview()
 
 func show_species(species: String, shiny: bool) -> bool:
 	requested_key = ReviewedModels.key(species, shiny)

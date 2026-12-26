@@ -31,6 +31,8 @@ class SoakWorld extends Node:
 var battle_world: SoakWorld
 var stage_host: Control
 var mixed := false
+var retained_menu: Control
+var router_script: Script
 
 var router: RefCounted
 var gameplay_done := false
@@ -158,6 +160,9 @@ static func valid_fixture(value: Variant) -> bool:
 		return false
 	if value.get("mixed", "") not in ["", "hour", "probe"] or (value.has("mixed") and not value.get("adaptive", false)):
 		return false
+	for option in ["reuse_battle", "battery_probe"]:
+		if value.has(option) and (value[option] != true or not soak or not value.has("mixed")):
+			return false
 	if not value.get("profile_hitches", false) is bool or (value.get("profile_hitches", false) and not gameplay):
 		return false
 	if not value.get("hitch_visibility_control", false) is bool or (value.get("hitch_visibility_control", false) and not value.get("profile_hitches", false)):
@@ -276,7 +281,11 @@ func _prepare(preset: String) -> bool:
 		stage.set_battle_context(&"grass", "wild")
 		stage.set_combatant(0, "Charizard")
 		stage.set_combatant(1, "Dragonite")
-		await stage.await_prepared(true, 60000)
+		if fixture.get("reuse_battle", false):
+			router_script = load("res://scripts/battle/battle_animation_router.gd")
+			await stage.await_prepared(true, 60000, MOVES)
+		else:
+			await stage.await_prepared(true, 60000)
 	cast_preparation = {"mode": "off", "elapsed_ms": 0, "effects": 0, "samples": []}
 	var mode := str(fixture.get("first_cast_preparation", "off"))
 	if mode != "off":
@@ -350,7 +359,10 @@ func _gameplay_sequence(index: int) -> void:
 	gameplay_row = {"moves": [], "tabs": [], "complete": false}
 	profile_step = "router_load_new"
 	var router_started := Time.get_ticks_usec()
-	router = entry_trial.battle.animation_router if entry_trial != null else load("res://scripts/battle/battle_animation_router.gd").new()
+	if entry_trial != null:
+		router = entry_trial.battle.animation_router
+	elif router == null:
+		router = router_script.new() if router_script != null else load("res://scripts/battle/battle_animation_router.gd").new()
 	_profile_span(profile_step, router_started)
 	if entry_trial == null:
 		router.model_presenter = stage
@@ -385,6 +397,8 @@ func _gameplay_sequence(index: int) -> void:
 		entry_trial.host._ensure_battle_settings_menu()
 		menu = entry_trial.host.battle_settings_menu
 		gameplay_row.menu_in_host = menu != null and menu.get_parent() == entry_trial.host.settings_center
+	elif is_instance_valid(retained_menu):
+		menu = retained_menu
 	else:
 		profile_step = "menu_load"
 		var packed: PackedScene = load("res://scenes/interface/settings/settings_menu.tscn")
@@ -396,6 +410,9 @@ func _gameplay_sequence(index: int) -> void:
 		profile_step = "menu_add_ready"
 		menu_started = Time.get_ticks_usec()
 		root.add_child(menu)
+		if fixture.get("reuse_battle", false):
+			retained_menu = menu
+			gameplay_row.menu_created = true
 		_profile_span(profile_step, menu_started)
 	profile_step = "menu_open_new"
 	menu_started = Time.get_ticks_usec()
@@ -430,7 +447,10 @@ func _gameplay_sequence(index: int) -> void:
 		_profile_span(profile_step, menu_started)
 		_check(not menu.visible, "Retained menu closes")
 	profile_step = "menu_queue_free"
-	if entry_trial == null: menu.queue_free()
+	if menu == retained_menu:
+		gameplay_row.menu_instance = menu.get_instance_id()
+	elif entry_trial == null:
+		menu.queue_free()
 	await process_frame
 	profile_step = "idle"
 	gameplay_row.complete = true
@@ -680,7 +700,7 @@ func _observe(preset: String, index: int) -> void:
 			row.steps = city.steps
 			_check(row.avatars == 25 and row.steps > 40, "Crowd movement")
 			city.free()
-		elif router != null:
+		elif router != null and not fixture.get("reuse_battle", false):
 			router.release_threaded_resource_requests()
 			router = null
 	if gameplay:
@@ -815,6 +835,8 @@ func _run() -> void:
 		if profile_hitches:
 			_verify_profile_factories()
 		await _capture_moves()
+	if fixture.get("battery_probe", false):
+		await _battery_probe()
 	if is_instance_valid(observation_lifecycle):
 		_check(observation_lifecycle.pauses == 0 and observation_lifecycle.resumes == 0, "Uninterrupted observation")
 		observation_lifecycle.free()
@@ -835,10 +857,44 @@ func _run() -> void:
 	report.complete = report.failures.is_empty()
 	_finish()
 
+# Standalone idle battle after the USB workload. No network or account access.
+func _battery_probe() -> void:
+	settings.set_share_android_performance(false)
+	var activity: Object = Engine.get_singleton("AndroidRuntime").call("getActivity")
+	var battery: Object = activity.call("getSystemService", "batterymanager")
+	if not _check(battery != null, "Android BatteryManager available"):
+		return
+	_marker("battery-unplug")
+	var deadline := Time.get_ticks_msec() + 180000
+	while battery.call("isCharging") and Time.get_ticks_msec() < deadline:
+		await create_timer(1).timeout
+	if not _check(not battery.call("isCharging"), "Disconnect charger within three minutes"):
+		return
+	var started := Time.get_ticks_msec()
+	report.battery = []
+	while true:
+		var elapsed := Time.get_ticks_msec() - started
+		var charge: Variant = battery.call("getIntProperty", 1) # BATTERY_PROPERTY_CHARGE_COUNTER, µAh
+		var power := preload("res://scripts/services/android_session_runtime.gd").read_power()
+		if not _check(charge is int and charge > 0 and not battery.call("isCharging") and power.thermal < 4, "Valid uninterrupted battery sample"):
+			break
+		report.battery.append({"ms": elapsed, "uah": charge, "thermal": power.thermal, "frames": Engine.get_frames_drawn()})
+		if elapsed >= 600000:
+			break
+		status.text = "Battery test · %d s" % ((600000 - elapsed) / 1000)
+		await create_timer(5).timeout
+	_write(REPORT, report)
+	_marker("battery-reconnect")
+	deadline = Time.get_ticks_msec() + 180000
+	while not battery.call("isCharging") and Time.get_ticks_msec() < deadline:
+		await create_timer(1).timeout
+	settings.set_share_android_performance(true)
+
 func _gameplay_profile_valid() -> bool:
 	return settings.effective_android_quality() == "medium"
 
 func _finish() -> void:
+	if is_instance_valid(retained_menu): retained_menu.free()
 	_release_stage()
 	if is_instance_valid(settings):
 		settings.set_share_android_performance(false)

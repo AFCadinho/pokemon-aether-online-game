@@ -69,3 +69,53 @@ toepast is ook lokaal getest. In de fysieke proef werd die marge niet actief.
 Lokale bronbestanden staan onder `.tmp/thermal-soak/run4/` in slot-b.
 De testapp is gebouwd vanaf `c0c7d979b` met de wijzigingen voor deze proef.
 APK SHA-256 `334f0b3b9b8cd7ec09d07142b681f8152a655425726bb8a9ef94029b0db421a9`.
+
+## Vervolgproef met hergebruik
+
+De standaardproef bouwt voor elk gevechtsvenster een nieuw instellingenmenu
+en een nieuwe animatierouter. Gebruik bij dezelfde opdracht `--reuse-battle`
+om binnen één gevecht het menu en de router te bewaren. De eerste opening
+telt nog steeds mee. De vier beschikbare aanvallen zijn bij de voorbereiding
+bekend, zoals bij het openen van een regulier gevecht. Een tweede verborgen
+effect is alleen mogelijk voor een bruikbare Rock Slide tijdens een bestaand
+afgedekt laadframe op Medium of hoger, zonder actieve besparingsmaatregelen.
+
+Twee verkennende metingen met dezelfde lokale APK op de S25 Ultra (basis
+`b46a123c2`, APK SHA-256 `7948372217ed387aa4b231815417f34d15c4f5e6c22c1f8b0642b8887cea5259`)
+leverden de volgende ruwe uitkomsten op. Beide dateren van vóór de wijziging
+die de frameratelimiet direct na het sluiten van het menu bijwerkt.
+
+| Eerste 90 seconden | Nieuwe instanties | Hergebruik en voorbereiding |
+| --- | ---: | ---: |
+| Langste frame tijdens eerste Flamethrower | 196,5 ms | 40,9 ms |
+| Langste frame tijdens eerste Rock Slide | 264,5 ms | 33,1 ms |
+| Frames boven 50 ms tijdens gevechten | 10 | 3 |
+| Frames boven 50 ms in het menu | 4 | 3 |
+| Frames boven 50 ms in de stad | 0 | 0 |
+
+De tijden zijn één observatie per aanval met verschillende cachetoestanden.
+De eerste proef miste de ontkoppeling van de laadkabel. De tweede stopte
+na vijf vensters door een mislukte lokale USB-overdracht. Geen van beide
+voldeed aan alle controles. Ze onderbouwen geen uitspraak over een heel
+uur, een afname van het piekgeheugen of de accuduur.
+
+Voor een aparte verbruiksmeting kan `--battery-probe` samen met
+`--mixed probe --reuse-battle` worden gebruikt. Ontkoppel USB bij
+`battery-unplug`, laat het 3D-gevecht zonder invoer op de voorgrond en
+sluit USB weer aan bij `battery-reconnect`. Beide handelingen hebben een
+venster van drie minuten. De app leest elke vijf seconden de resterende
+lading uit Android. Het verschil tussen de eerste en laatste waarde in
+`details.json` onder `battery` gedeeld door 1000 geeft het verbruik
+in mAh tijdens tien minuten. De meetreeks omvat alleen het stilstaande
+gevecht. Vergelijk uitsluitend met dezelfde schermhelderheid en opstelling.
+
+## Aanvullende Android-controles
+
+De offline Android 13-emulator met twee kernen, 2 GiB RAM en 1280 × 720
+doorstond `advice`, `session` en `model-memory`. Met de GPU van de host
+waren beide adviesreeksen volledig (24 intervallen) en bleef het advies
+2D. Bij de eerdere softwareweergave liep de adviesmeting tegen de
+tijdslimiet. De sessiecontrole testte pauzeren en hervatten en registreerde
+bij stilstand een verlaging van 30 naar 15 fps. De geheugentest controleert
+de modelcache en meet geen totaal procesgeheugen. Een emulator voorspelt
+geen warmteontwikkeling of prestaties van een fysieke telefoon.

@@ -32,6 +32,15 @@ func _run() -> void:
 	var outcomes := [{"show_impact": true}, {"result": "miss", "show_impact": true}, {"show_impact": false}]
 	assert(Warmup.entry_key([]) == "")
 	assert(Warmup.entry_key([{"id":"thunderbolt","disabled":true}, {"id":"rockslide","pp":0}, "Moonblast", "Draco Meteor"]) == "dracometeor")
+	stage.android_move_warmup.prepare_entry(stage, "flamethrower")
+	stage.android_move_warmup.prepare_entry(stage, "tackle", true)
+	assert(stage.android_move_warmup.retained.size() == 1)
+	stage.android_move_warmup.prepare_entry(stage, "rockslide", true)
+	var rock = stage.android_move_warmup.retained.rockslide
+	stage.android_move_warmup.prepare_entry(stage, "rockslide", true)
+	assert(stage.android_move_warmup.retained.size() == 2 and stage.android_move_warmup.take("rockslide") == rock)
+	rock.cancel()
+	stage.android_move_warmup.clear()
 	var single := OS.get_environment("CHECK_SINGLE_MOVE") == "1"
 	var comparisons := 0
 	for options in outcomes:

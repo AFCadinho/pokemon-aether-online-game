@@ -100,6 +100,9 @@ func _history_checks(settings: Node, session: Node) -> void:
 	var existed := FileAccess.file_exists(session.HISTORY)
 	if existed:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(session.HISTORY))
+	# The preceding Android-only idle sample runs with battery saver enabled.
+	# Learning belongs to an unrestricted 60 FPS session.
+	settings.set_android_battery_saver(false)
 	settings.android_recommendation = "quality"
 	settings.set_android_profile("auto")
 	session._scene = session.Scene.BATTLE
@@ -202,6 +205,23 @@ func _run() -> void:
 	_check(rain.field.multimesh.visible_instance_count == 420, "Restore 3D rain")
 	host.free()
 	weather.free()
+	var preview := preload("res://scripts/ui/pokedex_model_preview.gd").new()
+	var holder := Control.new()
+	root.add_child(holder)
+	holder.add_child(preview)
+	preview._ensure_viewport()
+	holder.hide()
+	_check(preview.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED and not preview.world.can_process(), "Ancestor hides preview rendering and animations")
+	holder.show()
+	_check(preview.viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS and preview.world.can_process(), "Preview resumes when shown")
+	holder.free()
+	var pool := preload("res://scripts/battle/arenas/shared/environment_pool.gd").new()
+	root.add_child(pool)
+	pool.borrower = weakref(session)
+	pool.discard_when_unused()
+	_check(not pool.is_queued_for_deletion(), "Memory pressure protects the active arena")
+	pool.release(session)
+	_check(pool.is_queued_for_deletion(), "Discard the arena after its borrower finishes")
 	var rendering := RenderingServer.render_loop_enabled
 	session._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	_check(RenderingServer.render_loop_enabled == rendering, "Focus loss alone leaves visible dialogs rendering")
@@ -255,6 +275,17 @@ func _run() -> void:
 	_check(Engine.max_fps == 15, "Idle menu")
 	panel.free()
 	overlay.free()
+	menu = load("res://scenes/interface/settings/settings_menu.tscn").instantiate()
+	root.add_child(menu)
+	session._next_scene = Time.get_ticks_usec() + 500000
+	menu.show()
+	_check(session._next_scene == 0, "Opening settings schedules a scene update")
+	session._process(0.0)
+	menu.hide()
+	_check(session._next_scene == 0, "Closing settings schedules a scene update")
+	session._process(0.0)
+	_check(Engine.max_fps == 60, "Return to gameplay by the next frame")
+	menu.free()
 	world.is_loading_map = true
 	session._update_scene(now + 2 * Policy.IDLE_USEC)
 	_check(not session.idle and Engine.max_fps == 60, "No idle on map load")

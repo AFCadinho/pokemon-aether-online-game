@@ -683,6 +683,7 @@ func await_prepared(render_under_cover := false, timeout_ms := 10000, available:
 	# Reuse these exact viewports/materials after reveal; do not rebuild them.
 	var entry_started := Time.get_ticks_usec()
 	var entry_key := android_move_warmup.entry_key(available) if not available.is_empty() and entry_effect_enabled() else ""
+	var try_rock_slide := false
 	if render_under_cover:
 		warming_render = true
 	if _preview_wants_3d():
@@ -756,7 +757,16 @@ func await_prepared(render_under_cover := false, timeout_ms := 10000, available:
 		if loaded_path == requested and not _models_pending() and not arena_preparing:
 			if not entry_key.is_empty() and active and _actors_resolved() and settings.battle_animations:
 				android_move_warmup.prepare_entry(self, entry_key)
+				# Use at most one more existing covered frame for the costly rock mesh.
+				try_rock_slide = render_under_cover and entry_key != "rockslide" and quality_preset != "low"
 				entry_key = ""
+			elif try_rock_slide:
+				try_rock_slide = false
+				if settings.battle_animations and not settings.android_battery_saver and settings.android_session != null and not settings.android_session.policy.reduced():
+					for move in available:
+						if android_move_warmup.entry_key([move]) == "rockslide":
+							android_move_warmup.prepare_entry(self, "rockslide", true)
+							break
 			if not render_under_cover and not warming_render:
 				await get_tree().process_frame
 				await get_tree().process_frame
