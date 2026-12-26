@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Head for the Silph president after finding the Card Key. The rival guards the passage on 7F, and the extra patrols and Lapras gift are optional.
+
 - Android can now recommend 3D battles after a short local graphics test. Try it again in Graphics to find a suitable quality level.
 
 - Silph Co. battles now use a dedicated 3D research atrium or the PokeAether stadium in 2D. The Card Key has its own inventory icon.

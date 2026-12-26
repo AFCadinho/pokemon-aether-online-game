@@ -136,13 +136,15 @@ func _check_card_key() -> void:
 	_check(icon != null and icon.resource_path == "res://assets/items/icons/CARDKEY.png", "Dedicated Card Key icon")
 	if icon != null:
 		_check(icon.get_size() == Vector2(48, 48) and icon.get_image().get_pixel(0, 0).a == 0, "Transparent 48px key")
-	var steps := ["secure_key", "collect_key", "clear_security"]
+	var steps := ["secure_key", "collect_key"]
 	for phase in range(3):
 		var progress := []
-		for i in range(3):
+		for i in steps.size():
 			progress.append({"stepId": steps[i], "status": "active" if phase == i else ("completed" if phase > i else "locked")})
 		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [{
-			"questId": "silph_under_occupation", "status": "active", "steps": progress,
+			"questId": "free_fighting_dojo", "status": "completed", "steps": [],
+		}, {
+			"questId": "silph_under_occupation", "status": "completed" if phase == 2 else "active", "steps": progress,
 		}]})
 		_check(guard.visible == (phase == 0), "Guard before Card Key")
 		_check(key.visible == (phase == 1), "Collect Card Key once")
@@ -151,12 +153,12 @@ func _check_card_key() -> void:
 			var gate := level.get_node("Entities/Interactables/SecurityDoor")
 			var patrol := level.get_node_or_null("Entities/NPCs/Rocket")
 			if patrol and patrol != guard:
-				_check(patrol.visible == (phase == 2), level.map_id + " patrol after Card Key")
+				_check(patrol.visible and not patrol.has_node("StoryHook"), level.map_id + " optional patrol")
 			for x in gate.span.x:
 				for y in gate.span.y:
 					var point: Vector2 = gate.global_position + Vector2(x, y) * 32
 					_check(MapCharacterBlocking.is_position_blocked_by_character(level, point) == (phase < 2 or number == 11),
-						level.map_id + " security door " + str(steps[phase]))
+						level.map_id + " security door " + str(phase))
 
 
 func _check_rival() -> void:
@@ -165,18 +167,21 @@ func _check_rival() -> void:
 	var gary := level.get_node("Entities/NPCs/GaryOak")
 	var employee := level.get_node("Entities/NPCs/Caretaker")
 	var trigger := level.get_node("StoryTriggers/GaryChallenge")
-	_check(not gary.visible and not employee.visible, "Clear security before Gary appears")
 	_check(trigger._resolve_story_host() == gary, "7F challenge uses Gary")
-	for phase in range(3):
-		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [{
-			"questId": "silph_rival", "status": "active" if phase < 2 else "completed",
-			"steps": [
-				{"stepId": "battle_gary", "status": "active" if phase == 0 else "completed"},
-				{"stepId": "receive_lapras", "status": ["locked", "active", "completed"][phase]},
-			],
-		}]})
-		_check(gary.visible == (phase == 0) and trigger._story_step_is_active() == (phase == 0), "Gary only before win")
-		_check(employee.visible == (phase > 0), "Employee after Gary")
+	for phase in range(4):
+		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [
+			{"questId": "free_fighting_dojo", "status": "completed", "steps": []},
+			{"questId": "silph_rival", "status": "completed" if phase >= 2 else "active",
+				"steps": [{"stepId": "battle_gary", "status": ["inactive", "active", "completed", "completed"][phase]}]},
+			{"questId": "silph_lapras", "status": "completed" if phase == 3 else "available", "steps": []},
+		]})
+		_check(gary.visible == (phase < 2) and trigger._story_step_is_active() == (phase == 1), "Gary guards until defeated")
+		_check(employee.visible == (phase >= 2), "Employee remains available independently")
+		for x in range(1, 6):
+			var tile := Vector2(32 * x + 16, 464)
+			_check(MapCharacterBlocking.is_position_blocked_by_character(level, tile) == (phase < 2), "Gary guards lane " + str(x))
+			var shape := trigger.get_node("CollisionShape2D") as CollisionShape2D
+			_check(shape.shape.get_rect().has_point(shape.to_local(tile - Vector2(0, 32))), "Challenge covers lane " + str(x))
 		for marker in ["FromPad01", "FromPad02"]:
 			var spawn := level.get_node("Spawns/" + marker) as Marker2D
 			_check(not MapCharacterBlocking.is_position_blocked_by_character(level, spawn.position), marker + " clear of NPCs")
