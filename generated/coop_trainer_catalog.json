@@ -5305,6 +5305,37 @@
         }
       }
     },
+    "kanto_saffron_city_gym_sabrina": {
+      "entityId": "kanto_saffron_city_gym_sabrina",
+      "mapId": "kanto_saffron_gym",
+      "position": {
+        "x": 656.0,
+        "y": 656.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+      "story": {
+        "eventId": "kanto_saffron_city_gym_sabrina_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "challenge_saffron_gym",
+        "stepId": "challenge_sabrina"
+      },
+      "trainerIds": [
+        "kanto_saffron_city_gym_sabrina"
+      ],
+      "trainers": {
+        "kanto_saffron_city_gym_sabrina": {
+          "gymBadge": {
+            "badgeId": "marsh",
+            "region": "kanto"
+          },
+          "name": "Sabrina",
+          "teamSize": 5,
+          "trainerClass": "gym_leader"
+        }
+      }
+    },
     "kanto_saffron_dojo_commander": {
       "entityId": "kanto_saffron_dojo_commander",
       "mapId": "kanto_saffron_fighting_dojo",
@@ -6855,6 +6886,7 @@
     "kanto_route_9_hiker_jeremy": "kanto_route_9_hiker_jeremy",
     "kanto_route_9_picnicker_alicia": "kanto_route_9_picnicker_alicia",
     "kanto_route_9_picnicker_caitlin": "kanto_route_9_picnicker_caitlin",
+    "kanto_saffron_city_gym_sabrina": "kanto_saffron_city_gym_sabrina",
     "kanto_saffron_dojo_commander": "kanto_saffron_dojo_commander",
     "kanto_saffron_dojo_grunt_1": "kanto_saffron_dojo_grunt_1",
     "kanto_saffron_dojo_grunt_2": "kanto_saffron_dojo_grunt_2",

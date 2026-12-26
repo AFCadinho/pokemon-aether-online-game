@@ -106,6 +106,7 @@ const STORY_CHECKPOINTS: Array[Dictionary] = [
 	{"id": "silph_z_move", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.silph_z_move"},
 	{"id": "silph_farewell", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.silph_farewell"},
 	{"id": "silph_master_ball", "chapter_id": "silph_rescue", "label_key": "ui.staff.story_checkpoint.silph_master_ball"},
+	{"id": "challenge_sabrina", "chapter_id": "saffron_gym", "label_key": "ui.staff.story_checkpoint.challenge_sabrina"},
 ]
 const STORY_CHAPTERS: Array[Dictionary] = [
 	{"id": "pallet", "label_key": "ui.staff.story_chapter.pallet"},
@@ -127,6 +128,7 @@ const STORY_CHAPTERS: Array[Dictionary] = [
 	{"id": "saffron_reopening", "label_key": "ui.staff.story_chapter.saffron_reopening"},
 	{"id": "silph_co", "label_key": "ui.staff.story_chapter.silph_co"},
 	{"id": "silph_rescue", "label_key": "ui.staff.story_chapter.silph_rescue"},
+	{"id": "saffron_gym", "label_key": "ui.staff.story_chapter.saffron_gym"},
 ]
 const SIDE_QUESTS: Array[Dictionary] = [
 	{"id": "train_starter_to_level_10", "label_key": "ui.staff.side_quest.starter_training"},

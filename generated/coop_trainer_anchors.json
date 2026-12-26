@@ -540,6 +540,36 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
 			"trainerId": ""
 		},
+		"interaction:kanto_silph_co_11f_bond_guard": {
+			"mapId": "kanto_silph_co_11f",
+			"position": {
+				"x": 432.0,
+				"y": 592.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
+			"trainerId": ""
+		},
+		"interaction:kanto_silph_co_11f_bond_strike": {
+			"mapId": "kanto_silph_co_11f",
+			"position": {
+				"x": 432.0,
+				"y": 592.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
+			"trainerId": ""
+		},
+		"interaction:kanto_silph_co_11f_farewell": {
+			"mapId": "kanto_silph_co_11f",
+			"position": {
+				"x": 432.0,
+				"y": 592.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
+			"trainerId": ""
+		},
 		"interaction:kanto_silph_co_11f_giovanni_challenge": {
 			"mapId": "kanto_silph_co_11f",
 			"position": {
@@ -565,6 +595,16 @@
 			"position": {
 				"x": 272.0,
 				"y": 848.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
+			"trainerId": ""
+		},
+		"interaction:kanto_silph_co_11f_master_ball": {
+			"mapId": "kanto_silph_co_11f",
+			"position": {
+				"x": 368.0,
+				"y": 496.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
@@ -4930,6 +4970,16 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 			"trainerId": ""
 		},
+		"kanto_saffron_city_gym_sabrina": {
+			"mapId": "kanto_saffron_gym",
+			"position": {
+				"x": 656.0,
+				"y": 656.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+			"trainerId": "kanto_saffron_city_gym_sabrina"
+		},
 		"kanto_saffron_city_psychic_aya": {
 			"mapId": "kanto_saffron_city",
 			"position": {
@@ -5190,6 +5240,16 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
 			"trainerId": ""
 		},
+		"kanto_silph_co_11f_future_self": {
+			"mapId": "kanto_silph_co_11f",
+			"position": {
+				"x": 432.0,
+				"y": 592.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
+			"trainerId": ""
+		},
 		"kanto_silph_co_11f_giovanni": {
 			"mapId": "kanto_silph_co_11f",
 			"position": {
@@ -5230,16 +5290,6 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
 			"trainerId": ""
 		},
-		"kanto_silph_co_11f_sabrina": {
-			"mapId": "kanto_silph_co_11f",
-			"position": {
-				"x": 432.0,
-				"y": 592.0
-			},
-			"radius": 80.0,
-			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
-			"trainerId": ""
-		},
 		"kanto_silph_co_11f_staff": {
 			"mapId": "kanto_silph_co_11f",
 			"position": {
@@ -5250,11 +5300,51 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
 			"trainerId": ""
 		},
+		"kanto_silph_co_1f_receptionist": {
+			"mapId": "kanto_silph_co_1f",
+			"position": {
+				"x": 176.0,
+				"y": 432.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn",
+			"trainerId": ""
+		},
+		"kanto_silph_co_1f_researcher": {
+			"mapId": "kanto_silph_co_1f",
+			"position": {
+				"x": 944.0,
+				"y": 592.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn",
+			"trainerId": ""
+		},
 		"kanto_silph_co_1f_staff": {
 			"mapId": "kanto_silph_co_1f",
 			"position": {
 				"x": 400.0,
 				"y": 688.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn",
+			"trainerId": ""
+		},
+		"kanto_silph_co_1f_technician": {
+			"mapId": "kanto_silph_co_1f",
+			"position": {
+				"x": 624.0,
+				"y": 336.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn",
+			"trainerId": ""
+		},
+		"kanto_silph_co_1f_visitor": {
+			"mapId": "kanto_silph_co_1f",
+			"position": {
+				"x": 112.0,
+				"y": 624.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_1f.tscn",
@@ -6175,6 +6265,26 @@
 			"position": {
 				"x": 1616.0,
 				"y": 432.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/viridian_city/viridian_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_viridian_city_gym_giovanni": {
+			"mapId": "kanto_viridian_city_gym",
+			"position": {
+				"x": 496.0,
+				"y": 304.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/viridian_city/viridian_gym.tscn",
+			"trainerId": ""
+		},
+		"kanto_viridian_city_gym_guard": {
+			"mapId": "kanto_viridian_city",
+			"position": {
+				"x": 1328.0,
+				"y": 400.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/viridian_city/viridian_city.tscn",
