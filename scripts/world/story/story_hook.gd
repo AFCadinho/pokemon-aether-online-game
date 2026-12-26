@@ -4,6 +4,7 @@ class_name StoryHook
 
 const ALLOWED_TRIGGERS: Array[String] = ["interact", "area_enter"]
 const COMPLETE_ATTEMPTS := 2
+const LAPRAS_GIFT := "kanto_silph_co_7f_lapras"
 const PLAYER_ACTIONABLE_SEQUENCE_ERROR_CODES: Array[String] = [
 	"pokemon_level_cap_party_ineligible",
 ]
@@ -112,20 +113,12 @@ func try_handle_interaction(host: Node, player: Node2D, trigger: String) -> Dict
 			"status": "request_id_unavailable",
 		})
 
-	var completion_result: Dictionary = {}
-	for attempt: int in range(COMPLETE_ATTEMPTS):
-		completion_result = await PlayerGameStateService.complete_story_interaction(
-			resolved_interaction_id,
-			request_id,
-			int(resolve_result.get("revision", 0)),
-			map_id,
-			resolved_entity_id,
-			normalized_trigger
-		)
-		if bool(completion_result.get("success", false)):
-			break
-		if not _is_retryable_completion_failure(completion_result) or attempt == COMPLETE_ATTEMPTS - 1:
-			break
+	var receipt := await _complete_story_interaction(
+		PlayerGameStateService, GameState.get_world(), resolve_result, request_id,
+		map_id, resolved_entity_id, normalized_trigger
+	)
+	request_id = receipt.requestId
+	var completion_result: Dictionary = receipt.response
 
 	if not bool(completion_result.get("success", false)):
 		if BackendErrorLocalizationService.error_code(completion_result) == "reward_pokemon_storage_full":
@@ -145,7 +138,7 @@ func try_handle_interaction(host: Node, player: Node2D, trigger: String) -> Dict
 	StoryService.apply_story_if_not_stale(completion_result.get("story", {}))
 	var effects := completion_result.get("effects", []) as Array
 	for effect: Dictionary in effects:
-		if effect.effectId == "kanto_silph_co_7f_lapras" and not effect.alreadyGranted:
+		if effect.effectId == LAPRAS_GIFT and not effect.alreadyGranted:
 			var storage: Dictionary = effect.grants[0].storageLocation
 			if storage.type == "party":
 				await PlayerPartyStateService.refresh_party()
@@ -162,6 +155,46 @@ func try_handle_interaction(host: Node, player: Node2D, trigger: String) -> Dict
 		"requestId": request_id,
 		"effects": completion_result.get("effects", []),
 	})
+
+
+func _complete_story_interaction(
+	service: Node, world: Node, resolved: Dictionary, request_id: String,
+	map_id: String, entity: String, trigger: String
+) -> Dictionary:
+	var id := str(resolved.interactionId)
+	var revision := int(resolved.revision)
+	var response: Dictionary = {}
+	for attempt: int in range(COMPLETE_ATTEMPTS):
+		response = await service.complete_story_interaction(
+			id, request_id, revision, map_id, entity, trigger
+		)
+		if response.get("success", false) or attempt == COMPLETE_ATTEMPTS - 1:
+			break
+		if _is_retryable_completion_failure(response):
+			continue
+		# Revalidate the gift once without replaying the offer or dialogue.
+		if id != LAPRAS_GIFT or response.get("status") != 409 or not world:
+			break
+		if BackendErrorLocalizationService.error_code(response) == "reward_pokemon_storage_full":
+			break
+		var sync: Dictionary = await world.sync_player_position_for_world_action()
+		if not sync.get("success", false):
+			break
+		var fresh: Dictionary = await service.resolve_story_interaction(id, map_id, entity, trigger)
+		if not (
+			fresh.get("success", false) and fresh.get("handled", false)
+			and fresh.get("completionRequired", false) and fresh.get("interactionId") == id
+			and fresh.get("actions") == resolved.get("actions")
+			and int(fresh.get("revision", -1)) >= revision
+		):
+			break
+		# The revision is part of the server's request identity.
+		if int(fresh.revision) != revision:
+			request_id = _new_request_id()
+			if request_id.is_empty():
+				break
+			revision = int(fresh.revision)
+	return {"response": response, "requestId": request_id}
 
 
 func _finish(result: Dictionary) -> Dictionary:
