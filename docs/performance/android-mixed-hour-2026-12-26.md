@@ -119,3 +119,51 @@ tijdslimiet. De sessiecontrole testte pauzeren en hervatten en registreerde
 bij stilstand een verlaging van 30 naar 15 fps. De geheugentest controleert
 de modelcache en meet geen totaal procesgeheugen. Een emulator voorspelt
 geen warmteontwikkeling of prestaties van een fysieke telefoon.
+
+## Volledige herhaling met het behouden menu
+
+De S25 Ultra voltooide 120 vensters in 3.600,855 meetseconden met
+`--mode soak --soak-preset medium --adaptive --mixed hour --reuse-battle`.
+De testapp is gebouwd uit `1cc9bd06f` (SHA-256
+`77f28d0e133a2bbbb7c64c1759c7ee5925bf2c1981faa60655e067b7557065ba`).
+De lokale meetsoftware draaide vanuit `d0c1895cc`. De controles op
+de vensters, effecten, het menu en onderbreken en hervatten slaagden.
+Alle 80 gevechtsvensters gebruikten hetzelfde menu. De 40 stadsvensters
+wisselden Pewter en Cerulean af met 25 gesimuleerde andere spelers.
+
+| Meetminuten | Steden (fps) | Gevechten (fps) | Menu’s (fps) | Frames > 50 ms | Mediane PSS aan venstereinde (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0–15 | 60,05 | 59,63 | 29,74 | 39 | 1.799,5 |
+| 15–30 | 59,37 | 59,67 | 29,82 | 55 | 1.780,5 |
+| 30–45 | 60,06 | 59,67 | 29,83 | 32 | 1.766,7 |
+| 45–60 | 60,06 | 59,66 | 29,81 | 30 | 1.757,3 |
+| Hele uur | 59,88 | 59,66 | 29,80 | 156 | 1.774,3 |
+
+De batterijtemperatuur piekte aan de kabel op 32,8 °C. Android meldde
+warmtestatus 0 bij alle 354 hostmetingen. Alle 120 vensters behielden
+1560 × 720. De twee schermafbeeldingen van de instellingen waren per
+pixel gelijk aan die uit de oorspronkelijke proef.
+
+Van 208.594 frames duurde er één langer dan 100 ms (192,0 ms in het
+eerste venster). In de vorige ruwe reeks waren dat er 84 van 207.541.
+
+De vorige ruwe telling was 251 frames boven 50 ms. Deze keer waren het
+er 156, een verschil van 37,8%. Het doel van maximaal 50 is niet gehaald.
+De testopstelling veranderde tegelijk met het spel. De router en het
+instellingenmenu blijven nu behouden en de aanvallen zijn bij de start
+bekend. Het verschil is daardoor geen geïsoleerde maat voor de codewinst.
+
+- Menu’s gingen van 186 naar 80. In 78 van de 80 rondes bleef één traag
+  frame over. De huidige meting wijst geen precieze oorzaak aan.
+- Gevechten gingen van 65 naar 53. Bij de eerste Flamethrower en Rock Slide
+  waren de langste frames 37,3 en 33,0 ms. Bij de eerste Draco Meteor was
+  dat 83,6 ms.
+- Steden gingen van nul naar 23. Alle 23 vielen in hetzelfde venster in
+  Cerulean City (index 49, 53,2 fps, langste frame 60,8 ms). Het probleem
+  kwam in de rest van dit uur niet terug.
+
+De mediaan van de PSS-metingen door de host tijdens de meetvensters was
+1.774,2 MiB tegenover 1.776,1 MiB. De piek was hoger met 1.925,1 tegenover
+1.853,8 MiB. De proef toont geen duidelijke geheugenbesparing. De arena
+bleef de hele tijd in gebruik, waardoor vrijgave van een ongebruikte
+arena bij geheugendruk hier niet gemeten wordt.
