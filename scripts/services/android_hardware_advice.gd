@@ -71,20 +71,17 @@ static func candidates(info: Dictionary, intervals: Array[int], cap: int, suppor
 	var bounded := info.merged({"screen_width": 1920, "screen_height": 1080}, true)
 	match evaluate(bounded, intervals, cap).profile:
 		"quality":
-			if info.memory_mib >= 10240 and info.available_mib >= 2048:
-				return ["high", "medium", "low"]
 			return ["medium", "low"]
 		"balanced":
 			return ["low"]
 	return []
 
-static func stable_3d(intervals: Array[int], preset: String) -> bool:
+static func stable_3d(intervals: Array[int]) -> bool:
 	if intervals.size() != SAMPLES or intervals.min() <= 0:
 		return false
 	intervals.sort()
-	var strict := preset == "high"
-	return intervals[SAMPLES / 2] <= (17500 if strict else 18700) \
-		and intervals[ceili(SAMPLES * 0.95) - 1] <= (20000 if strict else 24500)
+	return intervals[SAMPLES / 2] <= 18700 \
+		and intervals[ceili(SAMPLES * 0.95) - 1] <= 24500
 
 static func valid_preset(tier: String, preset: String) -> bool:
-	return (tier == "quality" and preset in ["high", "medium"]) or (tier == "balanced" and preset == "low")
+	return (tier == "quality" and preset == "medium") or (tier == "balanced" and preset == "low")

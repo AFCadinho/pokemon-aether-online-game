@@ -39,14 +39,14 @@ Na de 2D-meting hieronder testen geschikte Android-builds twee aparte
 renderpasses met 96 draaiende bollen, een lichtbron en de echte raster-,
 MSAA- en schaduwinstellingen. Er zijn geen downloads nodig. De schermgrens
 van 3,2 miljoen pixels vervalt voor deze proef omdat het raster begrensd is.
-Prestaties slaat de proef over. Gebalanceerd begint op Laag, Kwaliteit op
-Gemiddeld en Kwaliteit met minstens 10 GiB RAM en 2 GiB vrij op Hoog.
+Prestaties slaat de proef over. Gebalanceerd begint op Laag en Kwaliteit op Gemiddeld. Hoog en Ultra blijven
+handmatig beschikbaar gezien de eerdere S25-duurmetingen.
 
 Per niveau geldt tijdelijk een limiet van 60 FPS. Na vijf opwarmframes
-moeten 24 intervallen binnen twee seconden binnenkomen. Voor Hoog zijn
-de grenzen 17,5 ms mediaan en 20 ms p95, anders 18,7 en 24,5 ms.
+moeten 24 intervallen binnen twee seconden binnenkomen. De grenzen zijn
+18,7 ms mediaan en 24,5 ms p95.
 Bij overschrijding volgt het volgende lagere niveau. Als Laag ook faalt
-volgt 2D op 30 FPS. Laag gebruikt Gebalanceerd, Gemiddeld en Hoog gebruiken
+volgt 2D op 30 FPS. Laag gebruikt Gebalanceerd, Gemiddeld gebruikt
 Kwaliteit. Dit is een korte schatting zonder echte arena of langdurige
 warmtebelasting. De grenzen zijn nog niet op fysieke toestellen gevalideerd.
 

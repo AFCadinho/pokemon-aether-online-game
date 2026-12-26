@@ -3150,6 +3150,8 @@ func _track_movement_blocking_ui_panel(panel: Control) -> void:
 		return
 	var panel_id := panel.get_instance_id()
 	if not movement_blocking_ui_panels.has(panel_id):
+		if OS.has_feature("android") and not panel.is_in_group("performance_menu"):
+			panel.add_to_group("performance_menu")
 		movement_blocking_ui_panels[panel_id] = weakref(panel)
 		var callback := Callable(self, "_on_movement_blocking_panel_visibility_changed").bind(panel)
 		if not panel.visibility_changed.is_connected(callback):

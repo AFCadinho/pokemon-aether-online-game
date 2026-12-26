@@ -30,7 +30,8 @@ func _ready() -> void:
 func start(onboarding: bool) -> void:
 	first_run = onboarding
 	hardware = Advice.inspect_device()
-	_cap = Engine.max_fps
+	_cap = SettingsManager.effective_android_fps()
+	SettingsManager.android_session.set_probe_limit(_cap)
 	confirm_button.disabled = true
 	refresh_locale()
 	popup_centered(Vector2i(640, 275))
@@ -59,7 +60,7 @@ func _process(_delta: float) -> void:
 	if _baseline.is_empty():
 		_baseline = Advice.evaluate(hardware, _intervals, _cap)
 		_pending = Advice.candidates(hardware, _intervals, _cap, SettingsManager.is_android_3d_experimental())
-	elif Advice.stable_3d(_intervals, _preset):
+	elif Advice.stable_3d(_intervals):
 		_baseline.profile = "balanced" if _preset == "low" else "quality"
 		_baseline["preset"] = _preset
 		_pending.clear()
@@ -80,7 +81,7 @@ func _start_probe(preset: String) -> void:
 	_preset = preset
 	_step = 0
 	_intervals.clear()
-	Engine.max_fps = 60
+	SettingsManager.android_session.set_probe_limit(60)
 	if _passes.is_empty():
 		# Two offscreen passes share a private world. No model packs or GPU readbacks.
 		var world := World3D.new()
@@ -115,9 +116,9 @@ func _start_probe(preset: String) -> void:
 	Quality.apply_lights(_scene, preset)
 
 func _stop_probe() -> void:
-	if _passes.is_empty():
-		return
-	Engine.max_fps = _cap
+	if is_instance_valid(SettingsManager.android_session) and _cap > 0:
+		SettingsManager.android_session.set_probe_limit(0)
+		_cap = 0
 	for view in _passes:
 		view.queue_free()
 	_passes.clear()

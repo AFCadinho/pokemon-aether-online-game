@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Automatic Android graphics now recommend up to Medium 3D for longer sessions. Effects, battle resolution and frame limits adapt to heat, with lower limits in menus and while idle. High and Ultra remain available manually.
+
 - Head for the Silph president after finding the Card Key. The rival guards the passage on 7F, and the extra patrols and Lapras gift are optional.
 
 - Android can now recommend 3D battles after a short local graphics test. Try it again in Graphics to find a suitable quality level.

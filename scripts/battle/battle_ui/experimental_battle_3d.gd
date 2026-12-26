@@ -2682,6 +2682,9 @@ func _clear_actors() -> void:
 		players[i] = null
 		identities[i] = ""
 
+func _hidden_on_android() -> bool:
+	return OS.has_feature("android") and not warming_render and not entry_arena_requested and not is_visible_in_tree()
+
 func _set_active(value: bool) -> void:
 	if value:
 		last_fallback_reason = ""
@@ -2720,7 +2723,8 @@ func _set_active(value: bool) -> void:
 		else: preview_visual.set_presentation_visible(value)
 	visible = value or (entry_arena_requested and entry_arena_visible and viewport != null)
 	if viewport != null:
-		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if visible else SubViewport.UPDATE_DISABLED
+		var draw_stage := visible and not _hidden_on_android()
+		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if draw_stage else SubViewport.UPDATE_DISABLED
 	for i in boxes.size():
 		if ownership_changed:
 			boxes[i].presentation_anchor = _anchor.bind(i) if value else Callable()
@@ -2756,8 +2760,12 @@ func _sync_render_size() -> void:
 	var screen := get_viewport().get_final_transform() * get_global_transform_with_canvas()
 	var target := Vector2i(maxi(2, ceili(size.x * screen.x.length())), maxi(2, ceili(size.y * screen.y.length())))
 	target = ModelPlatform.render_dimensions(target, OS.has_feature("android"), quality_preset)
-	if OS.has_feature("android") and get_tree().root.get_node("SettingsManager").android_reduced:
-		target = preload("res://scripts/services/android_session_policy.gd").reduced_size(target)
+	if OS.has_feature("android"):
+		var settings := get_tree().root.get_node("SettingsManager")
+		if settings.android_reduce_raster:
+			target = preload("res://scripts/services/android_session_policy.gd").reduced_size(target)
+		if settings.android_force_low:
+			target = ModelPlatform.render_dimensions(target, true, "low")
 	if viewport.size != target:
 		viewport.size = target
 		if OS.has_feature("android") and OS.is_debug_build():
@@ -3239,7 +3247,9 @@ func _process(delta: float) -> void:
 			_action(restoring[i], i)
 			hover_offsets[i] = ModelPlacement.hover_target(placements[desired[i]], current_actions[i], 0.0, players[i].current_animation_length)
 			actor_build_ms += (Time.get_ticks_usec() - actor_started) / 1000.0
-		players[i].speed_scale = 0.0 if move_command_holds[i] or (status_conditions[i] == "frozen" and resting[i]) else playback_speed
+		# Keep timed battle actions running while hidden. Only pause idle loops.
+		var pause_idle: bool = resting[i] and (status_conditions[i] == "frozen" or _hidden_on_android())
+		players[i].speed_scale = 0.0 if move_command_holds[i] or pause_idle else playback_speed
 		if resting[i] and not players[i].is_playing() and current_actions[i] not in ["faint_start", "faint_loop"]:
 			_action(restoring[i], i)
 		actors[i].visible = warming_render or actor_shown[i]
