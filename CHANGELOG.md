@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Continue the Silph Co. story on 11F with two Rocket guards, Giovanni, Armored Mewtwo and a rescue by Sabrina.
+
 - Lapras received at Silph Co. now wears a removable Silph Crystal skin in 3D.
 
 - Face Gary on Silph Co. 7F and give a rescued Lapras a home.

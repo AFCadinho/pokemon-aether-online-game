@@ -4932,11 +4932,12 @@ func _on_battle_ended(result: Dictionary) -> void:
 	)
 	var reward_trainer_id := active_trainer_id
 	var is_future_self_battle := reward_trainer_id == "kanto_rock_tunnel_future_self"
+	var scripted_end := is_future_self_battle or reward_trainer_id == "kanto_silph_co_11f_armored_mewtwo"
 	var reward_trainer_name := active_trainer_name
 	var trainer_outro_dialogue_id := active_trainer_outro_dialogue_id
 	var trainer_mugshot := active_trainer_mugshot
 	var trainer_is_rematch := active_trainer_is_rematch
-	if is_future_self_battle:
+	if scripted_end:
 		# This story fight records its one-time completion on either outcome.
 		should_claim_trainer_reward = true
 		should_respawn_after_loss = false
@@ -4954,7 +4955,7 @@ func _on_battle_ended(result: Dictionary) -> void:
 	if not should_respawn_after_loss:
 		_finish_trainer_battle_npc(
 			reward_trainer_id,
-			should_claim_trainer_reward and not is_future_self_battle
+			should_claim_trainer_reward and not scripted_end
 		)
 	if keep_locked_for_outro:
 		_lock_overworld_for_battle()
@@ -4967,7 +4968,7 @@ func _on_battle_ended(result: Dictionary) -> void:
 		_finish_trainer_battle_npc(reward_trainer_id, false)
 		battle_results_pending = false
 		return
-	if is_future_self_battle:
+	if scripted_end:
 		var party_heal_result: Dictionary = await PartyHealService.heal_current_party_and_save({}, false)
 		if bool(party_heal_result.get("success", false)) and bool(party_heal_result.get("changed", false)):
 			SfxManager.play("pokemon_recovery")

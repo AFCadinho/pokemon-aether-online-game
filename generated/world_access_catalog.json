@@ -15925,6 +15925,22 @@
 			"destinationAreaId": "kanto_silph_co_7f",
 			"sourceMapId": "kanto_silph_co_11f"
 		},
+		"kanto_silph_co_11f__sabrina_rescue": {
+			"destination": {
+				"mapId": "kanto_lavender_town_mr_fuji_house",
+				"mapSceneAliases": [
+					"uid://3mw652hbm06g"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/lavender_town/mr_fuji_house.tscn",
+				"position": {
+					"x": 400.0,
+					"y": 592.0
+				},
+				"spawnMarker": "FromLavenderTown"
+			},
+			"destinationAreaId": "kanto_lavender_town_mr_fuji_house",
+			"sourceMapId": "kanto_silph_co_11f"
+		},
 		"kanto_silph_co_11f__to_10f": {
 			"destination": {
 				"mapId": "kanto_silph_co_10f",
