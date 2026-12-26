@@ -1,5 +1,9 @@
 [gd_scene format=4 uid="uid://p2ygqtnavpsp"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
+[ext_resource type="Script" path="res://scripts/world/npcs/silph_trainer.gd" id="occupation"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/rocket_grunt_m_frames.tres" id="patrol_grunt"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="patrol_scientist"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="staff"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="employee"]
 [ext_resource type="Script" path="res://scripts/world/interactables/silph_door.gd" id="door"]
@@ -356,6 +360,38 @@ portrait_id = "showdown_scientistf_gen6"
 position = Vector2(720, 688)
 script = ExtResource("door")
 span = Vector2i(1, 2)
+
+[node name="PatrolGrunt1" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(656, 432)
+script = ExtResource("occupation")
+trainer_id = "kanto_silph_co_3f_patrol_grunt_1"
+sight_range_tiles = 3
+npc_id = "kanto_silph_co_3f_patrol_grunt_1"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_hidden_quest_id = "silph_showdown"
+visibility_hidden_quest_step_id = "defeat_giovanni"
+display_name = "Team Rocket Grunt"
+localized_display_name_key = "npc.game_corner.rocket_guard"
+facing_direction = Vector2(1, 0)
+npc_sprite_frames = ExtResource("patrol_grunt")
+portrait_id = "showdown_rainbowrocketgrunt"
+battle_sprite_id = "showdown_rainbowrocketgrunt"
+
+[node name="PatrolScientist2" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(336, 784)
+script = ExtResource("occupation")
+trainer_id = "kanto_silph_co_3f_patrol_scientist_2"
+sight_range_tiles = 3
+npc_id = "kanto_silph_co_3f_patrol_scientist_2"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_hidden_quest_id = "silph_showdown"
+visibility_hidden_quest_step_id = "defeat_giovanni"
+display_name = "Scientist"
+localized_display_name_key = "ui.item_dex.thieving_target.scientist"
+facing_direction = Vector2(0, -1)
+npc_sprite_frames = ExtResource("patrol_scientist")
+portrait_id = "showdown_scientist_gen7"
+battle_sprite_id = "showdown_scientist_gen7"
 
 [node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=681265974]
 z_index = 4096

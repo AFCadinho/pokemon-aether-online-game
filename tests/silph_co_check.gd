@@ -110,6 +110,7 @@ func _run() -> void:
 	_check(pads == 32 and seen.size() == 88, "All warp panels, stairs, city doors and lift links")
 	player.free()
 	_check_card_key()
+	_check_patrols()
 	_check_rival()
 	_check_showdown()
 	await process_frame
@@ -274,3 +275,37 @@ func _check_z_gift() -> void:
 			_check(not rescue.has_node("Sabrina") and rescue.has_node("Stranger")
 				and rescue.has_node("Mewtwo") and rescue.has_node("Alakazam"), "Office on return")
 	home.free()
+
+
+func _check_patrols() -> void:
+	var story := root.get_node("StoryService")
+	var count := 0
+	for phase in range(3):
+		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [
+			{"questId": "free_fighting_dojo", "status": "active" if phase == 0 else "completed", "steps": []},
+			{"questId": "silph_showdown", "status": "active", "steps": [
+				{"stepId": "defeat_giovanni", "status": "completed" if phase == 2 else "locked"}]},
+		]})
+		for floor_number in range(2, 11):
+			var level: Node = maps[DIRECTORY + "silph_co_%df.tscn" % floor_number]
+			var layer := level.get_node("Tiles/Collision") as TileMapLayer
+			for npc: Node2D in level.get_node("Entities/NPCs").get_children():
+				if not str(npc.name).begins_with("Patrol"):
+					continue
+				npc._apply_trainer_progress({"state": "first_encounter"}, "first_encounter")
+				var label := str(npc.trainer_id)
+				_check(npc.visible == (phase == 1) and npc._can_auto_challenge() == (phase == 1), label + " occupation only")
+				if phase != 1:
+					continue
+				count += 1
+				_check(npc.trainer_id == npc.npc_id and npc.sight_range_tiles == 3, label + " challenge")
+				for distance in range(4):
+					var point: Vector2 = npc.position + npc.facing_direction * 32 * distance
+					_check(layer.get_cell_source_id(layer.local_to_map(point)) == -1, label + " clear sight")
+					if distance > 0:
+						_check(not MapCharacterBlocking.is_position_blocked_by_character(level, point), label + " unoccupied path")
+					for marker: Node2D in level.get_node("Spawns").get_children():
+						_check(marker.position != point, label + " clear arrival")
+				npc.mark_trainer_completed()
+				_check(not npc._can_auto_challenge() and not npc.supports_trainer_rematches(), label + " one-time")
+	_check(count == 22, "All optional patrols placed")

@@ -5473,6 +5473,29 @@
         }
       }
     },
+    "kanto_silph_co_10f_patrol_scientist_1": {
+      "entityId": "kanto_silph_co_10f_patrol_scientist_1",
+      "mapId": "kanto_silph_co_10f",
+      "position": {
+        "x": 304.0,
+        "y": 688.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_10f_patrol_scientist_1"
+      ],
+      "trainers": {
+        "kanto_silph_co_10f_patrol_scientist_1": {
+          "gymBadge": null,
+          "name": "Scientist",
+          "teamSize": 3,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
     "kanto_silph_co_11f_giovanni": {
       "entityId": "kanto_silph_co_11f_giovanni",
       "mapId": "kanto_silph_co_11f",
@@ -5585,6 +5608,167 @@
         }
       }
     },
+    "kanto_silph_co_2f_patrol_grunt_1": {
+      "entityId": "kanto_silph_co_2f_patrol_grunt_1",
+      "mapId": "kanto_silph_co_2f",
+      "position": {
+        "x": 400.0,
+        "y": 432.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_2f_patrol_grunt_1"
+      ],
+      "trainers": {
+        "kanto_silph_co_2f_patrol_grunt_1": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 2,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_2f_patrol_scientist_2": {
+      "entityId": "kanto_silph_co_2f_patrol_scientist_2",
+      "mapId": "kanto_silph_co_2f",
+      "position": {
+        "x": 752.0,
+        "y": 816.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_2f_patrol_scientist_2"
+      ],
+      "trainers": {
+        "kanto_silph_co_2f_patrol_scientist_2": {
+          "gymBadge": null,
+          "name": "Scientist",
+          "teamSize": 3,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_silph_co_2f_patrol_scientist_3": {
+      "entityId": "kanto_silph_co_2f_patrol_scientist_3",
+      "mapId": "kanto_silph_co_2f",
+      "position": {
+        "x": 240.0,
+        "y": 784.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_2f_patrol_scientist_3"
+      ],
+      "trainers": {
+        "kanto_silph_co_2f_patrol_scientist_3": {
+          "gymBadge": null,
+          "name": "Scientist",
+          "teamSize": 2,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_silph_co_3f_patrol_grunt_1": {
+      "entityId": "kanto_silph_co_3f_patrol_grunt_1",
+      "mapId": "kanto_silph_co_3f",
+      "position": {
+        "x": 656.0,
+        "y": 432.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_3f_patrol_grunt_1"
+      ],
+      "trainers": {
+        "kanto_silph_co_3f_patrol_grunt_1": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 2,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_3f_patrol_scientist_2": {
+      "entityId": "kanto_silph_co_3f_patrol_scientist_2",
+      "mapId": "kanto_silph_co_3f",
+      "position": {
+        "x": 336.0,
+        "y": 784.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_3f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_3f_patrol_scientist_2"
+      ],
+      "trainers": {
+        "kanto_silph_co_3f_patrol_scientist_2": {
+          "gymBadge": null,
+          "name": "Scientist",
+          "teamSize": 2,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_silph_co_4f_patrol_grunt_1": {
+      "entityId": "kanto_silph_co_4f_patrol_grunt_1",
+      "mapId": "kanto_silph_co_4f",
+      "position": {
+        "x": 336.0,
+        "y": 432.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_4f_patrol_grunt_1"
+      ],
+      "trainers": {
+        "kanto_silph_co_4f_patrol_grunt_1": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_4f_patrol_grunt_2": {
+      "entityId": "kanto_silph_co_4f_patrol_grunt_2",
+      "mapId": "kanto_silph_co_4f",
+      "position": {
+        "x": 976.0,
+        "y": 880.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_4f_patrol_grunt_2"
+      ],
+      "trainers": {
+        "kanto_silph_co_4f_patrol_grunt_2": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 2,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
     "kanto_silph_co_4f_scientist": {
       "entityId": "kanto_silph_co_4f_scientist",
       "mapId": "kanto_silph_co_4f",
@@ -5637,6 +5821,121 @@
           "gymBadge": null,
           "name": "Team Rocket Grunt",
           "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_5f_patrol_grunt_1": {
+      "entityId": "kanto_silph_co_5f_patrol_grunt_1",
+      "mapId": "kanto_silph_co_5f",
+      "position": {
+        "x": 656.0,
+        "y": 816.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_5f_patrol_grunt_1"
+      ],
+      "trainers": {
+        "kanto_silph_co_5f_patrol_grunt_1": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_5f_patrol_juggler_2": {
+      "entityId": "kanto_silph_co_5f_patrol_juggler_2",
+      "mapId": "kanto_silph_co_5f",
+      "position": {
+        "x": 272.0,
+        "y": 624.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_5f_patrol_juggler_2"
+      ],
+      "trainers": {
+        "kanto_silph_co_5f_patrol_juggler_2": {
+          "gymBadge": null,
+          "name": "Juggler",
+          "teamSize": 2,
+          "trainerClass": "Juggler"
+        }
+      }
+    },
+    "kanto_silph_co_5f_patrol_scientist_3": {
+      "entityId": "kanto_silph_co_5f_patrol_scientist_3",
+      "mapId": "kanto_silph_co_5f",
+      "position": {
+        "x": 1008.0,
+        "y": 592.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_5f_patrol_scientist_3"
+      ],
+      "trainers": {
+        "kanto_silph_co_5f_patrol_scientist_3": {
+          "gymBadge": null,
+          "name": "Scientist",
+          "teamSize": 3,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_silph_co_6f_patrol_grunt_1": {
+      "entityId": "kanto_silph_co_6f_patrol_grunt_1",
+      "mapId": "kanto_silph_co_6f",
+      "position": {
+        "x": 432.0,
+        "y": 624.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_6f_patrol_grunt_1"
+      ],
+      "trainers": {
+        "kanto_silph_co_6f_patrol_grunt_1": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_6f_patrol_grunt_2": {
+      "entityId": "kanto_silph_co_6f_patrol_grunt_2",
+      "mapId": "kanto_silph_co_6f",
+      "position": {
+        "x": 1040.0,
+        "y": 752.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_6f_patrol_grunt_2"
+      ],
+      "trainers": {
+        "kanto_silph_co_6f_patrol_grunt_2": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 2,
           "trainerClass": "team_rocket"
         }
       }
@@ -5711,6 +6010,98 @@
         }
       }
     },
+    "kanto_silph_co_7f_patrol_grunt_1": {
+      "entityId": "kanto_silph_co_7f_patrol_grunt_1",
+      "mapId": "kanto_silph_co_7f",
+      "position": {
+        "x": 656.0,
+        "y": 432.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_7f_patrol_grunt_1"
+      ],
+      "trainers": {
+        "kanto_silph_co_7f_patrol_grunt_1": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_7f_patrol_grunt_2": {
+      "entityId": "kanto_silph_co_7f_patrol_grunt_2",
+      "mapId": "kanto_silph_co_7f",
+      "position": {
+        "x": 368.0,
+        "y": 816.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_7f_patrol_grunt_2"
+      ],
+      "trainers": {
+        "kanto_silph_co_7f_patrol_grunt_2": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 2,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_7f_patrol_grunt_3": {
+      "entityId": "kanto_silph_co_7f_patrol_grunt_3",
+      "mapId": "kanto_silph_co_7f",
+      "position": {
+        "x": 944.0,
+        "y": 592.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_7f_patrol_grunt_3"
+      ],
+      "trainers": {
+        "kanto_silph_co_7f_patrol_grunt_3": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_7f_patrol_scientist_4": {
+      "entityId": "kanto_silph_co_7f_patrol_scientist_4",
+      "mapId": "kanto_silph_co_7f",
+      "position": {
+        "x": 848.0,
+        "y": 880.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_7f_patrol_scientist_4"
+      ],
+      "trainers": {
+        "kanto_silph_co_7f_patrol_scientist_4": {
+          "gymBadge": null,
+          "name": "Scientist",
+          "teamSize": 2,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
     "kanto_silph_co_8f_grunt": {
       "entityId": "kanto_silph_co_8f_grunt",
       "mapId": "kanto_silph_co_8f",
@@ -5736,6 +6127,121 @@
           "name": "Team Rocket Grunt",
           "teamSize": 3,
           "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_8f_patrol_grunt_1": {
+      "entityId": "kanto_silph_co_8f_patrol_grunt_1",
+      "mapId": "kanto_silph_co_8f",
+      "position": {
+        "x": 720.0,
+        "y": 432.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_8f_patrol_grunt_1"
+      ],
+      "trainers": {
+        "kanto_silph_co_8f_patrol_grunt_1": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_8f_patrol_scientist_2": {
+      "entityId": "kanto_silph_co_8f_patrol_scientist_2",
+      "mapId": "kanto_silph_co_8f",
+      "position": {
+        "x": 304.0,
+        "y": 688.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_8f_patrol_scientist_2"
+      ],
+      "trainers": {
+        "kanto_silph_co_8f_patrol_scientist_2": {
+          "gymBadge": null,
+          "name": "Scientist",
+          "teamSize": 2,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_silph_co_9f_patrol_grunt_1": {
+      "entityId": "kanto_silph_co_9f_patrol_grunt_1",
+      "mapId": "kanto_silph_co_9f",
+      "position": {
+        "x": 592.0,
+        "y": 496.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_9f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_9f_patrol_grunt_1"
+      ],
+      "trainers": {
+        "kanto_silph_co_9f_patrol_grunt_1": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 2,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_9f_patrol_grunt_2": {
+      "entityId": "kanto_silph_co_9f_patrol_grunt_2",
+      "mapId": "kanto_silph_co_9f",
+      "position": {
+        "x": 624.0,
+        "y": 848.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_9f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_9f_patrol_grunt_2"
+      ],
+      "trainers": {
+        "kanto_silph_co_9f_patrol_grunt_2": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_9f_patrol_scientist_3": {
+      "entityId": "kanto_silph_co_9f_patrol_scientist_3",
+      "mapId": "kanto_silph_co_9f",
+      "position": {
+        "x": 1104.0,
+        "y": 688.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_9f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_silph_co_9f_patrol_scientist_3"
+      ],
+      "trainers": {
+        "kanto_silph_co_9f_patrol_scientist_3": {
+          "gymBadge": null,
+          "name": "Scientist",
+          "teamSize": 3,
+          "trainerClass": "Scientist"
         }
       }
     },
@@ -6380,12 +6886,25 @@
     "kanto_saffron_dojo_grunt_3": "kanto_saffron_dojo_grunt_3",
     "kanto_saffron_dojo_grunt_4": "kanto_saffron_dojo_grunt_4",
     "kanto_silph_co_10f_grunt": "kanto_silph_co_10f_grunt",
+    "kanto_silph_co_10f_patrol_scientist_1": "kanto_silph_co_10f_patrol_scientist_1",
     "kanto_silph_co_11f_giovanni": "kanto_silph_co_11f_giovanni",
     "kanto_silph_co_11f_guard_east": "kanto_silph_co_11f_guard_east",
     "kanto_silph_co_11f_guard_west": "kanto_silph_co_11f_guard_west",
     "kanto_silph_co_2f_grunt": "kanto_silph_co_2f_grunt",
+    "kanto_silph_co_2f_patrol_grunt_1": "kanto_silph_co_2f_patrol_grunt_1",
+    "kanto_silph_co_2f_patrol_scientist_2": "kanto_silph_co_2f_patrol_scientist_2",
+    "kanto_silph_co_2f_patrol_scientist_3": "kanto_silph_co_2f_patrol_scientist_3",
+    "kanto_silph_co_3f_patrol_grunt_1": "kanto_silph_co_3f_patrol_grunt_1",
+    "kanto_silph_co_3f_patrol_scientist_2": "kanto_silph_co_3f_patrol_scientist_2",
+    "kanto_silph_co_4f_patrol_grunt_1": "kanto_silph_co_4f_patrol_grunt_1",
+    "kanto_silph_co_4f_patrol_grunt_2": "kanto_silph_co_4f_patrol_grunt_2",
     "kanto_silph_co_4f_scientist": "kanto_silph_co_4f_scientist",
     "kanto_silph_co_5f_grunt": "kanto_silph_co_5f_grunt",
+    "kanto_silph_co_5f_patrol_grunt_1": "kanto_silph_co_5f_patrol_grunt_1",
+    "kanto_silph_co_5f_patrol_juggler_2": "kanto_silph_co_5f_patrol_juggler_2",
+    "kanto_silph_co_5f_patrol_scientist_3": "kanto_silph_co_5f_patrol_scientist_3",
+    "kanto_silph_co_6f_patrol_grunt_1": "kanto_silph_co_6f_patrol_grunt_1",
+    "kanto_silph_co_6f_patrol_grunt_2": "kanto_silph_co_6f_patrol_grunt_2",
     "kanto_silph_co_6f_scientist": "kanto_silph_co_6f_scientist",
     "kanto_silph_co_7f_gary": "kanto_silph_co_7f_gary",
     "kanto_silph_co_7f_gary_bulbasaur": "kanto_silph_co_7f_gary",
@@ -6393,7 +6912,16 @@
     "kanto_silph_co_7f_gary_oak": "kanto_silph_co_7f_gary",
     "kanto_silph_co_7f_gary_rival": "kanto_silph_co_7f_gary",
     "kanto_silph_co_7f_gary_squirtle": "kanto_silph_co_7f_gary",
+    "kanto_silph_co_7f_patrol_grunt_1": "kanto_silph_co_7f_patrol_grunt_1",
+    "kanto_silph_co_7f_patrol_grunt_2": "kanto_silph_co_7f_patrol_grunt_2",
+    "kanto_silph_co_7f_patrol_grunt_3": "kanto_silph_co_7f_patrol_grunt_3",
+    "kanto_silph_co_7f_patrol_scientist_4": "kanto_silph_co_7f_patrol_scientist_4",
     "kanto_silph_co_8f_grunt": "kanto_silph_co_8f_grunt",
+    "kanto_silph_co_8f_patrol_grunt_1": "kanto_silph_co_8f_patrol_grunt_1",
+    "kanto_silph_co_8f_patrol_scientist_2": "kanto_silph_co_8f_patrol_scientist_2",
+    "kanto_silph_co_9f_patrol_grunt_1": "kanto_silph_co_9f_patrol_grunt_1",
+    "kanto_silph_co_9f_patrol_grunt_2": "kanto_silph_co_9f_patrol_grunt_2",
+    "kanto_silph_co_9f_patrol_scientist_3": "kanto_silph_co_9f_patrol_scientist_3",
     "kanto_ss_anne_gary": "kanto_ss_anne_gary",
     "kanto_ss_anne_gary_bulbasaur": "kanto_ss_anne_gary",
     "kanto_ss_anne_gary_charmander": "kanto_ss_anne_gary",
