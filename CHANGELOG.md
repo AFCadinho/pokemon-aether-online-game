@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Team Rocket occupies Saffron’s streets until the Fighting Dojo joins the fight. Freeing Mewtwo restores peace to the city.
+
 - Trainer Progress now lists the Silph Co. occupation and rescue chapters and the optional Lapras quest.
 
 - Explore Viridian City Gym and follow the spinning tiles to the basement and back.
