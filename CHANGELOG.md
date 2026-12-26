@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Browser sign-in now previews 3D battles and lets you keep playing in the browser or download the client with the same account and progress.
+
 - Giovanni now faces the Silph president on 11F from your first visit, even before you defeat the guards.
 
 - The Silph employee can now finish handing over Lapras in the first conversation after a temporary conflict.
