@@ -2233,6 +2233,10 @@ func _update_sort_z() -> void:
 	z_index = clampi(sort_z, SORT_Z_MIN, SORT_Z_MAX)
 
 
+func is_under_bridge() -> bool:
+	return _dictionary_from_value(presence_state.get("movement", {})).get("underBridge", false) == true
+
+
 func is_surfing_activity_active() -> bool:
 	# Appearance normalization maps Surf to the general ride pose, so use the
 	# original presence value when deciding which side of the bridge to draw on.
