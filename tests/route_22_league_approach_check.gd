@@ -24,6 +24,33 @@ func _run() -> void:
 	_check_link(gate, "ToNorth", approach, "FromRoute22Gate", "up", catalog)
 	_check_link(approach, "ToRoute22Gate", gate, "FromNorth", "down", catalog)
 	_check_link(gate, "ToSouth", route, "FromVictoryRoadPost", "down", catalog)
+	_check(not approach.has_node("Entities/Interactables/ReceptionGateLock"), "Reception open")
+	var previous = approach
+	for step in [
+		["kanto_pokemon_league_reception_gate", "ReceptionGate", "Approach", "left", "right"],
+		["kanto_victory_road_1f", "VictoryRoad1F", "ReceptionGate", "up", "down"],
+		["kanto_victory_road_2f", "UpperFloor", "LowerFloor", "down", "right"],
+		["kanto_victory_road_3f", "UpperFloor", "LowerFloor", "down", "left"],
+		["kanto_indigo_plateau", "IndigoPlateau", "VictoryRoad3F", "up", "down"],
+		["kanto_indigo_plateau_lorelei", "Lorelei", "IndigoPlateau", "up", "down"],
+		["kanto_indigo_plateau_bruno", "Bruno", "Lorelei", "up", "down"],
+		["kanto_indigo_plateau_agatha", "Agatha", "Bruno", "up", "down"],
+		["kanto_indigo_plateau_lance", "Lance", "Agatha", "up", "down"],
+		["kanto_indigo_plateau_champion", "Champion", "Lance", "up", "down"],
+		["kanto_indigo_plateau_hall_of_fame", "HallOfFame", "Champion", "up", "down"],
+	]:
+		var next := (load(loader.scene_for_map(step[0])) as PackedScene).instantiate()
+		_check(next.map_id == step[0] and next.has_node("Visual"), step[0] + " map")
+		_check_link(previous, "To" + step[1], next, "From" + step[2], step[3], catalog)
+		_check_link(next, "To" + step[2], previous, "From" + step[1], step[4], catalog)
+		if next.map_id == "kanto_indigo_plateau":
+			_check(next.has_node("Entities/Interactables/WestCastleLock"), "West castle closed")
+			_check(next.get_node("Exits/ToLorelei").position.x > 30 * 32, "East castle to Lorelei")
+		if previous != approach:
+			previous.free()
+		previous = next
+	_check(previous.has_node("HallStation"), "Hall of Fame station")
+	previous.free()
 	var validator = load("res://addons/tiled_tmx_importer/importer/tmx_atlas_layout_validator.gd").new()
 	var tileset := "res://generated/tiled_visuals/pokemon_league_approach/pokemon_league_approach.visual.tileset.tres"
 	_check(validator.validate(approach.get_node("Visual"), tileset).is_empty(), "Approach visual atlas")
@@ -35,6 +62,8 @@ func _run() -> void:
 func _check_link(source, exit_name: String, destination, marker: String, facing: String, catalog: Dictionary) -> void:
 	var portal = source.get_node("Exits/" + exit_name)
 	var spawn = destination.get_node("Spawns/" + marker)
+	for other in destination.get_node("Exits").get_children():
+		_check(not other.contains_world_position(spawn.global_position), marker + " outside " + other.name)
 	var entry: Dictionary = catalog.transitions[portal.transition_id]
 	var label: String = portal.transition_id
 	_check(portal.body_entered.is_connected(portal._on_body_entered), label + " signal")
