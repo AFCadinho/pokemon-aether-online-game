@@ -113,7 +113,7 @@ func _run() -> void:
 	_check_patrols()
 	_check_rival()
 	await _check_gift_conflict()
-	_check_showdown()
+	await _check_showdown()
 	await process_frame
 	_check_z_gift()
 	await _check_cabin(maps[CABIN])
@@ -246,6 +246,22 @@ func _check_showdown() -> void:
 		_check(boss._challenge_unlocked() == (phase == 1), "Giovanni battle requires both guards")
 		_check(actors.get_node("Mewtwo").visible == (phase == 2), "Armored Mewtwo available")
 		_check(floor_scene.get_node("Ambush")._story_step_is_active() == (phase == 2), "Automatic ambush")
+		if phase == 2:
+			var host := actors.get_node("Mewtwo")
+			var camera := Camera2D.new()
+			camera.zoom = Vector2(1.5, 1.5)
+			camera.offset = Vector2(3, -1)
+			root.add_child(camera)
+			camera.make_current()
+			_check(host.sprite.modulate.a == 0.0, "No premature reveal")
+			await host._reveal()
+			_check(host.sprite.modulate == Color.WHITE and host.sprite.self_modulate == Color.WHITE, "Armor visible")
+			_check(camera.zoom == Vector2(1.5, 1.5) and camera.offset == Vector2(3, -1), "Restore camera")
+			await process_frame
+			host.abort_story_sequence()
+			await host._reveal()
+			_check(host.find_children("*", "CanvasLayer", false, false).is_empty(), "No replay on retry")
+			camera.free()
 		if phase == 3:
 			var rescue := floor_scene.get_node("Entities/Interactables/Rescue")
 			_check(rescue.owner == floor_scene and rescue.owner.has_node("Exits/SabrinaRescue"), "Rescue map")
