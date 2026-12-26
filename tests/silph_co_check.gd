@@ -112,6 +112,8 @@ func _run() -> void:
 	_check_card_key()
 	_check_rival()
 	_check_showdown()
+	await process_frame
+	_check_z_gift()
 	await _check_cabin(maps[CABIN])
 	for map: Node in maps.values():
 		map.free()
@@ -229,9 +231,46 @@ func _check_showdown() -> void:
 		_check(actors.get_node("Mewtwo").visible == (phase == 2), "Armored Mewtwo available")
 		_check(floor_scene.get_node("Ambush")._story_step_is_active() == (phase == 2), "Automatic ambush")
 		if phase == 3:
-			var rescue := floor_scene.get_node("Rescue")
+			var rescue := floor_scene.get_node("Entities/Interactables/Rescue")
+			_check(rescue.owner == floor_scene and rescue.owner.has_node("Exits/SabrinaRescue"), "Rescue map")
 			rescue._spawn_rescuers()
 			for name in ["Stranger", "Mewtwo", "Sabrina", "Alakazam", "Giovanni"]:
 				var actor := rescue.get_node(name) as AnimatedSprite2D
 				_check(actor.sprite_frames.has_animation(actor.animation), name + " rescue pose")
-		_check(floor_scene.get_node("Rescue").is_processing() == (phase == 3), "Automatic rescue")
+		_check(floor_scene.get_node("Entities/Interactables/Rescue").is_processing() == (phase == 3), "Automatic rescue")
+
+
+func _check_z_gift() -> void:
+	var home := load("res://scenes/overworld/kanto/towns/lavender_town/mr_fuji_house.tscn").instantiate() as Node2D
+	root.add_child(home)
+	var fuji := home.get_node("Entities/NPCs/MrFuji")
+	var office: Node = maps[DIRECTORY + "silph_co_11f.tscn"]
+	var sabrina := office.get_node("Entities/NPCs/Sabrina")
+	var rescue := office.get_node("Entities/Interactables/Rescue")
+	var story := root.get_node("StoryService")
+	var service := root.get_node("PlayerGameStateService")
+	_check(fuji._find_story_hook().interaction_id == "kanto_lavender_fuji_flute_gift", "Original flute conversation")
+	_check(service._is_valid_story_resolve_body({
+		"handled": true, "interactionId": "kanto_lavender_fuji_z_gift", "revision": 8,
+		"actions": [], "completionRequired": true,
+		"dialogueParameters": {"starterSpeciesName": "Vaporeon", "crystalName": "Waterium Z"},
+	}), "Personalized Z-Crystal dialogue")
+	_check(service._is_valid_story_item_grant({
+		"itemId": "waterium-z--held", "name": "Waterium Z", "quantity": 1, "quantityAfter": 1,
+	}), "Held crystal grant")
+	for phase in range(3):
+		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [
+			{"questId": "rescue_mr_fuji", "status": "completed", "steps": []},
+			{"questId": "fuji_z_power", "status": "active" if phase < 2 else "completed", "steps": [
+				{"stepId": "visit_fuji", "status": "active" if phase == 0 else "completed"},
+				{"stepId": "return_to_silph", "status": ["locked", "active", "completed"][phase]},
+			]},
+		]})
+		_check(fuji.visible and (fuji._find_story_hook().name == &"ZGift") == (phase == 0), "Fuji gift only once")
+		_check(sabrina.visible == (phase > 0) and not rescue.is_processing(), "No second teleport")
+		if phase > 0:
+			_check(MapCharacterBlocking.is_position_blocked_by_character(office, Vector2(368, 560)), "Mewtwo blocks its tile")
+			_check(not MapCharacterBlocking.is_position_blocked_by_character(office, Vector2(400, 592)), "Sabrina reachable")
+			_check(not rescue.has_node("Sabrina") and rescue.has_node("Stranger")
+				and rescue.has_node("Mewtwo") and rescue.has_node("Alakazam"), "Office on return")
+	home.free()

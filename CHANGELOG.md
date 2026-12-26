@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Return to Mr. Fuji after the Silph Co. rescue to receive a Z-Ring and a Z-Crystal matching your starter’s primary type.
+
 - Continue the Silph Co. story on 11F with two Rocket guards, Giovanni, Armored Mewtwo and a rescue by Sabrina.
 
 - Lapras received at Silph Co. now wears a removable Silph Crystal skin in 3D.

@@ -12,3 +12,9 @@ func _run_story_or_legacy_interaction(body: Node2D, trigger: String) -> Dictiona
 		await GameErrorDialogService.show_response(result)
 		return {"success": false, "handled": true, "status": "position_sync_failed"}
 	return await super._run_story_or_legacy_interaction(body, trigger)
+
+
+func _find_story_hook() -> Node:
+	if has_node("ZGift") and StoryService.is_requirement_met("fuji_z_power", "visit_fuji", "active"):
+		return get_node("ZGift")
+	return super._find_story_hook()

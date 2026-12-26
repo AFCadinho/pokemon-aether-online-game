@@ -157,6 +157,10 @@ preload_quest_markers = true
 script = ExtResource("story_hook")
 interaction_id = "kanto_lavender_fuji_flute_gift"
 
+[node name="ZGift" type="Node" parent="Entities/NPCs/MrFuji"]
+script = ExtResource("story_hook")
+interaction_id = "kanto_lavender_fuji_z_gift"
+
 [node name="Pokemon" type="Node2D" parent="Entities" unique_id=266126023]
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=1097780851]
