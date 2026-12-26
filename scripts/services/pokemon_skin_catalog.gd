@@ -6,6 +6,8 @@ const SKINS := {
 		"species": "lapras", "item_id": "skin-lapras-silph-crystal",
 		"name_key": "ui.pokemon_summary.skins.lapras_crystal",
 		"collection": "silph",
+		"sheet": "res://assets/pokemon_skins/lapras-silph-crystal.png",
+		"shiny_sheet": "res://assets/pokemon_skins/lapras-silph-crystal-shiny.png",
 		"model": preload("res://scripts/services/silph_crystal_lapras.gd"),
 	},
 	"charizard-clone": {
@@ -90,8 +92,9 @@ static func follower_frames(pokemon: Pokemon, skin_id: String) -> SpriteFrames:
 		if _frames.has(key):
 			return _frames[key]
 		var spec: Dictionary = SKINS[skin_id]
-		var texture := FollowerSpriteService.load_sheet(spec.sheet)
-		if texture != null and pokemon.shiny:
+		var use_shiny_sheet := pokemon.shiny and spec.has("shiny_sheet")
+		var texture := FollowerSpriteService.load_sheet(spec.shiny_sheet if use_shiny_sheet else spec.sheet)
+		if texture != null and pokemon.shiny and not use_shiny_sheet:
 			texture = spec.model.shiny_follower(texture, spec.species)
 		if texture != null and texture.get_size() == Vector2(256, 256):
 			_frames[key] = FollowerSpriteService._build_sprite_frames(texture, pokemon.species, pokemon.shiny)
