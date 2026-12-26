@@ -6075,6 +6075,35 @@ func _on_coop_state_changed() -> void:
 	_publish_world_presence(true)
 
 
+# The quest owns settlement and the input lock between both turns. Mount the
+# standard doubles surface without creating a multiplayer session or solo save.
+func start_silph_battle(presenter: Control) -> bool:
+	if is_in_battle or battle_results_pending:
+		return false
+	wild_encounter_transition.begin(WildEncounterTransition.STYLE_FULLSCREEN_FADE)
+	is_in_battle = true
+	active_battle_kind = "silph_bond"
+	_lock_overworld_for_battle()
+	if not _mount_prepared_wild_battle_ui(Time.get_ticks_msec(), true) or not battle_instance.setup_coop_battle(presenter):
+		_abort_battle_start(true)
+		wild_encounter_transition.reveal()
+		return false
+	_play_coop_battle_music("silph_bond")
+	return true
+
+
+func reveal_silph_battle() -> void:
+	if is_instance_valid(battle_screen_host):
+		battle_screen_host.reveal_pending_entry()
+	wild_encounter_transition.reveal()
+
+
+func finish_silph_battle() -> void:
+	if active_battle_kind == "silph_bond":
+		_abort_battle_start(true)
+		GameState.lock_overworld_input()
+
+
 func _prefetch_coop_web_battle_sprites(view: Dictionary) -> void:
 	if not WebPokemonSpriteService.is_available():
 		return

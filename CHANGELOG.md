@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Silph Co. rescue now uses the regular double battle screen and Z-Move controls in both 2D and 3D.
+
 - Join the masked trainer on Silph Co. 11F and use your starter’s Z-Move to break the armor.
 
 - Mr. Fuji’s Z-Ring now has its own inventory icon.

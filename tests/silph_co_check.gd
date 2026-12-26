@@ -437,6 +437,25 @@ func _check_gift_conflict() -> void:
 func _check_bond(story: Node, sabrina: Node, rescue: Node) -> void:
 	var team := {"starterSpeciesName": "Bulbasaur", "partnerSpeciesName": "Venusaur", "crystalName": "Grassium Z"}
 	var prefix := "kanto_silph_co_11f_bond_"
+	root.get_node("SettingsManager").battle_animations = false
+	root.get_node("SettingsManager").battle_presentation_mode = "2d"
+	var host: Node = load("res://scenes/battle/battle_screen_host.tscn").instantiate()
+	var battle: Node = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(host)
+	host.mount(battle, null, WildEncounterTransition.STYLE_FULLSCREEN_FADE, true)
+	var panel: Node = load("res://scripts/world/story/silph_bond.gd").new()
+	_check(battle.setup_coop_battle(panel), "Native double battle")
+	var stats := {"hp": 1, "maxHp": 89, "level": 35, "shiny": false, "types": ["Grass", "Poison"],
+		"moves": [
+			{"name": "Vine Whip", "id": "vine-whip", "type": "Grass", "category": "Physical",
+				"pp": 15, "maxPp": 25, "zEligible": true},
+			{"name": "Tackle", "id": "tackle", "type": "Normal", "category": "Physical",
+				"pp": 35, "maxPp": 35, "zEligible": false},
+		]}
+	sabrina.prepare_bond_battle(stats)
+	sabrina.encounter = panel
+	panel.setup(team, stats)
+	host.reveal_pending_entry()
 	for phase in range(3):
 		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [
 			{"questId": "fuji_z_power", "status": "completed", "steps": [
@@ -446,12 +465,8 @@ func _check_bond(story: Node, sabrina: Node, rescue: Node) -> void:
 				{"stepId": "strike", "status": ["locked", "active", "completed"][phase]}]},
 		]})
 		if phase == 2:
-			sabrina._after_story_interaction(null, {})
-			var confirmed: Node = sabrina.encounter
-			while not confirmed.command.visible:
-				await process_frame
-			_check(confirmed.broken and confirmed.enemy_title.text == "Mewtwo", "Z-Move breaks armor")
-			confirmed.command.pressed.emit()
+			await sabrina._after_story_interaction(null, {})
+			_check(panel.broken and not battle.enemy_sprite_box._showing_story_armor, "Z-Move breaks armor")
 			_check(rescue.get_node("Mewtwo").get_meta("freed", false), "Armor removed after server confirmation")
 			break
 		var id := prefix + ("guard" if phase == 0 else "strike")
@@ -461,17 +476,20 @@ func _check_bond(story: Node, sabrina: Node, rescue: Node) -> void:
 			"dialogueParameters": team}), "Partner data allowed")
 		var lines: Array[String] = ["Cover me!"]
 		sabrina.present_story_dialogue(id, lines, "Trainer", team)
-		var battle: Node = sabrina.encounter
-		while not battle.command.visible:
-			await process_frame
-		_check(not battle.broken and (battle.command.icon != null) == (phase == 1), "Manual choice")
-		_check(battle.command.position.x + battle.command.size.x <= 1280, "Button fits viewport")
-		battle.command.pressed.emit()
+		_check(panel.waiting and battle.enemy_sprite_box._showing_story_armor, "Armored opponent")
 		if phase == 0:
-			while battle.phase != "shield":
-				await process_frame
-			_check(not battle.broken, "Guard protects both Pokémon before strike")
+			panel._native_moves.move_selected.emit(1)
 			await create_timer(2.7).timeout
+			_check(not panel.broken and panel._latest.ownTeam[0].hp == 1, "Guard protects starter")
 		else:
-			_check(not battle.broken, "Wait for server approval before breaking armor")
-	sabrina._close_encounter()
+			panel._native_moves.move_selected.emit(1)
+			_check(panel.waiting, "Requires Z-Move")
+			panel._z_move_button.pressed.emit()
+			panel._native_moves.move_selected.emit(2)
+			_check(panel.waiting, "Incompatible move rejected")
+			panel._native_moves.move_selected.emit(1)
+			_check(not panel.waiting and not panel.broken, "Wait for server approval before breaking armor")
+	sabrina.encounter = null
+	host.release()
+	host.queue_free()
+	await process_frame

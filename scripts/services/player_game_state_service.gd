@@ -355,6 +355,7 @@ func resolve_story_interaction(
 		"actions": _array_from_value(body.get("actions", [])).duplicate(true),
 		"completionRequired": bool(body.get("completionRequired", false)),
 		"dialogueParameters": _dictionary_from_value(body.get("dialogueParameters", {})).duplicate(true),
+		"bondBattle": _dictionary_from_value(body.get("bondBattle", {})).duplicate(true),
 	}
 
 
