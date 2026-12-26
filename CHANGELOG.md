@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed missing dialogue portraits in Silph Co., the Fighting Dojo and across Kanto. Speakers without artwork no longer appear as Professor Oak.
+
 - Follow the quest markers to Mr. Fuji and the masked trainer, who now guides you through the Silph Co. battle.
 
 - Android battles prepare Rock Slide during loading when possible. Settings tabs do less work, hidden Pokédex previews pause, and Android can reclaim unused 3D arenas under memory pressure.

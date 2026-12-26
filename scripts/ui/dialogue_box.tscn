@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://crrp2rnop4xdb"]
 
 [ext_resource type="Script" uid="uid://dhrsegx33ab2u" path="res://scripts/ui/dialogue_box.gd" id="1_pmm6m"]
-[ext_resource type="Texture2D" uid="uid://bmainpxahsft1" path="res://assets/sprites/mugshots/prof_oak.png" id="2_bnoha"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pmm6m"]
 bg_color = Color(0.02745098, 0.04313726, 0.07450981, 0.95686275)
@@ -124,10 +123,6 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_bnoha"]
-atlas = ExtResource("2_bnoha")
-region = Rect2(0, 2, 232, 239)
 
 [node name="DialogueBox" type="CanvasLayer" unique_id=1341619813]
 layer = 100
@@ -343,7 +338,6 @@ theme_override_constants/margin_bottom = 6
 [node name="NPCSprite" type="TextureRect" parent="Box/PanelContainer/MarginContainer/HBoxContainer/VBoxContainer/PortraitPanel/PortraitMargin" unique_id=1241935148]
 custom_minimum_size = Vector2(120, 108)
 layout_mode = 2
-texture = SubResource("AtlasTexture_bnoha")
 expand_mode = 1
 stretch_mode = 6
 
@@ -351,7 +345,6 @@ stretch_mode = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(0.84705883, 0.7058824, 0.41568628, 1)
 theme_override_font_sizes/font_size = 15
-text = "Prof. Oak"
 horizontal_alignment = 1
 
 [node name="QuestOfferCloseButton" type="Button" parent="Box/PanelContainer"]

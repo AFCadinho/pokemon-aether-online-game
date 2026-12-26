@@ -3,6 +3,12 @@ extends SceneTree
 const PortraitCatalogScript := preload("res://scripts/services/trainer_portrait_catalog.gd")
 const ASSIGNMENTS_PATH := "res://data/npc_portraits/npc_portrait_assignments.json"
 const REQUIRED_NPC_IDS: Array[String] = [
+	"kanto_saffron_dojo_guide",
+	"kanto_silph_co_11f_president",
+	"kanto_route_12_fisherman_andrew",
+	"kanto_route_13_picnicker_gwen",
+	"kanto_route_14_bird_keeper_mitch",
+	"kanto_ss_anne_chef",
 	"kanto_alpha_gym_brock",
 	"kanto_alpha_gym_lt_surge",
 	"kanto_alpha_gym_misty",

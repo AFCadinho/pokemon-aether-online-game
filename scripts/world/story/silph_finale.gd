@@ -9,6 +9,7 @@ var mewtwo: AnimatedSprite2D
 var boss_start: Vector2
 var masked_frames: SpriteFrames
 var masked_portrait: Texture2D
+var mewtwo_portrait: Texture2D
 var camera: Camera2D
 var zoom: Vector2
 var offset: Vector2
@@ -28,6 +29,8 @@ func begin(actor: DialogueNPC, rescue: Node) -> void:
 	boss_start = boss.position
 	masked_frames = mentor.sprite.sprite_frames
 	masked_portrait = mentor.mugshot
+	# Start loading the on-demand portrait while Giovanni speaks.
+	mewtwo_portrait = PokemonAssets.load_home_sprite("Mewtwo")
 	mentor.nameplate.hide()
 	if mentor.quest_marker:
 		mentor.quest_marker.hide()
@@ -46,7 +49,7 @@ func present(beat: String, lines: Array[String], speaker: String) -> bool:
 			mentor.mugshot = TrainerPortraitCatalog.get_texture("showdown_giovanni_lgpe")
 			await _play("focus", 0.55)
 		"defiance":
-			mentor.mugshot = null
+			mentor.mugshot = mewtwo_portrait
 			mewtwo.play("idle_right")
 		"retreat":
 			mewtwo.play("idle_down")

@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://ds0lg7oj5khbm" path="res://scenes/npcs/gym_leader_npc.tscn" id="9_leader"]
 [ext_resource type="Resource" path="res://resources/npcs/gym_leaders/koga.tres" id="10_koga"]
 [ext_resource type="SpriteFrames" uid="uid://fr00ocn78r1c" path="res://assets/npcs/classes/juggler_frames.tres" id="11_juggler"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mugshots/juggler.tres" id="juggler_portrait"]
 [ext_resource type="SpriteFrames" uid="uid://dx3w37knpss5t" path="res://assets/npcs/classes/tamer_frames.tres" id="12_tamer"]
 [ext_resource type="SpriteFrames" uid="uid://dskqhxbgx8owl" path="res://assets/npcs/gym_leaders/koga_frames.tres" id="13_koga_frames"]
 [ext_resource type="PackedScene" uid="uid://cqj4cmsw38oxt" path="res://scenes/npcs/dialogue_npc.tscn" id="14_gym_guide"]
@@ -207,6 +208,7 @@ npc_id = "kanto_fuchsia_city_gym_juggler_nate"
 display_name = "Juggler Nate"
 facing_direction = Vector2(1, 0)
 npc_sprite_frames = ExtResource("11_juggler")
+mugshot = ExtResource("juggler_portrait")
 battle_environment_id = "fuchsia_gym"
 
 [node name="JugglerKirk" parent="Entities/NPCs" unique_id=926426559 instance=ExtResource("8_trainer")]
@@ -216,6 +218,7 @@ sight_range_tiles = 1
 npc_id = "kanto_fuchsia_city_gym_juggler_kirk"
 display_name = "Juggler Kirk"
 npc_sprite_frames = ExtResource("11_juggler")
+mugshot = ExtResource("juggler_portrait")
 battle_environment_id = "fuchsia_gym"
 
 [node name="JugglerShawn" parent="Entities/NPCs" unique_id=1101596463 instance=ExtResource("8_trainer")]
@@ -225,6 +228,7 @@ sight_range_tiles = 1
 npc_id = "kanto_fuchsia_city_gym_juggler_shawn"
 display_name = "Juggler Shawn"
 npc_sprite_frames = ExtResource("11_juggler")
+mugshot = ExtResource("juggler_portrait")
 battle_environment_id = "fuchsia_gym"
 
 [node name="TamerEdgar" parent="Entities/NPCs" unique_id=2008495500 instance=ExtResource("8_trainer")]
