@@ -12,6 +12,7 @@ const MAP_GUARDS := {
 		{"guard": "Entities/NPCs/RouteGuards/NorthRouteGuard", "exit": "Exits/ToRoute2"},
 		{"guard": "Entities/NPCs/RouteGuards/SouthRouteGuard", "exit": "Exits/ToRoute1"},
 		{"guard": "Entities/NPCs/RouteGuards/WestRouteGuard", "exit": "Exits/ToRoute22"},
+		{"guard": "Entities/NPCs/GymGuard", "exit": "Exits/ToGym"},
 	],
 	"res://scenes/overworld/kanto/towns/pewter_city/pewter_city.tscn": [
 		{"guard": "Entities/NPCs/Route3Guard", "exit": "Exits/ToRoute3"},
