@@ -474,12 +474,23 @@ func _check_bond(story: Node, sabrina: Node, rescue: Node) -> void:
 		_check(root.get_node("PlayerGameStateService")._is_valid_story_resolve_body({
 			"handled": true, "interactionId": id, "revision": 8, "actions": [], "completionRequired": true,
 			"dialogueParameters": team}), "Partner data allowed")
-		var lines: Array[String] = ["Cover me!"]
+		var lines: Array[String] = [
+			"Destijds kon ik mijn team niet beschermen. Deze keer bescherm ik dat van jou!"
+			if phase == 0 else "Kijk naar je Z-Ring! Nu! Richt op het pantser!"
+		]
 		sabrina.present_story_dialogue(id, lines, "Trainer", team)
+		var trainer: Node = panel._second_trainer
+		var bubble: Node = trainer.command_callout
+		if phase == 0:
+			await create_timer(TrainerCommandCallout.DISPLAY_SECONDS + 0.5).timeout
+		_check(trainer.visible and bubble.visible and bubble.message_label.text == lines[0],
+			"Partner speaks from the trainer sprite until a move is selected")
+		_check(panel.embedded_hosts.prompt.message_label.text != lines[0], "Dialogue stays out of the action bar")
 		_check(panel.waiting and battle.enemy_sprite_box._showing_story_armor, "Armored opponent")
 		if phase == 0:
 			panel._native_moves.move_selected.emit(1)
 			await create_timer(2.7).timeout
+			_check(not trainer.visible, "Partner leaves after the selection")
 			_check(not panel.broken and panel._latest.ownTeam[0].hp == 1, "Guard protects starter")
 		else:
 			panel._native_moves.move_selected.emit(1)

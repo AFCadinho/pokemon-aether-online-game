@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The masked trainer now speaks in a speech bubble during the Silph Co. rescue.
+
 - The Z-Move button glows when ready, including during the Silph Co. rescue.
 
 - The Silph Co. rescue now uses the regular double battle screen and Z-Move controls in both 2D and 3D.

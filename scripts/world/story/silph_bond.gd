@@ -84,6 +84,11 @@ func setup(data: Dictionary, stats: Dictionary) -> void:
 	_second_trainer.show_player(Mask.build_state(player), Vector2.RIGHT)
 	_first_trainer.hide()
 	_second_trainer.hide()
+	# Longer dialogue can wrap upwards without covering the trainer.
+	_second_trainer.callout_rest_scale = Vector2.ONE * 0.9
+	var bubble := _second_trainer.command_callout as TrainerCommandCallout
+	bubble.panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bubble.panel.size.x = 308.0
 	_opponent_trainer.hide()
 	var crystal := str(team.crystalName).get_slice(" ", 0).to_lower()
 	z_move = MOVES[crystal]
@@ -120,6 +125,10 @@ func _refresh_moves() -> void:
 			move.id = z_move + "--" + str(move.category).to_lower()
 			move.name = ContentLocalization.display_name("moves", move.id, z_move.replace("-", " ").capitalize())
 		display.append(move)
+	var prompt := "battle.ui.choose_action"
+	if strike:
+		prompt = "battle.mechanic.z_move_choose" if _z_move_selected else "battle.mechanic.z_move"
+	embedded_hosts.prompt.set_message(LocalizationManager.text(prompt))
 	_native_moves.set_input_disabled(false)
 	_native_moves.set_moves(display)
 	_native_moves.show()
@@ -150,12 +159,16 @@ func play_turn(is_strike: bool, line: String) -> void:
 	_z_move_selected = false
 	_native_turn.set_turn(2 if strike else 1)
 	_native_log.add_turn_header(2 if strike else 1)
-	_message(line)
-	_second_trainer.show_command(line)
+	_native_log.add_message(line)
+	_position_native_trainers()
+	_second_trainer.callout_rest_position.x += 26.0
+	_second_trainer.reveal_for_command()
+	_second_trainer.show_command(line, INF)
 	_playing = false
 	waiting = true
 	_refresh_moves()
 	var slot: int = await chosen
+	_second_trainer.hide_after_command()
 	selected = moves[slot - 1]
 	if strike:
 		return
