@@ -154,6 +154,11 @@ func _record_interval(usec: int) -> void:
 	if cautious != policy.cautious_start or policy.slow != previous:
 		_apply()
 
+func menu_visibility_changed() -> void:
+	# Re-evaluate on the next frame, after all overlay parents have changed.
+	# Avoid holding the menu cap for half a second on return to a battle.
+	_next_scene = 0
+
 func _update_scene(now: int) -> void:
 	var world: Node = _game.get_world()
 	var scene := Scene.OTHER

@@ -137,6 +137,13 @@ class AndroidQualityResultTests(unittest.TestCase):
         self.assertTrue(validate(details, fixture))
         fixture["mixed"] = "probe"
         self.assertEqual(validate(details, fixture), [])
+        fixture.update(reuse_battle=True, battery_probe=True)
+        self.assertIn("Incomplete unplugged battery probe", validate(details, fixture))
+        details["battery"] = [dict(ms=i * 5000, uah=4200000 - i, thermal=0, frames=i * 300) for i in range(121)]
+        self.assertIn("Mixed run did not retain the original battle menu", validate(details, fixture))
+        for i in (0, 2):
+            details["phases"][i]["gameplay"].update(menu_instance=123, menu_created=i == 0)
+        self.assertEqual(validate(details, fixture), [])
         details["phases"][0]["seconds"] = 29.999953
         self.assertIn("Incomplete or stalled sample", validate(details, fixture))
 

@@ -244,7 +244,16 @@ def validate(details, fixture):
         duration = len(expected_presets(fixture)) * 30
         if not duration <= sum(row.get("seconds", 0) for row in phases) < duration + 40 or not duration <= elapsed < duration + 300:
             errors.append("Incomplete sustained run")
+        if fixture.get("battery_probe"):
+            readings = details.get("battery", [])
+            if (len(readings) < 2 or readings[-1].get("ms", 0) < 600000
+                    or readings[0].get("ms", 9999) > 1000
+                    or any(r.get("uah", 0) <= 0 or r.get("thermal", 4) >= 4 for r in readings)
+                    or any(not 0 < b["ms"] - a["ms"] < 10000 or b["frames"] <= a["frames"]
+                           for a, b in zip(readings, readings[1:]))):
+                errors.append("Incomplete unplugged battery probe")
         if fixture.get("mixed"):
+            menu_id = None
             for i, row in enumerate(phases):
                 sections = row.get("sections", {})
                 field = i % 3 == 1
@@ -257,6 +266,11 @@ def validate(details, fixture):
                         errors.append("Missing city movement")
                 else:
                     game = row.get("gameplay", {})
+                    if fixture.get("reuse_battle"):
+                        if i == 0:
+                            menu_id = game.get("menu_instance")
+                        if not menu_id or menu_id != game.get("menu_instance") or bool(game.get("menu_created")) != (i == 0):
+                            errors.append("Mixed run did not retain the original battle menu")
                     moves = game.get("moves", [])
                     tabs = game.get("tabs", [])
                     if (not game.get("complete") or game.get("cycle") != i or [m.get("move") for m in moves] != MOVES
@@ -405,10 +419,14 @@ def main():
     parser.add_argument("--first-cast-preparation", choices=["off", "hidden", "covered"], default="off",
                         help="Profile same-instance preparation separately, hidden or drawing behind an opaque cover")
     parser.add_argument("--hitch-visibility-control", action="store_true", help="Four profiled windows: draw effects, suppress, suppress, draw")
+    parser.add_argument("--reuse-battle", action="store_true", help="Retain battle menu/router and supply available moves at entry")
+    parser.add_argument("--battery-probe", action="store_true", help="Add ten unplugged minutes of idle battle after the mixed run")
     parser.add_argument("--mixed", choices=("probe", "hour"), help="Alternate crowded cities, animated battles and menus")
     parser.add_argument("--adaptive", action="store_true", help="Run the Medium soak with automatic thermal and frame pacing controls")
     parser.add_argument("--soak-preset", choices=["low", "medium", "high", "ultra"], default="ultra")
     args = parser.parse_args()
+    if (args.reuse_battle or args.battery_probe) and not args.mixed:
+        parser.error("Battle reuse and battery probe require --mixed")
     if args.mixed and not args.adaptive:
         parser.error("--mixed requires --adaptive")
     if args.adaptive and (args.mode != "soak" or args.soak_preset != "medium"):
@@ -508,6 +526,10 @@ def main():
             fixture["adaptive"] = True
             if args.mixed:
                 fixture["mixed"] = args.mixed
+                if args.reuse_battle:
+                    fixture["reuse_battle"] = True
+                if args.battery_probe:
+                    fixture["battery_probe"] = True
     elif args.mode == "warm-compare":
         fixture.update(mode="warm-compare", phase_seconds=30)
     elif args.mode in ("gameplay", "battle-entry"):
@@ -542,14 +564,24 @@ def main():
         shell("am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p " + PACKAGE)
         last_phase = ""
         timeout_seconds = {"soak": 4200 if args.mixed == "hour" else 1800, "warm-compare": 1200, "smoke": 900, "gameplay": 600, "battle-entry": 600}[args.mode]
+        if args.battery_probe:
+            timeout_seconds += 1000
         while time.monotonic() - started < timeout_seconds:
+            if args.battery_probe and last_phase == "battery-unplug" and device("get-state", check=False).strip() != b"device":
+                time.sleep(2)
+                continue
             marker = owned_json("android-quality-phase.json") or {}
             phase = marker.get("phase", "startup") if marker.get("run_id") == fixture["run_id"] else "startup"
             if phase != last_phase:
                 print("Phase", phase, flush=True)
                 last_phase = phase
-            details = owned_json("android-quality-details.json")
+            if phase == "battery-unplug":
+                time.sleep(2)
+                continue
+            # The runner writes its result last. Read details after that marker
+            # to avoid pairing a finished run with an earlier partial window.
             result = owned_json("android-quality-results.json")
+            details = owned_json("android-quality-details.json")
             if result is not None:
                 if result != {"android_quality_phone_check.gd": 0}:
                     report["errors"].append("Diagnostic runner failed")

@@ -206,6 +206,9 @@ func _refresh_model_cache() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_OS_MEMORY_WARNING and OS.has_feature("android"):
 		ModelCache.memory_warning()
+		var pool := preload("res://scripts/battle/arenas/shared/environment_pool.gd").get_current()
+		if pool != null:
+			pool.discard_when_unused()
 		preload("res://scripts/battle/battle_ui/immersive_typography.gd").release_android_font()
 
 
