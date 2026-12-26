@@ -6,7 +6,7 @@
 
 - Trainer Progress now lists the Silph Co. occupation and rescue chapters and the optional Lapras quest.
 
-- Follow the spinning tiles in Viridian City Gym and speak to Giovanni to reveal the hidden staircase.
+- Prove yourself across Kanto and speak to the guard at Viridian Gym. Inside, follow the spinning tiles to Giovanni.
 
 - Silph Crystal Lapras now has distinct normal and shiny overworld sprites.
 

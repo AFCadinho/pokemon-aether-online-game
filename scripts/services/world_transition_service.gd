@@ -139,17 +139,28 @@ func enter_transition(
 	}
 
 
+func admit_viridian_gym_challenger() -> Dictionary:
+	return await _confirm_viridian_gym_access("guard/admit", "kanto_viridian_city__to_gym")
+
+
 func complete_viridian_giovanni_dialogue() -> Dictionary:
+	return await _confirm_viridian_gym_access("giovanni/complete", "kanto_viridian_city_gym__to_b1f")
+
+
+func _confirm_viridian_gym_access(action: String, transition_id: String) -> Dictionary:
 	var base_url: String = await GatewayApiConfig.get_base_url()
 	var response := await _request_json(
-		base_url + "/game/world/viridian-gym/giovanni/complete", HTTPClient.METHOD_POST,
+		base_url + "/game/world/viridian-gym/" + action, HTTPClient.METHOD_POST,
 		GatewayApiConfig.get_accept_headers(), ""
 	)
 	if not response.get("success", false):
 		return response
 	var access := _dictionary_from_value(response.get("body", {}))
-	area_access_cache["kanto_viridian_city_gym_b1f"] = access
-	transition_access_cache.erase("kanto_viridian_city_gym__to_b1f")
+	var area_id := str(access.get("areaId", ""))
+	if area_id.is_empty():
+		return {"success": false, "error": "Missing gym area access."}
+	area_access_cache[area_id] = access
+	transition_access_cache.erase(transition_id)
 	return {"success": true, "access": access}
 
 
