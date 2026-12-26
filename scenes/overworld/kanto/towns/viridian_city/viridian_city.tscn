@@ -786,6 +786,11 @@ z_as_relative = false
 
 [node name="ToGym" type="Area2D" parent="Exits" unique_id=1148981725]
 position = Vector2(1328, 400)
+script = ExtResource("3_route1")
+target_scene_path = "res://scenes/overworld/kanto/towns/viridian_city/viridian_gym.tscn"
+target_spawn_name = "FromViridianCity"
+transition_id = "kanto_viridian_city__to_gym"
+transition_facing_direction = "up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToGym" unique_id=1048069670]
 position = Vector2(0, -16)
@@ -1111,5 +1116,6 @@ tile_set = SubResource("TileSet_v4pkh")
 [connection signal="body_entered" from="Exits/ToRoute2" to="Exits/ToRoute2" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToRoute22" to="Exits/ToRoute22" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToPokecenter" to="Exits/ToPokecenter" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToGym" to="Exits/ToGym" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToTrainerSchool" to="Exits/ToTrainerSchool" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToHouse1" to="Exits/ToHouse1" method="_on_body_entered"]

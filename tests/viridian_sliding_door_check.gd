@@ -40,23 +40,27 @@ func _run() -> void:
 	var other_door := visual.get_node_or_null("PokemonCenterSlidingDoor" if house_door else "House1HingedDoor")
 	_check((pewter_gym and other_door == null) or (other_door != null and other_door.open_amount == 0.0), "Arrival opens only the matching building door")
 	door.open_amount = 0.0; door.arrival_open = false; door.close_delay = 0.0
-	var exit_node := city.get_node(("Exits/ToGym" if pewter_gym else ("Exits/ToHouse1" if house_door else "Exits/ToPokecenter")))
+	var exit_node := city.get_node(("Exits/ToGym" if gym_door else ("Exits/ToHouse1" if house_door else "Exits/ToPokecenter")))
 	var arrival: Vector2 = city.get_node(("Spawns/FromGym" if gym_door else ("Spawns/FromHouse1" if house_door else "Spawns/FromPokecenter"))).position
-	if gym_door and not pewter_gym:
-		_check(city.get_node("Exits/ToGym").get_script() == null, "Unavailable gym entrance remains unconfigured")
-	else:
-		_check(exit_node.target_scene_path.ends_with(("pewter_city/pewter_gym.tscn" if pewter_gym else ("viridian_city/house1.tscn" if house_door else "viridian_city/pokemon_center.tscn"))) and exit_node.target_spawn_name == ("FromPewterCity" if pewter_gym else ("FromViridianCity" if house_door else "FromOutside")), "Existing destination preserved")
-		var threshold := _feet(Vector2(1136, 1456))
-		var trigger := exit_node.get_node("CollisionShape2D") as CollisionShape2D
-		_check(trigger.global_position == threshold - Vector2(0, 16) and trigger.shape.size == Vector2(32, 32), "Entry follows Pallet trigger standard")
-		_check(not exit_node.contains_world_position(arrival), "Return spawn cannot retrigger entrance")
-		# Real player-body entry and safe return are exercised for every building
-		# by door_entrance_reachability_check.gd; feet alone sit on the lower edge.
+	var expected_scene := "viridian_city/house1.tscn" if house_door else "viridian_city/pokemon_center.tscn"
+	var expected_spawn := "FromViridianCity" if house_door else "FromOutside"
+	if gym_door:
+		expected_scene = "pewter_city/pewter_gym.tscn" if pewter_gym else "viridian_city/viridian_gym.tscn"
+		expected_spawn = "FromPewterCity" if pewter_gym else "FromViridianCity"
+	_check(exit_node.target_scene_path.ends_with(expected_scene) and exit_node.target_spawn_name == expected_spawn, "Door leads to its interior")
+	var threshold := _feet(Vector2(1136, 1456))
+	var trigger := exit_node.get_node("CollisionShape2D") as CollisionShape2D
+	_check(trigger.global_position == threshold - Vector2(0, 16) and trigger.shape.size == Vector2(32, 32), "Entry follows Pallet trigger standard")
+	_check(not exit_node.contains_world_position(arrival), "Return spawn cannot retrigger entrance")
+	# Real player-body entry and safe return are exercised for every building
+	# by door_entrance_reachability_check.gd; feet alone sit on the lower edge.
 
-	if pewter_gym:
-		var interior := (load("res://scenes/overworld/kanto/towns/pewter_city/pewter_gym.tscn") as PackedScene).instantiate()
-		var return_exit := interior.get_node("Exits/ToPewterCity")
-		_check(return_exit.target_scene_path.ends_with("pewter_city/pewter_city.tscn") and return_exit.target_spawn_name == "FromGym", "Gym interior returns through the silent-open arrival hook")
+	if gym_door:
+		var interior := (load(exit_node.target_scene_path) as PackedScene).instantiate()
+		var return_exit := interior.get_node("Exits/ToPewterCity" if pewter_gym else "Exits/ToViridianCity")
+		_check(return_exit.target_scene_path == city.scene_file_path and return_exit.target_spawn_name == "FromGym", "Gym interior returns through the silent-open arrival hook")
+		var landing := interior.get_node("Spawns/" + expected_spawn) as Marker2D
+		_check(not return_exit.contains_world_position(landing.global_position), "Gym arrival cannot retrigger the exit")
 		interior.free()
 
 	# Retain only the real visuals and the configured pilot, without live APIs.

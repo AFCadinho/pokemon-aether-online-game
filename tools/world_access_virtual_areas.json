@@ -1,5 +1,3 @@
 {
-  "areas": [
-    {"areaId":"kanto_viridian_city_gym","definition":{"areaType":"interior","defaultMode":"open","label":"Viridian City Gym","locationGroupId":"kanto_viridian_city","locationGroupLabel":"Viridian City","regionName":"Kanto"}}
-  ]
+  "areas": []
 }

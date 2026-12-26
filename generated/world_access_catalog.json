@@ -9146,18 +9146,64 @@
 			"weatherProfile": "outdoor"
 		},
 		"kanto_viridian_city_gym": {
-			"accessOnly": true,
 			"areaType": "interior",
 			"defaultMode": "open",
-			"label": "Viridian City Gym",
+			"label": "Viridian City Gym 1F",
 			"locationGroupId": "kanto_viridian_city",
 			"locationGroupLabel": "Viridian City",
 			"regionName": "Kanto",
-			"sceneAliases": [],
-			"scenePath": "",
+			"sceneAliases": [
+				"uid://btwu7oq2134uk"
+			],
+			"scenePath": "res://scenes/overworld/kanto/towns/viridian_city/viridian_gym.tscn",
 			"spawnPoints": {
-
-			}
+				"from_b1f": {
+					"facingDirection": "down",
+					"label": "B1F Stairs",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromB1F",
+					"tile": {
+						"x": 15,
+						"y": 8
+					}
+				},
+				"from_viridian_city": {
+					"facingDirection": "up",
+					"label": "Gym Entrance",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromViridianCity",
+					"tile": {
+						"x": 15,
+						"y": 37
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_viridian_city_gym_b1f": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Viridian City Gym B1F",
+			"locationGroupId": "kanto_viridian_city",
+			"locationGroupLabel": "Viridian City",
+			"regionName": "Kanto",
+			"sceneAliases": [
+				"uid://bdmxat1ta4y0"
+			],
+			"scenePath": "res://scenes/overworld/kanto/towns/viridian_city/viridian_gym_b1f.tscn",
+			"spawnPoints": {
+				"from_gym": {
+					"facingDirection": "up",
+					"label": "Gym Stairs",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromGym",
+					"tile": {
+						"x": 19,
+						"y": 41
+					}
+				}
+			},
+			"weatherProfile": "disabled"
 		},
 		"kanto_viridian_city_house_1": {
 			"areaType": "interior",
@@ -18527,6 +18573,22 @@
 			"destinationAreaId": "kanto_vermilion_city",
 			"sourceMapId": "kanto_vermilion_docks"
 		},
+		"kanto_viridian_city__to_gym": {
+			"destination": {
+				"mapId": "kanto_viridian_city_gym",
+				"mapSceneAliases": [
+					"uid://btwu7oq2134uk"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/viridian_city/viridian_gym.tscn",
+				"position": {
+					"x": 496.0,
+					"y": 1200.0
+				},
+				"spawnMarker": "FromViridianCity"
+			},
+			"destinationAreaId": "kanto_viridian_city_gym",
+			"sourceMapId": "kanto_viridian_city"
+		},
 		"kanto_viridian_city__to_house_1": {
 			"destination": {
 				"mapId": "kanto_viridian_city_house_1",
@@ -18622,6 +18684,54 @@
 			},
 			"destinationAreaId": "kanto_viridian_city_trainer_school",
 			"sourceMapId": "kanto_viridian_city"
+		},
+		"kanto_viridian_city_gym__to_b1f": {
+			"destination": {
+				"mapId": "kanto_viridian_city_gym_b1f",
+				"mapSceneAliases": [
+					"uid://bdmxat1ta4y0"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/viridian_city/viridian_gym_b1f.tscn",
+				"position": {
+					"x": 624.0,
+					"y": 1328.0
+				},
+				"spawnMarker": "FromGym"
+			},
+			"destinationAreaId": "kanto_viridian_city_gym_b1f",
+			"sourceMapId": "kanto_viridian_city_gym"
+		},
+		"kanto_viridian_city_gym__to_viridian_city": {
+			"destination": {
+				"mapId": "kanto_viridian_city",
+				"mapSceneAliases": [
+					"uid://b8tl17hk3yovn"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/viridian_city/viridian_city.tscn",
+				"position": {
+					"x": 1328.0,
+					"y": 432.0
+				},
+				"spawnMarker": "FromGym"
+			},
+			"destinationAreaId": "kanto_viridian_city",
+			"sourceMapId": "kanto_viridian_city_gym"
+		},
+		"kanto_viridian_city_gym_b1f__to_gym": {
+			"destination": {
+				"mapId": "kanto_viridian_city_gym",
+				"mapSceneAliases": [
+					"uid://btwu7oq2134uk"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/viridian_city/viridian_gym.tscn",
+				"position": {
+					"x": 496.0,
+					"y": 272.0
+				},
+				"spawnMarker": "FromB1F"
+			},
+			"destinationAreaId": "kanto_viridian_city_gym",
+			"sourceMapId": "kanto_viridian_city_gym_b1f"
 		},
 		"kanto_viridian_city_house_1__to_viridian_city": {
 			"destination": {
