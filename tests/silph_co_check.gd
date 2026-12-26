@@ -112,6 +112,7 @@ func _run() -> void:
 	_check_card_key()
 	_check_patrols()
 	_check_rival()
+	await _check_gift_conflict()
 	_check_showdown()
 	await process_frame
 	_check_z_gift()
@@ -318,3 +319,51 @@ func _check_patrols() -> void:
 				npc.mark_trainer_completed()
 				_check(not npc._can_auto_challenge() and not npc.supports_trainer_rematches(), label + " one-time")
 	_check(count == 22, "All optional patrols placed")
+
+
+class GiftServer extends Node:
+	var calls := []
+	var conflict := "story_revision_conflict"
+	var revision := 8
+	var available := true
+
+	func sync_player_position_for_world_action() -> Dictionary:
+		calls.append("sync")
+		return {"success": true}
+
+	func resolve_story_interaction(id, _map, _entity, _trigger) -> Dictionary:
+		calls.append("resolve")
+		return {"success": true, "handled": available, "completionRequired": available,
+			"revision": revision, "interactionId": id, "actions": ["gift"]}
+
+	func complete_story_interaction(_id, request, expected, _map, _entity, _trigger) -> Dictionary:
+		calls.append([request, expected])
+		if calls.size() == 1:
+			return {"success": false, "status": 409, "body": {"detail": {"code": conflict}}}
+		return {"success": expected == revision}
+
+
+func _check_gift_conflict() -> void:
+	var level: Node = maps[DIRECTORY + "silph_co_7f.tscn"]
+	var hook := level.get_node("Entities/NPCs/Caretaker/StoryHook")
+	var resolved := {"interactionId": hook.interaction_id, "revision": 7, "actions": ["gift"]}
+	for scenario in ["revision", "position", "full", "claimed"]:
+		var server := GiftServer.new()
+		if scenario == "position":
+			server.revision = 7
+			server.conflict = "story_interaction_context_mismatch"
+		if scenario == "full":
+			server.conflict = "reward_pokemon_storage_full"
+		server.available = scenario != "claimed"
+		var receipt: Dictionary = await hook._complete_story_interaction(
+			server, server, resolved, "first", level.map_id, "kanto_silph_co_7f_caretaker", "interact"
+		)
+		if scenario in ["revision", "position"]:
+			_check(receipt.response.success and server.calls == [
+				["first", 7], "sync", "resolve", [receipt.requestId, server.revision]
+			], "Lapras conflict resolved during first conversation: " + scenario)
+			_check((receipt.requestId == "first") == (scenario == "position"), "gift request identity")
+		else:
+			_check(not receipt.response.success and server.calls.size() == (1 if scenario == "full" else 3),
+				"no duplicate gift attempt: " + scenario)
+		server.free()
