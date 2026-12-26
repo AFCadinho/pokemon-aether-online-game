@@ -139,6 +139,20 @@ func enter_transition(
 	}
 
 
+func complete_viridian_giovanni_dialogue() -> Dictionary:
+	var base_url: String = await GatewayApiConfig.get_base_url()
+	var response := await _request_json(
+		base_url + "/game/world/viridian-gym/giovanni/complete", HTTPClient.METHOD_POST,
+		GatewayApiConfig.get_accept_headers(), ""
+	)
+	if not response.get("success", false):
+		return response
+	var access := _dictionary_from_value(response.get("body", {}))
+	area_access_cache["kanto_viridian_city_gym_b1f"] = access
+	transition_access_cache.erase("kanto_viridian_city_gym__to_b1f")
+	return {"success": true, "access": access}
+
+
 func get_safari_visit() -> Dictionary:
 	var base_url: String = await GatewayApiConfig.get_base_url()
 	return await _request_json(
