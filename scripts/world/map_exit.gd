@@ -19,6 +19,12 @@ var is_transitioning := false
 var authorized_departure_effect: Callable
 
 
+func is_teleport_pad() -> bool:
+	return transition_id.begins_with("kanto_saffron_gym__pad_") or (
+		transition_id.begins_with("kanto_silph_co_") and transition_id.contains("__pad_")
+	)
+
+
 func handles_transition(candidate_transition_id: String) -> bool:
 	var normalized_transition_id := candidate_transition_id.strip_edges()
 	return not normalized_transition_id.is_empty() and normalized_transition_id in [
@@ -207,6 +213,8 @@ func _enter_authorized_transition(
 	# Only animate an approved crossing, while the world still owns the input lock.
 	if authorized_departure_effect.is_valid():
 		await authorized_departure_effect.call(player, world)
+	elif is_teleport_pad():
+		await world.call("play_warp_pad_departure_effect")
 	var apply_result: Dictionary = await world.call("apply_authorized_teleport_state", state)
 	# Room transitions can reuse the current map, so this exit stays alive.
 	# Release its guard after arrival so the same door can be used again.

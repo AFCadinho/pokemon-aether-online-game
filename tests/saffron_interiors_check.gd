@@ -11,10 +11,10 @@ func _run() -> void:
 	var maps := {}
 	# Exercise the unlocked doors here. saffron_dojo_check covers the occupation.
 	var story := root.get_node("StoryService")
-	story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [{
-		"questId": "free_fighting_dojo", "status": "active",
-		"steps": [{"stepId": "speak_to_master", "status": "completed"}],
-	}]})
+	story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [
+		{"questId": "free_fighting_dojo", "status": "completed", "steps": []},
+		{"questId": "silph_finale", "status": "active", "steps": [{"stepId": "farewell", "status": "completed"}]},
+	]})
 	for id in ["kanto_saffron_city", "kanto_saffron_gym", "kanto_saffron_fighting_dojo"]:
 		var scene = load(loader.scene_for_map(id)).instantiate()
 		root.add_child(scene)
@@ -103,6 +103,7 @@ func _check_dojo_floor(scene: Node) -> void:
 func _check_gym(scene: Node) -> void:
 	var pads := {}
 	for trigger in scene.get_node("Exits").get_children():
+		_check(trigger.is_teleport_pad() == trigger.name.begins_with("Pad"), str(trigger.name) + " warp effect")
 		if trigger.name.begins_with("Pad"):
 			pads[trigger.position] = scene.get_node("Spawns/" + trigger.target_spawn_name).position
 	var entrance = scene.get_node("Spawns/FromSaffronCity").position
