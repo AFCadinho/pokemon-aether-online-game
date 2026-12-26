@@ -4,11 +4,13 @@
 
 - Android battles prepare Rock Slide during loading when possible. Settings tabs do less work, hidden Pokédex previews pause, and Android can reclaim unused 3D arenas under memory pressure.
 
+- Added artwork for the Pokémon League Reception Gate, all three floors of Victory Road and Indigo Plateau, including animated Elite Four rooms, the Champion’s chamber and the Hall of Fame.
+
 - Team Rocket occupies Saffron’s streets until the Fighting Dojo joins the fight. Freeing Mewtwo restores peace to the city.
 
 - Trainer Progress now lists the Silph Co. occupation and rescue chapters and the optional Lapras quest.
 
-- Follow the spinning tiles in Viridian City Gym and speak to Giovanni to reveal the hidden staircase.
+- Prove yourself across Kanto and speak to the guard at Viridian Gym. Inside, follow the spinning tiles to Giovanni.
 
 - Silph Crystal Lapras now has distinct normal and shiny overworld sprites.
 

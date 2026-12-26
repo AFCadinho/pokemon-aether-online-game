@@ -24,7 +24,51 @@ class GiovanniProbe:
 		return _load_access()
 
 
+func _check_gym_guard() -> void:
+	var city := (load(CITY) as PackedScene).instantiate()
+	var guard := city.get_node("Entities/NPCs/GymGuard")
+	var door := city.get_node("ViridianCity/GymDoubleSlidingDoor")
+	var threshold: Vector2 = city.get_node("Exits/ToGym").position
+	_check(guard.position + guard.get_parent().position == threshold, "Guard stands at the gym threshold")
+	_check(door.get_node(door.access_lock_path) == guard, "The guard controls both door panels")
+	# Keep the real guard and doorway isolated from unrelated city services.
+	for child in city.get_children():
+		if child.name not in ["Entities", "ViridianCity"]:
+			child.free()
+	for child in city.get_node("Entities").get_children():
+		if child.name not in ["NPCs", "Players"]:
+			child.free()
+	for child in guard.get_parent().get_children():
+		if child != guard:
+			child.free()
+	city.set_script(null)
+	guard.set_script(load("res://tests/fixtures/viridian_guard_probe.gd"))
+	guard.guarded_transition_id = "kanto_viridian_city__to_gym"
+	guard.guard_role = "transition_guard"
+	root.add_child(city)
+	await process_frame
+	var player := Actor.new()
+	player.position = threshold + Vector2.DOWN * 32
+	city.get_node("Entities/Players").add_child(player)
+	_check(MapCharacterBlocking.get_closed_route_gate_npc(city, threshold) == guard, "Walking into the door triggers the guard")
+	await guard.on_route_gate_blocked(player)
+	_check(guard.denials == 1 and not door._access_allows_opening(), "Unproven challengers stay outside")
+	guard.access = {"allowed": false, "reasonCode": "VIRIDIAN_GUARD_REQUIRED"}
+	await guard.interact_with_player(player)
+	_check(guard.admissions == 0 and guard.blocks_world_position(threshold), "Incomplete conversation keeps the door blocked")
+	guard.completed = true
+	await guard.on_route_gate_blocked(player)
+	_check(guard.admissions == 1 and guard.visible and not guard.blocks_world_position(threshold), "Guard steps aside after admission")
+	_check(door._access_allows_opening() and door._has_nearby_player(), "The door opens for the admitted player")
+	var side: Vector2 = guard.position
+	guard.position = guard.doorway
+	guard._refresh_transition_access(true)
+	_check(guard.position == side and guard.is_unlocked, "Saved admission restores the guard beside the door")
+	city.free()
+
+
 func _run() -> void:
+	await _check_gym_guard()
 	var game := root.get_node("GameState")
 	var previous_map: Node = game.current_map
 	var scene := load("res://scenes/overworld/kanto/towns/viridian_city/viridian_gym.tscn") as PackedScene

@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/interactables/hall_station.gd" id="1_station"]
+[ext_resource type="Texture2D" path="res://assets/world/interactables/hall_station.texture.res" id="2_sheet"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_keyboard"]
+size = Vector2(160, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_scanner"]
+size = Vector2(96, 96)
+
+[node name="HallStation" type="StaticBody2D"]
+position = Vector2(368, 352)
+script = ExtResource("1_station")
+
+[node name="Display" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -112)
+z_index = 4
+texture = ExtResource("2_sheet")
+hframes = 4
+vframes = 7
+
+[node name="Keyboard" type="CollisionShape2D" parent="."]
+position = Vector2(0, -128)
+shape = SubResource("RectangleShape2D_keyboard")
+
+[node name="Scanner" type="CollisionShape2D" parent="."]
+position = Vector2(0, -48)
+shape = SubResource("RectangleShape2D_scanner")
