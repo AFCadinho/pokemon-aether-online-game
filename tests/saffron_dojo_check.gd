@@ -50,7 +50,8 @@ func _run() -> void:
 			var npc := city.get_node("Entities/NPCs/" + guard)
 			var door := city.get_node("Exits/ToSaffronGym" if guard == "RocketGym" else "Exits/ToSilphCo")
 			_check(player.overlaps_exit_at(door, npc.position), guard + " guards the exit")
-			_check(npc.visible == locked and player.can_move_to(npc.position) != locked, guard + " phase " + str(phase))
+			var blocked: bool = locked or guard == "RocketGym"
+			_check(npc.visible == blocked and player.can_move_to(npc.position) != blocked, guard + " phase " + str(phase))
 		_check(player.can_move_to(city.get_node("Exits/ToFightingDojo").position), "Dojo entrance stays open")
 		var trainers := {}
 		var daily := {}
@@ -98,8 +99,9 @@ func _run() -> void:
 	var previous_tiles: Array = streets.occupied.keys()
 	story.apply_story({"revision": revision + 1, "quests": [
 		{"questId": "free_fighting_dojo", "status": "completed", "steps": []},
-		{"questId": "silph_bond", "status": "completed", "steps": []},
+		{"questId": "silph_finale", "status": "active", "steps": [{"stepId": "farewell", "status": "completed"}]},
 	]})
+	_check(not city.get_node("Entities/NPCs/RocketGym").visible, "Gym opens after farewell")
 	_check(streets.get_child_count() == 0, "Restoring peace removes the street encounters")
 	for tile: Vector2i in previous_tiles:
 		_check(not streets.blocks_world_position(streets.to_global(Vector2(tile * 32) + Vector2(16, 16))),

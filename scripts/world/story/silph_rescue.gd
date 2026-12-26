@@ -18,6 +18,12 @@ func _ready() -> void:
 
 
 func _refresh(_revision: int) -> void:
+	if StoryService.is_requirement_met("silph_finale", "farewell"):
+		set_process(false)
+		for actor in get_children():
+			actor.hide()
+			actor.queue_free()
+		return
 	var rescue := StoryService.is_requirement_met("silph_showdown", "escape", "active")
 	var ambush := StoryService.is_requirement_met("silph_showdown", "face_mewtwo", "active")
 	var returned := StoryService.is_requirement_met("fuji_z_power", "visit_fuji")
@@ -159,6 +165,8 @@ func _exit_tree() -> void:
 
 func blocks_world_position(point: Vector2) -> bool:
 	for actor: Node2D in get_children():
+		if not actor.visible or actor.is_queued_for_deletion():
+			continue
 		var feet := actor.global_position + Vector2(0, 16)
 		if Rect2(feet - Vector2(16, 16), Vector2(32, 32)).has_point(point):
 			return true
