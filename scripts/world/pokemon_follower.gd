@@ -21,6 +21,7 @@ const SHINY_SPARKLE_MIN_RADIUS := Vector2(8.0, 8.0)
 var player: Node2D
 var sprite: AnimatedSprite2D
 var position_history: Array[Vector2] = []
+var _bridge_trail: Array[bool] = []
 var last_animation_direction := Vector2.DOWN
 var current_species := ""
 var current_shiny := false
@@ -56,6 +57,19 @@ func _ensure_sprite() -> void:
 func setup(target_player: Node2D) -> void:
 	player = target_player
 	_reset_position_history()
+
+func is_under_bridge() -> bool:
+	return not _bridge_trail.is_empty() and _bridge_trail.front()
+
+
+func _record_trail_position(point: Vector2) -> void:
+	position_history.append(point)
+	# Height belongs to the sampled step. The trainer may already have emerged
+	# while the follower is still crossing under the center of the deck.
+	_bridge_trail.append(player.has_method("is_under_bridge") and player.is_under_bridge())
+	if _bridge_trail.size() > FOLLOW_DISTANCE_TILES + 1:
+		_bridge_trail.pop_front()
+
 
 func is_surfing_activity_active() -> bool:
 	return player != null and is_instance_valid(player) and player.has_method("is_surfing_activity_active") \
@@ -150,6 +164,7 @@ func _draw() -> void:
 
 func _reset_position_history() -> void:
 	position_history.clear()
+	_bridge_trail.clear()
 	if player == null or not is_instance_valid(player):
 		return
 
@@ -159,7 +174,7 @@ func _reset_position_history() -> void:
 	var follower_position: Vector2 = player_position - (direction * TILE_SIZE * FOLLOW_DISTANCE_TILES)
 	for tile_index: int in range(FOLLOW_DISTANCE_TILES + 1):
 		var tiles_behind := FOLLOW_DISTANCE_TILES - tile_index
-		position_history.append(player_position - direction * TILE_SIZE * tiles_behind)
+		_record_trail_position(player_position - direction * TILE_SIZE * tiles_behind)
 	global_position = follower_position
 	_update_sort_z()
 
@@ -167,7 +182,7 @@ func _update_position_history() -> void:
 	var player_position: Vector2 = _get_player_follow_position()
 	var trail_position: Vector2 = _get_player_trail_position()
 	if position_history.is_empty():
-		position_history.append(trail_position)
+		_record_trail_position(trail_position)
 		global_position = player_position
 		return
 
@@ -179,7 +194,7 @@ func _update_position_history() -> void:
 	if last_position.distance_to(trail_position) < TILE_SIZE * 0.9:
 		return
 
-	position_history.append(trail_position)
+	_record_trail_position(trail_position)
 	while position_history.size() > MAX_HISTORY_SIZE:
 		position_history.remove_at(0)
 
