@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Team Rocket occupies Saffron’s streets until the Fighting Dojo joins the fight. Freeing Mewtwo restores peace to the city.
+
 - Trainer Progress now lists the Silph Co. occupation and rescue chapters and the optional Lapras quest.
 
 - Silph Crystal Lapras now has distinct normal and shiny overworld sprites.

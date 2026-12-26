@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://b6o4fbr2olrkm"]
 
+[ext_resource type="Script" path="res://scripts/world/story/saffron_streets.gd" id="street_story"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/rocket_grunt_m_frames.tres" id="rocket_frames"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/saffron_city/saffron_city.visual.tscn" id="1_visual"]
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="night_light"]
@@ -745,6 +746,9 @@ movement_speed_pixels = 38.0
 movement_wait_jitter_seconds = 0.9
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=195648780]
+
+[node name="StreetConflict" type="Node2D" parent="Entities/Interactables"]
+script = ExtResource("street_story")
 
 [node name="Tiles" type="Node2D" parent="." unique_id=1310877098]
 

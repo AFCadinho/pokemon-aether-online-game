@@ -24,6 +24,7 @@ func _run() -> void:
 	var runner := Node2D.new()
 	dojo.get_node("Entities/Players").add_child(runner)
 	runner.add_to_group("player")
+	var streets := city.get_node("Entities/Interactables/StreetConflict")
 	var revision := int(story.get_revision())
 	for phase in range(4):
 		revision += 1
@@ -35,6 +36,16 @@ func _run() -> void:
 			],
 		}]})
 		var locked := phase < 2
+		_check(streets.get_child_count() > 0, "Street encounters present during occupation")
+		var duels := 0
+		for actor in streets.get_children():
+			if actor is AnimatedSprite2D:
+				_check(actor.sprite_frames.has_animation(actor.animation), "Street actor has a facing sprite")
+				_check(streets.blocks_world_position(actor.global_position + Vector2.DOWN * 16),
+					"Street actor reserves its own tile")
+			else:
+				duels += 1
+		_check((duels > 0) == (not locked), "The dojo fights back after the briefing")
 		for guard in ["RocketGym", "RocketSilphLeft", "RocketSilphRight"]:
 			var npc := city.get_node("Entities/NPCs/" + guard)
 			var door := city.get_node("Exits/ToSaffronGym" if guard == "RocketGym" else "Exits/ToSilphCo")
@@ -84,6 +95,15 @@ func _run() -> void:
 					trainer.apply_battle_victory_progress("daily", {"dojoWins": count, "dojoStarted": true})
 					_check(trainer.rematch_marker.visible == (index == count + 1), "Only the next opponent is marked")
 			_check(daily[5].position == dojo.get_node("Entities/NPCs/DojoMaster").position, "Master stays in place")
+	var previous_tiles: Array = streets.occupied.keys()
+	story.apply_story({"revision": revision + 1, "quests": [
+		{"questId": "free_fighting_dojo", "status": "completed", "steps": []},
+		{"questId": "silph_bond", "status": "completed", "steps": []},
+	]})
+	_check(streets.get_child_count() == 0, "Restoring peace removes the street encounters")
+	for tile: Vector2i in previous_tiles:
+		_check(not streets.blocks_world_position(streets.to_global(Vector2(tile * 32) + Vector2(16, 16))),
+			"No stale street actor blocks movement")
 	var guide := dojo.get_node("Entities/NPCs/DojoGuide")
 	var previous_scene := current_scene
 	current_scene = dojo
