@@ -276,6 +276,7 @@ var map_layer_cache_generation := 0
 # is_moving voorkomt dat je nieuwe input verwerkt terwijl de speler nog naar
 # de volgende tile aan het lopen is.
 var is_moving := false
+var _under_bridge := false
 var story_path_movement_active := false
 var spin_tiles := SpinTileMovement.new()
 var spin_tile_input_owner := StringName("spin_tiles_%s" % get_instance_id())
@@ -616,6 +617,10 @@ func _get_surf_fish_body_hidden_regions() -> Dictionary:
 func is_fishing_activity_active() -> bool:
 	return fishing_activity_active
 
+func is_under_bridge() -> bool:
+	return _under_bridge
+
+
 func is_surfing_activity_active() -> bool:
 	return surf_activity_active
 
@@ -902,6 +907,8 @@ func get_network_movement_state() -> Dictionary:
 		movement_state["activityStyle"] = activity_style
 	if active_mount_id != "":
 		movement_state["mountId"] = active_mount_id
+	if _under_bridge:
+		movement_state["underBridge"] = true
 	return movement_state
 
 func get_persistent_world_position() -> Vector2:
@@ -929,6 +936,7 @@ func reset_movement_state() -> void:
 
 
 func teleport_within_current_map(world_position: Vector2, facing_direction := Vector2.ZERO) -> void:
+	_under_bridge = false
 	_reset_spin_tiles()
 	_finish_fishing_activity()
 	_finish_surf_activity()
@@ -990,6 +998,7 @@ func story_move_path(path: Array[String]) -> bool:
 
 		last_direction = direction
 		target_position = _snap_world_position(next_position)
+		_under_bridge = _bridge_step_level(current_position, target_position, _under_bridge) == 1
 		move_start_position = current_position
 		global_position = current_position
 		move_elapsed = 0.0
@@ -1015,11 +1024,14 @@ func _preflight_story_move_path(path: Array[String]) -> bool:
 	if not _has_story_movement_context():
 		return false
 	var current_position := _snap_world_position(global_position)
+	var below := _under_bridge
 	for direction_name: String in path:
 		var direction := _story_path_direction(direction_name)
 		var next_position := current_position + direction * TILE_SIZE
-		if _is_story_grid_step_blocked(current_position, next_position, direction):
+		var level := _bridge_step_level(current_position, next_position, below)
+		if level < 0 or _is_story_grid_step_blocked(current_position, next_position, direction):
 			return false
+		below = level == 1
 		current_position = _snap_world_position(next_position)
 	return true
 
@@ -2615,13 +2627,15 @@ func _try_start_move(direction: Vector2) -> bool:
 
 	# Check eerst of de target tile vrij is.
 	# Alleen als can_move_to true teruggeeft, starten we de beweging.
-	if _is_world_barrier_step_blocked(global_position, movement_target_position):
+	var level := _bridge_step_level(global_position, movement_target_position, _under_bridge)
+	if level < 0 or _is_world_barrier_step_blocked(global_position, movement_target_position):
 		return false
 	if not can_move_to(movement_target_position):
 		return false
 	if _is_world_actor_step_blocked(global_position, movement_target_position):
 		return false
 
+	_under_bridge = level == 1
 	target_position = _snap_world_position(movement_target_position)
 	move_start_position = _snap_world_position(global_position)
 	global_position = move_start_position
@@ -2695,6 +2709,13 @@ func can_move_to(check_position: Vector2) -> bool:
 			return false
 	
 	return not _tilemap_has_tile_at(collision_tilemap, check_position)
+
+
+# -1 blocks a step, 0 is normal ground or the deck, 1 is beneath the deck.
+func _bridge_step_level(start: Vector2, target: Vector2, below: bool) -> int:
+	if is_instance_valid(map_layers_owner) and map_layers_owner.has_method("bridge_step_level"):
+		return map_layers_owner.bridge_step_level(start, target, below)
+	return 0
 
 
 func _is_world_barrier_step_blocked(from_position: Vector2, to_position: Vector2) -> bool:
@@ -2806,6 +2827,8 @@ func refresh_map_layers() -> void:
 		return
 
 	GameState.current_map = current_map
+	if map_layers_owner != current_map:
+		_under_bridge = false
 	if spin_tiles.map_owner != current_map:
 		_reset_spin_tiles()
 	spin_tiles.refresh_layers(current_map)
@@ -2842,6 +2865,7 @@ func _clear_map_layer_cache() -> void:
 	_reset_spin_tiles()
 	spin_tiles.map_owner = null
 	spin_tiles.layers.clear()
+	_under_bridge = false
 	map_layers_owner = null
 	map_layers_initialized = false
 	collision_tilemap = null
