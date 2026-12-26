@@ -37,36 +37,48 @@ func _policy_checks() -> void:
 	_check(not policy.reduced(), "Background breaks consecutive slow windows")
 	_frames(policy, 100, 50000)
 	_check(policy.slow and policy.gameplay_fps(60) == 60, "FPS pressure reduces visuals")
-	_frames(policy, 3300, 16667)
+	_frames(policy, 10500, 16667)
 	_check(policy.slow, "Early recovery blocked")
 	_frames(policy, 300, 16667)
-	_check(not policy.slow, "Recovery after one minute")
+	_check(not policy.slow, "Recovery after three minutes")
 	_frames(policy, 300, 50000, 30)
 	_check(policy.slow, "30 FPS overload")
 	var heat := Policy.new()
 	heat.sample_power(1, false)
-	_check(heat.reduced() and not heat.reduce_raster() and heat.gameplay_fps(60) == 60, "Light reduces effects only")
+	_check(heat.reduced() and heat.raster_scale() == 0.9 and heat.gameplay_fps(60) == 60, "Light reduces raster before FPS")
 	heat.sample_power(2, false)
-	_check(heat.reduce_raster() and not heat.hot and heat.gameplay_fps(60) == 30, "Moderate prevents further load")
+	_check(heat.raster_scale() == 0.8 and not heat.hot and heat.gameplay_fps(60) == 60, "Moderate prevents further load")
+	for i in 6:
+		heat.sample_power(2, false)
+	_check(heat.gameplay_fps(60) == 30, "Persistent moderate heat still limits FPS")
+	var history := Policy.new()
+	for i in 23:
+		history._learn_window(true, false)
+	_check(not history.cautious_start, "Do not learn transient pressure")
+	history._learn_window(true, false)
+	_check(history.cautious_start, "Remember prolonged pressure")
+	for i in Policy.RECOVERY_WINDOWS:
+		history._learn_window(false, true)
+	_check(not history.cautious_start, "Stable battle clears caution")
 	policy.sample_power(3, false)
 	_check(not policy.hot, "Ignore a single severe reading")
 	policy.sample_power(3, false)
 	_check(policy.hot and policy.gameplay_fps(60) == 30, "Sustained severe")
-	for i in 11:
+	for i in Policy.RECOVERY_WINDOWS - 1:
 		policy.sample_power(1, false)
 	_check(policy.hot, "Keep thermal limit through short recovery")
 	policy.sample_power(1, false)
 	_check(not policy.hot and policy.slow, "Independent pressure sources")
 	_check(policy.thermal_level == 2, "Recover one level at a time")
 	for level in [1, 0]:
-		for i in 12:
+		for i in Policy.RECOVERY_WINDOWS:
 			policy.sample_power(0, false)
 		_check(policy.thermal_level == level, "Gradual cooldown")
-	_frames(policy, 1800, 33334, 30)
+	_frames(policy, 5400, 33334, 30)
 	_check(not policy.reduced(), "30 FPS recovery")
 	policy.sample_power(4, false)
 	_check(policy.hot, "Critical bypasses delay")
-	for i in 36:
+	for i in 3 * Policy.RECOVERY_WINDOWS:
 		policy.sample_power(-1, false)
 	_check(not policy.reduced(), "Unavailable sensor cannot latch")
 	policy.sample_power(-1, true)
@@ -83,6 +95,31 @@ func _write(path: String, data: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(data)
 	file.close()
+
+func _history_checks(settings: Node, session: Node) -> void:
+	var existed := FileAccess.file_exists(session.HISTORY)
+	if existed:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(session.HISTORY))
+	settings.android_recommendation = "quality"
+	settings.set_android_profile("auto")
+	session._scene = session.Scene.BATTLE
+	session._battle_3d = true
+	# 48 FPS for two minutes is below the sustainable target.
+	for i in 24 * 240:
+		session._record_interval(20834)
+	_check(FileAccess.file_exists(session.HISTORY), "Sustained battle pressure persists locally")
+	settings.set_android_adaptive(false)
+	_check(settings.android_raster_scale == 1.0, "Manual opt-out ignores history")
+	settings.set_android_adaptive(true)
+	_check(settings.android_raster_scale == 0.9 and not settings.android_reduced, "Reload 3D margin only")
+	settings.set_android_profile("manual")
+	_check(settings.android_raster_scale == 1.0, "Manual preset keeps its own raster")
+	settings.set_android_profile("auto")
+	for i in 36 * 300:
+		session._record_interval(16667)
+	_check(settings.android_raster_scale == 1.0 and not FileAccess.file_exists(session.HISTORY), "Stable play clears history")
+	if existed:
+		_write(session.HISTORY, "")
 
 func _run() -> void:
 	# Allow asynchronous startup work to settle before measuring the frame loop.
@@ -145,11 +182,11 @@ func _run() -> void:
 	stage._sync_render_size()
 	rain._process(0.1)
 	_check(rain.field.multimesh.visible_instance_count == 210, "Reduce 3D rain")
-	_check(stage.viewport.size == full and Engine.max_fps == 60 and weather.rain_particles.amount == 140, "Early effects only")
+	_check(stage.viewport.size == Policy.reduced_size(full, 0.9) and Engine.max_fps == 60 and weather.rain_particles.amount == 140, "Early light raster")
 	session.policy.sample_power(2, false)
 	session._apply()
 	stage._sync_render_size()
-	_check(stage.viewport.size == Policy.reduced_size(full) and Engine.max_fps == 30, "Moderate raster")
+	_check(stage.viewport.size == Policy.reduced_size(full) and Engine.max_fps == 60, "Moderate raster")
 	session.policy.sample_power(4, false)
 	session._apply()
 	stage._sync_render_size()
@@ -233,6 +270,7 @@ func _run() -> void:
 			report.samples.append({"limit": Engine.max_fps, "idle": session.idle, "static": Performance.get_monitor(Performance.MEMORY_STATIC)})
 			print("SESSION_SAMPLE ", report.samples.back())
 	world.free()
+	_history_checks(settings, session)
 	_write(settings.SETTINGS_PATH, saved)
 	settings.load_settings()
 	report.failures = failures

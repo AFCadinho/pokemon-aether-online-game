@@ -30,6 +30,8 @@
 
 - The Silph employee can now finish handing over Lapras in the first conversation after a temporary conflict.
 
+- Automatic Android graphics now lower 3D resolution before limiting FPS as your device warms up. After sustained battle slowdowns, the next session starts at a slightly lower resolution and recovers gradually.
+
 - Automatic Android graphics now recommend up to Medium 3D for longer sessions. Effects, battle resolution and frame limits adapt to heat, with lower limits in menus and while idle. High and Ultra remain available manually.
 
 - Head for the Silph president after finding the Card Key. The rival guards the passage on 7F, and the extra patrols and Lapras gift are optional.

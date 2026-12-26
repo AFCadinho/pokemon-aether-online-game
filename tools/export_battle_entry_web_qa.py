@@ -108,7 +108,7 @@ def main():
             CHECKS = ["android_gpu_isolation_check"]
         if android_quality:
             CHECKS = ["android_quality_phone_check"]
-        FIXTURES = ["android_battle_entry_trial"] if android_quality else []
+        FIXTURES = ["android_battle_entry_trial", "android_sustained_city", "validation_crowd"] if android_quality else []
         if android_arenas:
             FIXTURES = ["compatibility_outdoor_colour_probe"]
     if mobile_collapse:

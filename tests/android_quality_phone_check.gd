@@ -25,6 +25,12 @@ var soak_started := 0
 class SoakWorld extends Node:
 	var is_loading_map := false
 	var is_in_battle := true
+	var player := self
+	var is_moving := true
+
+var battle_world: SoakWorld
+var stage_host: Control
+var mixed := false
 
 var router: RefCounted
 var gameplay_done := false
@@ -150,6 +156,8 @@ static func valid_fixture(value: Variant) -> bool:
 	var gameplay: bool = value.get("mode") in ["gameplay", "battle-entry"]
 	if value.get("mode", "smoke") not in ["smoke", "soak", "warm-compare", "gameplay", "battle-entry"]:
 		return false
+	if value.get("mixed", "") not in ["", "hour", "probe"] or (value.has("mixed") and not value.get("adaptive", false)):
+		return false
 	if not value.get("profile_hitches", false) is bool or (value.get("profile_hitches", false) and not gameplay):
 		return false
 	if not value.get("hitch_visibility_control", false) is bool or (value.get("hitch_visibility_control", false) and not value.get("profile_hitches", false)):
@@ -257,7 +265,13 @@ func _prepare(preset: String) -> bool:
 		root.add_child(surface)
 		surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		stage = ProfiledStage.new() if profile_hitches else Stage.new()
-		canvas.add_child(stage)
+		if mixed:
+			stage_host = Control.new()
+			canvas.add_child(stage_host)
+			stage_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			stage_host.add_child(stage)
+		else:
+			canvas.add_child(stage)
 		stage.setup()
 		stage.set_battle_context(&"grass", "wild")
 		stage.set_combatant(0, "Charizard")
@@ -294,7 +308,7 @@ func _prepare(preset: String) -> bool:
 		if not _check(data.viewport.size == expected and data.viewport.msaa_3d == Quality.msaa(preset), "Both passes apply the selected raster/MSAA"):
 			return false
 		RenderingServer.viewport_set_measure_render_time(data.viewport.get_viewport_rid(), true)
-	stage.playback_speed = 1.0 if fixture.get("mode") == "gameplay" else 0.0
+	stage.playback_speed = 1.0 if mixed or fixture.get("mode") == "gameplay" else 0.0
 	RenderingServer.global_shader_parameter_set("wind_speed", 0.0)
 	return _check(stage.quality_preset == preset and pool.quality_preset == preset, "Presenter and pool retain the same profile")
 
@@ -515,6 +529,8 @@ func _observe(preset: String, index: int) -> void:
 	var soak: bool = fixture.get("mode", "smoke") == "soak"
 	var paired: bool = fixture.get("mode", "smoke") == "warm-compare"
 	var gameplay: bool = fixture.get("mode") in ["gameplay", "battle-entry"]
+	var field := mixed and index % 3 == 1
+	gameplay = gameplay or (mixed and not field)
 	var reuse: bool = (soak and index > 0) or (paired and index in [0, 2])
 	entry_index = index
 	var prepared := Time.get_ticks_msec()
@@ -533,8 +549,23 @@ func _observe(preset: String, index: int) -> void:
 		root.add_child(observation_lifecycle)
 	if not _check(stage.active and stage.handles("p1") and stage.handles("p2") and stage.quality_preset == preset and not stage.forest_lease.is_empty(), "Prepared workload remains active"):
 		return
+	var city: Node
+	var map_name := ""
+	var sections := {}
+	if mixed:
+		battle_world.is_in_battle = not field
+		stage_host.visible = not field
+		surface.visible = not field
+		canvas.render_target_update_mode = SubViewport.UPDATE_DISABLED if field else SubViewport.UPDATE_ALWAYS
+		if field:
+			map_name = "cerulean_city" if (index / 3) % 2 == 0 else "pewter_city"
+			city = preload("res://tests/fixtures/android_sustained_city.gd").new()
+			root.add_child(city)
+			city.setup(map_name)
+		await process_frame
+		await process_frame
 	telemetry._reset_window()
-	telemetry.context = {"scene": "battle", "presentation": "3d", "preset": preset, "presetVersion": 1,
+	telemetry.context = {"scene": "overworld" if field else "battle", "presentation": "2d" if field else "3d", "preset": preset, "presetVersion": 1,
 		"targetFps": Engine.max_fps, "renderWidth": stage.viewport.size.x, "renderHeight": stage.viewport.size.y,
 		"screenWidth": dimensions.x, "screenHeight": dimensions.y}
 	telemetry.native = telemetry._native_sample()
@@ -554,8 +585,12 @@ func _observe(preset: String, index: int) -> void:
 		stage.hitch_events.clear()
 	if gameplay:
 		_gameplay_sequence(index)
-	while Time.get_ticks_usec() - started < int(fixture.phase_seconds) * 1000000 or (gameplay and not gameplay_done):
+	# Time spent processing a frame after its timestamp only enters the next
+	# interval. Stop on recorded time so a window cannot finish microseconds early.
+	while last - started < int(fixture.phase_seconds) * 1000000 or (gameplay and not gameplay_done):
 		await process_frame
+		if field:
+			city.tick(Time.get_ticks_usec() - started)
 		if (soak or paired or gameplay) and (observation_lifecycle.pauses > 0 or observation_lifecycle.resumes > 0):
 			_check(false, "Observation interrupted by Android background/resume")
 			return
@@ -574,6 +609,14 @@ func _observe(preset: String, index: int) -> void:
 			last_step = profile_step
 		if gameplay and not _check(now - started < 90000000, "Bounded gameplay cycle"):
 			return
+		if mixed:
+			var section := "city" if field else ("menu" if profile_step.begins_with("menu") else "battle")
+			if not sections.has(section):
+				sections[section] = {"frames": 0, "usec": 0, "over50": 0}
+			sections[section].frames += 1
+			sections[section].usec += now - last
+			if now - last > 50000:
+				sections[section].over50 += 1
 		samples.frame_ms.append((now - last) / 1000.0)
 		if not move_samples.is_empty():
 			move_samples.frame_ms.append((now - last) / 1000.0)
@@ -621,6 +664,7 @@ func _observe(preset: String, index: int) -> void:
 		if fixture.get("adaptive", false):
 			row.adaptive_samples = adaptive_samples
 			row.raster_reduced = settings.android_reduce_raster
+			row.raster_scale = settings.android_raster_scale
 			row.force_low = settings.android_force_low
 			_check(settings.android_adaptive and settings.android_profile == "auto", "Adaptive controller enabled")
 		row.stage_instance = stage.get_instance_id()
@@ -628,6 +672,17 @@ func _observe(preset: String, index: int) -> void:
 		_check(int(telemetry.native.get("thermalStatus", 0)) < 4, "Android thermal status below critical")
 	if paired:
 		row.native_start = native_start
+	if mixed:
+		row.sections = sections
+		if field:
+			row.city = map_name
+			row.avatars = city.world.remote_player_avatars.size()
+			row.steps = city.steps
+			_check(row.avatars == 25 and row.steps > 40, "Crowd movement")
+			city.free()
+		elif router != null:
+			router.release_threaded_resource_requests()
+			router = null
 	if gameplay:
 		row.gameplay = gameplay_row.duplicate(true)
 		if fixture.get("mode") == "battle-entry": row.entry = entry_observation.duplicate(true)
@@ -650,7 +705,7 @@ func _observe(preset: String, index: int) -> void:
 	while is_instance_valid(telemetry.request) and Time.get_ticks_msec() < upload_until:
 		await process_frame
 	_check(not is_instance_valid(telemetry.request) and telemetry.in_flight.is_empty(), "USB-local telemetry upload completed")
-	if not soak or index in [0, 39]:
+	if not soak or index in [0, (119 if fixture.get("mixed") == "hour" else 2) if mixed else 39]:
 		await RenderingServer.frame_post_draw
 		_check(stage.viewport.get_texture().get_image().save_png("user://android-quality-%d-%s.png" % [index, preset]) == OK, "Own arena capture saved")
 	_write(REPORT, report)
@@ -686,6 +741,9 @@ func _run() -> void:
 	if not _check(valid_fixture(parsed), "Bounded fixture supplied over USB"):
 		_finish(); return
 	fixture = parsed
+	mixed = fixture.has("mixed")
+	if mixed:
+		AudioServer.set_bus_mute(0, true)
 	profile_hitches = fixture.get("profile_hitches", false)
 	report.run_id = fixture.run_id
 	report.protocol = fixture.duplicate()
@@ -712,7 +770,7 @@ func _run() -> void:
 		_finish(); return
 	settings.set_android_fps_limit(60)
 	if fixture.get("adaptive", false):
-		var battle_world := SoakWorld.new()
+		battle_world = SoakWorld.new()
 		root.add_child(battle_world)
 		battle_world.add_to_group("world")
 		settings.set_android_adaptive(true)
@@ -736,7 +794,9 @@ func _run() -> void:
 	var order: Array = ORDERS[0 if fixture.order == "descending" else 1]
 	if fixture.get("mode", "smoke") == "soak":
 		order = []
-		order.resize(40)
+		order.resize((120 if fixture.mixed == "hour" else 3) if mixed else 40)
+		if mixed:
+			report.note = "Offline simulated walking, crowds, animated battle moves and menus."
 		order.fill(fixture.preset)
 	elif fixture.get("mode", "smoke") == "warm-compare":
 		if not await _preheat():
@@ -776,7 +836,7 @@ func _run() -> void:
 	_finish()
 
 func _gameplay_profile_valid() -> bool:
-	return settings.android_quality_preset == "medium"
+	return settings.effective_android_quality() == "medium"
 
 func _finish() -> void:
 	_release_stage()

@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from tools.run_android_quality_benchmark import ORDERS, PACKAGE, fixture_pins, prepare_entry_ui_assets, require_debug_manifest, save_progress, validate
+from tools.run_android_quality_benchmark import MOVES, ORDERS, PACKAGE, fixture_pins, prepare_entry_ui_assets, require_debug_manifest, save_progress, validate
 
 
 class AndroidQualityResultTests(unittest.TestCase):
@@ -109,6 +109,36 @@ class AndroidQualityResultTests(unittest.TestCase):
         last["response_size"] = last["render_size"]
         del last["adaptive_samples"]
         self.assertTrue(validate(details, fixture))
+
+    def test_mixed_hour_needs_all_cities_moves_and_menu_tabs(self):
+        fixture, details = self.soak_result()
+        fixture.update(preset="medium", adaptive=True, mixed="hour")
+        sample = {"frames": 1500, "usec": 30000000}
+        template = details["phases"][0]
+        details["phases"] = []
+        for i in range(120):
+            row = dict(template, index=i, elapsed_seconds=(i + 1) * 30.01, msaa=1, preset="medium",
+                       adaptive_samples=[{"thermal": 1}], raster_reduced=True, raster_scale=.9,
+                       render_size=[1440, 648], response_size=[1440, 648])
+            if i % 3 == 1:
+                row.update(city=("cerulean_city", "pewter_city")[(i // 3) % 2],
+                           avatars=25, steps=58, sections={"city": sample})
+            else:
+                row.update(sections={"battle": sample, "menu": sample}, gameplay={
+                    "cycle": i, "complete": True, "tabs": [{"visible": True, "tab": k} for k in range(8)],
+                    "moves": [{"move": m, "hit_seen": True, "cleaned": True, "render_visible_frames": 20} for m in MOVES]})
+            details["phases"].append(row)
+        self.assertEqual(validate(details, fixture), [])
+        for i, key in [(0, "gameplay"), (1, "avatars"), (4, "city"), (119, "sections")]:
+            altered = copy.deepcopy(details)
+            del altered["phases"][i][key]
+            self.assertTrue(validate(altered, fixture))
+        details["phases"] = details["phases"][:3]
+        self.assertTrue(validate(details, fixture))
+        fixture["mixed"] = "probe"
+        self.assertEqual(validate(details, fixture), [])
+        details["phases"][0]["seconds"] = 29.999953
+        self.assertIn("Incomplete or stalled sample", validate(details, fixture))
 
     def test_shortened_recreated_or_reprepared_soak_is_rejected(self):
         for change in (lambda d: d["phases"].pop(),

@@ -2763,7 +2763,7 @@ func _sync_render_size() -> void:
 	if OS.has_feature("android"):
 		var settings := get_tree().root.get_node("SettingsManager")
 		if settings.android_reduce_raster:
-			target = preload("res://scripts/services/android_session_policy.gd").reduced_size(target)
+			target = preload("res://scripts/services/android_session_policy.gd").reduced_size(target, settings.android_raster_scale)
 		if settings.android_force_low:
 			target = ModelPlatform.render_dimensions(target, true, "low")
 	if viewport.size != target:
