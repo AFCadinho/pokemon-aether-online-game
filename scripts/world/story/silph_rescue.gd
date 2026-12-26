@@ -26,6 +26,12 @@ func _refresh(_revision: int) -> void:
 		_actor("Giovanni", Boss, Vector2(432, 560), "idle_left")
 	if returned:
 		_spawn_rescuers(true)
+		var freed := StoryService.is_requirement_met("silph_bond")
+		if freed != bool($Mewtwo.get_meta("freed", false)):
+			$Mewtwo.set_meta("freed", freed)
+			var sheet := preload("res://assets/followers/MEWTWO.png") if freed else Armor
+			$Mewtwo.sprite_frames = FollowerSpriteService._build_sprite_frames(sheet, "Mewtwo")
+			$Mewtwo.play("idle_down")
 		modulate.a = 1.0
 	# The transition response completes escape before the departure plays.
 	elif not ambush and not rescue and not running:

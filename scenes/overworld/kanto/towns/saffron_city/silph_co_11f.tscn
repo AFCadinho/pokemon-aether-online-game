@@ -183,6 +183,9 @@ weather_profile = "disabled"
 [node name="From10F" type="Marker2D" parent="Spawns" unique_id=1632635267]
 position = Vector2(272, 208)
 
+[node name="FromFuji" type="Marker2D" parent="Spawns"]
+position = Vector2(400, 592)
+
 [node name="FromLift" type="Marker2D" parent="Spawns" unique_id=136584937]
 position = Vector2(592, 304)
 
@@ -298,6 +301,16 @@ visibility_required_quest_step_id = "visit_fuji"
 [node name="StoryHook" type="Node" parent="Entities/NPCs/Sabrina"]
 script = ExtResource("hook")
 interaction_id = "kanto_silph_co_11f_sabrina_briefing"
+sync_position_before_interaction = true
+
+[node name="Guard" type="Node" parent="Entities/NPCs/Sabrina"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_11f_bond_guard"
+sync_position_before_interaction = true
+
+[node name="Strike" type="Node" parent="Entities/NPCs/Sabrina"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_11f_bond_strike"
 sync_position_before_interaction = true
 
 [node name="President" parent="Entities/NPCs" instance=ExtResource("staff")]

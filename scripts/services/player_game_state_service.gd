@@ -613,7 +613,7 @@ func _is_valid_story_resolve_body(body: Dictionary) -> bool:
 	if not parameters is Dictionary:
 		return false
 	for key: Variant in parameters:
-		if key not in ["starterSpeciesName", "crystalName"] or not (parameters[key] is String) or str(parameters[key]).is_empty() or str(parameters[key]).length() > 128:
+		if key not in ["starterSpeciesName", "crystalName", "partnerSpeciesName", "equipStarterId"] or not (parameters[key] is String) or str(parameters[key]).is_empty() or str(parameters[key]).length() > 128:
 			return false
 	if not bool(body.get("handled", false)):
 		return _array_from_value(body.get("actions", [])).is_empty() and not bool(

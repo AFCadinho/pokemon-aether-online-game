@@ -180,6 +180,16 @@ position = Vector2(400, 592)
 
 [node name="Exits" type="Node2D" parent="." unique_id=630883987]
 
+[node name="SabrinaReturn" type="Area2D" parent="Exits"]
+position = Vector2(368, 432)
+monitoring = false
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn"
+target_spawn_name = "FromFuji"
+transition_id = "kanto_lavender_fuji__sabrina_return"
+transition_facing_direction = "right"
+automatic_transition = false
+
 [node name="ToOutside" type="Area2D" parent="Exits" unique_id=727297677]
 position = Vector2(400, 624)
 script = ExtResource("exit")
