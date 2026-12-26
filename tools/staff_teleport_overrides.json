@@ -48,11 +48,27 @@
         }
       }
     },
-    "kanto_indigo_plateau_lorelei": {
+    "kanto_indigo_plateau_league_hall": {
       "points": {
         "from_indigo_plateau": {
           "facingDirection": "up",
           "label": "Indigo Plateau"
+        }
+      }
+    },
+    "johto_indigo_plateau_league_hall": {
+      "points": {
+        "from_indigo_plateau": {
+          "facingDirection": "up",
+          "label": "Indigo Plateau"
+        }
+      }
+    },
+    "kanto_indigo_plateau_lorelei": {
+      "points": {
+        "from_kanto_league_hall": {
+          "facingDirection": "up",
+          "label": "Kanto League Hall"
         }
       }
     },

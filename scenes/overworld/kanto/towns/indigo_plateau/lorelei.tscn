@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
 
-[sub_resource type="RectangleShape2D" id="IndigoPlateauOpening"]
+[sub_resource type="RectangleShape2D" id="KantoLeagueHallOpening"]
 size = Vector2(94, 30)
 
 [sub_resource type="RectangleShape2D" id="BrunoOpening"]
@@ -48,7 +48,7 @@ y_sort_enabled = true
 
 [node name="Spawns" type="Node2D" parent="."]
 
-[node name="FromIndigoPlateau" type="Marker2D" parent="Spawns"]
+[node name="FromKantoLeagueHall" type="Marker2D" parent="Spawns"]
 position = Vector2(400, 656)
 
 [node name="FromBruno" type="Marker2D" parent="Spawns"]
@@ -56,18 +56,18 @@ position = Vector2(400, 208)
 
 [node name="Exits" type="Node2D" parent="."]
 
-[node name="ToIndigoPlateau" type="Area2D" parent="Exits"]
+[node name="ToKantoLeagueHall" type="Area2D" parent="Exits"]
 position = Vector2(400, 688)
 script = ExtResource("3_exit")
-target_scene_path = "res://scenes/overworld/kanto/towns/indigo_plateau/indigo_plateau.tscn"
+target_scene_path = "res://scenes/overworld/kanto/towns/indigo_plateau/kanto_league_hall.tscn"
 target_spawn_name = "FromLorelei"
-transition_id = "kanto_indigo_plateau_lorelei__to_indigo_plateau"
+transition_id = "kanto_indigo_plateau_lorelei__to_kanto_league_hall"
 transition_facing_direction = "down"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToIndigoPlateau"]
-shape = SubResource("IndigoPlateauOpening")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToKantoLeagueHall"]
+shape = SubResource("KantoLeagueHallOpening")
 
-[node name="RouteTransitionHint" parent="Exits/ToIndigoPlateau" instance=ExtResource("4_hint")]
+[node name="RouteTransitionHint" parent="Exits/ToKantoLeagueHall" instance=ExtResource("4_hint")]
 z_as_relative = false
 tile_footprint = Vector2i(3, 1)
 flow_direction = "down"
@@ -88,5 +88,5 @@ z_as_relative = false
 tile_footprint = Vector2i(1, 1)
 flow_direction = "up"
 
-[connection signal="body_entered" from="Exits/ToIndigoPlateau" to="Exits/ToIndigoPlateau" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToKantoLeagueHall" to="Exits/ToKantoLeagueHall" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToBruno" to="Exits/ToBruno" method="_on_body_entered"]

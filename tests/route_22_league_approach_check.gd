@@ -32,7 +32,8 @@ func _run() -> void:
 		["kanto_victory_road_2f", "UpperFloor", "LowerFloor", "down", "right"],
 		["kanto_victory_road_3f", "UpperFloor", "LowerFloor", "down", "left"],
 		["kanto_indigo_plateau", "IndigoPlateau", "VictoryRoad3F", "up", "down"],
-		["kanto_indigo_plateau_lorelei", "Lorelei", "IndigoPlateau", "up", "down"],
+		["kanto_indigo_plateau_league_hall", "KantoLeagueHall", "IndigoPlateau", "up", "down"],
+		["kanto_indigo_plateau_lorelei", "Lorelei", "KantoLeagueHall", "up", "down"],
 		["kanto_indigo_plateau_bruno", "Bruno", "Lorelei", "up", "down"],
 		["kanto_indigo_plateau_agatha", "Agatha", "Bruno", "up", "down"],
 		["kanto_indigo_plateau_lance", "Lance", "Agatha", "up", "down"],
@@ -44,8 +45,21 @@ func _run() -> void:
 		_check_link(previous, "To" + step[1], next, "From" + step[2], step[3], catalog)
 		_check_link(next, "To" + step[2], previous, "From" + step[1], step[4], catalog)
 		if next.map_id == "kanto_indigo_plateau":
-			_check(next.has_node("Entities/Interactables/WestCastleLock"), "West castle closed")
-			_check(next.get_node("Exits/ToLorelei").position.x > 30 * 32, "East castle to Lorelei")
+			var johto_id := "johto_indigo_plateau_league_hall"
+			var johto := (load(loader.scene_for_map(johto_id)) as PackedScene).instantiate()
+			_check(johto.map_id == johto_id and johto.has_node("Visual"), "Johto League Hall map")
+			_check_link(next, "ToJohtoLeagueHall", johto, "FromIndigoPlateau", "up", catalog)
+			_check_link(johto, "ToIndigoPlateau", next, "FromJohtoLeagueHall", "down", catalog)
+			_check(not next.has_node("Exits/ToLorelei"), "League entrance goes through Kanto Hall")
+			_check(not next.has_node("Entities/Interactables/WestCastleLock"), "West castle open")
+			for hall in ["JohtoLeagueHall", "KantoLeagueHall"]:
+				var door = next.get_node("Exits/To" + hall)
+				var arrival = next.get_node("Spawns/From" + hall)
+				_check(door.position.x == arrival.position.x, hall + " returns to its own door")
+			_check(next.get_node("Exits/ToJohtoLeagueHall").position.x < 30 * 32, "West castle to Johto")
+			_check(next.get_node("Exits/ToKantoLeagueHall").position.x > 30 * 32, "East castle to Kanto")
+			_check(johto.get_node("Exits").get_child_count() == 1, "Johto has no onward exit yet")
+			johto.free()
 		if previous != approach:
 			previous.free()
 		previous = next

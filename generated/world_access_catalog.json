@@ -480,6 +480,29 @@
 			},
 			"weatherProfile": "disabled"
 		},
+		"johto_indigo_plateau_league_hall": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Johto League Hall",
+			"locationGroupId": "johto_indigo_plateau",
+			"locationGroupLabel": "Indigo Plateau",
+			"regionName": "Johto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/johto_league_hall.tscn",
+			"spawnPoints": {
+				"from_indigo_plateau": {
+					"facingDirection": "up",
+					"label": "Indigo Plateau",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromIndigoPlateau",
+					"tile": {
+						"x": 12,
+						"y": 19
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
 		"kanto_celadon_battle_stadium": {
 			"areaType": "interior",
 			"defaultMode": "open",
@@ -2268,11 +2291,21 @@
 			"sceneAliases": [],
 			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/indigo_plateau.tscn",
 			"spawnPoints": {
-				"from_lorelei": {
+				"from_johto_league_hall": {
 					"facingDirection": "down",
-					"label": "Lorelei",
+					"label": "Johto League Hall",
 					"safeForStaffTeleport": true,
-					"spawnMarker": "FromLorelei",
+					"spawnMarker": "FromJohtoLeagueHall",
+					"tile": {
+						"x": 7,
+						"y": 10
+					}
+				},
+				"from_kanto_league_hall": {
+					"facingDirection": "down",
+					"label": "Kanto League Hall",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromKantoLeagueHall",
 					"tile": {
 						"x": 52,
 						"y": 10
@@ -2446,6 +2479,39 @@
 			},
 			"weatherProfile": "disabled"
 		},
+		"kanto_indigo_plateau_league_hall": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Kanto League Hall",
+			"locationGroupId": "kanto_indigo_plateau",
+			"locationGroupLabel": "Indigo Plateau",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/kanto_league_hall.tscn",
+			"spawnPoints": {
+				"from_indigo_plateau": {
+					"facingDirection": "up",
+					"label": "Indigo Plateau",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromIndigoPlateau",
+					"tile": {
+						"x": 18,
+						"y": 21
+					}
+				},
+				"from_lorelei": {
+					"facingDirection": "down",
+					"label": "Lorelei",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromLorelei",
+					"tile": {
+						"x": 18,
+						"y": 6
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
 		"kanto_indigo_plateau_lorelei": {
 			"areaType": "interior",
 			"defaultMode": "open",
@@ -2466,11 +2532,11 @@
 						"y": 6
 					}
 				},
-				"from_indigo_plateau": {
+				"from_kanto_league_hall": {
 					"facingDirection": "up",
-					"label": "Indigo Plateau",
+					"label": "Kanto League Hall",
 					"safeForStaffTeleport": true,
-					"spawnMarker": "FromIndigoPlateau",
+					"spawnMarker": "FromKantoLeagueHall",
 					"tile": {
 						"x": 12,
 						"y": 20
@@ -9921,6 +9987,20 @@
 			"destinationAreaId": "guild_base_main_hall",
 			"sourceMapId": "guild_base_right_room"
 		},
+		"johto_indigo_plateau_league_hall__to_indigo_plateau": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/indigo_plateau.tscn",
+				"position": {
+					"x": 240.0,
+					"y": 336.0
+				},
+				"spawnMarker": "FromJohtoLeagueHall"
+			},
+			"destinationAreaId": "kanto_indigo_plateau",
+			"sourceMapId": "johto_indigo_plateau_league_hall"
+		},
 		"kanto_celadon_battle_stadium__to_game_corner": {
 			"destination": {
 				"mapId": "kanto_celadon_game_corner",
@@ -11607,18 +11687,32 @@
 			"destinationAreaId": "kanto_safari_1",
 			"sourceMapId": "kanto_fuchsia_safari_zone_gate"
 		},
-		"kanto_indigo_plateau__to_lorelei": {
+		"kanto_indigo_plateau__to_johto_league_hall": {
 			"destination": {
-				"mapId": "kanto_indigo_plateau_lorelei",
+				"mapId": "johto_indigo_plateau_league_hall",
 				"mapSceneAliases": [],
-				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/lorelei.tscn",
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/johto_league_hall.tscn",
 				"position": {
 					"x": 400.0,
-					"y": 656.0
+					"y": 624.0
 				},
 				"spawnMarker": "FromIndigoPlateau"
 			},
-			"destinationAreaId": "kanto_indigo_plateau_lorelei",
+			"destinationAreaId": "johto_indigo_plateau_league_hall",
+			"sourceMapId": "kanto_indigo_plateau"
+		},
+		"kanto_indigo_plateau__to_kanto_league_hall": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_league_hall",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/kanto_league_hall.tscn",
+				"position": {
+					"x": 592.0,
+					"y": 688.0
+				},
+				"spawnMarker": "FromIndigoPlateau"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_league_hall",
 			"sourceMapId": "kanto_indigo_plateau"
 		},
 		"kanto_indigo_plateau__to_victory_road_3f": {
@@ -11761,6 +11855,34 @@
 			"destinationAreaId": "kanto_indigo_plateau_champion",
 			"sourceMapId": "kanto_indigo_plateau_lance"
 		},
+		"kanto_indigo_plateau_league_hall__to_indigo_plateau": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/indigo_plateau.tscn",
+				"position": {
+					"x": 1680.0,
+					"y": 336.0
+				},
+				"spawnMarker": "FromKantoLeagueHall"
+			},
+			"destinationAreaId": "kanto_indigo_plateau",
+			"sourceMapId": "kanto_indigo_plateau_league_hall"
+		},
+		"kanto_indigo_plateau_league_hall__to_lorelei": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_lorelei",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/lorelei.tscn",
+				"position": {
+					"x": 400.0,
+					"y": 656.0
+				},
+				"spawnMarker": "FromKantoLeagueHall"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_lorelei",
+			"sourceMapId": "kanto_indigo_plateau_league_hall"
+		},
 		"kanto_indigo_plateau_lorelei__to_bruno": {
 			"destination": {
 				"mapId": "kanto_indigo_plateau_bruno",
@@ -11775,18 +11897,18 @@
 			"destinationAreaId": "kanto_indigo_plateau_bruno",
 			"sourceMapId": "kanto_indigo_plateau_lorelei"
 		},
-		"kanto_indigo_plateau_lorelei__to_indigo_plateau": {
+		"kanto_indigo_plateau_lorelei__to_kanto_league_hall": {
 			"destination": {
-				"mapId": "kanto_indigo_plateau",
+				"mapId": "kanto_indigo_plateau_league_hall",
 				"mapSceneAliases": [],
-				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/indigo_plateau.tscn",
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/kanto_league_hall.tscn",
 				"position": {
-					"x": 1680.0,
-					"y": 336.0
+					"x": 592.0,
+					"y": 208.0
 				},
 				"spawnMarker": "FromLorelei"
 			},
-			"destinationAreaId": "kanto_indigo_plateau",
+			"destinationAreaId": "kanto_indigo_plateau_league_hall",
 			"sourceMapId": "kanto_indigo_plateau_lorelei"
 		},
 		"kanto_lavender_fuji__sabrina_return": {

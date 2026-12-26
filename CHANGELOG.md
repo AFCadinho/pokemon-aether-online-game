@@ -6,7 +6,7 @@
 
 - Added artwork for the Pokémon League Reception Gate, all three floors of Victory Road and Indigo Plateau, including animated Elite Four rooms, the Champion’s chamber and the Hall of Fame.
 
-- Added the animated Kanto and Johto castle halls to the Indigo Plateau art preview.
+- Enter the Johto League Hall in Indigo Plateau’s west castle and reach Lorelei through the Kanto League Hall in the east.
 
 - Explore Victory Road and Indigo Plateau from the Pokémon League Approach, all the way to the Hall of Fame.
 

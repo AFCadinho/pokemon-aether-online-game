@@ -36,6 +36,8 @@ const EXTENDED_MAP_SCENES := {
 	"kanto_victory_road_2f": "res://scenes/overworld/kanto/caves/victory_road/2f.tscn",
 	"kanto_victory_road_3f": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
 	"kanto_indigo_plateau": "res://scenes/overworld/kanto/towns/indigo_plateau/indigo_plateau.tscn",
+	"kanto_indigo_plateau_league_hall": "res://scenes/overworld/kanto/towns/indigo_plateau/kanto_league_hall.tscn",
+	"johto_indigo_plateau_league_hall": "res://scenes/overworld/kanto/towns/indigo_plateau/johto_league_hall.tscn",
 	"kanto_indigo_plateau_lorelei": "res://scenes/overworld/kanto/towns/indigo_plateau/lorelei.tscn",
 	"kanto_indigo_plateau_bruno": "res://scenes/overworld/kanto/towns/indigo_plateau/bruno.tscn",
 	"kanto_indigo_plateau_agatha": "res://scenes/overworld/kanto/towns/indigo_plateau/agatha.tscn",
