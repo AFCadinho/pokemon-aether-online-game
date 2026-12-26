@@ -42,6 +42,7 @@ func _run() -> void:
 	for entrance: Array in ENTRANCES:
 		await _check_entrance(entrance[0], entrance[1], entrance[2], entrance[3])
 	await _check_world_doors()
+	await _check_viridian_gym_exits()
 	quit(1 if failed else 0)
 
 
@@ -101,7 +102,28 @@ func _check_pallet_geometry(town: Node, door: Area2D, exit_name: String, door_ti
 	interior.free()
 
 
-func _check_physics_entry(source: Area2D, door_tile: Vector2, arrival_position: Vector2) -> void:
+func _check_viridian_gym_exits() -> void:
+	const TOWN := "res://scenes/overworld/kanto/towns/viridian_city/"
+	for link in [
+		["viridian_gym", "ToB1F", "FromB1F", Vector2(496, 240), Vector2.UP],
+		["viridian_gym", "ToViridianCity", "FromViridianCity", Vector2(496, 1232), Vector2.DOWN],
+		["viridian_gym_b1f", "ToGym", "FromGym", Vector2(624, 1360), Vector2.DOWN],
+	]:
+		var map := (load(TOWN + link[0] + ".tscn") as PackedScene).instantiate()
+		var door := map.get_node("Exits/" + link[1]) as Area2D
+		var arrival := map.get_node("Spawns/" + link[2]) as Marker2D
+		# The body extends half a tile beyond its center. The trigger must
+		# cover all three lane centers without touching the return spawn.
+		for dx in [-32, 0, 32]:
+			var threshold: Vector2 = link[3] + Vector2(dx, 0)
+			_check(door.contains_world_position(threshold), "Gym exit covers the completed step")
+			await _check_physics_entry(door, threshold, arrival.global_position, link[4])
+		map.free()
+
+
+func _check_physics_entry(
+	source: Area2D, door_tile: Vector2, arrival_position: Vector2, direction := Vector2.UP
+) -> void:
 	# Preserve the actual Area/shape/signal and the real player's body shape,
 	# while isolating gameplay services and server transition handling.
 	var fixture := Node2D.new()
@@ -120,7 +142,7 @@ func _check_physics_entry(source: Area2D, door_tile: Vector2, arrival_position: 
 	fixture.add_child(actor)
 	await _settle_physics()
 	_check(trigger.entered == 0 and not trigger.overlaps_body(actor), "outside return marker cannot fire the physics exit")
-	actor.position = door_tile + Vector2(0, 24)
+	actor.position = door_tile - direction * 24
 	await _settle_physics()
 	_check(trigger.entered == 0 and not trigger.overlaps_body(actor), "actual physics exit stays inactive early in the approach")
 	actor.position = door_tile
@@ -171,6 +193,7 @@ func _check_world_doors() -> void:
 	catalog["res://scenes/overworld/kanto/towns/viridian_city/viridian_city.tscn"] = [
 		{"exit": "Exits/ToPokecenter", "enabled": true, "threshold": Vector2(1136, 1456), "arrivals": ["FromPokecenter"]},
 		{"exit": "Exits/ToHouse1", "enabled": true, "threshold": Vector2(1552, 880), "arrivals": ["FromHouse1"]},
+		{"exit": "Exits/ToGym", "enabled": true, "threshold": Vector2(1328, 400), "arrivals": ["FromGym"]},
 		{"exit": "Exits/ToTrainerSchool", "enabled": true, "threshold": Vector2(1904, 880), "arrivals": ["FromTrainerSchool"]},
 	]
 	catalog["res://scenes/overworld/kanto/towns/pewter_city/pewter_city.tscn"].append(
@@ -178,11 +201,6 @@ func _check_world_doors() -> void:
 	var count := 0
 	for path: String in catalog:
 		var map := (load(path) as PackedScene).instantiate()
-		if path.ends_with("/viridian_city/viridian_city.tscn"):
-			var locked := map.get_node("Exits/ToGym") as Area2D
-			var locked_shape := locked.get_node("CollisionShape2D") as CollisionShape2D
-			_check(locked.get_script() == null, "Viridian gym remains unavailable")
-			_check(locked_shape.global_position == Vector2(1328, 384) and locked_shape.shape.size == Vector2(32, 32), "locked gym also follows the trigger standard")
 		for entry: Dictionary in catalog[path]:
 			if not entry.enabled:
 				continue

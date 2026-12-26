@@ -190,6 +190,26 @@
         }
       }
     },
+    "kanto_viridian_city_gym": {
+      "points": {
+        "from_viridian_city": {
+          "facingDirection": "up",
+          "label": "Gym Entrance"
+        },
+        "from_b_1f": {
+          "id": "from_b1f",
+          "label": "B1F Stairs"
+        }
+      }
+    },
+    "kanto_viridian_city_gym_b1f": {
+      "points": {
+        "from_gym": {
+          "facingDirection": "up",
+          "label": "Gym Stairs"
+        }
+      }
+    },
     "kanto_viridian_forest": {
       "label": "Viridian Forest",
       "points": {
