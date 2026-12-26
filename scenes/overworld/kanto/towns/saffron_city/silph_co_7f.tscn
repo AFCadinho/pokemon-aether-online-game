@@ -1,5 +1,7 @@
 [gd_scene format=4 uid="uid://cif7jujxx4ks1"]
 
+[ext_resource type="Script" path="res://scripts/world/npcs/silph_caretaker.gd" id="silph_caretaker"]
+[ext_resource type="Script" path="res://scripts/world/npcs/silph_rival.gd" id="silph_rival"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
 [ext_resource type="Script" path="res://scripts/world/npcs/silph_trainer.gd" id="occupation"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/rocket_grunt_m_frames.tres" id="patrol_grunt"]
@@ -306,12 +308,13 @@ position = Vector2(496, 496)
 script = ExtResource("door")
 
 [node name="GaryOak" parent="Entities/NPCs" instance=ExtResource("staff")]
+script = ExtResource("silph_rival")
 position = Vector2(112, 464)
 npc_id = "kanto_silph_co_7f_gary"
 npc_definition_id = "trainer_class_blue"
-visibility_required_quest_id = "silph_rival"
-visibility_required_quest_step_id = "battle_gary"
-visibility_required_quest_status = "active"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_hidden_quest_id = "silph_rival"
+visibility_hidden_quest_step_id = "battle_gary"
 display_name = "Gary Oak"
 facing_direction = Vector2(0, -1)
 npc_sprite_frames = ExtResource("gary_frames")
@@ -325,6 +328,7 @@ interaction_id = "kanto_silph_co_7f_gary_challenge"
 sync_position_before_interaction = true
 
 [node name="Caretaker" parent="Entities/NPCs" instance=ExtResource("staff")]
+script = ExtResource("silph_caretaker")
 position = Vector2(112, 528)
 npc_id = "kanto_silph_co_7f_caretaker"
 visibility_required_quest_id = "silph_rival"

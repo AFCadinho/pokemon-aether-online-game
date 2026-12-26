@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Head for the Silph president after finding the Card Key. The rival guards the passage on 7F, and the extra patrols and Lapras gift are optional.
+
 - Silph Co. battles now use a dedicated 3D research atrium or the PokeAether stadium in 2D. The Card Key has its own inventory icon.
 
 - Battle 22 more trainers during the Silph Co. occupation, including Rocket Grunts, Scientists and a Juggler on 5F.

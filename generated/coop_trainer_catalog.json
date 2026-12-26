@@ -5455,12 +5455,7 @@
       "radius": 112.0,
       "rivalPrefix": "",
       "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn",
-      "story": {
-        "eventId": "kanto_silph_co_10f_grunt_battle",
-        "eventType": "trainer_battle_won",
-        "questId": "silph_under_occupation",
-        "stepId": "clear_security"
-      },
+      "story": null,
       "trainerIds": [
         "kanto_silph_co_10f_grunt"
       ],
@@ -5590,12 +5585,7 @@
       "radius": 112.0,
       "rivalPrefix": "",
       "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
-      "story": {
-        "eventId": "kanto_silph_co_2f_grunt_battle",
-        "eventType": "trainer_battle_won",
-        "questId": "silph_under_occupation",
-        "stepId": "clear_security"
-      },
+      "story": null,
       "trainerIds": [
         "kanto_silph_co_2f_grunt"
       ],
@@ -5779,12 +5769,7 @@
       "radius": 112.0,
       "rivalPrefix": "",
       "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
-      "story": {
-        "eventId": "kanto_silph_co_4f_scientist_battle",
-        "eventType": "trainer_battle_won",
-        "questId": "silph_under_occupation",
-        "stepId": "clear_security"
-      },
+      "story": null,
       "trainerIds": [
         "kanto_silph_co_4f_scientist"
       ],
@@ -5950,12 +5935,7 @@
       "radius": 112.0,
       "rivalPrefix": "",
       "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
-      "story": {
-        "eventId": "kanto_silph_co_6f_scientist_battle",
-        "eventType": "trainer_battle_won",
-        "questId": "silph_under_occupation",
-        "stepId": "clear_security"
-      },
+      "story": null,
       "trainerIds": [
         "kanto_silph_co_6f_scientist"
       ],
@@ -6112,12 +6092,7 @@
       "radius": 112.0,
       "rivalPrefix": "",
       "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
-      "story": {
-        "eventId": "kanto_silph_co_8f_grunt_battle",
-        "eventType": "trainer_battle_won",
-        "questId": "silph_under_occupation",
-        "stepId": "clear_security"
-      },
+      "story": null,
       "trainerIds": [
         "kanto_silph_co_8f_grunt"
       ],

@@ -5,7 +5,6 @@
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="employee"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
 [ext_resource type="Script" path="res://scripts/world/npcs/silph_trainer.gd" id="occupation"]
-[ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="hook"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/rocket_grunt_m_frames.tres" id="opponent"]
 [ext_resource type="Script" path="res://scripts/world/interactables/silph_door.gd" id="door"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision_texture"]
@@ -303,19 +302,15 @@ script = ExtResource("occupation")
 trainer_id = "kanto_silph_co_10f_grunt"
 sight_range_tiles = 3
 npc_id = "kanto_silph_co_10f_grunt"
-visibility_required_quest_id = "silph_under_occupation"
-visibility_required_quest_step_id = "clear_security"
-visibility_required_quest_status = "active"
+visibility_required_quest_id = "free_fighting_dojo"
+visibility_hidden_quest_id = "silph_showdown"
+visibility_hidden_quest_step_id = "defeat_giovanni"
 display_name = "Team Rocket Grunt"
 facing_direction = Vector2(1, 0)
 npc_sprite_frames = ExtResource("opponent")
 portrait_id = "showdown_rainbowrocketgrunt"
 battle_sprite_id = "showdown_rainbowrocketgrunt"
 localized_display_name_key = "npc.game_corner.rocket_guard"
-
-[node name="StoryHook" type="Node" parent="Entities/NPCs/Rocket"]
-script = ExtResource("hook")
-interaction_id = "kanto_silph_co_10f_grunt_challenge"
 
 [node name="SecurityDoor" type="Node2D" parent="Entities/Interactables"]
 position = Vector2(176, 592)

@@ -520,16 +520,6 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_fighting_dojo.tscn",
 			"trainerId": ""
 		},
-		"interaction:kanto_silph_co_10f_grunt_challenge": {
-			"mapId": "kanto_silph_co_10f",
-			"position": {
-				"x": 560.0,
-				"y": 688.0
-			},
-			"radius": 80.0,
-			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_10f.tscn",
-			"trainerId": ""
-		},
 		"interaction:kanto_silph_co_11f_armored_mewtwo_auto_challenge": {
 			"mapId": "kanto_silph_co_11f",
 			"position": {
@@ -590,26 +580,6 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
 			"trainerId": ""
 		},
-		"interaction:kanto_silph_co_2f_grunt_challenge": {
-			"mapId": "kanto_silph_co_2f",
-			"position": {
-				"x": 912.0,
-				"y": 656.0
-			},
-			"radius": 80.0,
-			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_2f.tscn",
-			"trainerId": ""
-		},
-		"interaction:kanto_silph_co_4f_scientist_challenge": {
-			"mapId": "kanto_silph_co_4f",
-			"position": {
-				"x": 464.0,
-				"y": 912.0
-			},
-			"radius": 80.0,
-			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_4f.tscn",
-			"trainerId": ""
-		},
 		"interaction:kanto_silph_co_5f_grunt_challenge": {
 			"mapId": "kanto_silph_co_5f",
 			"position": {
@@ -618,16 +588,6 @@
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_5f.tscn",
-			"trainerId": ""
-		},
-		"interaction:kanto_silph_co_6f_scientist_challenge": {
-			"mapId": "kanto_silph_co_6f",
-			"position": {
-				"x": 816.0,
-				"y": 592.0
-			},
-			"radius": 80.0,
-			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_6f.tscn",
 			"trainerId": ""
 		},
 		"interaction:kanto_silph_co_7f_gary_auto_challenge": {
@@ -658,16 +618,6 @@
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_7f.tscn",
-			"trainerId": ""
-		},
-		"interaction:kanto_silph_co_8f_grunt_challenge": {
-			"mapId": "kanto_silph_co_8f",
-			"position": {
-				"x": 880.0,
-				"y": 976.0
-			},
-			"radius": 80.0,
-			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_8f.tscn",
 			"trainerId": ""
 		},
 		"interaction:kanto_ss_anne_collect_tea": {
