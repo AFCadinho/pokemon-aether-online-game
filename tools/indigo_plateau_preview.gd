@@ -7,6 +7,8 @@ const MAPS := {
 	"Victory Road 2F": "victory_road_2f",
 	"Victory Road 3F": "victory_road_3f",
 	"Indigo Plateau": "indigo_plateau",
+	"Kanto League Hall": "indigo_plateau_kanto_league_hall",
+	"Johto League Hall": "indigo_plateau_johto_league_hall",
 	"Lorelei": "indigo_plateau_lorelei",
 	"Bruno": "indigo_plateau_bruno",
 	"Agatha": "indigo_plateau_agatha",
