@@ -1,0 +1,36 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/indigo_plateau_preview.gd" id="1_preview"]
+
+[node name="IndigoPlateauPreview" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_preview")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Black" type="ColorRect" parent="Background"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 1)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Header" type="ColorRect" parent="UI"]
+anchor_right = 1.0
+offset_bottom = 88.0
+color = Color(0.055, 0.07, 0.11, 1)
+
+[node name="Title" type="Label" parent="UI"]
+offset_left = 24.0
+offset_top = 18.0
+theme_override_colors/font_color = Color(1, 0.84, 0.52, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="Controls" type="Label" parent="UI"]
+offset_left = 24.0
+offset_top = 54.0
+theme_override_font_sizes/font_size = 18

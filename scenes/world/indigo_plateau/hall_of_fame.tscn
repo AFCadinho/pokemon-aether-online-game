@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/indigo_plateau_hall_of_fame/indigo_plateau_hall_of_fame.visual.tscn" id="1_visual"]
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/hall_station.tscn" id="2_station"]
+
+[node name="HallOfFame" type="Node2D"]
+texture_filter = 1
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="HallStation" parent="." instance=ExtResource("2_station")]
