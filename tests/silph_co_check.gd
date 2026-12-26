@@ -221,6 +221,20 @@ func _check(ok: bool, label: String) -> void:
 		failed = true
 		printerr("FAIL ", label)
 
+class RescueTraveler extends Node2D:
+	var departures := 0
+
+	func get_feet_position() -> Vector2:
+		return global_position
+
+	func play_authorized_teleport_departure_effect() -> void:
+		departures += 1
+		var effect := AethernetTeleportEffect.new()
+		get_parent().add_child(effect)
+		effect.start(self, "depart")
+		await effect.finished
+
+
 func _check_showdown() -> void:
 	var story := root.get_node("StoryService")
 	var floor_scene: Node = maps[DIRECTORY + "silph_co_11f.tscn"]
@@ -269,6 +283,20 @@ func _check_showdown() -> void:
 			for name in ["Stranger", "Mewtwo", "Sabrina", "Alakazam", "Giovanni"]:
 				var actor := rescue.get_node(name) as AnimatedSprite2D
 				_check(actor.sprite_frames.has_animation(actor.animation), name + " rescue pose")
+			rescue.running = true
+		if phase == 4:
+			# The server has already advanced the quest when the local effect starts.
+			var rescue := floor_scene.get_node("Entities/Interactables/Rescue")
+			var traveler := RescueTraveler.new()
+			root.add_child(traveler)
+			traveler.position = Vector2(368, 592)
+			await process_frame
+			_check(rescue.has_node("Alakazam"), "Keep the caster until departure")
+			await rescue._cast_teleport(traveler, traveler)
+			_check(traveler.departures == 1 and traveler.modulate.a < 0.01, "Teleport player once")
+			traveler.free()
+			rescue.running = false
+			rescue._refresh(0)
 		_check(floor_scene.get_node("Entities/Interactables/Rescue").is_processing() == (phase == 3), "Automatic rescue")
 
 

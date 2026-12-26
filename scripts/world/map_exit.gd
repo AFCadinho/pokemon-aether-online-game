@@ -16,6 +16,7 @@ const FACING_DIRECTIONS: Array[String] = ["up", "down", "left", "right"]
 const DOOR_POSITION_INPUT_LOCK := &"guild_base_door_position"
 
 var is_transitioning := false
+var authorized_departure_effect: Callable
 
 
 func handles_transition(candidate_transition_id: String) -> bool:
@@ -203,6 +204,9 @@ func _enter_authorized_transition(
 		await _show_transition_error()
 		return
 
+	# Only animate an approved crossing, while the world still owns the input lock.
+	if authorized_departure_effect.is_valid():
+		await authorized_departure_effect.call(player, world)
 	var apply_result: Dictionary = await world.call("apply_authorized_teleport_state", state)
 	# Room transitions can reuse the current map, so this exit stays alive.
 	# Release its guard after arrival so the same door can be used again.
