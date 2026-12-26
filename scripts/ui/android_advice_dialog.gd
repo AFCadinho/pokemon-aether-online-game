@@ -11,6 +11,12 @@ var _start := 0
 var _last := 0
 var _progress := Control.new()
 var _cap := 0
+var _baseline := {}
+var _pending := []
+var _preset := ""
+var _passes: Array[SubViewport] = []
+var _scene: Node3D
+const Quality := preload("res://scripts/services/android_quality_policy.gd")
 
 func _ready() -> void:
 	super._ready()
@@ -38,6 +44,8 @@ func _notification(what: int) -> void:
 		_intervals.clear()
 
 func _process(_delta: float) -> void:
+	if _scene:
+		_scene.rotate_y(0.025)
 	var now := Time.get_ticks_usec()
 	if _step == 0:
 		_start = now
@@ -48,12 +56,75 @@ func _process(_delta: float) -> void:
 	_progress.queue_redraw()
 	if _intervals.size() < Advice.SAMPLES and now - _start < Advice.TIMEOUT_US:
 		return
+	if _baseline.is_empty():
+		_baseline = Advice.evaluate(hardware, _intervals, _cap)
+		_pending = Advice.candidates(hardware, _intervals, _cap, SettingsManager.is_android_3d_experimental())
+	elif Advice.stable_3d(_intervals, _preset):
+		_baseline.profile = "balanced" if _preset == "low" else "quality"
+		_baseline["preset"] = _preset
+		_pending.clear()
+	else:
+		_baseline.profile = "performance"
+	if not _pending.is_empty():
+		_start_probe(_pending.pop_front())
+		return
 	set_process(false)
-	result = Advice.evaluate(hardware, _intervals, _cap)
+	_stop_probe()
+	result = _baseline
 	_progress.hide()
 	confirm_button.disabled = false
 	refresh_locale()
 	confirm_button.grab_focus()
+
+func _start_probe(preset: String) -> void:
+	_preset = preset
+	_step = 0
+	_intervals.clear()
+	Engine.max_fps = 60
+	if _passes.is_empty():
+		# Two offscreen passes share a private world. No model packs or GPU readbacks.
+		var world := World3D.new()
+		for index in 2:
+			var view := SubViewport.new()
+			view.world_3d = world
+			view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			add_child(view)
+			_passes.append(view)
+			var camera := Camera3D.new()
+			camera.position.z = 6.0
+			view.add_child(camera)
+		_scene = Node3D.new()
+		_passes[0].add_child(_scene)
+		var light := DirectionalLight3D.new()
+		light.shadow_enabled = true
+		light.rotation_degrees = Vector3(-45, -30, 0)
+		_scene.add_child(light)
+		var mesh := SphereMesh.new()
+		mesh.radial_segments = 32
+		mesh.rings = 16
+		mesh.height = 1.0
+		for i in 96:
+			var actor := MeshInstance3D.new()
+			actor.mesh = mesh
+			actor.position = Vector3(i % 8 - 3.5, (i / 8) % 4 - 1.5, i / 32 - 1)
+			_scene.add_child(actor)
+	var screen := Vector2i(hardware.screen_width, hardware.screen_height)
+	for view in _passes:
+		view.size = Quality.dimensions(screen, preset)
+		Quality.apply_viewport(view, preset)
+	Quality.apply_lights(_scene, preset)
+
+func _stop_probe() -> void:
+	if _passes.is_empty():
+		return
+	Engine.max_fps = _cap
+	for view in _passes:
+		view.queue_free()
+	_passes.clear()
+	_scene = null
+
+func _exit_tree() -> void:
+	_stop_probe()
 
 func _draw_progress() -> void:
 	# Bounded 2D canvas workload. No texture downloads, readbacks or model loads.
@@ -68,9 +139,15 @@ func _draw_progress() -> void:
 func refresh_locale() -> void:
 	var message := LocalizationManager.text(KEY + "testing")
 	if not result.is_empty():
+		var mode := "2D"
+		if result.has("preset"):
+			mode = "3D · " + LocalizationManager.text("ui.settings.android.quality." + result.preset)
 		message = LocalizationManager.text(KEY + "result", {
+			"mode": mode,
 			"profile": LocalizationManager.text("ui.settings.android.profile." + result.profile),
 			"fps": SettingsManager.AndroidProfile.fps(result.profile)})
+		if result.has("preset"):
+			message += "\n" + LocalizationManager.text(KEY + "downloads")
 		if SettingsManager.android_battery_saver:
 			message += "\n" + LocalizationManager.text("ui.settings.android.profile.saving")
 	configure(LocalizationManager.text(KEY + "title"), message, LocalizationManager.text(KEY + "apply"),
@@ -79,7 +156,7 @@ func refresh_locale() -> void:
 func _confirm() -> void:
 	if result.is_empty():
 		return
-	if not SettingsManager.finish_android_advice(result.profile, true):
+	if not SettingsManager.finish_android_advice(result.profile, true, result.get("preset", "")):
 		message_label.text = LocalizationManager.text("ui.visual_choice.save_error")
 		return
 	super._confirm()
@@ -89,5 +166,7 @@ func _cancel() -> void:
 	if first_run and not SettingsManager.finish_android_advice(result.get("profile", Advice.ceiling(hardware)), false):
 		message_label.text = LocalizationManager.text("ui.visual_choice.save_error")
 		return
+	set_process(false)
+	_stop_probe()
 	super._cancel()
 	queue_free()

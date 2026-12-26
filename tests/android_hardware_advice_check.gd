@@ -26,6 +26,11 @@ func _policy() -> void:
 	frames.resize(Advice.SAMPLES)
 	frames.fill(16667)
 	_check(Advice.evaluate(device, frames, 60).profile == "quality", "Healthy device")
+	_check(Advice.candidates(device, frames, 60, false).is_empty(), "No 3D build")
+	_check(Advice.candidates(device, frames, 60, true) == ["medium", "low"], "Normal quality")
+	_check(Advice.candidates(device.merged({"memory_mib": 6144}, true), frames, 60, true) == ["low"], "Balanced")
+	_check(Advice.candidates(device.merged({"memory_mib": 4000}, true), frames, 60, true).is_empty(), "Low RAM")
+	_check(not Advice.stable_3d([], "low"), "Probe timeout")
 	# A fast login on a host GPU must still respect the phone's memory tier.
 	var tiers := {3072: "performance", 4096: "performance", 6144: "balanced", 8192: "quality"}
 	for mib in tiers:
@@ -49,6 +54,12 @@ func _policy() -> void:
 	frames[1] = 52000
 	_check(Advice.evaluate(device, frames, 60).profile == "performance", "Repeated stalls")
 	_check(Advice.evaluate(device, [], 60).profile == "performance", "Incomplete run")
+
+func _sample(dialog: Control, micros: int) -> void:
+	dialog._intervals.resize(Advice.SAMPLES)
+	dialog._intervals.fill(micros)
+	dialog._step = 0
+	dialog._process(0.0)
 
 func _login() -> Control:
 	var login: Control = load("res://scenes/interface/login_screen.tscn").instantiate()
@@ -83,7 +94,7 @@ func _run() -> void:
 	login._submit_login()
 	login._on_continue_button_pressed()
 	_check(login.android_advice == dialog and not login.is_loading, "Guard duplicate or bypass")
-	for frame in 100:
+	for frame in 200:
 		if not dialog.result.is_empty():
 			break
 		await process_frame
@@ -93,7 +104,7 @@ func _run() -> void:
 		localization.set_locale(locale)
 		await process_frame
 		_check(dialog.confirm_button.text == localization.text("ui.settings.android.advice.apply") and
-			dialog.message_label.text.contains("2D") and not dialog.message_label.text.contains("{"), "Advice in " + locale)
+			dialog.message_label.text.contains("3D" if dialog.result.has("preset") else "2D") and not dialog.message_label.text.contains("{"), "Advice in " + locale)
 	if OS.get_name() == "Android":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("user://android-advice-dialog.png")
@@ -102,12 +113,49 @@ func _run() -> void:
 	var tier: String = dialog.result.profile
 	dialog.confirm_button.pressed.emit()
 	settings.load_settings()
-	_check(not settings.needs_android_advice() and not settings.needs_battle_visual_choice(), "Persist explicit 2D choice")
+	_check(not settings.needs_android_advice() and not settings.needs_battle_visual_choice(), "Persist explicit choice")
 	_check(settings.active_android_profile == tier and settings.android_profile == "auto" and
-		Engine.max_fps == settings.AndroidProfile.fps(tier) and settings.battle_presentation_mode == "2d", "Apply advice")
+		Engine.max_fps == settings.AndroidProfile.fps(tier) and settings.battle_presentation_mode == ("3d" if report.first.has("preset") else "2d"), "Apply advice")
 	_check(not settings.share_android_performance and not login._show_battle_visual_choice(), "No sharing, no repeat")
 	login.free()
 	await process_frame
+	if OS.get_name() != "Android":
+		var legacy := {"android_advice_seen": true, "android_advice_tier": "balanced",
+			"android_profile": "auto", "battle_presentation_mode": "2d"}
+		_write(settings.SETTINGS_PATH, JSON.stringify(legacy))
+		settings.load_settings()
+		_check(settings.needs_android_advice(), "Retest old automatic advice once")
+		login = _login()
+		await process_frame
+		await process_frame
+		dialog = login.android_advice
+		dialog.hardware = {"memory_mib": 11000, "available_mib": 3200, "android_api": 35,
+			"screen_width": 3120, "screen_height": 1440, "renderer": "mobile",
+			"driver": "vulkan", "etc2": true, "gpu": "Adreno"}
+		dialog.set_process(false)
+		_sample(dialog, 16667)
+		_check(dialog._preset == "high" and dialog._passes.size() == 2, "High resolution probe")
+		await process_frame
+		await process_frame
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			for view in dialog._passes:
+				_check(view.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,
+					Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) > 0, "Probe renders geometry")
+		_sample(dialog, 26000)
+		_check(dialog._preset == "medium" and dialog._passes[0].size.y == 720, "Retry Medium")
+		_sample(dialog, 16667)
+		_check(dialog.message_label.text.contains("3D") and dialog.result.preset == "medium", "Show measured mode")
+		dialog.confirm_button.pressed.emit()
+		settings.load_settings()
+		_check(settings.battle_presentation_mode == "3d" and settings.effective_android_quality() == "medium"
+			and not settings.needs_android_advice(), "Persist tested 3D")
+		login.free()
+		settings.finish_android_advice("quality", true, "high")
+		settings.load_settings()
+		_check(settings.effective_android_quality() == "high", "Automatic High survives reload")
+		settings.set_android_profile("manual")
+		_check(settings.effective_android_quality() == "ultra", "Manual preset preserved")
 	# Previous manual preferences, including 3D consent, survive manual setup.
 	config.merge({"android_profile": "ultra", "android_fps_limit": 30, "battle_presentation_mode": "3d",
 		"battle_visual_choice_version": 1, "android_visual_choice_version": 1, "battle_visual_choice_completed": true}, true)
@@ -136,7 +184,7 @@ func _run() -> void:
 		root.get_texture().get_image().save_png("user://android-advice-menu.png")
 	menu.android_retest_button.pressed.emit()
 	dialog = menu.android_advice
-	for frame in 100:
+	for frame in 200:
 		if not dialog.result.is_empty():
 			break
 		await process_frame
@@ -147,6 +195,21 @@ func _run() -> void:
 		root.get_texture().get_image().save_png("user://android-advice-retest.png")
 	dialog.cancel_button.pressed.emit()
 	await process_frame
+	if OS.get_name() != "Android":
+		for cancel in [true, false]:
+			menu.android_retest_button.pressed.emit()
+			dialog = menu.android_advice
+			dialog.hardware = {"memory_mib": 6144, "available_mib": 1500, "android_api": 33,
+				"screen_width": 2340, "screen_height": 1080, "renderer": "mobile",
+				"driver": "vulkan", "etc2": true, "gpu": "Adreno"}
+			_sample(dialog, 33333)
+			_check(Engine.max_fps == 60 and dialog._preset == "low", "Probe at target FPS")
+			if not cancel:
+				_sample(dialog, 33000)
+				_check(dialog.result.profile == "performance" and not dialog.result.has("preset"), "Fallback to 2D")
+			dialog.cancel_button.pressed.emit()
+			await process_frame
+			_check(Engine.max_fps == 30, "Restore limit")
 	_check(settings.android_profile == "manual" and settings.effective_android_quality() == "high" and Engine.max_fps == 30, "Cancel retest")
 	settings.set_android_profile("quality")
 	settings.set_android_fps_limit(60)
