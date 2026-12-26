@@ -85,7 +85,7 @@ var server_status_translation_key := "ui.login.checking_server"
 var online_players_translation_key := "ui.login.checking_players"
 var online_players_translation_values: Dictionary = {}
 var loading_language_options := false
-var web_demo_notice_acknowledged := false
+var web_preview: AetherConfirmationDialog
 var login_return_notice := ""
 var android_advice: Control
 var battle_visual_choice: Control
@@ -346,22 +346,22 @@ func _on_continue_button_pressed() -> void:
 	if _show_battle_visual_choice():
 		return
 	_clear_login_return_notice()
-	if OS.has_feature("web") and not web_demo_notice_acknowledged:
-		_show_web_demo_notice()
-		return
 	_enter_world()
 
 
 func _show_web_demo_notice() -> void:
+	if is_instance_valid(web_preview):
+		return
 	var dialog := AETHER_CONFIRMATION_DIALOG_SCENE.instantiate() as AetherConfirmationDialog
+	web_preview = dialog
 	dialog.configure(
-		"Welcome to PokeAether in your browser",
-		"Your account, progress and gameplay are shared with the downloadable game. Trade, lend, use Aether Exchange and the Guild Bank, and send mail attachments directly in your browser.",
-		"Continue in browser",
-		"Download client"
+		LocalizationManager.text("ui.login.preview.title"),
+		LocalizationManager.text("ui.login.preview.message"),
+		LocalizationManager.text("ui.login.preview.play"),
+		LocalizationManager.text("ui.login.preview.download")
 	)
+	add_child(dialog)
 	dialog.confirmed.connect(func():
-		web_demo_notice_acknowledged = true
 		dialog.queue_free()
 		# Changing the root scene from inside the dialog's pressed-signal can be
 		# dropped by the Web input frame. Queue it on SceneTree itself after the
@@ -375,8 +375,38 @@ func _show_web_demo_notice() -> void:
 	dialog.canceled.connect(func():
 		dialog.queue_free()
 	)
-	add_child(dialog)
-	dialog.popup_centered(Vector2i(560, 260))
+	var preview := TextureRect.new()
+	preview.texture = preload("res://assets/ui/browser_battle_preview.webp")
+	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	preview.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	dialog.add_custom_control(preview)
+	dialog.message_panel.hide()
+	dialog.confirm_button.get_parent().hide()
+	dialog.message_label.reparent(dialog.custom_content)
+	dialog.message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dialog.title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var actions := BoxContainer.new()
+	actions.add_theme_constant_override("separation", 10)
+	dialog.add_custom_control(actions)
+	dialog.cancel_button.reparent(actions)
+	dialog.confirm_button.reparent(actions)
+	dialog.cancel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dialog.confirm_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dialog.popup_centered(Vector2i(960, 0))
+	dialog.resized.connect(_fit_web_preview.bind(dialog, preview))
+	_fit_web_preview(dialog, preview)
+
+
+func _fit_web_preview(dialog: AetherConfirmationDialog, preview: TextureRect) -> void:
+	var width := minf(960.0, dialog.size.x - 32.0)
+	dialog.panel.custom_minimum_size = Vector2(width, 0)
+	var actions := dialog.confirm_button.get_parent() as BoxContainer
+	actions.vertical = width < 500
+	var reserved := 310.0 if actions.vertical else 220.0
+	preview.custom_minimum_size.y = minf(
+		(width - 44.0) / preview.texture.get_size().aspect(), maxf(64.0, dialog.size.y - reserved)
+	)
 
 
 func _on_logout_button_pressed() -> void:
@@ -684,10 +714,7 @@ func _submit_login() -> void:
 	if _show_required_name_change():
 		return
 	login_submitted.emit(username, password)
-	if OS.has_feature("web"):
-		_show_web_demo_notice()
-	else:
-		_enter_world()
+	_enter_world()
 
 
 func _request_server_health() -> Dictionary:
@@ -939,10 +966,7 @@ func _show_required_name_change() -> bool:
 		required_name_dialog = null
 		username_input.text = str(AuthService.current_user.get("username", ""))
 		_apply_authenticated_player_profile()
-		if OS.has_feature("web"):
-			_show_web_demo_notice()
-		else:
-			_enter_world()
+		_enter_world()
 	)
 	required_name_dialog.canceled.connect(func():
 		await AuthService.logout()
@@ -959,12 +983,11 @@ func _enter_world() -> void:
 		return
 	if _show_battle_visual_choice():
 		return
+	if OS.has_feature("web"):
+		_show_web_demo_notice()
+		return
 	_apply_authenticated_player_profile()
 
-	# The browser uses the same authenticated loading path as the desktop
-	# client.  Apart from making the hand-off feel deliberate, this hydrates
-	# the account, party, inventory and bounded-world position before the map
-	# can accept input.
 	var error: Error = get_tree().change_scene_to_file(LOADING_SCENE_PATH)
 	if error != OK:
 		show_status_key("ui.login.error.enter_world", {}, true)
