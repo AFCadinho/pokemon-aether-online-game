@@ -20,10 +20,14 @@ func _ready() -> void:
 func _refresh(_revision: int) -> void:
 	var rescue := StoryService.is_requirement_met("silph_showdown", "escape", "active")
 	var ambush := StoryService.is_requirement_met("silph_showdown", "face_mewtwo", "active")
+	var returned := StoryService.is_requirement_met("fuji_z_power", "visit_fuji")
 	set_process(rescue)
-	if (ambush or rescue) and not has_node("Giovanni"):
+	if (ambush or rescue or returned) and not has_node("Giovanni"):
 		_actor("Giovanni", Boss, Vector2(432, 560), "idle_left")
-	if not ambush and not rescue:
+	if returned:
+		_spawn_rescuers(true)
+		modulate.a = 1.0
+	elif not ambush and not rescue:
 		for actor in get_children():
 			actor.queue_free()
 
@@ -39,7 +43,7 @@ func _actor(label: String, frames: SpriteFrames, feet: Vector2, animation: Strin
 
 
 func _process(_delta: float) -> void:
-	if running or GameState.current_map != get_parent():
+	if running or GameState.current_map != owner:
 		return
 	if GameState.is_overworld_input_locked() or GameState.is_ui_input_locked():
 		return
@@ -60,7 +64,7 @@ func _process(_delta: float) -> void:
 	], self, world.player)
 	_release_lock()
 	if result.get("success", false):
-		var warp := get_node("../Exits/SabrinaRescue")
+		var warp := owner.get_node("Exits/SabrinaRescue")
 		warp.is_transitioning = true
 		await warp._enter_authorized_transition(world.player, world, warp.transition_id, "up")
 	if is_inside_tree():
@@ -68,12 +72,13 @@ func _process(_delta: float) -> void:
 		running = false
 
 
-func _spawn_rescuers() -> void:
+func _spawn_rescuers(returned := false) -> void:
 	if not has_node("Stranger"):
 		var state := Mask.build_state(PlayerSave.to_appearance_state())
 		_actor("Mewtwo", FollowerSpriteService._build_sprite_frames(Armor, "Mewtwo"), Vector2(368, 560), "idle_down")
 		_actor("Stranger", Mask.build_overworld_frames(state), Vector2(304, 592), "idle_right")
-		_actor("Sabrina", FollowerSpriteService._build_sprite_frames(Sabrina, "Sabrina"), Vector2(432, 592), "idle_left")
+		if not returned:
+			_actor("Sabrina", FollowerSpriteService._build_sprite_frames(Sabrina, "Sabrina"), Vector2(432, 592), "idle_left")
 		_actor("Alakazam", FollowerSpriteService._build_sprite_frames(preload("res://assets/followers/ALAKAZAM.png"), "Alakazam"), Vector2(464, 592), "idle_left")
 		portrait = Portrait.build_dialogue_portrait(state)
 		modulate.a = 0.0
@@ -98,3 +103,11 @@ func _release_lock() -> void:
 
 func _exit_tree() -> void:
 	_release_lock()
+
+
+func blocks_world_position(point: Vector2) -> bool:
+	for actor: Node2D in get_children():
+		var feet := actor.global_position + Vector2(0, 16)
+		if Rect2(feet - Vector2(16, 16), Vector2(32, 32)).has_point(point):
+			return true
+	return false

@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://by315vrvyhx4p"]
 
+[ext_resource type="Script" path="res://scripts/world/npcs/silph_sabrina.gd" id="sabrina"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
 [ext_resource type="Script" path="res://scripts/world/npcs/silph_trainer.gd" id="occupation"]
 [ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="hook"]
@@ -265,7 +266,7 @@ transition_id = "kanto_silph_co_11f__sabrina_rescue"
 transition_facing_direction = "up"
 automatic_transition = false
 
-[node name="Rescue" type="Node2D" parent="."]
+[node name="Rescue" type="Node2D" parent="Entities/Interactables"]
 script = ExtResource("rescue")
 
 [node name="Ambush" type="Area2D" parent="."]
@@ -283,6 +284,21 @@ script = ExtResource("hook")
 interaction_id = "kanto_silph_co_11f_armored_mewtwo_auto_challenge"
 sync_position_before_interaction = true
 entity_id = "kanto_silph_co_11f_armored_mewtwo"
+
+[node name="Sabrina" parent="Entities/NPCs" instance=ExtResource("staff")]
+script = ExtResource("sabrina")
+position = Vector2(432, 592)
+npc_id = "kanto_silph_co_11f_sabrina"
+display_name = "Sabrina"
+portrait_id = "showdown_sabrina_lgpe"
+facing_direction = Vector2(-1, 0)
+visibility_required_quest_id = "fuji_z_power"
+visibility_required_quest_step_id = "visit_fuji"
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/Sabrina"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_11f_sabrina_briefing"
+sync_position_before_interaction = true
 
 [node name="President" parent="Entities/NPCs" instance=ExtResource("staff")]
 position = Vector2(368, 496)

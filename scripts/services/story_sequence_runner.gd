@@ -62,7 +62,7 @@ func validate_actions(actions_value: Variant) -> Dictionary:
 
 func run_sequence(actions: Variant, host: Node, player: Node2D = null, dialogue_parameters: Dictionary = {}) -> Dictionary:
 	for key: Variant in dialogue_parameters:
-		if key != "starterSpeciesName" or not (dialogue_parameters[key] is String) or str(dialogue_parameters[key]).is_empty() or str(dialogue_parameters[key]).length() > 128:
+		if key not in ["starterSpeciesName", "crystalName"] or not (dialogue_parameters[key] is String) or str(dialogue_parameters[key]).is_empty() or str(dialogue_parameters[key]).length() > 128:
 			return {"success": false, "status": "invalid_dialogue_parameters"}
 	var validation := validate_actions(actions)
 	if not bool(validation.get("success", false)):
@@ -301,7 +301,7 @@ func _run_dialogue(action: Dictionary, host: Node, dialogue_parameters: Dictiona
 		for key: String in dialogue_parameters:
 			lines[index] = lines[index].replace("{" + key + "}", str(dialogue_parameters[key]))
 	for line: String in lines:
-		if line.contains("{starterSpeciesName}"):
+		if line.contains("{starterSpeciesName}") or line.contains("{crystalName}"):
 			return {"success": false, "status": "dialogue_parameters_missing"}
 	if lines.is_empty():
 		return {"success": false, "status": "dialogue_empty"}

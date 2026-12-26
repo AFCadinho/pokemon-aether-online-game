@@ -230,6 +230,16 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/lavender_town/mr_fuji_house.tscn",
 			"trainerId": ""
 		},
+		"interaction:kanto_lavender_fuji_z_gift": {
+			"mapId": "kanto_lavender_town_mr_fuji_house",
+			"position": {
+				"x": 368.0,
+				"y": 432.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/lavender_town/mr_fuji_house.tscn",
+			"trainerId": ""
+		},
 		"interaction:kanto_lavender_town_resident_warning": {
 			"mapId": "kanto_lavender_town",
 			"position": {
@@ -565,6 +575,16 @@
 			"position": {
 				"x": 272.0,
 				"y": 848.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
+			"trainerId": ""
+		},
+		"interaction:kanto_silph_co_11f_sabrina_briefing": {
+			"mapId": "kanto_silph_co_11f",
+			"position": {
+				"x": 432.0,
+				"y": 592.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
@@ -5245,6 +5265,16 @@
 			"position": {
 				"x": 368.0,
 				"y": 496.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
+			"trainerId": ""
+		},
+		"kanto_silph_co_11f_sabrina": {
+			"mapId": "kanto_silph_co_11f",
+			"position": {
+				"x": 432.0,
+				"y": 592.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
