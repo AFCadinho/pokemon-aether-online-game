@@ -1,5 +1,14 @@
 [gd_scene format=4 uid="uid://by315vrvyhx4p"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
+[ext_resource type="Script" path="res://scripts/world/npcs/silph_trainer.gd" id="occupation"]
+[ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="hook"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/rocket_grunt_m_frames.tres" id="opponent"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/giovanni_frames.tres" id="boss"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/gentleman_frames.tres" id="president"]
+[ext_resource type="Script" path="res://scripts/world/story/story_trigger.gd" id="trigger"]
+[ext_resource type="Script" path="res://scripts/world/story/silph_rescue.gd" id="rescue"]
+[ext_resource type="Script" path="res://scripts/world/npcs/silph_mewtwo.gd" id="armor"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="staff"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="employee"]
 [ext_resource type="Script" path="res://scripts/world/interactables/silph_door.gd" id="door"]
@@ -9,6 +18,9 @@
 [ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="map"]
 [ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="mask"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/silph_co_11f/silph_co_11f.visual.tscn" id="visual"]
+
+[sub_resource type="RectangleShape2D" id="ambush"]
+size = Vector2(128, 128)
 
 [sub_resource type="RectangleShape2D" id="trigger_2x2"]
 size = Vector2(31, 32)
@@ -242,6 +254,114 @@ portrait_id = "showdown_scientistf_gen6"
 [node name="SecurityDoor" type="Node2D" parent="Entities/Interactables"]
 position = Vector2(272, 816)
 script = ExtResource("door")
+requires_guards_defeated = true
+
+[node name="SabrinaRescue" type="Area2D" parent="Exits"]
+monitoring = false
+script = ExtResource("exit")
+target_scene_path = "res://scenes/overworld/kanto/towns/lavender_town/mr_fuji_house.tscn"
+target_spawn_name = "FromLavenderTown"
+transition_id = "kanto_silph_co_11f__sabrina_rescue"
+transition_facing_direction = "up"
+automatic_transition = false
+
+[node name="Rescue" type="Node2D" parent="."]
+script = ExtResource("rescue")
+
+[node name="Ambush" type="Area2D" parent="."]
+position = Vector2(368, 560)
+script = ExtResource("trigger")
+story_host_path = NodePath("../Entities/NPCs/Mewtwo")
+required_quest_id = "silph_showdown"
+required_step_id = "face_mewtwo"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ambush"]
+shape = SubResource("ambush")
+
+[node name="StoryHook" type="Node" parent="Ambush"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_11f_armored_mewtwo_auto_challenge"
+sync_position_before_interaction = true
+entity_id = "kanto_silph_co_11f_armored_mewtwo"
+
+[node name="President" parent="Entities/NPCs" instance=ExtResource("staff")]
+position = Vector2(368, 496)
+npc_id = "kanto_silph_co_11f_president"
+display_name = "Silph President"
+npc_sprite_frames = ExtResource("president")
+
+[node name="West" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(272, 848)
+script = ExtResource("occupation")
+trainer_id = "kanto_silph_co_11f_guard_west"
+sight_range_tiles = 1
+npc_sprite_frames = ExtResource("opponent")
+npc_id = "kanto_silph_co_11f_guard_west"
+visibility_required_quest_id = "silph_showdown"
+visibility_required_quest_step_id = "clear_guards"
+visibility_required_quest_status = "active"
+display_name = "Team Rocket Grunt"
+portrait_id = "showdown_rainbowrocketgrunt"
+battle_sprite_id = "showdown_rainbowrocketgrunt"
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/West"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_11f_guard_west_challenge"
+sync_position_before_interaction = true
+
+[node name="East" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(304, 848)
+script = ExtResource("occupation")
+trainer_id = "kanto_silph_co_11f_guard_east"
+sight_range_tiles = 1
+npc_sprite_frames = ExtResource("opponent")
+npc_id = "kanto_silph_co_11f_guard_east"
+visibility_required_quest_id = "silph_showdown"
+visibility_required_quest_step_id = "clear_guards"
+visibility_required_quest_status = "active"
+display_name = "Team Rocket Grunt"
+portrait_id = "showdown_rainbowrocketgrunt"
+battle_sprite_id = "showdown_rainbowrocketgrunt"
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/East"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_11f_guard_east_challenge"
+sync_position_before_interaction = true
+
+[node name="Giovanni" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(368, 560)
+script = ExtResource("occupation")
+trainer_id = "kanto_silph_co_11f_giovanni"
+sight_range_tiles = 0
+npc_sprite_frames = ExtResource("boss")
+npc_id = "kanto_silph_co_11f_giovanni"
+visibility_required_quest_id = "silph_showdown"
+visibility_required_quest_step_id = "defeat_giovanni"
+visibility_required_quest_status = "active"
+display_name = "Giovanni"
+portrait_id = "showdown_giovanni_lgpe"
+battle_sprite_id = "showdown_giovanni_lgpe"
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/Giovanni"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_11f_giovanni_challenge"
+sync_position_before_interaction = true
+
+[node name="Mewtwo" parent="Entities/NPCs" instance=ExtResource("staff")]
+position = Vector2(368, 560)
+script = ExtResource("armor")
+npc_id = "kanto_silph_co_11f_armored_mewtwo"
+visibility_required_quest_id = "silph_showdown"
+visibility_required_quest_step_id = "face_mewtwo"
+visibility_required_quest_status = "active"
+display_name = "Armored Mewtwo"
+portrait_id = "showdown_giovanni_lgpe"
+battle_sprite_id = "showdown_giovanni_lgpe"
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/Mewtwo"]
+script = ExtResource("hook")
+interaction_id = "kanto_silph_co_11f_armored_mewtwo_challenge"
+sync_position_before_interaction = true
 
 [node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=1179881903]
 z_index = 4096

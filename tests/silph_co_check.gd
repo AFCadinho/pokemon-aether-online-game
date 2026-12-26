@@ -52,6 +52,11 @@ func _run() -> void:
 			var id: String = door.transition_id
 			_check(not seen.has(id) and catalog.transitions.has(id), id + " registered once")
 			seen[id] = true
+			if id == "kanto_silph_co_11f__sabrina_rescue":
+				_check(not door.monitoring and not door.automatic_transition, "Manual rescue")
+				_check(door.target_scene_path.ends_with("/mr_fuji_house.tscn") and
+					catalog.transitions[id].destination.spawnMarker == "FromLavenderTown", "Fuji destination")
+				continue
 			var target: Node = maps[door.target_scene_path]
 			var spawn := target.get_node("Spawns/" + door.target_spawn_name) as Marker2D
 			var entry: Dictionary = catalog.transitions[id]
@@ -102,10 +107,11 @@ func _run() -> void:
 					id + " face away from the return panel")
 				_check(spawn.position.distance_to(reverse.position) == 32.0, id + " one step from return pad")
 		_check(painted.is_empty(), map.map_id + " every painted panel has an exit")
-	_check(pads == 32 and seen.size() == 87, "All warp panels, stairs, city doors and lift links")
+	_check(pads == 32 and seen.size() == 88, "All warp panels, stairs, city doors and lift links")
 	player.free()
 	_check_card_key()
 	_check_rival()
+	_check_showdown()
 	await _check_cabin(maps[CABIN])
 	for map: Node in maps.values():
 		map.free()
@@ -142,7 +148,7 @@ func _check_card_key() -> void:
 			for x in gate.span.x:
 				for y in gate.span.y:
 					var point: Vector2 = gate.global_position + Vector2(x, y) * 32
-					_check(MapCharacterBlocking.is_position_blocked_by_character(level, point) == (phase < 2),
+					_check(MapCharacterBlocking.is_position_blocked_by_character(level, point) == (phase < 2 or number == 11),
 						level.map_id + " security door " + str(steps[phase]))
 
 
@@ -201,3 +207,31 @@ func _check(ok: bool, label: String) -> void:
 	if not ok:
 		failed = true
 		printerr("FAIL ", label)
+
+func _check_showdown() -> void:
+	var story := root.get_node("StoryService")
+	var floor_scene: Node = maps[DIRECTORY + "silph_co_11f.tscn"]
+	var actors := floor_scene.get_node("Entities/NPCs")
+	var steps := ["clear_guards", "defeat_giovanni", "face_mewtwo", "escape"]
+	for phase in range(5):
+		var progress := []
+		for i in range(4):
+			progress.append({"stepId": steps[i], "status": "active" if i == phase else ("completed" if i < phase else "locked")})
+		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [
+			{"questId": "silph_under_occupation", "status": "completed", "steps": [
+				{"stepId": "collect_key", "status": "completed"}]},
+			{"questId": "silph_showdown", "status": "active" if phase < 4 else "completed", "steps": progress},
+		]})
+		_check(floor_scene.get_node("Entities/Interactables/SecurityDoor").locked == (phase == 0), "Guard clearance")
+		for guard in ["West", "East"]:
+			_check(actors.get_node(guard).visible == (phase == 0), guard + " on duty")
+		_check(actors.get_node("Giovanni").visible == (phase == 1), "Giovanni available")
+		_check(actors.get_node("Mewtwo").visible == (phase == 2), "Armored Mewtwo available")
+		_check(floor_scene.get_node("Ambush")._story_step_is_active() == (phase == 2), "Automatic ambush")
+		if phase == 3:
+			var rescue := floor_scene.get_node("Rescue")
+			rescue._spawn_rescuers()
+			for name in ["Stranger", "Mewtwo", "Sabrina", "Alakazam", "Giovanni"]:
+				var actor := rescue.get_node(name) as AnimatedSprite2D
+				_check(actor.sprite_frames.has_animation(actor.animation), name + " rescue pose")
+		_check(floor_scene.get_node("Rescue").is_processing() == (phase == 3), "Automatic rescue")

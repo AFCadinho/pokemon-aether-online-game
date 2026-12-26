@@ -1,6 +1,7 @@
 extends Node2D
 
 @export var span := Vector2i(2, 1)
+@export var requires_guards_defeated := false
 var locked := true
 
 
@@ -11,12 +12,22 @@ func _ready() -> void:
 
 func _refresh(_revision: int) -> void:
 	locked = not StoryService.is_requirement_met("silph_under_occupation", "collect_key")
+	if requires_guards_defeated:
+		locked = locked or not StoryService.is_requirement_met("silph_showdown", "clear_guards")
 	z_index = floori(position.y) if locked else 0
 	queue_redraw()
 
 
 func blocks_world_position(point: Vector2) -> bool:
-	return locked and Rect2(-Vector2.ONE * 16, Vector2(span * 32)).has_point(to_local(point))
+	if not locked or not Rect2(-Vector2.ONE * 16, Vector2(span * 32)).has_point(to_local(point)):
+		return false
+	# A save from before the guards were posted can start inside the office.
+	# Let the player approach the guards from behind or leave the empty room.
+	if requires_guards_defeated:
+		var world := GameState.get_world()
+		if world and world.player and world.player.get_feet_position().y < global_position.y:
+			return false
+	return true
 
 
 func _draw() -> void:

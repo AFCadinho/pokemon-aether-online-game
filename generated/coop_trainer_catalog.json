@@ -5473,6 +5473,90 @@
         }
       }
     },
+    "kanto_silph_co_11f_giovanni": {
+      "entityId": "kanto_silph_co_11f_giovanni",
+      "mapId": "kanto_silph_co_11f",
+      "position": {
+        "x": 368.0,
+        "y": 560.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
+      "story": {
+        "eventId": "kanto_silph_co_11f_giovanni_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "silph_showdown",
+        "stepId": "defeat_giovanni"
+      },
+      "trainerIds": [
+        "kanto_silph_co_11f_giovanni"
+      ],
+      "trainers": {
+        "kanto_silph_co_11f_giovanni": {
+          "gymBadge": null,
+          "name": "Giovanni",
+          "teamSize": 5,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_11f_guard_east": {
+      "entityId": "kanto_silph_co_11f_guard_east",
+      "mapId": "kanto_silph_co_11f",
+      "position": {
+        "x": 304.0,
+        "y": 848.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
+      "story": {
+        "eventId": "kanto_silph_co_11f_guard_east_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "silph_showdown",
+        "stepId": "clear_guards"
+      },
+      "trainerIds": [
+        "kanto_silph_co_11f_guard_east"
+      ],
+      "trainers": {
+        "kanto_silph_co_11f_guard_east": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
+    "kanto_silph_co_11f_guard_west": {
+      "entityId": "kanto_silph_co_11f_guard_west",
+      "mapId": "kanto_silph_co_11f",
+      "position": {
+        "x": 272.0,
+        "y": 848.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
+      "story": {
+        "eventId": "kanto_silph_co_11f_guard_west_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "silph_showdown",
+        "stepId": "clear_guards"
+      },
+      "trainerIds": [
+        "kanto_silph_co_11f_guard_west"
+      ],
+      "trainers": {
+        "kanto_silph_co_11f_guard_west": {
+          "gymBadge": null,
+          "name": "Team Rocket Grunt",
+          "teamSize": 3,
+          "trainerClass": "team_rocket"
+        }
+      }
+    },
     "kanto_silph_co_2f_grunt": {
       "entityId": "kanto_silph_co_2f_grunt",
       "mapId": "kanto_silph_co_2f",
@@ -6296,6 +6380,9 @@
     "kanto_saffron_dojo_grunt_3": "kanto_saffron_dojo_grunt_3",
     "kanto_saffron_dojo_grunt_4": "kanto_saffron_dojo_grunt_4",
     "kanto_silph_co_10f_grunt": "kanto_silph_co_10f_grunt",
+    "kanto_silph_co_11f_giovanni": "kanto_silph_co_11f_giovanni",
+    "kanto_silph_co_11f_guard_east": "kanto_silph_co_11f_guard_east",
+    "kanto_silph_co_11f_guard_west": "kanto_silph_co_11f_guard_west",
     "kanto_silph_co_2f_grunt": "kanto_silph_co_2f_grunt",
     "kanto_silph_co_4f_scientist": "kanto_silph_co_4f_scientist",
     "kanto_silph_co_5f_grunt": "kanto_silph_co_5f_grunt",
