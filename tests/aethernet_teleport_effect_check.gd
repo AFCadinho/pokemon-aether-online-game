@@ -98,8 +98,57 @@ func _run_checks() -> void:
 		"remote trainers play the effect without sound"
 	)
 
+	_check_warp_pad()
 	target.queue_free()
 	quit(1 if failed else 0)
+
+
+func _check_warp_pad() -> void:
+	var game := root.get_node("GameState")
+	var map: Node2D = load("res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn").instantiate()
+	root.add_child(map)
+	game.current_map = map
+	var player: Node2D = load("res://scenes/player.tscn").instantiate()
+	player.set_script(load("res://tests/fixtures/spin_tile_player.gd"))
+	map.get_node("Entities/Players").add_child(player)
+	var pad_position: Vector2 = map.get_node("Exits/PadSNW").position
+	player.position = pad_position
+	for phase in ["depart", "arrive"]:
+		var facing := Vector2.LEFT if phase == "depart" else Vector2.DOWN
+		player.last_direction = facing
+		player.set_idle_frame()
+		var initial_pose: StringName = player.master_appearance_sprite.animation
+		var poses := [initial_pose]
+		var effect := AethernetTeleportEffectScript.new()
+		map.add_child(effect)
+		effect.start(player, phase, false, true)
+		for frame in 60:
+			effect._process(1.0 / 60.0)
+			player.set_idle_frame() # Input stays locked throughout travel.
+			var pose: StringName = player.master_appearance_sprite.animation
+			if pose != poses.back():
+				poses.append(pose)
+			if phase == "depart" and frame == 25:
+				_check(player.modulate.a > 0.99, "the trainer spins before dissolving")
+			if effect.is_queued_for_deletion():
+				break
+		_check(effect.is_queued_for_deletion(), phase + " finishes within one second")
+		_check(poses.size() == (9 if phase == "depart" else 5) and poses.back() == initial_pose,
+			phase + " completes full rotations on the layered player")
+		_check(player.position == pad_position and player.last_direction == facing,
+			phase + " preserves the authoritative position and facing")
+		_check(is_equal_approx(player.modulate.a, 0.0 if phase == "depart" else 1.0),
+			phase + " ends with the expected visibility")
+
+	var interrupted := AethernetTeleportEffectScript.new()
+	map.add_child(interrupted)
+	interrupted.start(player, "arrive", false, true)
+	interrupted._process(0.18)
+	interrupted.cancel_and_restore()
+	_check(player.modulate.a == 1.0 and player.master_appearance_sprite.animation == &"idle_down",
+		"cancelling mid-spin restores visibility and facing")
+	game.current_map = null
+	map.queue_free()
 
 
 func _check(condition: bool, label: String) -> void:

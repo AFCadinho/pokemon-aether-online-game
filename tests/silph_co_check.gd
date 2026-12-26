@@ -78,6 +78,7 @@ func _run() -> void:
 			if map == maps[CITY] and door.name != &"ToSilphCo":
 				continue
 			var id: String = door.transition_id
+			_check(door.is_teleport_pad() == str(door.name).begins_with("Pad"), id + " warp effect")
 			_check(not seen.has(id) and catalog.transitions.has(id), id + " registered once")
 			seen[id] = true
 			if id == "kanto_silph_co_11f__sabrina_rescue":

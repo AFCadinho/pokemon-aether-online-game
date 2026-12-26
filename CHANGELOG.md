@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Warp pads in Silph Co. and Saffron Gym now spin your trainer into a flash of light and back into view on arrival.
+
 - Silph Co. now has a staffed reception desk, visitors and Pokémon around the lobby.
 
 - Fixed missing dialogue portraits in Silph Co., the Fighting Dojo and across Kanto. Speakers without artwork no longer appear as Professor Oak.

@@ -8,18 +8,25 @@ const TELEPORT_TEXTURE: Texture2D = preload(
 	"res://assets/battles/animations/teleport/PRAS- Teleport.png"
 )
 const DURATION_SECONDS := 0.82
+const PAD_SPIN_SECONDS := 0.48
+const PAD_FLASH_SECONDS := 0.30
+const PAD_ARRIVAL_SECONDS := 0.44
 const AETHER_PURPLE := Color(0.69, 0.25, 1.0)
 const AETHER_BLUE := Color(0.34, 0.78, 1.0)
 
 var _target: CanvasItem
 var _phase := "depart"
 var _elapsed := 0.0
+var _warp_pad := false
+var _turns := 0.0
+var _progress := 0.0
 var _target_base_modulate := Color.WHITE
 var _streak: Sprite2D
 var _completed := false
 
 
-func start(target: CanvasItem, phase: String, play_sound := false) -> void:
+func start(target: CanvasItem, phase: String, play_sound := false, warp_pad := false) -> void:
+	_warp_pad = warp_pad
 	_target = target
 	_phase = "arrive" if phase == "arrive" else "depart"
 	_target_base_modulate = target.modulate if target != null else Color.WHITE
@@ -27,6 +34,7 @@ func start(target: CanvasItem, phase: String, play_sound := false) -> void:
 		_target_base_modulate.a = 1.0
 	z_as_relative = false
 	_create_streak()
+	_update_streak(0.0)
 	if _phase == "arrive":
 		_set_target_alpha(0.0)
 	if play_sound:
@@ -38,26 +46,76 @@ func start(target: CanvasItem, phase: String, play_sound := false) -> void:
 
 
 func cancel_and_restore() -> void:
+	if _warp_pad and is_instance_valid(_target):
+		_target.call("set_warp_pad_turn", 0)
 	_restore_target()
 	_completed = true
 	queue_free()
 
 
 func _process(delta: float) -> void:
-	_elapsed = minf(_elapsed + delta, DURATION_SECONDS)
-	var progress := _elapsed / DURATION_SECONDS
-	if _target != null and is_instance_valid(_target):
+	_elapsed += delta
+	if _warp_pad:
+		_advance_pad_spin()
+	else:
+		_progress = minf(_elapsed / DURATION_SECONDS, 1.0)
+	if is_instance_valid(_target):
 		global_position = _target.global_position
 		z_index = clampi(int(_target.global_position.y) + 2, -4096, 4096)
-	_apply_target_fade(progress)
-	_update_streak(progress)
+	_apply_target_fade(_progress)
+	_update_streak(_progress)
 	queue_redraw()
-	if progress >= 1.0:
+	if _progress >= 1.0:
 		_complete()
 
 
+func _advance_pad_spin() -> void:
+	var previous_step := floori(_turns * 4.0)
+	if _phase == "depart":
+		# Two accelerating rotations before the trainer dissolves.
+		var spin := minf(_elapsed / PAD_SPIN_SECONDS, 1.0)
+		_turns = 2.0 * lerpf(spin, spin * spin, 0.35)
+		_progress = clampf((_elapsed - PAD_SPIN_SECONDS) / PAD_FLASH_SECONDS, 0.0, 1.0)
+	else:
+		# Start turning as the trainer becomes visible and ease into the landing pose.
+		_progress = minf(_elapsed / PAD_ARRIVAL_SECONDS, 1.0)
+		var spin := clampf((_progress - 0.16) / 0.84, 0.0, 1.0)
+		_turns = spin * (1.35 - 0.35 * spin)
+	var step := floori(_turns * 4.0)
+	if step != previous_step and is_instance_valid(_target):
+		_target.call("set_warp_pad_turn", step)
+
+
+func _draw_pad_orbit() -> void:
+	var power := 1.0 - _progress
+	if _phase == "depart":
+		power *= smoothstep(0.0, 0.6, _turns)
+	else:
+		power *= smoothstep(0.0, 0.15, _progress)
+	draw_set_transform(Vector2(0, 10), 0.0, Vector2(1.0, 0.48))
+	for index in 3:
+		var angle := TAU * (_turns + index / 3.0)
+		var radius := 14.0 + 8.0 * power
+		var tint := AETHER_PURPLE.lerp(AETHER_BLUE, index * 0.5)
+		draw_arc(Vector2.ZERO, radius, angle - 1.4, angle, 16, Color(tint, power), 2.5)
+		draw_circle(Vector2.from_angle(angle) * radius, 2.6, Color(Color.WHITE, power))
+	draw_set_transform(Vector2.ZERO)
+	# A brief vertical flash peaks as the trainer vanishes or reappears.
+	var flash := pow(sin(_progress * PI), 4.0)
+	if flash > 0.01:
+		var center := Vector2(0, -22)
+		var height := Vector2(0, 60 * flash)
+		var width := Vector2(17 * flash, 0)
+		draw_colored_polygon(PackedVector2Array([
+			center - height, center + width, center + height, center - width
+		]), Color(AETHER_BLUE, 0.55 * flash))
+		draw_line(center - height, center + height, Color(Color.WHITE, 0.9 * flash), 4.0 * flash)
+
+
 func _draw() -> void:
-	var progress := clampf(_elapsed / DURATION_SECONDS, 0.0, 1.0)
+	if _warp_pad:
+		_draw_pad_orbit()
+	var progress := _progress
 	var pulse := sin(progress * PI)
 	var reverse_progress := 1.0 - progress if _phase == "arrive" else progress
 	var ring_radius := lerpf(9.0, 35.0, reverse_progress)

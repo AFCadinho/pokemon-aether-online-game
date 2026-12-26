@@ -292,6 +292,7 @@ var stair_visual_offset := Vector2.ZERO
 
 # Onthoudt de laatste kijkrichting, zodat de idle frame goed blijft staan.
 var last_direction := Vector2.DOWN
+var _warp_pad_direction := Vector2.ZERO
 var creator_nameplate_visibility_override_active := false
 var creator_nameplate_visible := true
 var nameplate_visibility_requested := true
@@ -2807,9 +2808,20 @@ func _handle_route_gate_interaction(gate_npc: Node) -> void:
 
 	route_gate_interaction_in_progress = false
 	
+func set_warp_pad_turn(quarter_turns: int) -> void:
+	# Keep the server-facing direction intact while the input lock refreshes idle frames.
+	var directions := SpinTileMovement.TURN_DIRECTIONS
+	var turn := quarter_turns % directions.size()
+	_warp_pad_direction = Vector2.ZERO
+	if turn != 0:
+		_warp_pad_direction = directions[(directions.find(last_direction) + turn) % directions.size()]
+	set_idle_frame()
+
+
 func set_idle_frame() -> void:
-	_apply_static_activity_idle_pose(last_direction)
-	_sync_mount_animation(false, last_direction)
+	var direction := last_direction if _warp_pad_direction == Vector2.ZERO else _warp_pad_direction
+	_apply_static_activity_idle_pose(direction)
+	_sync_mount_animation(false, direction)
 
 func _apply_static_activity_idle_pose(direction: Vector2) -> void:
 	_apply_directional_appearance_layer_order(direction)

@@ -1,5 +1,7 @@
 extends Node2D
 
+enum TeleportEffect { NONE, AETHERNET, WARP_PAD }
+
 const StartupTiming := preload("res://scripts/debug/startup_timing.gd")
 const BATTLE_SCENE_PATH := "res://scenes/battle/battle.tscn"
 const LOGIN_SCENE_PATH := "res://scenes/interface/login_screen.tscn"
@@ -152,7 +154,7 @@ const AUTHORIZED_TELEPORT_INPUT_LOCK_OWNER := &"authorized_teleport"
 var authorized_teleport_in_progress := false
 var authorized_teleport_locked_overworld := false
 var authorized_teleport_apply_failed_autosave_blocked := false
-var aethernet_teleport_effect_pending := false
+var pending_teleport_effect := TeleportEffect.NONE
 var aethernet_effect_phase := ""
 var aethernet_effect_sequence := 0
 var active_local_aethernet_effect: Node
@@ -901,12 +903,20 @@ func cancel_authorized_teleport() -> void:
 
 
 func play_authorized_teleport_departure_effect() -> void:
-	aethernet_teleport_effect_pending = true
+	pending_teleport_effect = TeleportEffect.AETHERNET
+	await _play_local_aethernet_effect("depart", true)
+
+
+func play_warp_pad_departure_effect() -> void:
+	# The Area2D can trigger before the last step reaches the pad's center.
+	while is_instance_valid(player) and player.is_tile_moving():
+		await get_tree().process_frame
+	pending_teleport_effect = TeleportEffect.WARP_PAD
 	await _play_local_aethernet_effect("depart", true)
 
 
 func cancel_authorized_teleport_effect() -> void:
-	aethernet_teleport_effect_pending = false
+	pending_teleport_effect = TeleportEffect.NONE
 	_clear_local_aethernet_effect(true)
 	_set_aethernet_effect_presence("")
 	cancel_authorized_teleport()
@@ -929,7 +939,7 @@ func _play_local_aethernet_effect(phase: String, play_sound: bool) -> void:
 	var effect := effect_value as Node2D
 	player.get_parent().add_child(effect)
 	active_local_aethernet_effect = effect
-	effect.call("start", player, phase, play_sound)
+	effect.call("start", player, phase, play_sound, pending_teleport_effect == TeleportEffect.WARP_PAD)
 	await effect.finished
 	if active_local_aethernet_effect == effect:
 		active_local_aethernet_effect = null
@@ -1096,9 +1106,9 @@ func apply_authorized_teleport_state(state: Dictionary) -> Dictionary:
 			"success": false,
 			"error": str(ack_result.get("error", "Could not acknowledge authorized teleport.")),
 		}
-	if aethernet_teleport_effect_pending:
+	if pending_teleport_effect != TeleportEffect.NONE:
 		await _play_local_aethernet_effect("arrive", false)
-		aethernet_teleport_effect_pending = false
+		pending_teleport_effect = TeleportEffect.NONE
 		_set_aethernet_effect_presence("")
 	last_saved_position_signature = _get_current_player_position_signature(true)
 	authorized_teleport_apply_failed_autosave_blocked = false
@@ -1315,8 +1325,8 @@ func _mark_authorized_teleport_apply_failed() -> void:
 	authorized_teleport_in_progress = false
 	authorized_teleport_apply_failed_autosave_blocked = true
 	has_pending_player_position_save = false
-	if aethernet_teleport_effect_pending:
-		aethernet_teleport_effect_pending = false
+	if pending_teleport_effect != TeleportEffect.NONE:
+		pending_teleport_effect = TeleportEffect.NONE
 		_clear_local_aethernet_effect(true)
 		_set_aethernet_effect_presence("")
 	if authorized_teleport_locked_overworld:
@@ -2223,9 +2233,9 @@ func _apply_web_demo_transition_state(state: Dictionary) -> Dictionary:
 				"success": false,
 				"error": str(ack_result.get("error", "Could not acknowledge browser teleport.")),
 			}
-	if aethernet_teleport_effect_pending:
+	if pending_teleport_effect != TeleportEffect.NONE:
 		await _play_local_aethernet_effect("arrive", false)
-		aethernet_teleport_effect_pending = false
+		pending_teleport_effect = TeleportEffect.NONE
 		_set_aethernet_effect_presence("")
 	last_saved_position_signature = _get_current_player_position_signature(true)
 	authorized_teleport_in_progress = false
