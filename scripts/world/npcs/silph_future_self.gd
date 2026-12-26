@@ -1,16 +1,22 @@
 extends DialogueNPC
 
+const FutureSelfAppearance := preload("res://scripts/world/story/future_self_appearance.gd")
+const PlayerTrainerCatalog := preload("res://scripts/battle/battle_ui/battle_player_trainer_catalog.gd")
 const Encounter := preload("res://scripts/world/story/silph_bond.gd")
 var encounter: Control
 var battle_data := {}
 
 
 func _ready() -> void:
-	npc_sprite_frames = FollowerSpriteService._build_sprite_frames(
-		preload("res://assets/npcs/Ultimate Gen 4 Overworlds Pack/All Official Overworlds/NPC_152_Gym_Leader_Sabrina.png"),
-		"Sabrina"
-	)
+	var state := FutureSelfAppearance.build_state(PlayerSave.to_appearance_state())
+	npc_sprite_frames = FutureSelfAppearance.build_overworld_frames(state)
+	mugshot = PlayerTrainerCatalog.build_dialogue_portrait(state)
 	super._ready()
+
+
+func _resolve_catalog_mugshot() -> void:
+	# Keep the masked portrait generated from this player's appearance.
+	pass
 
 
 func _find_story_hook() -> Node:
@@ -26,11 +32,14 @@ func _run_story_or_legacy_interaction(body: Node2D, trigger: String) -> Dictiona
 		if response.get("success", false):
 			await show_dialogue(_get_string_array(response.metadata.lines), response.metadata.speakerName)
 		return {"success": true, "handled": true}
-	var guard := _find_story_hook() == $Guard
-	var result := await super._run_story_or_legacy_interaction(body, trigger)
-	# The second command is only offered after the server commits Wide Guard.
-	if guard and result.get("success", false) and StoryService.is_requirement_met("silph_bond", "strike", "active"):
+	# Advance only when the server has committed the preceding step.
+	var result := {}
+	for hook in [$StoryHook, $Guard, $Strike]:
+		if _find_story_hook() != hook:
+			continue
 		result = await super._run_story_or_legacy_interaction(body, trigger)
+		if not result.get("success", false) or _find_story_hook() == hook:
+			break
 	_close_encounter()
 	return result
 

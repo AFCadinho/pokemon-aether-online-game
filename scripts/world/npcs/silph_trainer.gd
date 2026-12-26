@@ -20,3 +20,19 @@ func _can_start_manual_interaction() -> bool:
 
 func _can_auto_challenge() -> bool:
 	return story_visibility_active and _challenge_unlocked() and super._can_auto_challenge()
+
+
+func _refresh_quest_marker() -> void:
+	super._refresh_quest_marker()
+	_refresh_rematch_marker()
+
+
+func _refresh_rematch_marker() -> void:
+	super._refresh_rematch_marker()
+	if quest_marker == null:
+		return
+	# Both guards share one objective. Mark only the guard still standing.
+	if trainer_progress_loaded and trainer_progress_state != STATE_FIRST_ENCOUNTER:
+		quest_marker.hide()
+	elif quest_marker.visible and rematch_marker != null:
+		rematch_marker.hide()

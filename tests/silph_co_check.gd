@@ -13,7 +13,31 @@ func _init() -> void:
 	_run.call_deferred()
 
 
+func _cache_quest_npc(id: String, markers: Array) -> void:
+	var service := root.get_node("NpcMetadataService")
+	var key: String = service.call("_get_cache_key", service.call("_get_http_locale"), id)
+	service.npc_metadata_cache[key] = {"success": true, "metadata": {
+		"id": id, "name": id, "questMarkers": markers,
+	}}
+
+
 func _run() -> void:
+	_cache_quest_npc("kanto_lavender_fuji_helper", [])
+	_cache_quest_npc("kanto_silph_co_7f_gary", [])
+	_cache_quest_npc("kanto_silph_co_7f_caretaker", [
+		{"questId": "silph_lapras", "statuses": ["available"], "visibilityQuestId": "silph_rival"},
+		{"questId": "silph_lapras", "stepId": "receive_lapras", "statuses": ["active"]},
+	])
+	_cache_quest_npc("kanto_silph_co_5f_grunt", [{"questId": "silph_under_occupation", "stepId": "secure_key", "statuses": ["active"]}])
+	for guard in ["west", "east"]:
+		_cache_quest_npc("kanto_silph_co_11f_guard_" + guard, [{"questId": "silph_showdown", "stepId": "clear_guards", "statuses": ["active"]}])
+	_cache_quest_npc("kanto_silph_co_11f_giovanni", [{"questId": "silph_showdown", "stepId": "defeat_giovanni", "statuses": ["active"]}])
+	_cache_quest_npc("kanto_lavender_mr_fuji", [{"questId": "fuji_z_power", "statuses": ["active"]}])
+	_cache_quest_npc("kanto_silph_co_11f_future_self", [
+		{"questId": "fuji_z_power", "stepId": "return_to_silph", "statuses": ["active"]},
+		{"questId": "silph_bond", "stepId": "guard", "statuses": ["active"]},
+		{"questId": "silph_bond", "stepId": "strike", "statuses": ["active"]},
+	])
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://generated/world_access_catalog.json"))
 	var paths := [CITY, CABIN]
 	for floor_number in range(1, 12):
@@ -109,7 +133,7 @@ func _run() -> void:
 		_check(painted.is_empty(), map.map_id + " every painted panel has an exit")
 	_check(pads == 32 and seen.size() == 88, "All warp panels, stairs, city doors and lift links")
 	player.free()
-	_check_card_key()
+	await _check_card_key()
 	_check_patrols()
 	_check_rival()
 	await _check_gift_conflict()
@@ -130,6 +154,7 @@ func _check_card_key() -> void:
 	var guard := floor_five.get_node("Entities/NPCs/Rocket")
 	for number in range(2, 12):
 		root.add_child(maps[DIRECTORY + "silph_co_%df.tscn" % number])
+	await process_frame
 	var nurse := (maps[DIRECTORY + "silph_co_9f.tscn"] as Node).get_node("Entities/NPCs/Staff")
 	_check(not nurse.public_service and nurse._build_respawn_point_payload().is_empty(), "9F heal preserves respawn")
 	_check(key.sync_position_before_claim and key.item_id == "card-key", "Server checks Card Key location")
@@ -147,6 +172,7 @@ func _check_card_key() -> void:
 		}, {
 			"questId": "silph_under_occupation", "status": "completed" if phase == 2 else "active", "steps": progress,
 		}]})
+		_check(guard.get_node("QuestMarker").visible == (phase == 0), "Card Key guard marker")
 		_check(guard.visible == (phase == 0), "Guard before Card Key")
 		_check(key.visible == (phase == 1), "Collect Card Key once")
 		for number in range(2, 12):
@@ -178,6 +204,7 @@ func _check_rival() -> void:
 		]})
 		_check(gary.visible == (phase < 2) and trigger._story_step_is_active() == (phase == 1), "Gary guards until defeated")
 		_check(employee.visible == (phase >= 2), "Employee remains available independently")
+		_check(employee.get_node("QuestMarker").visible == (phase == 2), "Optional Lapras marker after Gary")
 		for x in range(1, 6):
 			var tile := Vector2(32 * x + 16, 464)
 			_check(MapCharacterBlocking.is_position_blocked_by_character(level, tile) == (phase < 2), "Gary guards lane " + str(x))
@@ -256,6 +283,11 @@ func _check_showdown() -> void:
 		_check(floor_scene.get_node("Entities/Interactables/SecurityDoor").locked == (phase <= 0), "Guard clearance")
 		for guard in ["West", "East"]:
 			_check(actors.get_node(guard).visible == (phase == 0), guard + " on duty")
+			var npc := actors.get_node(guard)
+			_check(npc.get_node("QuestMarker").visible == (phase == 0), guard + " quest marker")
+			if phase == 0:
+				_check(not npc.rematch_marker.visible, "One marker per guard")
+		_check(boss.get_node("QuestMarker").visible == (phase == 1), "Giovanni marker after both guards")
 		_check(boss.visible == (phase <= 1), "Giovanni present throughout occupation")
 		_check(boss._challenge_unlocked() == (phase == 1), "Giovanni battle requires both guards")
 		_check(actors.get_node("Mewtwo").visible == (phase == 2), "Armored Mewtwo available")
@@ -307,12 +339,14 @@ func _check_z_gift() -> void:
 			and ring.get_size() == Vector2(48, 48), "Dedicated Z-Ring icon: " + item_id)
 	var home := load("res://scenes/overworld/kanto/towns/lavender_town/mr_fuji_house.tscn").instantiate() as Node2D
 	root.add_child(home)
+	await process_frame
 	var fuji := home.get_node("Entities/NPCs/MrFuji")
 	var office: Node = maps[DIRECTORY + "silph_co_11f.tscn"]
-	var sabrina := office.get_node("Entities/NPCs/Sabrina")
+	var mentor := office.get_node("Entities/NPCs/FutureSelf")
 	var rescue := office.get_node("Entities/Interactables/Rescue")
 	var story := root.get_node("StoryService")
 	var service := root.get_node("PlayerGameStateService")
+	_check(mentor.mugshot != null and mentor.npc_sprite_frames != null, "Masked mentor appearance")
 	_check(fuji._find_story_hook().interaction_id == "kanto_lavender_fuji_flute_gift", "Original flute conversation")
 	_check(service._is_valid_story_resolve_body({
 		"handled": true, "interactionId": "kanto_lavender_fuji_z_gift", "revision": 8,
@@ -331,15 +365,17 @@ func _check_z_gift() -> void:
 			]},
 		]})
 		_check(fuji.visible and (fuji._find_story_hook().name == &"ZGift") == (phase == 0), "Fuji gift only once")
-		_check(sabrina.visible == (phase > 0) and not rescue.is_processing(), "No second teleport")
+		_check(fuji.get_node("QuestMarker").visible == (phase < 2), "Fuji gift and return marker")
+		_check(mentor.get_node("QuestMarker").visible == (phase == 1), "Return to the masked trainer marker")
+		_check(mentor.visible == (phase > 0) and not rescue.is_processing(), "No second teleport")
 		if phase > 0:
 			_check(MapCharacterBlocking.is_position_blocked_by_character(office, Vector2(368, 560)), "Mewtwo blocks its tile")
-			_check(not MapCharacterBlocking.is_position_blocked_by_character(office, Vector2(400, 592)), "Sabrina reachable")
-			_check(not rescue.has_node("Sabrina") and rescue.has_node("Stranger")
-				and rescue.has_node("Mewtwo") and rescue.has_node("Alakazam"), "Office on return")
+			_check(not MapCharacterBlocking.is_position_blocked_by_character(office, Vector2(400, 592)), "Mentor reachable")
+			_check(not rescue.has_node("Sabrina") and not rescue.has_node("Stranger")
+				and rescue.has_node("Mewtwo") and not rescue.has_node("Alakazam"), "Office on return")
 	var warp := home.get_node("Exits/SabrinaReturn")
 	_check(not warp.automatic_transition and warp.target_scene_path == office.scene_file_path, "Return from Fuji")
-	_check(office.get_node("Spawns/FromFuji").position == Vector2(400, 592), "Return next to Sabrina")
+	_check(office.get_node("Spawns/FromFuji").position == Vector2(400, 592), "Return next to mentor")
 	fuji.starter_name = "Bulbasaur"
 	fuji.crystal_name = "Grassium Z"
 	fuji._confirm_equip()
@@ -348,7 +384,7 @@ func _check_z_gift() -> void:
 	var dialog := confirmation.get_child(0) as AetherConfirmationDialog
 	_check(dialog.message_label.text.contains("Bulbasaur") and dialog.message_label.text.contains("Grassium Z"), "Equipment offer")
 	dialog._cancel()
-	await _check_bond(story, sabrina, rescue)
+	await _check_bond(story, mentor, rescue)
 	home.free()
 
 
@@ -434,7 +470,7 @@ func _check_gift_conflict() -> void:
 		server.free()
 
 
-func _check_bond(story: Node, sabrina: Node, rescue: Node) -> void:
+func _check_bond(story: Node, mentor: Node, rescue: Node) -> void:
 	var team := {"starterSpeciesName": "Bulbasaur", "partnerSpeciesName": "Venusaur", "crystalName": "Grassium Z"}
 	var prefix := "kanto_silph_co_11f_bond_"
 	root.get_node("SettingsManager").battle_animations = false
@@ -452,8 +488,8 @@ func _check_bond(story: Node, sabrina: Node, rescue: Node) -> void:
 			{"name": "Tackle", "id": "tackle", "type": "Normal", "category": "Physical",
 				"pp": 35, "maxPp": 35, "zEligible": false},
 		]}
-	sabrina.prepare_bond_battle(stats)
-	sabrina.encounter = panel
+	mentor.prepare_bond_battle(stats)
+	mentor.encounter = panel
 	panel.setup(team, stats)
 	host.reveal_pending_entry()
 	for phase in range(3):
@@ -464,13 +500,14 @@ func _check_bond(story: Node, sabrina: Node, rescue: Node) -> void:
 				{"stepId": "guard", "status": "active" if phase == 0 else "completed"},
 				{"stepId": "strike", "status": ["locked", "active", "completed"][phase]}]},
 		]})
+		_check(mentor.get_node("QuestMarker").visible == (phase < 2), "Bond marker until armor breaks")
 		if phase == 2:
-			await sabrina._after_story_interaction(null, {})
+			await mentor._after_story_interaction(null, {})
 			_check(panel.broken and not battle.enemy_sprite_box._showing_story_armor, "Z-Move breaks armor")
 			_check(rescue.get_node("Mewtwo").get_meta("freed", false), "Armor removed after server confirmation")
 			break
 		var id := prefix + ("guard" if phase == 0 else "strike")
-		_check(sabrina._find_story_hook().interaction_id == id, "Correct phase on Sabrina")
+		_check(mentor._find_story_hook().interaction_id == id, "Correct phase on mentor")
 		_check(root.get_node("PlayerGameStateService")._is_valid_story_resolve_body({
 			"handled": true, "interactionId": id, "revision": 8, "actions": [], "completionRequired": true,
 			"dialogueParameters": team}), "Partner data allowed")
@@ -478,7 +515,7 @@ func _check_bond(story: Node, sabrina: Node, rescue: Node) -> void:
 			"Destijds kon ik mijn team niet beschermen. Deze keer bescherm ik dat van jou!"
 			if phase == 0 else "Kijk naar je Z-Ring! Nu! Richt op het pantser!"
 		]
-		sabrina.present_story_dialogue(id, lines, "Trainer", team)
+		mentor.present_story_dialogue(id, lines, "Trainer", team)
 		var trainer: Node = panel._second_trainer
 		var bubble: Node = trainer.command_callout
 		if phase == 0:
@@ -502,7 +539,7 @@ func _check_bond(story: Node, sabrina: Node, rescue: Node) -> void:
 			panel._native_moves.move_selected.emit(1)
 			_check(battle.z_move_pulse_tween == null, "Glow ends when the attack is confirmed")
 			_check(not panel.waiting and not panel.broken, "Wait for server approval before breaking armor")
-	sabrina.encounter = null
+	mentor.encounter = null
 	host.release()
 	host.queue_free()
 	await process_frame

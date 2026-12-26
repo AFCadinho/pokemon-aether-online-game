@@ -124,12 +124,13 @@ class PsychicPulse extends Node2D:
 
 
 func _spawn_rescuers(returned := false) -> void:
-	if not has_node("Stranger"):
+	if not has_node("Mewtwo"):
 		var state := Mask.build_state(PlayerSave.to_appearance_state())
 		_actor("Mewtwo", FollowerSpriteService._build_sprite_frames(Armor, "Mewtwo"), Vector2(368, 560), "idle_down")
+		if returned:
+			return
 		_actor("Stranger", Mask.build_overworld_frames(state), Vector2(304, 592), "idle_right")
-		if not returned:
-			_actor("Sabrina", FollowerSpriteService._build_sprite_frames(Sabrina, "Sabrina"), Vector2(432, 592), "idle_left")
+		_actor("Sabrina", FollowerSpriteService._build_sprite_frames(Sabrina, "Sabrina"), Vector2(432, 592), "idle_left")
 		_actor("Alakazam", FollowerSpriteService._build_sprite_frames(preload("res://assets/followers/ALAKAZAM.png"), "Alakazam"), Vector2(464, 592), "idle_left")
 		portrait = Portrait.build_dialogue_portrait(state)
 		modulate.a = 0.0

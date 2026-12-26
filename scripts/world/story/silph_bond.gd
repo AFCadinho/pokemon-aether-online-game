@@ -1,7 +1,7 @@
 extends "res://scripts/battle/coop_battle_panel.gd"
 
 # Use the doubles renderer and input widgets, but no online co-op session.
-# Progression belongs to the two server-validated Sabrina interactions.
+# Progression belongs to the two server-validated turns with the masked trainer.
 signal chosen(slot: int)
 const Mask := preload("res://scripts/world/story/future_self_appearance.gd")
 const MOVES := {
