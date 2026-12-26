@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Mr. Fuji’s Z-Ring now has its own inventory icon.
+
 - Alakazam now sends a psychic pulse to the player before teleporting them from Silph Co. to Mr. Fuji’s house.
 
 - A blackout and psychic shockwave now herald the encounter in the Silph president’s office.

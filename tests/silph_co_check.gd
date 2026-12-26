@@ -301,6 +301,10 @@ func _check_showdown() -> void:
 
 
 func _check_z_gift() -> void:
+	for item_id in ["z-ring", "z-ring-bound"]:
+		var ring := ItemIconResolver.load_icon(item_id)
+		_check(ring != null and ring.resource_path == "res://assets/items/icons/ZRING.png"
+			and ring.get_size() == Vector2(48, 48), "Dedicated Z-Ring icon: " + item_id)
 	var home := load("res://scenes/overworld/kanto/towns/lavender_town/mr_fuji_house.tscn").instantiate() as Node2D
 	root.add_child(home)
 	var fuji := home.get_node("Entities/NPCs/MrFuji")
