@@ -62,7 +62,7 @@ func validate_actions(actions_value: Variant) -> Dictionary:
 
 func run_sequence(actions: Variant, host: Node, player: Node2D = null, dialogue_parameters: Dictionary = {}) -> Dictionary:
 	for key: Variant in dialogue_parameters:
-		if key not in ["starterSpeciesName", "crystalName"] or not (dialogue_parameters[key] is String) or str(dialogue_parameters[key]).is_empty() or str(dialogue_parameters[key]).length() > 128:
+		if key not in ["starterSpeciesName", "crystalName", "partnerSpeciesName", "equipStarterId"] or not (dialogue_parameters[key] is String) or str(dialogue_parameters[key]).is_empty() or str(dialogue_parameters[key]).length() > 128:
 			return {"success": false, "status": "invalid_dialogue_parameters"}
 	var validation := validate_actions(actions)
 	if not bool(validation.get("success", false)):
@@ -314,11 +314,12 @@ func _run_dialogue(action: Dictionary, host: Node, dialogue_parameters: Dictiona
 		dialogue_box.call("start_dialogue", lines, player_name, portrait, true)
 		await dialogue_box.dialogue_finished
 		return {"success": true, "status": "completed"}
-	var presented: Variant = await host.call(
-		"show_dialogue",
-		lines,
-		str(metadata.get("speakerName", ""))
-	)
+	var speaker := str(metadata.get("speakerName", ""))
+	var presented: Variant
+	if host.has_method("present_story_dialogue"):
+		presented = await host.call("present_story_dialogue", dialogue_id, lines, speaker, dialogue_parameters)
+	else:
+		presented = await host.call("show_dialogue", lines, speaker)
 	return {
 		"success": presented is bool and bool(presented),
 		"status": "completed" if presented is bool and bool(presented) else "dialogue_not_presented",

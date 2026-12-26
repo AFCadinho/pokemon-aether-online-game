@@ -1,5 +1,8 @@
 extends DialogueNPC
 
+const Encounter := preload("res://scripts/world/story/silph_bond.gd")
+var encounter: CanvasLayer
+
 
 func _ready() -> void:
 	npc_sprite_frames = FollowerSpriteService._build_sprite_frames(
@@ -7,3 +10,52 @@ func _ready() -> void:
 		"Sabrina"
 	)
 	super._ready()
+
+
+func _find_story_hook() -> Node:
+	for step in ["guard", "strike"]:
+		if StoryService.is_requirement_met("silph_bond", step, "active"):
+			return get_node(step.capitalize())
+	return super._find_story_hook()
+
+
+func _run_story_or_legacy_interaction(body: Node2D, trigger: String) -> Dictionary:
+	if StoryService.is_requirement_met("silph_bond"):
+		var response: Dictionary = await DialogueMetadataService.get_dialogue("kanto_silph_co_11f_bond_after")
+		if response.get("success", false):
+			await show_dialogue(_get_string_array(response.metadata.lines), response.metadata.speakerName)
+		return {"success": true, "handled": true}
+	var guard := _find_story_hook() == $Guard
+	var result := await super._run_story_or_legacy_interaction(body, trigger)
+	# The second command is only offered after the server commits Wide Guard.
+	if guard and result.get("success", false) and StoryService.is_requirement_met("silph_bond", "strike", "active"):
+		result = await super._run_story_or_legacy_interaction(body, trigger)
+	_close_encounter()
+	return result
+
+
+func _after_story_interaction(_player: Node2D, _result: Dictionary) -> void:
+	if is_instance_valid(encounter) and StoryService.is_requirement_met("silph_bond"):
+		await encounter.break_armor()
+
+
+func present_story_dialogue(id: String, lines: Array[String], speaker: String, params: Dictionary) -> bool:
+	if id not in ["kanto_silph_co_11f_bond_guard", "kanto_silph_co_11f_bond_strike"]:
+		_close_encounter()
+		return await show_dialogue(lines, speaker)
+	if not params.has_all(["starterSpeciesName", "partnerSpeciesName", "crystalName"]):
+		return false
+	if not Encounter.MOVES.has(str(params.crystalName).get_slice(" ", 0).to_lower()):
+		return false
+	if not is_instance_valid(encounter):
+		encounter = Encounter.new()
+		add_child(encounter)
+		encounter.setup(params)
+	await encounter.play_turn(id.ends_with("strike"), lines[0])
+	return true
+
+
+func _close_encounter() -> void:
+	if is_instance_valid(encounter):
+		encounter.queue_free()
+		encounter = null

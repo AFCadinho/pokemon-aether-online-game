@@ -115,7 +115,7 @@ func _run() -> void:
 	await _check_gift_conflict()
 	await _check_showdown()
 	await process_frame
-	_check_z_gift()
+	await _check_z_gift()
 	await _check_cabin(maps[CABIN])
 	for map: Node in maps.values():
 		map.free()
@@ -337,6 +337,18 @@ func _check_z_gift() -> void:
 			_check(not MapCharacterBlocking.is_position_blocked_by_character(office, Vector2(400, 592)), "Sabrina reachable")
 			_check(not rescue.has_node("Sabrina") and rescue.has_node("Stranger")
 				and rescue.has_node("Mewtwo") and rescue.has_node("Alakazam"), "Office on return")
+	var warp := home.get_node("Exits/SabrinaReturn")
+	_check(not warp.automatic_transition and warp.target_scene_path == office.scene_file_path, "Return from Fuji")
+	_check(office.get_node("Spawns/FromFuji").position == Vector2(400, 592), "Return next to Sabrina")
+	fuji.starter_name = "Bulbasaur"
+	fuji.crystal_name = "Grassium Z"
+	fuji._confirm_equip()
+	await process_frame
+	var confirmation := fuji.find_children("*", "CanvasLayer", false, false).back() as CanvasLayer
+	var dialog := confirmation.get_child(0) as AetherConfirmationDialog
+	_check(dialog.message_label.text.contains("Bulbasaur") and dialog.message_label.text.contains("Grassium Z"), "Equipment offer")
+	dialog._cancel()
+	await _check_bond(story, sabrina, rescue)
 	home.free()
 
 
@@ -420,3 +432,46 @@ func _check_gift_conflict() -> void:
 			_check(not receipt.response.success and server.calls.size() == (1 if scenario == "full" else 3),
 				"no duplicate gift attempt: " + scenario)
 		server.free()
+
+
+func _check_bond(story: Node, sabrina: Node, rescue: Node) -> void:
+	var team := {"starterSpeciesName": "Bulbasaur", "partnerSpeciesName": "Venusaur", "crystalName": "Grassium Z"}
+	var prefix := "kanto_silph_co_11f_bond_"
+	for phase in range(3):
+		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [
+			{"questId": "fuji_z_power", "status": "completed", "steps": [
+				{"stepId": "visit_fuji", "status": "completed"}]},
+			{"questId": "silph_bond", "status": "completed" if phase == 2 else "active", "steps": [
+				{"stepId": "guard", "status": "active" if phase == 0 else "completed"},
+				{"stepId": "strike", "status": ["locked", "active", "completed"][phase]}]},
+		]})
+		if phase == 2:
+			sabrina._after_story_interaction(null, {})
+			var confirmed: Node = sabrina.encounter
+			while not confirmed.command.visible:
+				await process_frame
+			_check(confirmed.broken and confirmed.enemy_title.text == "Mewtwo", "Z-Move breaks armor")
+			confirmed.command.pressed.emit()
+			_check(rescue.get_node("Mewtwo").get_meta("freed", false), "Armor removed after server confirmation")
+			break
+		var id := prefix + ("guard" if phase == 0 else "strike")
+		_check(sabrina._find_story_hook().interaction_id == id, "Correct phase on Sabrina")
+		_check(root.get_node("PlayerGameStateService")._is_valid_story_resolve_body({
+			"handled": true, "interactionId": id, "revision": 8, "actions": [], "completionRequired": true,
+			"dialogueParameters": team}), "Partner data allowed")
+		var lines: Array[String] = ["Cover me!"]
+		sabrina.present_story_dialogue(id, lines, "Trainer", team)
+		var battle: Node = sabrina.encounter
+		while not battle.command.visible:
+			await process_frame
+		_check(not battle.broken and (battle.command.icon != null) == (phase == 1), "Manual choice")
+		_check(battle.command.position.x + battle.command.size.x <= 1280, "Button fits viewport")
+		battle.command.pressed.emit()
+		if phase == 0:
+			while battle.phase != "shield":
+				await process_frame
+			_check(not battle.broken, "Guard protects both Pokémon before strike")
+			await create_timer(2.7).timeout
+		else:
+			_check(not battle.broken, "Wait for server approval before breaking armor")
+	sabrina._close_encounter()

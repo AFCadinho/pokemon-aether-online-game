@@ -7088,6 +7088,16 @@
 						"y": 6
 					}
 				},
+				"from_fuji": {
+					"facingDirection": "down",
+					"label": "Fuji",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromFuji",
+					"tile": {
+						"x": 12,
+						"y": 18
+					}
+				},
 				"from_lift": {
 					"facingDirection": "down",
 					"label": "Lift",
@@ -11187,6 +11197,22 @@
 			},
 			"destinationAreaId": "kanto_safari_1",
 			"sourceMapId": "kanto_fuchsia_safari_zone_gate"
+		},
+		"kanto_lavender_fuji__sabrina_return": {
+			"destination": {
+				"mapId": "kanto_silph_co_11f",
+				"mapSceneAliases": [
+					"uid://by315vrvyhx4p"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/saffron_city/silph_co_11f.tscn",
+				"position": {
+					"x": 400.0,
+					"y": 592.0
+				},
+				"spawnMarker": "FromFuji"
+			},
+			"destinationAreaId": "kanto_silph_co_11f",
+			"sourceMapId": "kanto_lavender_town_mr_fuji_house"
 		},
 		"kanto_lavender_town__to_house_1": {
 			"destination": {

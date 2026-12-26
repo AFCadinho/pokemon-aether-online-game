@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Join the masked trainer on Silph Co. 11F and use your starter’s Z-Move to break the armor.
+
 - Mr. Fuji’s Z-Ring now has its own inventory icon.
 
 - Alakazam now sends a psychic pulse to the player before teleporting them from Silph Co. to Mr. Fuji’s house.
