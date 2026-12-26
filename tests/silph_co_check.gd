@@ -132,6 +132,10 @@ func _check_card_key() -> void:
 	var nurse := (maps[DIRECTORY + "silph_co_9f.tscn"] as Node).get_node("Entities/NPCs/Staff")
 	_check(not nurse.public_service and nurse._build_respawn_point_payload().is_empty(), "9F heal preserves respawn")
 	_check(key.sync_position_before_claim and key.item_id == "card-key", "Server checks Card Key location")
+	var icon := ItemIconResolver.load_icon(key.item_id)
+	_check(icon != null and icon.resource_path == "res://assets/items/icons/CARDKEY.png", "Dedicated Card Key icon")
+	if icon != null:
+		_check(icon.get_size() == Vector2(48, 48) and icon.get_image().get_pixel(0, 0).a == 0, "Transparent 48px key")
 	var steps := ["secure_key", "collect_key", "clear_security"]
 	for phase in range(3):
 		var progress := []

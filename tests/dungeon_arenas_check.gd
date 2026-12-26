@@ -1,10 +1,11 @@
 extends SceneTree
-## Actual map/NPC selection plus full camera orbit clearance of both indoor halls.
+## Actual map/NPC selection plus full camera orbit clearance of the indoor halls.
 const Arenas = preload("res://scripts/battle/arenas/arena_catalog.gd")
 const Profiles = preload("res://scripts/battle/battle_environment_catalog.gd")
 const Resolver = preload("res://scripts/battle/battle_environment_resolver.gd")
 const Renderer = preload("res://scripts/battle/battle_ui/experimental_battle_3d.gd")
 const MAPS := {
+	"silph_co": ["saffron_city/silph_co_1f", "saffron_city/silph_co_2f", "saffron_city/silph_co_3f", "saffron_city/silph_co_4f", "saffron_city/silph_co_5f", "saffron_city/silph_co_6f", "saffron_city/silph_co_7f", "saffron_city/silph_co_8f", "saffron_city/silph_co_9f", "saffron_city/silph_co_10f", "saffron_city/silph_co_11f", "saffron_city/silph_co_elevator"],
 	"pokemon_tower": ["lavender_town/pokemon_tower"],
 	"rocket_hideout": ["celadon_city/rocket_hideout_b1f", "celadon_city/rocket_hideout_b2f", "celadon_city/rocket_hideout_b3f", "celadon_city/rocket_hideout_b4f", "celadon_city/rocket_hideout_elevator"],
 }
@@ -42,7 +43,15 @@ func _run() -> void:
 		assert(arena.get_meta("source_map") == Arenas.definition(id).map_id)
 		assert(is_zero_approx(float(arena.get_meta("surface_height"))))
 		assert(arena.has_node("EnclosedHall") and not arena.has_node("OutdoorLighting"))
-		assert(arena.has_node("RemembranceAltar") if id == "pokemon_tower" else arena.has_node("RocketInsignia"))
+		if id == "silph_co":
+			assert(arena.has_node("BattleDeck") and arena.has_node("Atrium/SilphReception"))
+			var profile := Profiles.get_profile(&"silph_co")
+			var stadium := Profiles.get_profile(&"pvp_stadium")
+			assert(profile.background_texture == stadium.background_texture)
+			assert(profile.background_video == stadium.background_video)
+			assert(profile.platform_texture == stadium.platform_texture)
+		else:
+			assert(arena.has_node("RemembranceAltar") if id == "pokemon_tower" else arena.has_node("RocketInsignia"))
 		var meshes: Array[MeshInstance3D] = []
 		_collect(arena, meshes)
 		assert(meshes.size() < 650, "Keep standalone arena passes modest")

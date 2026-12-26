@@ -52,3 +52,9 @@ using nearest-neighbor sampling, a reduced palette and binary alpha. The shared
 Generation prompt:
 
 > Use case: stylized-concept. Asset type: one small original pixel-art inventory icon for the Gold Teeth quest item in a classic handheld monster-catching RPG. Subject: a recognizable removable GOLDEN DENTURE, a little horseshoe-shaped upper set of golden false teeth, seen from front and slightly above, with a dark hollow interior and 6 chunky individually separated gold teeth forming a smiling U-shaped dental arch. No human face or lips. Style: strict 24 by 24 logical pixel grid, hard square pixel clusters, dark brown one-pixel outline, 3-4 warm gold tones from brown ochre to bright pale yellow, tiny white highlights upper left. Simple silhouette instantly readable at 48x48 final (24x24 doubled). Centered subject about 20 logical pixels wide and 14 high, ample genuinely transparent padding. Keep entire denture visible. No antialiasing, smooth contours, gradients, blurry edges, glow, cast shadow, text, letters, numbers, watermark, frames, checkerboard or extra objects. Generate the single icon alone on actual transparent alpha, square composition.
+
+## Card Key icon
+
+`icons/CARDKEY.png` is an original pixel drawing of a Silph security badge with
+a red S, a cyan stripe and a gold chip. The 24×24 grid is stored at 2× with
+binary transparency. The shared resolver maps `card-key` to this icon.

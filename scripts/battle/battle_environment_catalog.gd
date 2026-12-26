@@ -13,6 +13,7 @@ const PROFILES: Dictionary = {
 	&"vermilion_city_gym": "res://resources/battle/environments/vermilion_city_gym.tres",
 	&"fuchsia_gym": "res://resources/battle/environments/fuchsia_gym.tres",
 	&"saffron_fighting_dojo": "res://resources/battle/environments/saffron_fighting_dojo.tres",
+	&"silph_co": "res://resources/battle/environments/silph_co.tres",
 	&"celadon_gym": "res://resources/battle/environments/celadon_gym.tres",
 	&"pokemon_tower": "res://resources/battle/environments/pokemon_tower.tres",
 	&"rocket_hideout": "res://resources/battle/environments/rocket_hideout.tres",

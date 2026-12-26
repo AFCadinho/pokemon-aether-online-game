@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Silph Co. battles now use a dedicated 3D research atrium or the PokeAether stadium in 2D. The Card Key has its own inventory icon.
+
 - Battle 22 more trainers during the Silph Co. occupation, including Rocket Grunts, Scientists and a Juggler on 5F.
 
 - Return to Mr. Fuji after the Silph Co. rescue to receive a Z-Ring and a Z-Crystal matching your starter’s primary type.

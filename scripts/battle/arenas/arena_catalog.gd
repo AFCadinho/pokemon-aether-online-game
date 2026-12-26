@@ -1,6 +1,6 @@
 extends RefCounted
 ## Arena presentation contract. No battle rules or species-specific offsets.
-const IDS := ["celadon_battle_stadium", "celadon_game_corner", "celadon_gym", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "pewter_city_gym", "cerulean_city_gym", "vermilion_city_gym", "fuchsia_gym", "saffron_fighting_dojo", "classic", "forest", "cave", "sea", "stadium", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water", "safari_1", "safari_1_water", "safari_2", "safari_2_water", "safari_3", "safari_3_water", "safari_4", "safari_4_water"]
+const IDS := ["celadon_battle_stadium", "celadon_game_corner", "celadon_gym", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "pewter_city_gym", "cerulean_city_gym", "vermilion_city_gym", "fuchsia_gym", "saffron_fighting_dojo", "silph_co", "classic", "forest", "cave", "sea", "stadium", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water", "safari_1", "safari_1_water", "safari_2", "safari_2_water", "safari_3", "safari_3_water", "safari_4", "safari_4_water"]
 const Framing = preload("res://scripts/battle/arenas/shared/framing.gd")
 const Grassland = preload("res://scripts/battle/arenas/shared/mesh_grassland.gd")
 const OutdoorLighting = preload("res://scripts/battle/arenas/shared/outdoor_lighting.gd")
@@ -54,6 +54,7 @@ const DEFINITIONS := {
 	"celadon_gym": {"scope": "map", "map_id": "kanto_celadon_gym", "terrain": "grass", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/celadon_gym/arena.gd"},
 	"pokemon_tower": {"scope": "map", "map_id": "kanto_lavender_town_pokemon_tower", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/pokemon_tower/arena.gd"},
 	"rocket_hideout": {"scope": "map", "map_id": "kanto_rocket_hideout_b1f", "terrain": "metal", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/rocket_hideout/arena.gd"},
+	"silph_co": {"scope": "map", "map_id": "kanto_silph_co_1f", "terrain": "metal", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/silph_co/arena.gd"},
 	"ss_anne": {"scope": "map", "map_id": "kanto_ss_anne_3f", "terrain": "deck", "lighting": "outdoor", "builder": "maps/ss_anne/arena.gd"},
 	"pallet_town": {"scope": "map", "map_id": "kanto_pallet_town", "terrain": "grass", "lighting": "outdoor", "builder": "maps/pallet_town/arena.gd"},
 	"pallet_town_water": {"scope": "map", "map_id": "kanto_pallet_town", "terrain": "water", "lighting": "outdoor", "builder": "maps/pallet_town/arena.gd"},
