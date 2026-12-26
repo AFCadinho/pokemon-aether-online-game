@@ -2,6 +2,11 @@
 
 [ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="staff"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="employee"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="lobby_pokemon"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/mart_m_frames.tres" id="receptionist"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/school_kid_f_frames.tres" id="visitor"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/worker_frames.tres" id="technician"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="researcher"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision_texture"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
@@ -174,6 +179,94 @@ localized_display_name_key = "npc.silph.staff"
 npc_sprite_frames = ExtResource("employee")
 portrait_id = "showdown_scientistf_gen6"
 
+[node name="Receptionist" parent="Entities/NPCs" instance=ExtResource("staff")]
+position = Vector2(176, 432)
+npc_id = "kanto_silph_co_1f_receptionist"
+display_name = "Receptionist"
+localized_display_name_key = "npc.silph.receptionist"
+npc_sprite_frames = ExtResource("receptionist")
+portrait_id = "showdown_clerkf_gen8"
+facing_direction = Vector2(0, 1)
+manual_interaction_reach_tiles = 2
+
+[node name="InteractionArea" parent="Entities/NPCs/Receptionist" index="1"]
+position = Vector2(0, 32)
+
+[node name="Visitor" parent="Entities/NPCs" instance=ExtResource("staff")]
+position = Vector2(112, 624)
+npc_id = "kanto_silph_co_1f_visitor"
+display_name = "Visitor Mia"
+localized_display_name_key = "npc.silph.visitor"
+npc_sprite_frames = ExtResource("visitor")
+portrait_id = "showdown_schoolkidf_gen6"
+facing_direction = Vector2(1, 0)
+
+[node name="Technician" parent="Entities/NPCs" instance=ExtResource("staff")]
+position = Vector2(624, 336)
+npc_id = "kanto_silph_co_1f_technician"
+display_name = "Technician"
+localized_display_name_key = "npc.silph.technician"
+npc_sprite_frames = ExtResource("technician")
+portrait_id = "showdown_worker_lgpe"
+facing_direction = Vector2(-1, 0)
+
+[node name="Researcher" parent="Entities/NPCs" instance=ExtResource("staff")]
+position = Vector2(944, 592)
+npc_id = "kanto_silph_co_1f_researcher"
+display_name = "Researcher"
+localized_display_name_key = "npc.silph.researcher"
+npc_sprite_frames = ExtResource("researcher")
+portrait_id = "showdown_scientist_gen6"
+facing_direction = Vector2(-1, 0)
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Eevee" parent="Entities/Pokemon" instance=ExtResource("lobby_pokemon")]
+position = Vector2(208, 624)
+overworld_pokemon_id = "kanto_silph_co_1f_eevee_1"
+species_id = "eevee"
+level = 14
+dialogue_id = "kanto_silph_co_1f_eevee_cry"
+display_name = "Eevee"
+facing_direction = Vector2(-1, 0)
+
+[node name="Magnemite" parent="Entities/Pokemon" instance=ExtResource("lobby_pokemon")]
+position = Vector2(496, 336)
+overworld_pokemon_id = "kanto_silph_co_1f_magnemite_1"
+species_id = "magnemite"
+level = 23
+dialogue_id = "kanto_silph_co_1f_magnemite_cry"
+display_name = "Magnemite"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.3
+movement_speed_pixels = 38.0
+movement_wait_jitter_seconds = 0.6
+
+[node name="Psyduck" parent="Entities/Pokemon" instance=ExtResource("lobby_pokemon")]
+position = Vector2(560, 688)
+overworld_pokemon_id = "kanto_silph_co_1f_psyduck_1"
+species_id = "psyduck"
+level = 18
+dialogue_id = "kanto_silph_co_1f_psyduck_cry"
+display_name = "Psyduck"
+facing_direction = Vector2(0, -1)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 3.2
+movement_speed_pixels = 26.0
+movement_wait_jitter_seconds = 0.6
+
+[node name="Porygon" parent="Entities/Pokemon" instance=ExtResource("lobby_pokemon")]
+position = Vector2(848, 592)
+overworld_pokemon_id = "kanto_silph_co_1f_porygon_1"
+species_id = "porygon"
+level = 25
+dialogue_id = "kanto_silph_co_1f_porygon_cry"
+display_name = "Porygon"
+facing_direction = Vector2(1, 0)
+
 [node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=150592356]
 z_index = 4096
 z_as_relative = false
@@ -202,3 +295,5 @@ tile_set = SubResource("TileSet_n1eb1")
 [connection signal="body_entered" from="Exits/ToSaffronCity" to="Exits/ToSaffronCity" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/To2F" to="Exits/To2F" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToElevator" to="Exits/ToElevator" method="_on_body_entered"]
+
+[editable path="Entities/NPCs/Receptionist"]
