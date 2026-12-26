@@ -92,6 +92,8 @@ var battle_visual_choice: Control
 var required_name_dialog: RequiredNameChangeDialog
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		add_to_group("performance_menu")
 	var keyboard_avoidance := MobileKeyboardAvoidance.new()
 	keyboard_avoidance.surface = $Background/Shell
 	keyboard_avoidance.inputs.assign([username_input, password_input])

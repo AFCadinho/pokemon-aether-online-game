@@ -1,7 +1,7 @@
 extends Node
 ## Owned by SettingsManager on Android. Never writes preferences or sends samples.
 const Policy := preload("res://scripts/services/android_session_policy.gd")
-enum Scene { OTHER, WORLD, BATTLE }
+enum Scene { OTHER, WORLD, BATTLE, MENU }
 var policy := Policy.new()
 var idle := false
 var _paused := false
@@ -16,6 +16,7 @@ var _last_frame := 0
 var _next_scene := 0
 var _next_power := 0
 var _game: Node
+var _probe_limit := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -73,15 +74,27 @@ func _restart() -> void:
 	idle = false
 	_apply()
 
+# Keep menu pacing and synthetic frames out of the advice test and session samples.
+func set_probe_limit(limit: int) -> void:
+	_probe_limit = limit
+	policy.reset_frames()
+	_last_frame = 0
+	_activity(Time.get_ticks_usec())
+	_apply()
+
 func _apply() -> void:
 	var limit := policy.gameplay_fps(_configured)
 	if not foreground():
 		limit = 10
+	elif _probe_limit > 0:
+		limit = _probe_limit
 	elif idle:
-		limit = 15 if _battery else 30
+		limit = 15
+	elif _scene == Scene.MENU and (_adaptive or _battery):
+		limit = mini(limit, 30)
 	if Engine.max_fps != limit:
 		Engine.max_fps = limit
-	get_parent().set_android_visual_reduction(policy.reduced())
+	get_parent().set_android_visual_reduction(policy.reduced(), policy.reduce_raster(), policy.hot)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadMotion and absf(event.axis_value) < 0.2:
@@ -99,6 +112,8 @@ func _activity(now: int) -> void:
 
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
+	if _probe_limit > 0:
+		return
 	if now >= _next_scene:
 		_next_scene = now + 500_000
 		_update_scene(now)
@@ -109,7 +124,7 @@ func _process(_delta: float) -> void:
 		var power := read_power()
 		policy.sample_power(power.thermal, power.saver)
 		_apply()
-	if idle or _scene == Scene.OTHER:
+	if idle or _scene in [Scene.OTHER, Scene.MENU]:
 		return
 	if _last_frame > 0:
 		var previous := policy.slow
@@ -130,19 +145,21 @@ func _update_scene(now: int) -> void:
 					break
 		elif not _game.is_ui_input_locked():
 			scene = Scene.WORLD
+	if world == null or world.get("is_loading_map") != true:
 		for menu in get_tree().get_nodes_in_group("performance_menu"):
-			if menu.is_visible_in_tree():
-				scene = Scene.OTHER
+			if menu.is_visible_in_tree() and menu.get("is_loading") != true:
+				scene = Scene.MENU
 				break
 	if _scene != scene:
 		_scene = scene
 		policy.reset_frames()
 		_last_frame = 0
 		_activity(now)
+		_apply()
 	var player: Node = world.get("player") if scene == Scene.WORLD else null
-	if player == null or player.get("is_moving") != false:
+	if (world != null and world.get("is_in_battle") == true) or (scene != Scene.MENU and (player == null or player.get("is_moving") != false)):
 		_activity(now)
-	elif not idle and now - _last_activity >= Policy.IDLE_USEC and (_battery or policy.gameplay_fps(_configured) > 30):
+	elif not idle and now - _last_activity >= Policy.IDLE_USEC:
 		idle = true
 		policy.reset_frames()
 		_last_frame = 0
