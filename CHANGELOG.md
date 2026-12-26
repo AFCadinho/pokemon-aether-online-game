@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Lapras received at Silph Co. now wears a removable Silph Crystal skin in 3D.
+
 - Face Gary on Silph Co. 7F and give a rescued Lapras a home.
 
 - Infiltrate Silph Co. after the Fighting Dojo, recover the Card Key and defeat Team Rocket’s security detail.

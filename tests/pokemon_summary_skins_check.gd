@@ -70,6 +70,18 @@ func _run() -> void:
 			_check_choice_fits(locked.rows["mewtwo-armored"], locale)
 			ui._hide_pokemon_summary_popup()
 			await process_frame
+			var lapras := Pokemon.new("lapras", 25, "")
+			lapras.owned_pokemon_id = 131
+			lapras.skin_item_id = "skin-lapras-silph-crystal"
+			var previous = save.party[4]
+			save.party[4] = lapras
+			var crystal = _card_tab(4)
+			await process_frame
+			_check(crystal.selected == "lapras-silph-crystal", "Silph gift skin selected")
+			_check_choice_fits(crystal.rows["lapras-silph-crystal"], locale)
+			ui._hide_pokemon_summary_popup()
+			save.party[4] = previous
+			await process_frame
 	for skin in ["charizard-clone", "blastoise-clone", "venusaur-clone", "mewtwo-armored"]:
 		bag.append({"itemId": "skin-" + skin, "category": "cosmetics",
 			"quantity": 1, "tradable": true, "useAction": "equip_pokemon_skin"})

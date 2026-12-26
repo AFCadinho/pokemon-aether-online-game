@@ -1,4 +1,9 @@
 {
+  "skin-lapras-silph-crystal": {
+    "name": "Silph Crystal Lapras",
+    "shortDesc": "Geef Lapras een kristallen schild in 3D. Verwijder de skin om hem terug in je tas te stoppen.",
+    "flavorText": "Geef Lapras een kristallen schild in 3D. Verwijder de skin om hem terug in je tas te stoppen."
+  },
   "skin-mewtwo-armored": {
     "name": "Armored Mewtwo-skin",
     "shortDesc": "Rust Mewtwo uit met dit pantser. Als je het verwijdert, gaat de skin terug naar je tas.",

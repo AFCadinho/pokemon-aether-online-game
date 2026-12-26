@@ -25,13 +25,15 @@ static func load_icon(
 ) -> Texture2D:
 	var canonical_id := _canonical_item_id(item_id)
 	var skin := SkinCatalog.skin_for_item(canonical_id)
-	if not skin.is_empty():
+	if not skin.is_empty() and SkinCatalog.SKINS[skin].has("sheet"):
 		var sheet := FollowerSpriteService.load_sheet(SkinCatalog.SKINS[skin].sheet)
 		if sheet != null:
 			var icon := AtlasTexture.new()
 			icon.atlas = sheet
 			icon.region = Rect2(0, 0, 64, 64)
 			return icon
+	if skin == "lapras-silph-crystal":
+		return _load_texture(ICON_ROOT + "ICESTONE.png")
 	if canonical_id == "encounter-guard":
 		return _load_texture(ICON_ROOT + "ENCOUNTERGUARD.svg")
 	if REGIONAL_EVOLUTION_STONE_ICONS.has(canonical_id):

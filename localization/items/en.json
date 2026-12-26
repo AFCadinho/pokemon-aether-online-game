@@ -1,4 +1,9 @@
 {
+  "skin-lapras-silph-crystal": {
+    "name": "Silph Crystal Lapras",
+    "shortDesc": "Equip on Lapras for a crystal shell in 3D. Remove to return the skin to your Bag.",
+    "flavorText": "Equip on Lapras for a crystal shell in 3D. Remove to return the skin to your Bag."
+  },
   "skin-mewtwo-armored": {
     "name": "Armored Mewtwo Skin",
     "shortDesc": "Equip this armor on Mewtwo. Remove it to return the skin to your Bag.",
