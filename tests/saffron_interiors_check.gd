@@ -101,6 +101,25 @@ func _check_dojo_floor(scene: Node) -> void:
 
 
 func _check_gym(scene: Node) -> void:
+	var leader = scene.get_node("Entities/NPCs/GymLeaderSabrina")
+	var id := "kanto_saffron_city_gym_sabrina"
+	_check(leader.trainer_id == id and leader.npc_id == id, "Sabrina encounter")
+	_check(leader.badge_id == "marsh" and leader.badge_icon_texture != null, "Marsh Badge")
+	_check(leader.portrait_id == "showdown_sabrina_lgpe" and leader.mugshot != null, "Sabrina portrait")
+	_check(leader.sight_range_tiles == 0 and not leader.supports_trainer_rematches(), "Manual Gym challenge")
+	_check(leader.battle_environment_id == "pvp_stadium", "Indoor Gym battle")
+	leader._apply_npc_metadata({"id": id, "name": "Sabrina", "questMarkers": [
+		{"questId": "challenge_saffron_gym", "stepId": "challenge_sabrina", "statuses": ["active"]},
+	]})
+	var story := root.get_node("StoryService")
+	for status in ["active", "completed"]:
+		story.apply_story({"revision": int(story.get_revision()) + 1, "quests": [
+			{"questId": "free_fighting_dojo", "status": "completed", "steps": []},
+			{"questId": "silph_finale", "status": "completed", "steps": [{"stepId": "farewell", "status": "completed"}]},
+			{"questId": "challenge_saffron_gym", "status": status, "steps": [{"stepId": "challenge_sabrina", "status": status}]},
+		]})
+		_check(leader.quest_marker.visible == (status == "active"), "Sabrina quest marker " + status)
+		_check(leader.badge_marker.visible != leader.quest_marker.visible, "One marker above Sabrina")
 	var pads := {}
 	for trigger in scene.get_node("Exits").get_children():
 		_check(trigger.is_teleport_pad() == trigger.name.begins_with("Pad"), str(trigger.name) + " warp effect")

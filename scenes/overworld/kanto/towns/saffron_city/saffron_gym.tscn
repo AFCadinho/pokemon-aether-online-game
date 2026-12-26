@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="map"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/gym_leader_npc.tscn" id="leader"]
+[ext_resource type="Resource" path="res://resources/npcs/gym_leaders/sabrina.tres" id="sabrina"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/gym_leaders/sabrina_frames.tres" id="sabrina_frames"]
+[ext_resource type="Script" path="res://scripts/world/npcs/sabrina.gd" id="sabrina_script"]
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="exit"]
 [ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="floor_mask"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/saffron_gym/saffron_gym.visual.tscn" id="visual"]
@@ -563,6 +567,18 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities"]
 
 [node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="GymLeaderSabrina" parent="Entities/NPCs" instance=ExtResource("leader")]
+position = Vector2(656, 656)
+script = ExtResource("sabrina_script")
+trainer_id = "kanto_saffron_city_gym_sabrina"
+npc_profile = ExtResource("sabrina")
+npc_id = "kanto_saffron_city_gym_sabrina"
+display_name = "Sabrina"
+npc_sprite_frames = ExtResource("sabrina_frames")
+portrait_id = "showdown_sabrina_lgpe"
+battle_environment_id = "pvp_stadium"
+preload_quest_markers = true
 
 [node name="Tiles" type="Node2D" parent="."]
 
