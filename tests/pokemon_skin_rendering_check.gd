@@ -19,6 +19,7 @@ func _check(ok: bool, message: String) -> void:
 
 
 func _run() -> void:
+	await _check_lapras()
 	_check_followers()
 	var settings := root.get_node("SettingsManager")
 	var catalog := OS.get_environment("SUMMARY_MODEL_CATALOG")
@@ -206,3 +207,54 @@ func _check_sheet(species: String, base: SpriteFrames, dressed: SpriteFrames, no
 			if changed:
 				marked_frames[Vector2i(x >> 6, y >> 6)] = true
 	_check(marked_frames.size() == 16, "Shiny markings in all 16 frames of " + species)
+
+
+func _check_lapras() -> void:
+	var catalog := preload("res://scripts/services/pokemon_skin_catalog.gd")
+	var item := "skin-lapras-silph-crystal"
+	var skin := catalog.equipped_id("Lapras", item)
+	_check(skin == "lapras-silph-crystal", "Silph gift maps to Lapras")
+	_check(catalog.equipped_id("Ditto", item).is_empty(), "Only Lapras can wear the crystal skin")
+	_check(ItemIconResolver.load_icon(item) != null, "Silph skin has a bag icon")
+	var pokemon := PokemonFactory.create_pokemon_from_backend_payload({"species": "lapras", "skinItemId": item})
+	_check(catalog.follower_frames(pokemon, skin) == catalog.follower_frames(pokemon, ""), "2D follower unchanged")
+	var pack := OS.get_environment("LAPRAS_MODEL_PACK")
+	if pack.is_empty():
+		return
+	if not ProjectSettings.load_resource_pack(pack, false):
+		_check(false, "Cannot load Lapras model pack")
+		return
+	for variant in ["normal", "shiny"]:
+		var scene := load("res://models/%s.scn" % variant) as PackedScene
+		var actor := scene.instantiate()
+		var original := scene.instantiate()
+		root.add_child(actor)
+		root.add_child(original)
+		var identity := "lapras@shiny" if variant == "shiny" else "lapras"
+		var changes := catalog.apply_model(actor, identity, skin)
+		_check(changes.size() == 5, "Body, shell, both eyes and crystal attachments on " + variant)
+		if changes.size() == 5:
+			var gems := actor.get_node("SilphCrystals")
+			_check(gems.get_child_count() == 2, "Head and shell attachments")
+			for mount: BoneAttachment3D in gems.get_children():
+				_check(mount.bone_idx >= 0 and mount.get_child(0).mesh != null, "Crystal follows " + mount.bone_name)
+			var animation := actor.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+			animation.play("physical_attack")
+			animation.seek(animation.current_animation_length * .45, true)
+			await process_frame
+			await process_frame
+			var rig := actor.find_child("Skeleton3D", true, false) as Skeleton3D
+			for mount: BoneAttachment3D in gems.get_children():
+				var pose := rig.global_transform * rig.get_bone_global_pose(mount.bone_idx)
+				_check(mount.global_transform.is_equal_approx(pose), "Attachment follows attack pose " + mount.bone_name)
+			for index in 4:
+				var entry: Array = changes[index]
+				var other := original.get_node(actor.get_path_to(entry[0])) as MeshInstance3D
+				_check(entry[0].get_active_material(entry[1]) != other.get_active_material(entry[1]), "Separate materials")
+			catalog.SKINS[skin].model.restore(changes)
+			_check(not actor.has_node("SilphCrystals"), "Removal frees attachments")
+			for index in 4:
+				var entry: Array = changes[index]
+				_check(entry[0].get_surface_override_material(entry[1]) == entry[2], "Removal restores material")
+		actor.free()
+		original.free()

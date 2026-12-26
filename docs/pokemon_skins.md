@@ -18,6 +18,14 @@ Each redemption costs **2,000 Casino Tokens** and adds one tradeable skin
 to the Bag. You can redeem additional copies and equip a matching Pokémon
 later. The Pokémon prize counter still offers boxes.
 
+## Silph Crystal Lapras
+
+The Lapras rescued on Silph Co. 7F comes with the non-tradeable
+`skin-lapras-silph-crystal` equipped. Its `lapras-silph-crystal` appearance
+uses a pearl shell, nine faceted crystals and a horn attached to the rig.
+Shiny Lapras keeps its purple coloring. Only the 3D model changes.
+Followers, Surf and 2D battle sprites keep their usual appearance.
+
 ## Armored Mewtwo
 
 The skin `mewtwo-armored` uses item `skin-mewtwo-armored` and fits only

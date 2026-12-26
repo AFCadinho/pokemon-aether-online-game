@@ -2,6 +2,12 @@ extends RefCounted
 ## Purely cosmetic. Empty skin ID always means the Pokémon's own appearance.
 const Clone = preload("res://scripts/services/clone_model_skin.gd")
 const SKINS := {
+	"lapras-silph-crystal": {
+		"species": "lapras", "item_id": "skin-lapras-silph-crystal",
+		"name_key": "ui.pokemon_summary.skins.lapras_crystal",
+		"collection": "silph",
+		"model": preload("res://scripts/services/silph_crystal_lapras.gd"),
+	},
 	"charizard-clone": {
 		"species": "charizard", "item_id": "skin-charizard-clone",
 		"name_key": "ui.pokemon_summary.skins.charizard",
@@ -79,7 +85,7 @@ static func dress_actor(actor: Node, identity: String, skin_id: String) -> void:
 
 
 static func follower_frames(pokemon: Pokemon, skin_id: String) -> SpriteFrames:
-	if compatible(pokemon.species, skin_id):
+	if compatible(pokemon.species, skin_id) and SKINS[skin_id].has("sheet"):
 		var key := skin_id + ("@shiny" if pokemon.shiny else "")
 		if _frames.has(key):
 			return _frames[key]

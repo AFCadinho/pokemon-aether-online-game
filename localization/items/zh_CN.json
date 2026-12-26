@@ -1,4 +1,9 @@
 {
+  "skin-lapras-silph-crystal": {
+    "name": "西尔佛水晶拉普拉斯",
+    "shortDesc": "为拉普拉斯装备3D水晶甲壳。卸下后皮肤将放回背包。",
+    "flavorText": "为拉普拉斯装备3D水晶甲壳。卸下后皮肤将放回背包。"
+  },
   "skin-mewtwo-armored": {
     "name": "装甲超梦皮肤",
     "shortDesc": "给超梦穿上这套装甲。卸下后，皮肤会回到背包中。",

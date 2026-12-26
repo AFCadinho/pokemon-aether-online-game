@@ -1,4 +1,9 @@
 {
+  "skin-lapras-silph-crystal": {
+    "name": "Lapras Cristal Silph",
+    "shortDesc": "Equipe em Lapras para obter um casco de cristal em 3D. Remova a skin para devolvê-la à Bolsa.",
+    "flavorText": "Equipe em Lapras para obter um casco de cristal em 3D. Remova a skin para devolvê-la à Bolsa."
+  },
   "skin-mewtwo-armored": {
     "name": "Skin de Mewtwo Blindado",
     "shortDesc": "Equipe esta armadura no Mewtwo. Remova a armadura para devolver a skin à sua Bolsa.",
