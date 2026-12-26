@@ -92,6 +92,24 @@ class AndroidQualityResultTests(unittest.TestCase):
         fixture, details = self.soak_result()
         self.assertEqual(validate(details, fixture), [])
 
+    def test_adaptive_medium_requires_evidence_and_both_rasters(self):
+        fixture, details = self.soak_result()
+        fixture.update(preset="medium", adaptive=True)
+        for row in details["phases"]:
+            row.update(preset="medium", msaa=1, render_size=[1600, 720], response_size=[1600, 720],
+                       adaptive_samples=[{"thermal": 0, "fps_limit": 60}])
+        last = details["phases"][-1]
+        last.update(raster_reduced=True, render_size=[1280, 576], response_size=[1280, 576],
+                    adaptive_samples=[{"thermal": 2, "fps_limit": 30}])
+        self.assertEqual(validate(details, fixture), [])
+        last.update(force_low=True, render_size=[1067, 480], response_size=[1067, 480])
+        self.assertEqual(validate(details, fixture), [])
+        last["response_size"] = [1280, 576]
+        self.assertTrue(validate(details, fixture))
+        last["response_size"] = last["render_size"]
+        del last["adaptive_samples"]
+        self.assertTrue(validate(details, fixture))
+
     def test_shortened_recreated_or_reprepared_soak_is_rejected(self):
         for change in (lambda d: d["phases"].pop(),
                        lambda d: d["phases"][20].update(stage_instance=5678),

@@ -20,6 +20,12 @@ var telemetry: Node
 var dimensions := Vector2i.ZERO
 var observation_lifecycle: Node
 var soak_started := 0
+
+# Expose the fixed stage to the production session controller as a battle.
+class SoakWorld extends Node:
+	var is_loading_map := false
+	var is_in_battle := true
+
 var router: RefCounted
 var gameplay_done := false
 var gameplay_row := {}
@@ -152,6 +158,8 @@ static func valid_fixture(value: Variant) -> bool:
 	if value.get("first_cast_preparation", "off") != "off" and (not gameplay or not value.get("profile_hitches", false) or value.get("hitch_visibility_control", false)): return false
 	if value.get("mode") == "battle-entry" and (value.get("profile_hitches", false) or value.get("first_cast_preparation", "off") != "off"): return false
 	if not value.get("entry_warmup", false) is bool: return false
+	if not value.get("adaptive", false) is bool or (value.get("adaptive", false) and (not soak or value.get("preset") != "medium")):
+		return false
 	if soak and value.get("preset") not in ["low", "medium", "high", "ultra"]:
 		return false
 	var seconds: Variant = value.get("phase_seconds")
@@ -206,7 +214,8 @@ func _release_stage() -> void:
 
 func _prepare(preset: String) -> bool:
 	_release_stage()
-	settings.set_android_quality_preset(preset)
+	if not fixture.get("adaptive", false):
+		settings.set_android_quality_preset(preset)
 	_marker("prepare:" + preset)
 	var started := Time.get_ticks_msec()
 	pool = Pool.prepare(root, settings.get_battle_3d_forest_manifest(), dimensions, "forest")
@@ -526,7 +535,7 @@ func _observe(preset: String, index: int) -> void:
 		return
 	telemetry._reset_window()
 	telemetry.context = {"scene": "battle", "presentation": "3d", "preset": preset, "presetVersion": 1,
-		"targetFps": 60, "renderWidth": stage.viewport.size.x, "renderHeight": stage.viewport.size.y,
+		"targetFps": Engine.max_fps, "renderWidth": stage.viewport.size.x, "renderHeight": stage.viewport.size.y,
 		"screenWidth": dimensions.x, "screenHeight": dimensions.y}
 	telemetry.native = telemetry._native_sample()
 	var native_start: Dictionary = telemetry.native.duplicate()
@@ -537,6 +546,7 @@ func _observe(preset: String, index: int) -> void:
 	var last := started
 	var samples := {"frame_ms": [], "main_gpu_ms": [], "response_gpu_ms": []}
 	var pipeline_start: Array = stage._blocking_pipelines()
+	var adaptive_samples := []
 	var next_counters := started
 	var last_step := "start"
 	var previous_pipelines: Array = pipeline_start.duplicate()
@@ -578,7 +588,7 @@ func _observe(preset: String, index: int) -> void:
 					else: move_samples.suppressed_frames += 1
 				if _visible_impact(effect):
 					move_samples.hit_seen = true
-		telemetry.window.record(now - last, 60)
+		telemetry.window.record(now - last, Engine.max_fps)
 		telemetry.foreground_usec += now - last
 		last = now
 		for pass_index in 2:
@@ -590,6 +600,12 @@ func _observe(preset: String, index: int) -> void:
 				move_samples[key].append(gpu_ms)
 		if now >= next_counters:
 			next_counters = now + 1000000
+			if fixture.get("adaptive", false):
+				var controller: Node = settings.android_session
+				adaptive_samples.append({"elapsed": (now - soak_started) / 1000000.0,
+					"thermal": controller.policy.thermal_level, "slow": controller.policy.slow,
+					"saver": controller.policy.power_save, "fps_limit": Engine.max_fps,
+					"effects": settings.android_reduced, "raster": settings.android_reduce_raster})
 			telemetry._sample_counters()
 	# End the measured interval before the synchronous native PSS query.
 	var sampled_seconds: float = telemetry.window.total_usec / 1000000.0
@@ -602,6 +618,11 @@ func _observe(preset: String, index: int) -> void:
 		"pipeline_end": stage._blocking_pipelines(), "native": telemetry.native.duplicate(),
 		"render_bytes": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)}
 	if soak or paired or gameplay:
+		if fixture.get("adaptive", false):
+			row.adaptive_samples = adaptive_samples
+			row.raster_reduced = settings.android_reduce_raster
+			row.force_low = settings.android_force_low
+			_check(settings.android_adaptive and settings.android_profile == "auto", "Adaptive controller enabled")
 		row.stage_instance = stage.get_instance_id()
 		row.elapsed_seconds = (sample_ended - soak_started) / 1000000.0
 		_check(int(telemetry.native.get("thermalStatus", 0)) < 4, "Android thermal status below critical")
@@ -681,10 +702,22 @@ func _run() -> void:
 	if not _check(not root.get_node("AuthService").is_authenticated(), "No game account/session used"):
 		_finish(); return
 	root.get_node("GatewayApiConfig").cached_url = "http://127.0.0.1:%d" % int(fixture.port)
+	# Isolate this diagnostic from the sharing default and preceding runs.
+	settings.set_share_android_performance(false)
+	settings.set_android_battery_saver(false)
+	settings.set_android_profile("manual")
+	settings.set_android_adaptive(false)
 	await _check_controls()
 	if not report.failures.is_empty():
 		_finish(); return
 	settings.set_android_fps_limit(60)
+	if fixture.get("adaptive", false):
+		var battle_world := SoakWorld.new()
+		root.add_child(battle_world)
+		battle_world.add_to_group("world")
+		settings.set_android_adaptive(true)
+		if not _check(settings.finish_android_advice("quality", true, "medium"), "Apply automatic 3D advice"):
+			_finish(); return
 	settings.battle_animations = true
 	settings.battle_presentation_mode = "3d"
 	settings.battle_3d_arena = "forest"

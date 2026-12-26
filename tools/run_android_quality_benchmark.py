@@ -261,6 +261,14 @@ def validate(details, fixture):
             continue
         factor = min(1, edge / min(arena))
         expected = [math.floor(value * factor + .5) for value in arena]
+        if fixture.get("adaptive"):
+            if not row.get("adaptive_samples") or fixture.get("mode") != "soak" or preset != "medium":
+                errors.append("Missing adaptive Medium soak evidence")
+            if row.get("raster_reduced"):
+                expected = [math.floor(value * .8 + .5) for value in expected]
+            if row.get("force_low"):
+                scale = min(1, 480 / min(expected))
+                expected = [math.floor(value * scale + .5) for value in expected]
         if row.get("render_size") != expected or row.get("response_size") != expected:
             errors.append("Both passes must use the selected aspect-preserving raster")
         if row.get("msaa") != {"low": 0, "medium": 1, "high": 1, "ultra": 2}[preset]:
@@ -373,8 +381,11 @@ def main():
     parser.add_argument("--first-cast-preparation", choices=["off", "hidden", "covered"], default="off",
                         help="Profile same-instance preparation separately, hidden or drawing behind an opaque cover")
     parser.add_argument("--hitch-visibility-control", action="store_true", help="Four profiled windows: draw effects, suppress, suppress, draw")
+    parser.add_argument("--adaptive", action="store_true", help="Run the Medium soak with automatic thermal and frame pacing controls")
     parser.add_argument("--soak-preset", choices=["low", "medium", "high", "ultra"], default="ultra")
     args = parser.parse_args()
+    if args.adaptive and (args.mode != "soak" or args.soak_preset != "medium"):
+        parser.error("--adaptive requires --mode soak --soak-preset medium")
     if args.entry_warmup and args.mode != "battle-entry":
         parser.error("Entry warmup requires --mode battle-entry")
     if args.profile_hitches and args.mode != "gameplay":
@@ -466,6 +477,8 @@ def main():
     fixture = {"schema": 1, "run_id": uuid.uuid4().hex, "phase_seconds": args.phase_seconds, "order": args.order, "port": port}
     if args.mode == "soak":
         fixture.update(mode="soak", preset=args.soak_preset, phase_seconds=30)
+        if args.adaptive:
+            fixture["adaptive"] = True
     elif args.mode == "warm-compare":
         fixture.update(mode="warm-compare", phase_seconds=30)
     elif args.mode in ("gameplay", "battle-entry"):
