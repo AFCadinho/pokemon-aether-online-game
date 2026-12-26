@@ -484,10 +484,12 @@ func _check_bond(story: Node, sabrina: Node, rescue: Node) -> void:
 		else:
 			panel._native_moves.move_selected.emit(1)
 			_check(panel.waiting, "Requires Z-Move")
+			_check(battle.z_move_pulse_tween != null and panel._z_move_button.visible, "Z-Move glows before selection")
 			panel._z_move_button.pressed.emit()
 			panel._native_moves.move_selected.emit(2)
 			_check(panel.waiting, "Incompatible move rejected")
 			panel._native_moves.move_selected.emit(1)
+			_check(battle.z_move_pulse_tween == null, "Glow ends when the attack is confirmed")
 			_check(not panel.waiting and not panel.broken, "Wait for server approval before breaking armor")
 	sabrina.encounter = null
 	host.release()
