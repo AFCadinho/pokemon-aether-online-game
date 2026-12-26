@@ -1,5 +1,101 @@
 {
   "maps": {
+    "kanto_pokemon_league_approach": {
+      "points": {
+        "from_reception_gate": {
+          "facingDirection": "right",
+          "label": "Pokémon League Reception Gate"
+        }
+      }
+    },
+    "kanto_pokemon_league_reception_gate": {
+      "points": {
+        "from_approach": {
+          "facingDirection": "left",
+          "label": "Pokémon League Approach"
+        },
+        "from_victory_road_1f": {
+          "facingDirection": "down",
+          "label": "Victory Road 1F"
+        }
+      }
+    },
+    "kanto_victory_road_1f": {
+      "points": {
+        "from_reception_gate": {
+          "facingDirection": "up",
+          "label": "Pokémon League Reception Gate"
+        },
+        "from_upper_floor": {
+          "facingDirection": "right",
+          "label": "Victory Road 2F"
+        }
+      }
+    },
+    "kanto_victory_road_2f": {
+      "points": {
+        "from_upper_floor": {
+          "facingDirection": "left",
+          "label": "Victory Road 3F"
+        }
+      }
+    },
+    "kanto_indigo_plateau": {
+      "points": {
+        "from_victory_road_3f": {
+          "facingDirection": "up",
+          "label": "Victory Road 3F"
+        }
+      }
+    },
+    "kanto_indigo_plateau_lorelei": {
+      "points": {
+        "from_indigo_plateau": {
+          "facingDirection": "up",
+          "label": "Indigo Plateau"
+        }
+      }
+    },
+    "kanto_indigo_plateau_bruno": {
+      "points": {
+        "from_lorelei": {
+          "facingDirection": "up",
+          "label": "Elite Four – Lorelei"
+        }
+      }
+    },
+    "kanto_indigo_plateau_agatha": {
+      "points": {
+        "from_bruno": {
+          "facingDirection": "up",
+          "label": "Elite Four – Bruno"
+        }
+      }
+    },
+    "kanto_indigo_plateau_lance": {
+      "points": {
+        "from_agatha": {
+          "facingDirection": "up",
+          "label": "Elite Four – Agatha"
+        }
+      }
+    },
+    "kanto_indigo_plateau_champion": {
+      "points": {
+        "from_lance": {
+          "facingDirection": "up",
+          "label": "Elite Four – Lance"
+        }
+      }
+    },
+    "kanto_indigo_plateau_hall_of_fame": {
+      "points": {
+        "from_champion": {
+          "facingDirection": "up",
+          "label": "Champion’s Chamber"
+        }
+      }
+    },
     "aether_clash_battle_royale_preview": {
       "label": "Aether Clash Battle Royale (Staff Preview)",
       "regionName": "Aether Clash",

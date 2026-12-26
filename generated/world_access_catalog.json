@@ -2258,6 +2258,227 @@
 			},
 			"weatherProfile": "disabled"
 		},
+		"kanto_indigo_plateau": {
+			"areaType": "exterior",
+			"defaultMode": "open",
+			"label": "Indigo Plateau",
+			"locationGroupId": "kanto_indigo_plateau",
+			"locationGroupLabel": "Indigo Plateau",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/indigo_plateau.tscn",
+			"spawnPoints": {
+				"from_lorelei": {
+					"facingDirection": "down",
+					"label": "Lorelei",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromLorelei",
+					"tile": {
+						"x": 52,
+						"y": 10
+					}
+				},
+				"from_victory_road_3f": {
+					"facingDirection": "up",
+					"label": "Victory Road 3F",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromVictoryRoad3F",
+					"tile": {
+						"x": 29,
+						"y": 32
+					}
+				}
+			},
+			"weatherProfile": "outdoor"
+		},
+		"kanto_indigo_plateau_agatha": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Elite Four – Agatha",
+			"locationGroupId": "kanto_indigo_plateau",
+			"locationGroupLabel": "Indigo Plateau",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/agatha.tscn",
+			"spawnPoints": {
+				"from_bruno": {
+					"facingDirection": "up",
+					"label": "Elite Four – Bruno",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromBruno",
+					"tile": {
+						"x": 11,
+						"y": 19
+					}
+				},
+				"from_lance": {
+					"facingDirection": "down",
+					"label": "Lance",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromLance",
+					"tile": {
+						"x": 11,
+						"y": 6
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_indigo_plateau_bruno": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Elite Four – Bruno",
+			"locationGroupId": "kanto_indigo_plateau",
+			"locationGroupLabel": "Indigo Plateau",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/bruno.tscn",
+			"spawnPoints": {
+				"from_agatha": {
+					"facingDirection": "down",
+					"label": "Agatha",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromAgatha",
+					"tile": {
+						"x": 14,
+						"y": 6
+					}
+				},
+				"from_lorelei": {
+					"facingDirection": "up",
+					"label": "Elite Four – Lorelei",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromLorelei",
+					"tile": {
+						"x": 14,
+						"y": 17
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_indigo_plateau_champion": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Champion’s Chamber",
+			"locationGroupId": "kanto_indigo_plateau",
+			"locationGroupLabel": "Indigo Plateau",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/champion.tscn",
+			"spawnPoints": {
+				"from_hall_of_fame": {
+					"facingDirection": "down",
+					"label": "Hall Of Fame",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromHallOfFame",
+					"tile": {
+						"x": 13,
+						"y": 6
+					}
+				},
+				"from_lance": {
+					"facingDirection": "up",
+					"label": "Elite Four – Lance",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromLance",
+					"tile": {
+						"x": 13,
+						"y": 23
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_indigo_plateau_hall_of_fame": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Hall of Fame",
+			"locationGroupId": "kanto_indigo_plateau",
+			"locationGroupLabel": "Indigo Plateau",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/hall_of_fame.tscn",
+			"spawnPoints": {
+				"from_champion": {
+					"facingDirection": "up",
+					"label": "Champion’s Chamber",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromChampion",
+					"tile": {
+						"x": 11,
+						"y": 17
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_indigo_plateau_lance": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Elite Four – Lance",
+			"locationGroupId": "kanto_indigo_plateau",
+			"locationGroupLabel": "Indigo Plateau",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/lance.tscn",
+			"spawnPoints": {
+				"from_agatha": {
+					"facingDirection": "up",
+					"label": "Elite Four – Agatha",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromAgatha",
+					"tile": {
+						"x": 33,
+						"y": 26
+					}
+				},
+				"from_champion": {
+					"facingDirection": "down",
+					"label": "Champion",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromChampion",
+					"tile": {
+						"x": 11,
+						"y": 6
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_indigo_plateau_lorelei": {
+			"areaType": "interior",
+			"defaultMode": "open",
+			"label": "Elite Four – Lorelei",
+			"locationGroupId": "kanto_indigo_plateau",
+			"locationGroupLabel": "Indigo Plateau",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/lorelei.tscn",
+			"spawnPoints": {
+				"from_bruno": {
+					"facingDirection": "down",
+					"label": "Bruno",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromBruno",
+					"tile": {
+						"x": 12,
+						"y": 6
+					}
+				},
+				"from_indigo_plateau": {
+					"facingDirection": "up",
+					"label": "Indigo Plateau",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromIndigoPlateau",
+					"tile": {
+						"x": 12,
+						"y": 20
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
 		"kanto_lavender_town": {
 			"areaType": "exterior",
 			"defaultMode": "open",
@@ -3297,6 +3518,16 @@
 			"sceneAliases": [],
 			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
 			"spawnPoints": {
+				"from_reception_gate": {
+					"facingDirection": "right",
+					"label": "Pokémon League Reception Gate",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromReceptionGate",
+					"tile": {
+						"x": 7,
+						"y": 13
+					}
+				},
 				"from_route_22_gate": {
 					"facingDirection": "down",
 					"label": "Route 22 Gate",
@@ -3309,6 +3540,39 @@
 				}
 			},
 			"weatherProfile": "outdoor"
+		},
+		"kanto_pokemon_league_reception_gate": {
+			"areaType": "transition",
+			"defaultMode": "open",
+			"label": "Pokémon League Reception Gate",
+			"locationGroupId": "kanto_pokemon_league",
+			"locationGroupLabel": "Pokémon League",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/transition_buildings/pokemon_league_reception_gate.tscn",
+			"spawnPoints": {
+				"from_approach": {
+					"facingDirection": "left",
+					"label": "Pokémon League Approach",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromApproach",
+					"tile": {
+						"x": 21,
+						"y": 11
+					}
+				},
+				"from_victory_road_1f": {
+					"facingDirection": "down",
+					"label": "Victory Road 1F",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromVictoryRoad1F",
+					"tile": {
+						"x": 14,
+						"y": 7
+					}
+				}
+			},
+			"weatherProfile": "disabled"
 		},
 		"kanto_pokemon_mansion_1f": {
 			"areaType": "interior",
@@ -9000,6 +9264,105 @@
 			},
 			"weatherProfile": "outdoor"
 		},
+		"kanto_victory_road_1f": {
+			"areaType": "wilderness",
+			"defaultMode": "open",
+			"label": "Victory Road 1F",
+			"locationGroupId": "kanto_victory_road",
+			"locationGroupLabel": "Victory Road",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/1f.tscn",
+			"spawnPoints": {
+				"from_reception_gate": {
+					"facingDirection": "up",
+					"label": "Pokémon League Reception Gate",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromReceptionGate",
+					"tile": {
+						"x": 42,
+						"y": 57
+					}
+				},
+				"from_upper_floor": {
+					"facingDirection": "right",
+					"label": "Victory Road 2F",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromUpperFloor",
+					"tile": {
+						"x": 4,
+						"y": 4
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_victory_road_2f": {
+			"areaType": "wilderness",
+			"defaultMode": "open",
+			"label": "Victory Road 2F",
+			"locationGroupId": "kanto_victory_road",
+			"locationGroupLabel": "Victory Road",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/2f.tscn",
+			"spawnPoints": {
+				"from_lower_floor": {
+					"facingDirection": "down",
+					"label": "Lower Floor",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromLowerFloor",
+					"tile": {
+						"x": 6,
+						"y": 35
+					}
+				},
+				"from_upper_floor": {
+					"facingDirection": "left",
+					"label": "Victory Road 3F",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromUpperFloor",
+					"tile": {
+						"x": 55,
+						"y": 5
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
+		"kanto_victory_road_3f": {
+			"areaType": "wilderness",
+			"defaultMode": "open",
+			"label": "Victory Road 3F",
+			"locationGroupId": "kanto_victory_road",
+			"locationGroupLabel": "Victory Road",
+			"regionName": "Kanto",
+			"sceneAliases": [],
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
+			"spawnPoints": {
+				"from_indigo_plateau": {
+					"facingDirection": "down",
+					"label": "Indigo Plateau",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromIndigoPlateau",
+					"tile": {
+						"x": 22,
+						"y": 5
+					}
+				},
+				"from_lower_floor": {
+					"facingDirection": "down",
+					"label": "Lower Floor",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromLowerFloor",
+					"tile": {
+						"x": 75,
+						"y": 7
+					}
+				}
+			},
+			"weatherProfile": "disabled"
+		},
 		"kanto_viridian_city": {
 			"areaType": "exterior",
 			"defaultMode": "open",
@@ -11244,6 +11607,188 @@
 			"destinationAreaId": "kanto_safari_1",
 			"sourceMapId": "kanto_fuchsia_safari_zone_gate"
 		},
+		"kanto_indigo_plateau__to_lorelei": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_lorelei",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/lorelei.tscn",
+				"position": {
+					"x": 400.0,
+					"y": 656.0
+				},
+				"spawnMarker": "FromIndigoPlateau"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_lorelei",
+			"sourceMapId": "kanto_indigo_plateau"
+		},
+		"kanto_indigo_plateau__to_victory_road_3f": {
+			"destination": {
+				"mapId": "kanto_victory_road_3f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
+				"position": {
+					"x": 720.0,
+					"y": 176.0
+				},
+				"spawnMarker": "FromIndigoPlateau"
+			},
+			"destinationAreaId": "kanto_victory_road_3f",
+			"sourceMapId": "kanto_indigo_plateau"
+		},
+		"kanto_indigo_plateau_agatha__to_bruno": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_bruno",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/bruno.tscn",
+				"position": {
+					"x": 464.0,
+					"y": 208.0
+				},
+				"spawnMarker": "FromAgatha"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_bruno",
+			"sourceMapId": "kanto_indigo_plateau_agatha"
+		},
+		"kanto_indigo_plateau_agatha__to_lance": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_lance",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/lance.tscn",
+				"position": {
+					"x": 1072.0,
+					"y": 848.0
+				},
+				"spawnMarker": "FromAgatha"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_lance",
+			"sourceMapId": "kanto_indigo_plateau_agatha"
+		},
+		"kanto_indigo_plateau_bruno__to_agatha": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_agatha",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/agatha.tscn",
+				"position": {
+					"x": 368.0,
+					"y": 624.0
+				},
+				"spawnMarker": "FromBruno"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_agatha",
+			"sourceMapId": "kanto_indigo_plateau_bruno"
+		},
+		"kanto_indigo_plateau_bruno__to_lorelei": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_lorelei",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/lorelei.tscn",
+				"position": {
+					"x": 400.0,
+					"y": 208.0
+				},
+				"spawnMarker": "FromBruno"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_lorelei",
+			"sourceMapId": "kanto_indigo_plateau_bruno"
+		},
+		"kanto_indigo_plateau_champion__to_hall_of_fame": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_hall_of_fame",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/hall_of_fame.tscn",
+				"position": {
+					"x": 368.0,
+					"y": 560.0
+				},
+				"spawnMarker": "FromChampion"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_hall_of_fame",
+			"sourceMapId": "kanto_indigo_plateau_champion"
+		},
+		"kanto_indigo_plateau_champion__to_lance": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_lance",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/lance.tscn",
+				"position": {
+					"x": 368.0,
+					"y": 208.0
+				},
+				"spawnMarker": "FromChampion"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_lance",
+			"sourceMapId": "kanto_indigo_plateau_champion"
+		},
+		"kanto_indigo_plateau_hall_of_fame__to_champion": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_champion",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/champion.tscn",
+				"position": {
+					"x": 432.0,
+					"y": 208.0
+				},
+				"spawnMarker": "FromHallOfFame"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_champion",
+			"sourceMapId": "kanto_indigo_plateau_hall_of_fame"
+		},
+		"kanto_indigo_plateau_lance__to_agatha": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_agatha",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/agatha.tscn",
+				"position": {
+					"x": 368.0,
+					"y": 208.0
+				},
+				"spawnMarker": "FromLance"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_agatha",
+			"sourceMapId": "kanto_indigo_plateau_lance"
+		},
+		"kanto_indigo_plateau_lance__to_champion": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_champion",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/champion.tscn",
+				"position": {
+					"x": 432.0,
+					"y": 752.0
+				},
+				"spawnMarker": "FromLance"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_champion",
+			"sourceMapId": "kanto_indigo_plateau_lance"
+		},
+		"kanto_indigo_plateau_lorelei__to_bruno": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau_bruno",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/bruno.tscn",
+				"position": {
+					"x": 464.0,
+					"y": 560.0
+				},
+				"spawnMarker": "FromLorelei"
+			},
+			"destinationAreaId": "kanto_indigo_plateau_bruno",
+			"sourceMapId": "kanto_indigo_plateau_lorelei"
+		},
+		"kanto_indigo_plateau_lorelei__to_indigo_plateau": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/indigo_plateau.tscn",
+				"position": {
+					"x": 1680.0,
+					"y": 336.0
+				},
+				"spawnMarker": "FromLorelei"
+			},
+			"destinationAreaId": "kanto_indigo_plateau",
+			"sourceMapId": "kanto_indigo_plateau_lorelei"
+		},
 		"kanto_lavender_fuji__sabrina_return": {
 			"destination": {
 				"mapId": "kanto_silph_co_11f",
@@ -12070,6 +12615,20 @@
 			"destinationAreaId": "kanto_pallet_town",
 			"sourceMapId": "kanto_players_house"
 		},
+		"kanto_pokemon_league_approach__to_reception_gate": {
+			"destination": {
+				"mapId": "kanto_pokemon_league_reception_gate",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/transition_buildings/pokemon_league_reception_gate.tscn",
+				"position": {
+					"x": 688.0,
+					"y": 368.0
+				},
+				"spawnMarker": "FromApproach"
+			},
+			"destinationAreaId": "kanto_pokemon_league_reception_gate",
+			"sourceMapId": "kanto_pokemon_league_approach"
+		},
 		"kanto_pokemon_league_approach__to_route22_gate": {
 			"destination": {
 				"mapId": "kanto_route_22_league_gate",
@@ -12083,6 +12642,34 @@
 			},
 			"destinationAreaId": "kanto_route_22_league_gate",
 			"sourceMapId": "kanto_pokemon_league_approach"
+		},
+		"kanto_pokemon_league_reception_gate__to_approach": {
+			"destination": {
+				"mapId": "kanto_pokemon_league_approach",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
+				"position": {
+					"x": 240.0,
+					"y": 432.0
+				},
+				"spawnMarker": "FromReceptionGate"
+			},
+			"destinationAreaId": "kanto_pokemon_league_approach",
+			"sourceMapId": "kanto_pokemon_league_reception_gate"
+		},
+		"kanto_pokemon_league_reception_gate__to_victory_road_1f": {
+			"destination": {
+				"mapId": "kanto_victory_road_1f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/caves/victory_road/1f.tscn",
+				"position": {
+					"x": 1360.0,
+					"y": 1840.0
+				},
+				"spawnMarker": "FromReceptionGate"
+			},
+			"destinationAreaId": "kanto_victory_road_1f",
+			"sourceMapId": "kanto_pokemon_league_reception_gate"
 		},
 		"kanto_pokemon_mansion_1f__cellar_to_b1f": {
 			"destination": {
@@ -18572,6 +19159,90 @@
 			},
 			"destinationAreaId": "kanto_vermilion_city",
 			"sourceMapId": "kanto_vermilion_docks"
+		},
+		"kanto_victory_road_1f__to_reception_gate": {
+			"destination": {
+				"mapId": "kanto_pokemon_league_reception_gate",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/transition_buildings/pokemon_league_reception_gate.tscn",
+				"position": {
+					"x": 464.0,
+					"y": 240.0
+				},
+				"spawnMarker": "FromVictoryRoad1F"
+			},
+			"destinationAreaId": "kanto_pokemon_league_reception_gate",
+			"sourceMapId": "kanto_victory_road_1f"
+		},
+		"kanto_victory_road_1f__to_upper_floor": {
+			"destination": {
+				"mapId": "kanto_victory_road_2f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/caves/victory_road/2f.tscn",
+				"position": {
+					"x": 208.0,
+					"y": 1136.0
+				},
+				"spawnMarker": "FromLowerFloor"
+			},
+			"destinationAreaId": "kanto_victory_road_2f",
+			"sourceMapId": "kanto_victory_road_1f"
+		},
+		"kanto_victory_road_2f__to_lower_floor": {
+			"destination": {
+				"mapId": "kanto_victory_road_1f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/caves/victory_road/1f.tscn",
+				"position": {
+					"x": 144.0,
+					"y": 144.0
+				},
+				"spawnMarker": "FromUpperFloor"
+			},
+			"destinationAreaId": "kanto_victory_road_1f",
+			"sourceMapId": "kanto_victory_road_2f"
+		},
+		"kanto_victory_road_2f__to_upper_floor": {
+			"destination": {
+				"mapId": "kanto_victory_road_3f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
+				"position": {
+					"x": 2416.0,
+					"y": 240.0
+				},
+				"spawnMarker": "FromLowerFloor"
+			},
+			"destinationAreaId": "kanto_victory_road_3f",
+			"sourceMapId": "kanto_victory_road_2f"
+		},
+		"kanto_victory_road_3f__to_indigo_plateau": {
+			"destination": {
+				"mapId": "kanto_indigo_plateau",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/indigo_plateau.tscn",
+				"position": {
+					"x": 944.0,
+					"y": 1040.0
+				},
+				"spawnMarker": "FromVictoryRoad3F"
+			},
+			"destinationAreaId": "kanto_indigo_plateau",
+			"sourceMapId": "kanto_victory_road_3f"
+		},
+		"kanto_victory_road_3f__to_lower_floor": {
+			"destination": {
+				"mapId": "kanto_victory_road_2f",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/kanto/caves/victory_road/2f.tscn",
+				"position": {
+					"x": 1776.0,
+					"y": 176.0
+				},
+				"spawnMarker": "FromUpperFloor"
+			},
+			"destinationAreaId": "kanto_victory_road_2f",
+			"sourceMapId": "kanto_victory_road_3f"
 		},
 		"kanto_viridian_city__to_gym": {
 			"destination": {

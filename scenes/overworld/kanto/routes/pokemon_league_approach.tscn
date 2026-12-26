@@ -5,11 +5,13 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
-[ext_resource type="PackedScene" path="res://scenes/world/interactables/locked_door_interactable.tscn" id="6_lock"]
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="7_light"]
 
 [sub_resource type="RectangleShape2D" id="GateOpening"]
 size = Vector2(126, 30)
+
+[sub_resource type="RectangleShape2D" id="ReceptionGateOpening"]
+size = Vector2(30, 94)
 
 [node name="PokemonLeagueApproach" type="Node2D"]
 script = ExtResource("2_metadata")
@@ -44,19 +46,13 @@ y_sort_enabled = true
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 
-[node name="ReceptionGateLock" parent="Entities/Interactables" instance=ExtResource("6_lock")]
-position = Vector2(176, 432)
-fallback_locked_dialogue_lines = Array[String](["The Victory Road checkpoint is closed for now."])
-interactable_id = "kanto_league_approach_reception_lock"
-display_name = "Pokémon League Reception Gate"
-blocked_tile_offset = Vector2i(0, -1)
-blocked_tile_footprint = Vector2i(1, 3)
-interaction_shape_size = Vector2(80, 96)
-
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="FromRoute22Gate" type="Marker2D" parent="Spawns"]
 position = Vector2(592, 720)
+
+[node name="FromReceptionGate" type="Marker2D" parent="Spawns"]
+position = Vector2(240, 432)
 
 [node name="Exits" type="Node2D" parent="."]
 
@@ -76,6 +72,22 @@ z_as_relative = false
 tile_footprint = Vector2i(4, 1)
 flow_direction = "down"
 
+[node name="ToReceptionGate" type="Area2D" parent="Exits"]
+position = Vector2(208, 432)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/kanto/transition_buildings/pokemon_league_reception_gate.tscn"
+target_spawn_name = "FromApproach"
+transition_id = "kanto_pokemon_league_approach__to_reception_gate"
+transition_facing_direction = "left"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToReceptionGate"]
+shape = SubResource("ReceptionGateOpening")
+
+[node name="RouteTransitionHint" parent="Exits/ToReceptionGate" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 3)
+flow_direction = "left"
+
 [node name="Nightlights" type="Node2D" parent="."]
 
 [node name="NorthWest" parent="Nightlights" instance=ExtResource("7_light")]
@@ -91,3 +103,4 @@ position = Vector2(368, 432)
 position = Vector2(784, 432)
 
 [connection signal="body_entered" from="Exits/ToRoute22Gate" to="Exits/ToRoute22Gate" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToReceptionGate" to="Exits/ToReceptionGate" method="_on_body_entered"]
