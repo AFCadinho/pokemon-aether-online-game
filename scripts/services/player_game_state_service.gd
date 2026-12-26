@@ -221,6 +221,8 @@ func dev_set_side_quest_progress(quest_id: String, action: String) -> Dictionary
 	var wallet_result: Dictionary = await PlayerWalletService.load_wallet()
 	if bool(wallet_result.get("success", false)):
 		PlayerWalletService.apply_wallet_result(wallet_result)
+	if normalized_quest_id == "silph_lapras" and normalized_action == "complete":
+		await PlayerPartyStateService.refresh_party()
 	var rock_smash_refresh_success := true
 	if normalized_quest_id == "learn_rock_smash" and normalized_action == "reset":
 		var rock_smash_result: Dictionary = await RockSmashService.load_state()
