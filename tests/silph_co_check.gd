@@ -137,6 +137,7 @@ func _run() -> void:
 		_check(painted.is_empty(), map.map_id + " every painted panel has an exit")
 	_check(pads == 32 and seen.size() == 88, "All warp panels, stairs, city doors and lift links")
 	player.free()
+	await _check_lobby()
 	await _check_card_key()
 	_check_patrols()
 	_check_rival()
@@ -149,6 +150,37 @@ func _run() -> void:
 		map.free()
 	print("SILPH_CO ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+
+func _check_lobby() -> void:
+	var lobby: Node = maps[DIRECTORY + "silph_co_1f.tscn"]
+	var service := root.get_node("OverworldPokemonMetadataService")
+	var companions := lobby.get_node("Entities/Pokemon")
+	for mon in companions.get_children():
+		var prefix := "kanto_silph_co_1f_" + str(mon.species_id)
+		_check(mon.overworld_pokemon_id == prefix + "_1" and mon.dialogue_id == prefix + "_cry",
+			"Lobby companion identity " + prefix)
+		service.overworld_pokemon_metadata_cache[mon.overworld_pokemon_id] = {"success": true, "metadata": {}}
+	_cache_quest_npc("kanto_silph_co_1f_receptionist", [])
+	root.add_child(lobby)
+	for actor in lobby.get_node("Entities/NPCs").get_children() + companions.get_children():
+		_check(actor.mugshot != null and actor.sprite.sprite_frames != null, "Lobby art " + str(actor.name))
+	var desk := lobby.get_node("Entities/NPCs/Receptionist")
+	var player := (load("res://scenes/player.tscn") as PackedScene).instantiate()
+	player.set_script(load("res://tests/support/fuchsia_movement_probe.gd"))
+	player.name = "Player"
+	lobby.get_node("Entities/Players").add_child(player)
+	player.position = desk.position + Vector2.DOWN * 64
+	player._update_sort_z()
+	player.last_direction = Vector2.UP
+	await physics_frame
+	await physics_frame
+	_check(desk.player_nearby and desk.nearby_player == player and desk._is_player_facing_npc(player),
+		"Talk across the reception counter")
+	player.last_direction = Vector2.DOWN
+	_check(not desk._is_player_facing_npc(player), "Facing away does not start reception dialogue")
+	player.free()
+	root.remove_child(lobby)
 
 
 func _check_card_key() -> void:

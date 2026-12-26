@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Silph Co. now has a staffed reception desk, visitors and Pokémon around the lobby.
+
 - Fixed missing dialogue portraits in Silph Co., the Fighting Dojo and across Kanto. Speakers without artwork no longer appear as Professor Oak.
 
 - Follow the quest markers to Mr. Fuji and the masked trainer, who now guides you through the Silph Co. battle.
