@@ -176,6 +176,10 @@ func _process(_delta: float) -> void:
 		return
 	if source_world_id != 0 and source_world_id != stage.world.get_instance_id():
 		_drop()
+	if stage.active and stage.has_method("_hidden_on_android") and stage._hidden_on_android():
+		if viewport != null:
+			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		return
 	var slots: Array = []
 	if stage.has_method("material_response_slots"):
 		slots = stage.material_response_slots()
@@ -214,7 +218,7 @@ func _process(_delta: float) -> void:
 		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if stage.active else SubViewport.UPDATE_DISABLED
 
 func _sync() -> void:
-	if not is_instance_valid(viewport) or not is_instance_valid(stage.camera):
+	if not is_instance_valid(viewport) or not is_instance_valid(stage.camera) or (OS.has_feature("android") and viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED):
 		return
 	camera.transform = stage.camera.transform
 	camera.projection = stage.camera.projection

@@ -7,20 +7,25 @@
   terug. Android kan het renderen zelf helemaal stilleggen. De game verandert
   geen netwerkklok, gevechtstiming of physics-instelling.
 - Batterijbesparing in de game blijft het lichte profiel en 30 FPS gebruiken.
-  Na 60 seconden stilstaan zonder invoer in de wereld geldt 15 FPS. Met alleen
-  automatisch aanpassen daalt een limiet van 60 naar 30 FPS. Invoer herstelt
+  Na 60 seconden stilstaan zonder invoer in de wereld geldt 15 FPS. Automatisch aanpassen
+  gebruikt ook 15 FPS bij inactiviteit. Menu’s gebruiken maximaal 30 FPS
+  en na 60 seconden zonder invoer 15 FPS. Invoer herstelt
   de limiet direct. Beweging en wisselingen tussen wereld, menu, laadscherm
   en gevecht worden tweemaal per seconde gecontroleerd.
-- **Automatisch kwaliteit aanpassen** staat standaard uit. Deze lokale keuze
+- **Automatisch kwaliteit aanpassen** staat standaard aan bij Automatisch.
+  Oude clients bewaarden ook zonder gebruikerskeuze de waarde uit. Die
+  waarde volgt nu het profiel. Een eerdere aan-keuze en alle nieuwe expliciete
+  keuzes blijven behouden. Deze lokale keuze
   staat los van diagnostiek. Zonder deze optie vraagt de regeling geen
   Android-energiestatus op en houdt ze geen frametijden bij.
 - Elke vijf seconden in de voorgrond leest de regeling de Android-spaarstand
   en vanaf API 29 de [warmtestatus van PowerManager](https://developer.android.com/reference/android/os/PowerManager#getCurrentThermalStatus()).
-  Dit is een ernstniveau. Tweemaal achtereen SEVERE of eenmaal CRITICAL of
-  hoger activeert een limiet van 30 FPS en lichtere weergave. Na twaalf
-  opeenvolgende metingen onder SEVERE vervalt de warmtebeperking. Ontbrekende
-  sensordata activeert geen beperking en houdt een oude beperking niet vast.
-  De Android-spaarstand gebruikt dezelfde limiet zolang de stand actief is.
+  LIGHT verlaagt effecten. MODERATE verlaagt ook de 3D-resolutie en
+  begrenst de weergave op 30 FPS, net als de Android-spaarstand.
+  Na twee keer SEVERE of direct bij CRITICAL geldt bovendien een grens
+  van 480 pixels op de korte zijde en starten nieuwe gevechten op Laag.
+  Na twaalf opeenvolgende lagere metingen herstelt één niveau. Een ontbrekend
+  signaal telt mee voor herstel. Een lopend gevecht behoudt de ingeladen arena.
 - De client beoordeelt vensters van vijf seconden in de wereld en in gevechten.
   Drie opeenvolgende vensters onder 80% van het doel met minstens een kwart
   van de frames boven 120% van de tijd per frame verlagen alleen de visuele
@@ -28,11 +33,29 @@
   het doel halen met minder dan 10% late frames. Een lange onderbreking,
   wisseling van spelonderdeel of inactiviteit onderbreekt de reeks.
 - Tijdens een verlaging gebruiken weer, decoratief licht, terreineffecten en
-  andere spelers de bestaande lichte weergave. De 3D-viewport wordt na de
+  andere spelers de bestaande lichte weergave. Bij matige warmte, de Android-spaarstand
+  of aanhoudende vertraging wordt de 3D-viewport na de
   profielgrens op 80% per as gerenderd, circa 36% minder pixels. De interface
   behoudt haar afmetingen. Er worden geen modellen of arena’s gewisseld.
   Profiel, spelmodus en handmatige keuzes blijven bewaard. Bij meerdere
   oorzaken keert de volledige weergave pas terug als alle oorzaken weg zijn.
+
+## Controle op 26 december 2026
+
+Op een aangesloten Galaxy S25 Ultra (SM-S938B, Adreno 830, Android API 37,
+2340×1080) zijn de afzonderlijke offline ARM64-tests voor advies en sessies
+uitgevoerd met Vulkan Mobile. Beide eindigden zonder testfouten.
+
+- Zowel bij 60 als bij 30 FPS als oorspronkelijke limiet koos de proef
+  3D Gemiddeld met profiel Kwaliteit en een doellimiet van 60 FPS.
+- Android meldde bij aanvang warmtestatus 0. De test simuleerde de andere
+  niveaus lokaal. De testviewport ging van 1600×900 naar 1280×720 en
+  853×480 en herstelde daarna naar 1600×900.
+- Bij een stilstaande testspeler met batterijbesparing was de ingestelde
+  limiet na 75 seconden 15 FPS. De eerste vier metingen waren 30 FPS.
+- De aanvullende controles voor menuvensters in de wereld, verborgen
+  animaties en de hoeveelheid 3D-regen zijn lokaal uitgevoerd.
+  Deze korte test meet geen temperatuurverschil bij langdurig spelen.
 
 ## Controle op 13 december 2026
 

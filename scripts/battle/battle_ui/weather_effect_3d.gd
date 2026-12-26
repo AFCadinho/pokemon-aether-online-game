@@ -122,7 +122,13 @@ func _process(delta: float) -> void:
 		atmosphere.fog_sky_affect = 0.3 * fade
 	if material is ShaderMaterial:
 		material.set_shader_parameter("opacity", fade * (0.075 if key == "sun" else 0.13) * (0.92 + 0.08 * sin(elapsed * 1.2)))
-	for i in field.multimesh.instance_count:
+	var count := field.multimesh.instance_count
+	if OS.has_feature("android"):
+		if get_tree().root.get_node("SettingsManager").android_reduced:
+			count = count / 2
+		if field.multimesh.visible_instance_count != count:
+			field.multimesh.visible_instance_count = count
+	for i in count:
 		var seed_x := fposmod(i * 0.61803399, 1.0)
 		var seed_z := fposmod(i * 0.41421356, 1.0)
 		var phase := fposmod(i * 0.73205081, 1.0)

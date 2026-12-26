@@ -100,7 +100,11 @@ var android_quality_preset := AndroidQuality.DEFAULT_PRESET
 var android_fps_limit := 60
 var android_profile := "manual"
 var android_battery_saver := false
-var android_adaptive := false
+var _adaptive_override: Variant = null
+var android_adaptive: bool:
+	get: return _adaptive_override if _adaptive_override is bool else android_profile == "auto"
+var android_reduce_raster := false
+var android_force_low := false
 var android_session: AndroidSession
 var android_reduced := false
 var android_visual_profile: String:
@@ -210,6 +214,7 @@ func _process(_delta: float) -> void:
 		settings_changed.emit()
 
 func load_settings() -> void:
+	_adaptive_override = null
 	android_advice_seen = false
 	_android_auto_preset = ""
 	_android_saved_tier = ""
@@ -307,7 +312,9 @@ func load_settings() -> void:
 			if not data.has("android_auto_preset") and tier != "performance" and is_android_3d_experimental() \
 					and android_profile == "auto" and battle_presentation_mode == "2d":
 				android_advice_seen = false
-	android_adaptive = data.get("android_adaptive") is bool and data.android_adaptive
+	# Older builds always wrote false, including when the toggle was never used.
+	if data.get("android_adaptive") is bool and (data.get("android_adaptive_explicit", data.android_adaptive) == true):
+		_adaptive_override = data.android_adaptive
 	android_battery_saver = data.get("android_battery_saver") is bool and data.android_battery_saver
 	android_override_fps = data.get("android_override_fps") is bool and data.android_override_fps
 	android_override_quality = data.get("android_override_quality") is bool and data.android_override_quality
@@ -425,6 +432,7 @@ func save_settings() -> bool:
 		"android_fps_limit": android_fps_limit,
 		"android_profile": android_profile,
 		"android_adaptive": android_adaptive,
+		"android_adaptive_explicit": _adaptive_override is bool,
 		"android_battery_saver": android_battery_saver,
 		"android_override_fps": android_override_fps,
 		"android_override_quality": android_override_quality,
@@ -668,7 +676,7 @@ func get_active_sprite_style() -> String:
 
 
 func get_battle_quality_preset() -> String:
-	if OS.has_feature("android"): return effective_android_quality()
+	if OS.has_feature("android"): return "low" if android_force_low else effective_android_quality()
 	return desktop_battle_quality_preset if OS.has_feature("pc") else BattleQuality.DEFAULT_PRESET
 
 
@@ -759,12 +767,14 @@ func set_android_profile(value: String) -> void:
 
 
 func set_android_adaptive(enabled: bool) -> void:
-	android_adaptive = enabled
+	_adaptive_override = enabled
 	_apply_frame_limit()
 	_save_and_emit()
 
 
-func set_android_visual_reduction(reduced: bool) -> void:
+func set_android_visual_reduction(reduced: bool, raster := false, force_low := false) -> void:
+	android_reduce_raster = raster
+	android_force_low = force_low
 	if android_reduced != reduced:
 		android_reduced = reduced
 		android_visual_budget_changed.emit()

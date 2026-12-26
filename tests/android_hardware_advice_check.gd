@@ -30,7 +30,7 @@ func _policy() -> void:
 	_check(Advice.candidates(device, frames, 60, true) == ["medium", "low"], "Normal quality")
 	_check(Advice.candidates(device.merged({"memory_mib": 6144}, true), frames, 60, true) == ["low"], "Balanced")
 	_check(Advice.candidates(device.merged({"memory_mib": 4000}, true), frames, 60, true).is_empty(), "Low RAM")
-	_check(not Advice.stable_3d([], "low"), "Probe timeout")
+	_check(not Advice.stable_3d([]), "Probe timeout")
 	# A fast login on a host GPU must still respect the phone's memory tier.
 	var tiers := {3072: "performance", 4096: "performance", 6144: "balanced", 8192: "quality"}
 	for mib in tiers:
@@ -115,7 +115,7 @@ func _run() -> void:
 	settings.load_settings()
 	_check(not settings.needs_android_advice() and not settings.needs_battle_visual_choice(), "Persist explicit choice")
 	_check(settings.active_android_profile == tier and settings.android_profile == "auto" and
-		Engine.max_fps == settings.AndroidProfile.fps(tier) and settings.battle_presentation_mode == ("3d" if report.first.has("preset") else "2d"), "Apply advice")
+		settings.effective_android_fps() == settings.AndroidProfile.fps(tier) and settings.battle_presentation_mode == ("3d" if report.first.has("preset") else "2d"), "Apply advice")
 	_check(not settings.share_android_performance and not login._show_battle_visual_choice(), "No sharing, no repeat")
 	login.free()
 	await process_frame
@@ -134,7 +134,7 @@ func _run() -> void:
 			"driver": "vulkan", "etc2": true, "gpu": "Adreno"}
 		dialog.set_process(false)
 		_sample(dialog, 16667)
-		_check(dialog._preset == "high" and dialog._passes.size() == 2, "High resolution probe")
+		_check(dialog._preset == "medium" and dialog._passes.size() == 2, "Sustained quality ceiling")
 		await process_frame
 		await process_frame
 		if DisplayServer.get_name() != "headless":
@@ -143,17 +143,17 @@ func _run() -> void:
 				_check(view.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,
 					Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) > 0, "Probe renders geometry")
 		_sample(dialog, 26000)
-		_check(dialog._preset == "medium" and dialog._passes[0].size.y == 720, "Retry Medium")
+		_check(dialog._preset == "low" and dialog._passes[0].size.y == 480, "Retry Low")
 		_sample(dialog, 16667)
-		_check(dialog.message_label.text.contains("3D") and dialog.result.preset == "medium", "Show measured mode")
+		_check(dialog.message_label.text.contains("3D") and dialog.result.preset == "low", "Show measured mode")
 		dialog.confirm_button.pressed.emit()
 		settings.load_settings()
-		_check(settings.battle_presentation_mode == "3d" and settings.effective_android_quality() == "medium"
+		_check(settings.battle_presentation_mode == "3d" and settings.effective_android_quality() == "low"
 			and not settings.needs_android_advice(), "Persist tested 3D")
 		login.free()
-		settings.finish_android_advice("quality", true, "high")
+		settings.finish_android_advice("quality", true, "medium")
 		settings.load_settings()
-		_check(settings.effective_android_quality() == "high", "Automatic High survives reload")
+		_check(settings.effective_android_quality() == "medium" and settings.android_adaptive, "Automatic Medium survives reload")
 		settings.set_android_profile("manual")
 		_check(settings.effective_android_quality() == "ultra", "Manual preset preserved")
 	# Previous manual preferences, including 3D consent, survive manual setup.
