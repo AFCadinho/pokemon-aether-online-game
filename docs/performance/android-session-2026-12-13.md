@@ -20,18 +20,21 @@
   Android-energiestatus op en houdt ze geen frametijden bij.
 - Elke vijf seconden in de voorgrond leest de regeling de Android-spaarstand
   en vanaf API 29 de [warmtestatus van PowerManager](https://developer.android.com/reference/android/os/PowerManager#getCurrentThermalStatus()).
-  LIGHT verlaagt effecten. MODERATE verlaagt ook de 3D-resolutie en
-  begrenst de weergave op 30 FPS, net als de Android-spaarstand.
-  Na twee keer SEVERE of direct bij CRITICAL geldt bovendien een grens
+  LIGHT verlaagt effecten en gebruikt 90% van de 3D-resolutie per as.
+  MODERATE gebruikt 80% per as. Pas na zeven opeenvolgende metingen
+  vanaf MODERATE (circa 30 seconden) volgt een limiet van 30 FPS.
+  De Android-spaarstand begrenst direct op 30 FPS.
+  Na twee keer SEVERE of direct bij CRITICAL geldt 30 FPS met een grens
   van 480 pixels op de korte zijde en starten nieuwe gevechten op Laag.
-  Na twaalf opeenvolgende lagere metingen herstelt één niveau. Een ontbrekend
+  Na 36 opeenvolgende lagere metingen herstelt één niveau. Een ontbrekend
   signaal telt mee voor herstel. Een lopend gevecht behoudt de ingeladen arena.
 - De client beoordeelt vensters van vijf seconden in de wereld en in gevechten.
-  Drie opeenvolgende vensters onder 80% van het doel met minstens een kwart
+  Drie opeenvolgende vensters onder 90% van het doel met minstens een vijfde
   van de frames boven 120% van de tijd per frame verlagen alleen de visuele
-  belasting. Voor herstel moeten twaalf vensters achtereen minstens 95% van
+  belasting. Voor herstel moeten 36 vensters achtereen minstens 95% van
   het doel halen met minder dan 10% late frames. Een lange onderbreking,
-  wisseling van spelonderdeel of inactiviteit onderbreekt de reeks.
+  focusverlies of inactiviteit onderbreekt de reeks. Bij een ander
+  spelonderdeel vervalt het lopende venster. Goede vensters blijven meetellen.
 - Tijdens een verlaging gebruiken weer, decoratief licht, terreineffecten en
   andere spelers de bestaande lichte weergave. Bij matige warmte, de Android-spaarstand
   of aanhoudende vertraging wordt de 3D-viewport na de
@@ -39,6 +42,18 @@
   behoudt haar afmetingen. Er worden geen modellen of arena’s gewisseld.
   Profiel, spelmodus en handmatige keuzes blijven bewaard. Bij meerdere
   oorzaken keert de volledige weergave pas terug als alle oorzaken weg zijn.
+
+## Volgende sessie
+
+Bij Automatisch met 60 FPS en zonder losse kwaliteits- of FPS-keuze tellen
+alleen vensters tijdens zichtbare 3D-gevechten mee voor de volgende sessie.
+Na 24 belaste vensters (minstens twee minuten met vertraging of gemeten
+warmtestatus vanaf MODERATE) bewaart de client een leeg lokaal bestand
+`user://android_battle_budget_v1`. Zolang het bestaat is de bovengrens
+90% per as. Actieve beperkingen bij meer warmte blijven voorgaan. Na 36
+stabiele gevechtsvensters zonder andere beperking vervalt het bestand.
+Android-spaarstand, menu's en 2D tellen niet mee. De client bewaart geen
+meetgeschiedenis of toestelgegevens voor deze functie.
 
 ## Controle op 26 december 2026
 

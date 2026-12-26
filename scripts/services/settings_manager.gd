@@ -103,7 +103,9 @@ var android_battery_saver := false
 var _adaptive_override: Variant = null
 var android_adaptive: bool:
 	get: return _adaptive_override if _adaptive_override is bool else android_profile == "auto"
-var android_reduce_raster := false
+var android_raster_scale := 1.0
+var android_reduce_raster: bool:
+	get: return android_raster_scale < 1.0
 var android_force_low := false
 var android_session: AndroidSession
 var android_reduced := false
@@ -772,8 +774,8 @@ func set_android_adaptive(enabled: bool) -> void:
 	_save_and_emit()
 
 
-func set_android_visual_reduction(reduced: bool, raster := false, force_low := false) -> void:
-	android_reduce_raster = raster
+func set_android_visual_reduction(reduced: bool, scale := 1.0, force_low := false) -> void:
+	android_raster_scale = scale
 	android_force_low = force_low
 	if android_reduced != reduced:
 		android_reduced = reduced

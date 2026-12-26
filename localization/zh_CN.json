@@ -16,7 +16,7 @@
   "ui.settings.android.profile.follow": "跟随方案",
   "ui.settings.android.battery_saver": "省电模式",
   "ui.settings.android.adaptive": "自动调整画质",
-  "ui.settings.android.adaptive_hint": "设备升温时，先减少特效，再降低 3D 分辨率和帧率。菜单帧率上限为 30 FPS。在菜单或地图中闲置一分钟后，上限降至 15 FPS。",
+  "ui.settings.android.adaptive_hint": "设备升温时先降低特效和 3D 分辨率，再限制帧率。自动模式会在本机记住持续高负载。菜单上限为 30 FPS，对战外闲置时为 15 FPS。",
   "ui.settings.android.profile.unknown": "无法读取设备内存。建议使用性能方案和 2D 对战。你仍可选择其他方案。",
   "ui.settings.android.profile.hint": "此设备推荐使用{recommended}。配置会调整特效、光照和精灵图内存。",
   "ui.settings.android.advice.title": "推荐画面设置",

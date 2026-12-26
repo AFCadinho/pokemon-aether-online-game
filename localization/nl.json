@@ -16,7 +16,7 @@
   "ui.settings.android.profile.follow": "Volg profiel",
   "ui.settings.android.battery_saver": "Batterijbesparing",
   "ui.settings.android.adaptive": "Automatisch kwaliteit aanpassen",
-  "ui.settings.android.adaptive_hint": "Bij warmte verminderen eerst de effecten, daarna de 3D-resolutie en de FPS-limiet. Menu’s draaien op maximaal 30 FPS, na een minuut zonder activiteit geldt 15 FPS buiten gevechten.",
+  "ui.settings.android.adaptive_hint": "Bij warmte dalen de effecten en 3D-resolutie vóór de FPS-limiet. Automatisch onthoudt langdurige belasting op dit toestel. Menu’s gebruiken 30 FPS en bij inactiviteit buiten gevechten geldt 15 FPS.",
   "ui.settings.android.profile.unknown": "Werkgeheugen onbekend. We raden Prestaties met 2D-gevechten aan. Je kunt elk profiel kiezen.",
   "ui.settings.android.profile.hint": "We raden {recommended} aan voor dit toestel. Het profiel regelt effecten, verlichting en spritegeheugen.",
   "ui.settings.android.advice.title": "Aanbevolen beeldinstellingen",

@@ -48,7 +48,7 @@ def expected_presets(fixture):
     if fixture.get("mode") == "warm-compare":
         return ["high", "medium", "medium", "high"]
     if fixture.get("mode", "smoke") == "soak":
-        return [fixture["preset"]] * 40
+        return [fixture["preset"]] * {"probe": 3, "hour": 120}.get(fixture.get("mixed"), 40)
     return ORDERS[fixture["order"]]
 
 
@@ -241,8 +241,28 @@ def validate(details, fixture):
         elapsed = phases[-1].get("elapsed_seconds", 0) if phases else 0
         if len(instances) != 1 or not all(isinstance(v, int) and v > 0 for v in instances):
             errors.append("Soak must retain the same prepared stage throughout")
-        if not 1200 <= sum(row.get("seconds", 0) for row in phases) < 1240 or not 1200 <= elapsed < 1500:
-            errors.append("Incomplete twenty-minute soak")
+        duration = len(expected_presets(fixture)) * 30
+        if not duration <= sum(row.get("seconds", 0) for row in phases) < duration + 40 or not duration <= elapsed < duration + 300:
+            errors.append("Incomplete sustained run")
+        if fixture.get("mixed"):
+            for i, row in enumerate(phases):
+                sections = row.get("sections", {})
+                field = i % 3 == 1
+                if set(sections) != ({"city"} if field else {"battle", "menu"}) or any(
+                        part.get("frames", 0) <= 0 or part.get("usec", 0) <= 0 for part in sections.values()):
+                    errors.append("Incomplete per-scene timing")
+                if field:
+                    city = ("cerulean_city", "pewter_city")[(i // 3) % 2]
+                    if row.get("city") != city or row.get("avatars") != 25 or row.get("steps", 0) <= 40:
+                        errors.append("Missing city movement")
+                else:
+                    game = row.get("gameplay", {})
+                    moves = game.get("moves", [])
+                    tabs = game.get("tabs", [])
+                    if (not game.get("complete") or game.get("cycle") != i or [m.get("move") for m in moves] != MOVES
+                            or not all(m.get("hit_seen") and m.get("cleaned") and m.get("render_visible_frames", 0) > 0 for m in moves)
+                            or [t.get("tab") for t in tabs if t.get("visible")] != list(range(8))):
+                        errors.append("Incomplete battle or menu sequence")
         if any(row.get("preparation_ms", 0) != 0 for row in phases[1:]):
             errors.append("Soak unexpectedly re-prepared its workload")
     size = details.get("native_size", [])
@@ -265,7 +285,11 @@ def validate(details, fixture):
             if not row.get("adaptive_samples") or fixture.get("mode") != "soak" or preset != "medium":
                 errors.append("Missing adaptive Medium soak evidence")
             if row.get("raster_reduced"):
-                expected = [math.floor(value * .8 + .5) for value in expected]
+                scale = row.get("raster_scale", .8)
+                if scale not in (.8, .9):
+                    errors.append("Invalid adaptive raster scale")
+                    continue
+                expected = [math.floor(value * scale + .5) for value in expected]
             if row.get("force_low"):
                 scale = min(1, 480 / min(expected))
                 expected = [math.floor(value * scale + .5) for value in expected]
@@ -381,9 +405,12 @@ def main():
     parser.add_argument("--first-cast-preparation", choices=["off", "hidden", "covered"], default="off",
                         help="Profile same-instance preparation separately, hidden or drawing behind an opaque cover")
     parser.add_argument("--hitch-visibility-control", action="store_true", help="Four profiled windows: draw effects, suppress, suppress, draw")
+    parser.add_argument("--mixed", choices=("probe", "hour"), help="Alternate crowded cities, animated battles and menus")
     parser.add_argument("--adaptive", action="store_true", help="Run the Medium soak with automatic thermal and frame pacing controls")
     parser.add_argument("--soak-preset", choices=["low", "medium", "high", "ultra"], default="ultra")
     args = parser.parse_args()
+    if args.mixed and not args.adaptive:
+        parser.error("--mixed requires --adaptive")
     if args.adaptive and (args.mode != "soak" or args.soak_preset != "medium"):
         parser.error("--adaptive requires --mode soak --soak-preset medium")
     if args.entry_warmup and args.mode != "battle-entry":
@@ -479,6 +506,8 @@ def main():
         fixture.update(mode="soak", preset=args.soak_preset, phase_seconds=30)
         if args.adaptive:
             fixture["adaptive"] = True
+            if args.mixed:
+                fixture["mixed"] = args.mixed
     elif args.mode == "warm-compare":
         fixture.update(mode="warm-compare", phase_seconds=30)
     elif args.mode in ("gameplay", "battle-entry"):
@@ -512,7 +541,7 @@ def main():
         reverse_created = True
         shell("am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p " + PACKAGE)
         last_phase = ""
-        timeout_seconds = {"soak": 1800, "warm-compare": 1200, "smoke": 900, "gameplay": 600, "battle-entry": 600}[args.mode]
+        timeout_seconds = {"soak": 4200 if args.mixed == "hour" else 1800, "warm-compare": 1200, "smoke": 900, "gameplay": 600, "battle-entry": 600}[args.mode]
         while time.monotonic() - started < timeout_seconds:
             marker = owned_json("android-quality-phase.json") or {}
             phase = marker.get("phase", "startup") if marker.get("run_id") == fixture["run_id"] else "startup"
@@ -572,7 +601,7 @@ def main():
             (output / "diagnostic.log").write_bytes(device("logcat", "--pid", pid, "-d", "-v", "brief", check=False))
         if not report["errors"]:
             for index, preset in enumerate(expected_presets(fixture)):
-                if args.mode == "soak" and index not in (0, 39):
+                if args.mode == "soak" and index not in (0, len(expected_presets(fixture)) - 1):
                     continue
                 name = f"android-quality-{index}-{preset}.png"
                 raw = device("exec-out", "run-as", PACKAGE, "cat", "files/" + name)

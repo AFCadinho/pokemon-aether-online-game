@@ -17,6 +17,9 @@ var _next_scene := 0
 var _next_power := 0
 var _game: Node
 var _probe_limit := 0
+const HISTORY := "user://android_battle_budget_v1"
+var _learn := false
+var _battle_3d := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -28,6 +31,9 @@ func configure() -> void:
 	_configured = settings.effective_android_fps()
 	_battery = settings.android_battery_saver
 	_adaptive = settings.android_adaptive
+	_learn = _adaptive and not _battery and settings.android_profile == "auto" and _configured == 60 \
+		and not settings.android_override_quality and not settings.android_override_fps
+	policy.cautious_start = _learn and FileAccess.file_exists(HISTORY)
 	if not _adaptive:
 		policy = Policy.new()
 	_restart()
@@ -94,7 +100,11 @@ func _apply() -> void:
 		limit = mini(limit, 30)
 	if Engine.max_fps != limit:
 		Engine.max_fps = limit
-	get_parent().set_android_visual_reduction(policy.reduced(), policy.reduce_raster(), policy.hot)
+	var scale := policy.raster_scale()
+	if _learn and policy.cautious_start:
+		scale = minf(scale, 0.9)
+	# The learned margin only affects 3D raster size. Keep 2D and weather independent.
+	get_parent().set_android_visual_reduction(policy.reduced(), scale, policy.hot)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadMotion and absf(event.axis_value) < 0.2:
@@ -127,19 +137,33 @@ func _process(_delta: float) -> void:
 	if idle or _scene in [Scene.OTHER, Scene.MENU]:
 		return
 	if _last_frame > 0:
-		var previous := policy.slow
-		policy.record_frame(now - _last_frame, policy.gameplay_fps(_configured))
-		if policy.slow != previous:
-			_apply()
+		_record_interval(now - _last_frame)
 	_last_frame = now
+
+func _record_interval(usec: int) -> void:
+	var previous := policy.slow
+	var cautious := policy.cautious_start
+	policy.record_frame(usec, policy.gameplay_fps(_configured), _learn and _battle_3d and _scene == Scene.BATTLE)
+	if cautious != policy.cautious_start:
+		if policy.cautious_start:
+			var marker := FileAccess.open(HISTORY, FileAccess.WRITE)
+			if marker != null:
+				marker.close()
+		else:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(HISTORY))
+	if cautious != policy.cautious_start or policy.slow != previous:
+		_apply()
 
 func _update_scene(now: int) -> void:
 	var world: Node = _game.get_world()
 	var scene := Scene.OTHER
+	_battle_3d = false
 	if world != null and world.get("is_loading_map") != true:
 		if world.get("is_in_battle") == true:
 			scene = Scene.BATTLE
 			for stage in get_tree().get_nodes_in_group("performance_3d_stage"):
+				if stage.is_visible_in_tree() and stage.active:
+					_battle_3d = true
 				if stage.is_visible_in_tree() and (stage.warming_render or stage.arena_preparing or stage._models_pending()):
 					scene = Scene.OTHER
 					break
@@ -152,7 +176,7 @@ func _update_scene(now: int) -> void:
 				break
 	if _scene != scene:
 		_scene = scene
-		policy.reset_frames()
+		policy.reset_frames(true)
 		_last_frame = 0
 		_activity(now)
 		_apply()
