@@ -96,4 +96,14 @@ func _run() -> void:
 		_check(stairs.visible and door.visible and door.can_trigger_automatically(), "Stairs and exit open together after dialogue and on return")
 		game.current_map = previous_map
 		gym.free()
+	var basement := (load("res://scenes/overworld/kanto/towns/viridian_city/viridian_gym_b1f.tscn") as PackedScene).instantiate()
+	game.current_map = basement
+	root.add_child(basement)
+	var leader = basement.get_node("Entities/NPCs/GymLeaderGiovanni")
+	_check(leader.trainer_id == "kanto_viridian_gym_giovanni" and leader.npc_id == leader.trainer_id, "Separate Gym battle")
+	_check(leader.badge_id == "earth" and leader.badge_icon_texture != null, "Earth Badge")
+	_check(leader.required_badge_ids == ["volcano"] and not leader.supports_trainer_rematches(), "Final Gym challenge")
+	_check(leader.portrait_id == "showdown_giovanni_lgpe" and leader.mugshot != null, "Giovanni portrait")
+	game.current_map = previous_map
+	basement.free()
 	await super()
