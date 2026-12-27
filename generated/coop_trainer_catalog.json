@@ -406,6 +406,37 @@
         }
       }
     },
+    "kanto_cinnabar_gym_blaine": {
+      "entityId": "kanto_cinnabar_gym_blaine",
+      "mapId": "kanto_cinnabar_gym",
+      "position": {
+        "x": 272.0,
+        "y": 240.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+      "story": {
+        "eventId": "kanto_cinnabar_gym_blaine_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "challenge_cinnabar_gym",
+        "stepId": "challenge_blaine"
+      },
+      "trainerIds": [
+        "kanto_cinnabar_gym_blaine"
+      ],
+      "trainers": {
+        "kanto_cinnabar_gym_blaine": {
+          "gymBadge": {
+            "badgeId": "volcano",
+            "region": "kanto"
+          },
+          "name": "Blaine",
+          "teamSize": 6,
+          "trainerClass": "gym_leader"
+        }
+      }
+    },
     "kanto_cinnabar_gym_faye": {
       "entityId": "kanto_cinnabar_gym_faye",
       "mapId": "kanto_cinnabar_gym",
@@ -6954,6 +6985,7 @@
     "kanto_cerulean_city_gym_swimmer_briana": "kanto_cerulean_city_gym_swimmer_briana",
     "kanto_cerulean_city_gym_swimmer_luis": "kanto_cerulean_city_gym_swimmer_luis",
     "kanto_cinnabar_gym_bas": "kanto_cinnabar_gym_bas",
+    "kanto_cinnabar_gym_blaine": "kanto_cinnabar_gym_blaine",
     "kanto_cinnabar_gym_faye": "kanto_cinnabar_gym_faye",
     "kanto_cinnabar_gym_hugo": "kanto_cinnabar_gym_hugo",
     "kanto_cinnabar_gym_jade": "kanto_cinnabar_gym_jade",

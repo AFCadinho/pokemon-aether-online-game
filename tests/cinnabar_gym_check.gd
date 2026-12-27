@@ -88,6 +88,12 @@ func _check_gym(scene: Node, player: Node) -> void:
 		_check(exit_node.contains_world_position(exit_node.global_position + Vector2(offset, 0)), "full exit mat")
 	# Test live trainer blocking independently of the artist's static tile layout.
 	var trainers := scene.get_node("Entities/NPCs")
+	var leader = trainers.get_node("GymLeaderBlaine")
+	_check(leader.trainer_id == "kanto_cinnabar_gym_blaine" and leader.npc_id == leader.trainer_id, "Blaine encounter")
+	_check(leader.badge_id == "volcano" and leader.badge_icon_texture != null, "Volcano Badge")
+	_check(leader.required_badge_ids == ["marsh"], "Marsh Badge prerequisite")
+	_check(leader.portrait_id == "showdown_blaine_lgpe" and leader.mugshot != null, "Blaine portrait")
+	_check(leader.sight_range_tiles == 0 and not leader.supports_trainer_rematches(), "Manual Gym challenge")
 	var locale := root.get_node("LocalizationManager")
 	for name in ["Nova", "Bas", "Faye", "Hugo", "Jade", "Vera"]:
 		var trainer = trainers.get_node(name)
