@@ -4264,6 +4264,48 @@
         }
       }
     },
+    "kanto_route_22_league_gary": {
+      "entityId": "kanto_route_22_league_gary",
+      "mapId": "kanto_route_22",
+      "position": {
+        "x": 336.0,
+        "y": 432.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "kanto_route_22_league_gary",
+      "scenePath": "res://scenes/overworld/kanto/routes/kanto_route_22.tscn",
+      "story": {
+        "eventId": "kanto_route_22_league_gary_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "route_22_league_rival",
+        "stepId": "battle_gary"
+      },
+      "trainerIds": [
+        "kanto_route_22_league_gary_bulbasaur",
+        "kanto_route_22_league_gary_squirtle",
+        "kanto_route_22_league_gary_charmander"
+      ],
+      "trainers": {
+        "kanto_route_22_league_gary_bulbasaur": {
+          "gymBadge": null,
+          "name": "Gary Oak",
+          "teamSize": 6,
+          "trainerClass": "rival"
+        },
+        "kanto_route_22_league_gary_charmander": {
+          "gymBadge": null,
+          "name": "Gary Oak",
+          "teamSize": 6,
+          "trainerClass": "rival"
+        },
+        "kanto_route_22_league_gary_squirtle": {
+          "gymBadge": null,
+          "name": "Gary Oak",
+          "teamSize": 6,
+          "trainerClass": "rival"
+        }
+      }
+    },
     "kanto_route_22_youngster_caleb": {
       "entityId": "kanto_route_22_youngster_caleb",
       "mapId": "kanto_route_22",
@@ -7197,6 +7239,12 @@
     "kanto_route_22_gary_rival": "gary_route22",
     "kanto_route_22_gary_squirtle": "gary_route22",
     "kanto_route_22_lass_paige": "kanto_route_22_lass_paige",
+    "kanto_route_22_league_gary": "kanto_route_22_league_gary",
+    "kanto_route_22_league_gary_bulbasaur": "kanto_route_22_league_gary",
+    "kanto_route_22_league_gary_charmander": "kanto_route_22_league_gary",
+    "kanto_route_22_league_gary_oak": "kanto_route_22_league_gary",
+    "kanto_route_22_league_gary_rival": "kanto_route_22_league_gary",
+    "kanto_route_22_league_gary_squirtle": "kanto_route_22_league_gary",
     "kanto_route_22_youngster_caleb": "kanto_route_22_youngster_caleb",
     "kanto_route_24_gary": "kanto_route_24_gary",
     "kanto_route_24_gary_bulbasaur": "kanto_route_24_gary",
