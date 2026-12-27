@@ -36,18 +36,23 @@ func _process(_delta: float) -> void:
 
 
 func _run_story_or_legacy_interaction(body: Node2D, trigger: String) -> Dictionary:
-	if StoryService.is_requirement_met(
+	var hook_name := ""
+	if StoryService.is_requirement_met("report_mewtwo", "tell_oak", "active"):
+		hook_name = "MewtwoReportStoryHook"
+	elif StoryService.is_requirement_met(
 		"return_to_oak_after_saffron_closed",
 		"ask_oak_for_advice",
 		"active"
 	):
-		var advice_hook := get_node_or_null("RockTunnelAdviceStoryHook")
+		hook_name = "RockTunnelAdviceStoryHook"
+	if not hook_name.is_empty():
+		var advice_hook := get_node_or_null(hook_name)
 		if advice_hook == null or not advice_hook.has_method("try_handle_interaction"):
 			await GameErrorDialogService.show_report_to_staff_message()
 			return {
 				"success": false,
 				"handled": true,
-				"status": "missing_rock_tunnel_advice_hook",
+				"status": "missing_oak_advice_hook",
 			}
 		var advice_result: Variant = await advice_hook.call(
 			"try_handle_interaction",

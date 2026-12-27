@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- After earning the Marsh Badge, tell Professor Oak about Mewtwo and follow his lead to Cinnabar Gym.
+
 - Android now tests 3D battles at 30 FPS first. Balanced defaults to 30 FPS, and Auto only recommends 60 FPS after a separate test on Medium.
 
 - The Town Map now points to Victory Road when you are inside the Pokémon League reception gate.
