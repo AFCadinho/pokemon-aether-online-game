@@ -30,6 +30,8 @@ func interact_with_player(_player: Node2D) -> void:
 		if LocalizationManager.has_key(page_key):
 			lines.append(LocalizationManager.text("world.mansion.journal.found"))
 			lines.append(LocalizationManager.text(page_key))
+			if LocalizationManager.has_key(page_key + ".continued"):
+				lines.append(LocalizationManager.text(page_key + ".continued"))
 			_read_page = true
 	await show_dialogue(lines, LocalizationManager.text("world.mansion.statue"))
 
