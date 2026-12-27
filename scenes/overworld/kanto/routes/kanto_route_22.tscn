@@ -391,6 +391,23 @@ script = ExtResource("16_story_hook")
 interaction_id = "route_22_meet_gary"
 entity_id = "kanto_route_22_gary_oak"
 
+[node name="LeagueGary" parent="Entities/NPCs" instance=ExtResource("9_dialogue")]
+position = Vector2(336, 432)
+npc_id = "kanto_route_22_league_gary"
+npc_definition_id = "trainer_class_blue"
+visibility_required_quest_id = "route_22_league_rival"
+visibility_required_quest_status = "active"
+display_name = "Gary Oak"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("11_blue")
+preload_quest_markers = true
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/LeagueGary"]
+script = ExtResource("16_story_hook")
+interaction_id = "kanto_route_22_league_gary_challenge"
+entity_id = "kanto_route_22_league_gary"
+sync_position_before_interaction = true
+
 [node name="LeagueHikerGrant" parent="Entities/NPCs" unique_id=181329504 instance=ExtResource("9_dialogue")]
 position = Vector2(656, 560)
 npc_id = "kanto_route_22_league_hiker_grant"

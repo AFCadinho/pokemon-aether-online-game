@@ -16,6 +16,14 @@ func _run() -> void:
 	var loader = load("res://scripts/services/web_asset_module_service.gd")
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CATALOG))
 	var route := (load(ROUTE) as PackedScene).instantiate()
+	var league_gary := route.get_node_or_null("Entities/NPCs/LeagueGary")
+	var league_hook := route.get_node_or_null("Entities/NPCs/LeagueGary/StoryHook")
+	_check(league_gary != null and league_gary.get("visibility_required_quest_id") == "route_22_league_rival"
+		and league_gary.get("visibility_required_quest_status") == "active",
+		"Gary returns only while the League duel is active")
+	_check(league_gary != null and league_hook != null and league_hook.get("interaction_id") == "kanto_route_22_league_gary_challenge"
+		and league_hook.get("entity_id") == league_gary.get("npc_id") and league_hook.get("sync_position_before_interaction"),
+		"The League duel uses a separate interaction at Gary's location")
 	var gate := (load(loader.scene_for_map(GATE)) as PackedScene).instantiate()
 	var approach := (load(loader.scene_for_map(APPROACH)) as PackedScene).instantiate()
 	_check(not route.has_node("Entities/Interactables/VictoryRoadPostLock"), "Route 22 gate opened")

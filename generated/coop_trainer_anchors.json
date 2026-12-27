@@ -400,6 +400,16 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/rocket_hideout_b4f.tscn",
 			"trainerId": ""
 		},
+		"interaction:kanto_route_22_league_gary_challenge": {
+			"mapId": "kanto_route_22",
+			"position": {
+				"x": 336.0,
+				"y": 432.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/routes/kanto_route_22.tscn",
+			"trainerId": ""
+		},
 		"interaction:kanto_route_25_misty_found": {
 			"mapId": "kanto_route_25",
 			"position": {
@@ -4169,6 +4179,16 @@
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/routes/kanto_route_22.tscn",
 			"trainerId": "kanto_route_22_lass_paige"
+		},
+		"kanto_route_22_league_gary": {
+			"mapId": "kanto_route_22",
+			"position": {
+				"x": 336.0,
+				"y": 432.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/routes/kanto_route_22.tscn",
+			"trainerId": ""
 		},
 		"kanto_route_22_league_hiker_grant": {
 			"mapId": "kanto_route_22",

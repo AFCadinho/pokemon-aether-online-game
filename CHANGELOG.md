@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- After earning the Earth Badge, challenge Gary and his six Pokémon at the Pokémon League gate on Route 22.
+
 - Giovanni recalls his early days as a Trainer during your Viridian Gym battle.
 
 - In double battles, hover over a Pokémon or its HP card to preview your target, then click either one to choose it.
