@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://bnblk3ss33nct"]
 
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/cinnabar_lab/assets/cinnabar_lab.visual.tileset.compact_source_1_0.texture.res" id="1_d5pxm"]
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/cinnabar_lab/assets/cinnabar_lab.visual.tileset.compact_source_2049_0.texture.res" id="2_3qp1s"]
