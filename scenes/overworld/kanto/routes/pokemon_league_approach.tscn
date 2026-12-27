@@ -6,11 +6,16 @@
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="7_light"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="11_3dkmy"]
-[ext_resource type="PackedScene" uid="uid://cqj4cmsw38oxt" path="res://scenes/npcs/dialogue_npc.tscn" id="dad_dialogue"]
+[ext_resource type="PackedScene" uid="uid://cqj4cmsw38oxt" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue"]
 [ext_resource type="SpriteFrames" uid="uid://cqxh37chx4v8a" path="res://assets/npcs/custom/adinho_dad_frames.tres" id="dad_frames"]
 [ext_resource type="Script" uid="uid://bbl2ecb3px31p" path="res://scripts/world/story/story_hook.gd" id="dad_hook"]
 [ext_resource type="Texture2D" uid="uid://cxbfneavbrouo" path="res://assets/sprites/mugshots/dadinho_mugshot.png" id="dad_portrait"]
 [ext_resource type="Script" uid="uid://bm6rce47mae2" path="res://scripts/world/npcs/league_challenger.gd" id="league_challenger"]
+
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="pokemon"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/hiker_frames.tres" id="hiker"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_f_frames.tres" id="ace_trainer_f"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/poke_fan_m_frames.tres" id="poke_fan_m"]
 
 [sub_resource type="RectangleShape2D" id="GateOpening"]
 size = Vector2(128, 32)
@@ -105,7 +110,7 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=1733686024]
 
-[node name="Dadinho" parent="Entities/NPCs" unique_id=227276813 instance=ExtResource("dad_dialogue")]
+[node name="Dadinho" parent="Entities/NPCs" unique_id=227276813 instance=ExtResource("dialogue")]
 position = Vector2(560, 464)
 script = ExtResource("league_challenger")
 npc_id = "kanto_pokemon_league_approach_dadinho"
@@ -122,7 +127,83 @@ interaction_id = "kanto_pokemon_league_approach_dadinho_challenge"
 entity_id = "kanto_pokemon_league_approach_dadinho"
 sync_position_before_interaction = true
 
+[node name="Bram" parent="Entities/NPCs" instance=ExtResource("dialogue")]
+position = Vector2(240, 464)
+npc_id = "kanto_pokemon_league_approach_bram"
+npc_definition_id = "trainer_class_hiker"
+display_name = "Bram"
+facing_direction = Vector2(1, 0)
+npc_sprite_frames = ExtResource("hiker")
+
+[node name="Noor" parent="Entities/NPCs" instance=ExtResource("dialogue")]
+position = Vector2(432, 336)
+npc_id = "kanto_pokemon_league_approach_noor"
+npc_definition_id = "trainer_class_ace_trainer_f"
+display_name = "Noor"
+facing_direction = Vector2(1, 0)
+npc_sprite_frames = ExtResource("ace_trainer_f")
+
+[node name="Felix" parent="Entities/NPCs" instance=ExtResource("dialogue")]
+position = Vector2(720, 336)
+npc_id = "kanto_pokemon_league_approach_felix"
+npc_definition_id = "trainer_class_poke_fan_m"
+display_name = "Felix"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("poke_fan_m")
+
 [node name="Pokemon" type="Node2D" parent="Entities" unique_id=786943167]
+
+[node name="Sandslash" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(304, 496)
+overworld_pokemon_id = "kanto_pokemon_league_approach_sandslash"
+species_id = "sandslash"
+level = 49
+display_name = "Sandslash"
+facing_direction = Vector2(-1, 0)
+
+[node name="Lucario" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(496, 368)
+overworld_pokemon_id = "kanto_pokemon_league_approach_lucario"
+species_id = "lucario"
+level = 56
+display_name = "Lucario"
+facing_direction = Vector2(-1, 0)
+
+[node name="Growlithe" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(720, 432)
+overworld_pokemon_id = "kanto_pokemon_league_approach_growlithe"
+species_id = "growlithe"
+level = 32
+display_name = "Growlithe"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 1.0
+movement_speed_pixels = 58.0
+
+[node name="Geodude" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(272, 688)
+overworld_pokemon_id = "kanto_pokemon_league_approach_geodude"
+species_id = "geodude"
+level = 39
+display_name = "Geodude"
+facing_direction = Vector2(1, 0)
+
+[node name="Graveler" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(848, 656)
+overworld_pokemon_id = "kanto_pokemon_league_approach_graveler"
+species_id = "graveler"
+level = 45
+display_name = "Graveler"
+facing_direction = Vector2(-1, 0)
+
+[node name="Fearow" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(528, 112)
+overworld_pokemon_id = "kanto_pokemon_league_approach_fearow"
+species_id = "fearow"
+level = 47
+display_name = "Fearow"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=1853078426]
 

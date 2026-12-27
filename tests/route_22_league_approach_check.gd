@@ -26,6 +26,14 @@ func _run() -> void:
 		"The League duel uses a separate interaction at Gary's location")
 	var gate := (load(loader.scene_for_map(GATE)) as PackedScene).instantiate()
 	var approach := (load(loader.scene_for_map(APPROACH)) as PackedScene).instantiate()
+	for visitor in ["Bram", "Noor", "Felix"]:
+		var person := approach.get_node("Entities/NPCs/" + visitor)
+		_check(person.get("npc_id") == "kanto_pokemon_league_approach_" + visitor.to_lower()
+			and person.get("npc_sprite_frames") != null, visitor + " has a dialogue and sprite on the plaza")
+	for partner in ["Sandslash", "Lucario", "Growlithe", "Geodude", "Graveler", "Fearow"]:
+		var mon := approach.get_node("Entities/Pokemon/" + partner)
+		_check(mon.get("overworld_pokemon_id") == "kanto_pokemon_league_approach_" + partner.to_lower()
+			and mon.get("species_id") == partner.to_lower(), partner + " has a matching overworld identity")
 	var dad := approach.get_node_or_null("Entities/NPCs/Dadinho")
 	var dad_hook := approach.get_node_or_null("Entities/NPCs/Dadinho/StoryHook")
 	_check(dad != null and dad.get("visibility_required_quest_id") == "dadinho_final_test"
