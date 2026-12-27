@@ -4970,6 +4970,86 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 			"trainerId": ""
 		},
+		"kanto_saffron_city_gym_channeler_iris": {
+			"mapId": "kanto_saffron_gym",
+			"position": {
+				"x": 1072.0,
+				"y": 1136.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+			"trainerId": "kanto_saffron_city_gym_channeler_iris"
+		},
+		"kanto_saffron_city_gym_channeler_lina": {
+			"mapId": "kanto_saffron_gym",
+			"position": {
+				"x": 240.0,
+				"y": 304.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+			"trainerId": "kanto_saffron_city_gym_channeler_lina"
+		},
+		"kanto_saffron_city_gym_channeler_mira": {
+			"mapId": "kanto_saffron_gym",
+			"position": {
+				"x": 1072.0,
+				"y": 304.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+			"trainerId": "kanto_saffron_city_gym_channeler_mira"
+		},
+		"kanto_saffron_city_gym_guide": {
+			"mapId": "kanto_saffron_gym",
+			"position": {
+				"x": 688.0,
+				"y": 1168.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_gym_psychic_elias": {
+			"mapId": "kanto_saffron_gym",
+			"position": {
+				"x": 656.0,
+				"y": 240.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+			"trainerId": "kanto_saffron_city_gym_psychic_elias"
+		},
+		"kanto_saffron_city_gym_psychic_felix": {
+			"mapId": "kanto_saffron_gym",
+			"position": {
+				"x": 208.0,
+				"y": 720.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+			"trainerId": "kanto_saffron_city_gym_psychic_felix"
+		},
+		"kanto_saffron_city_gym_psychic_noel": {
+			"mapId": "kanto_saffron_gym",
+			"position": {
+				"x": 240.0,
+				"y": 1136.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+			"trainerId": "kanto_saffron_city_gym_psychic_noel"
+		},
+		"kanto_saffron_city_gym_psychic_ravi": {
+			"mapId": "kanto_saffron_gym",
+			"position": {
+				"x": 1104.0,
+				"y": 720.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+			"trainerId": "kanto_saffron_city_gym_psychic_ravi"
+		},
 		"kanto_saffron_city_gym_sabrina": {
 			"mapId": "kanto_saffron_gym",
 			"position": {

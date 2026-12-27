@@ -5305,6 +5305,167 @@
         }
       }
     },
+    "kanto_saffron_city_gym_channeler_iris": {
+      "entityId": "kanto_saffron_city_gym_channeler_iris",
+      "mapId": "kanto_saffron_gym",
+      "position": {
+        "x": 1072.0,
+        "y": 1136.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_saffron_city_gym_channeler_iris"
+      ],
+      "trainers": {
+        "kanto_saffron_city_gym_channeler_iris": {
+          "gymBadge": null,
+          "name": "Channeler Iris",
+          "teamSize": 3,
+          "trainerClass": "Channeler"
+        }
+      }
+    },
+    "kanto_saffron_city_gym_channeler_lina": {
+      "entityId": "kanto_saffron_city_gym_channeler_lina",
+      "mapId": "kanto_saffron_gym",
+      "position": {
+        "x": 240.0,
+        "y": 304.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_saffron_city_gym_channeler_lina"
+      ],
+      "trainers": {
+        "kanto_saffron_city_gym_channeler_lina": {
+          "gymBadge": null,
+          "name": "Channeler Lina",
+          "teamSize": 2,
+          "trainerClass": "Channeler"
+        }
+      }
+    },
+    "kanto_saffron_city_gym_channeler_mira": {
+      "entityId": "kanto_saffron_city_gym_channeler_mira",
+      "mapId": "kanto_saffron_gym",
+      "position": {
+        "x": 1072.0,
+        "y": 304.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_saffron_city_gym_channeler_mira"
+      ],
+      "trainers": {
+        "kanto_saffron_city_gym_channeler_mira": {
+          "gymBadge": null,
+          "name": "Channeler Mira",
+          "teamSize": 2,
+          "trainerClass": "Channeler"
+        }
+      }
+    },
+    "kanto_saffron_city_gym_psychic_elias": {
+      "entityId": "kanto_saffron_city_gym_psychic_elias",
+      "mapId": "kanto_saffron_gym",
+      "position": {
+        "x": 656.0,
+        "y": 240.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_saffron_city_gym_psychic_elias"
+      ],
+      "trainers": {
+        "kanto_saffron_city_gym_psychic_elias": {
+          "gymBadge": null,
+          "name": "Psychic Elias",
+          "teamSize": 3,
+          "trainerClass": "Psychic"
+        }
+      }
+    },
+    "kanto_saffron_city_gym_psychic_felix": {
+      "entityId": "kanto_saffron_city_gym_psychic_felix",
+      "mapId": "kanto_saffron_gym",
+      "position": {
+        "x": 208.0,
+        "y": 720.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_saffron_city_gym_psychic_felix"
+      ],
+      "trainers": {
+        "kanto_saffron_city_gym_psychic_felix": {
+          "gymBadge": null,
+          "name": "Psychic Felix",
+          "teamSize": 3,
+          "trainerClass": "Psychic"
+        }
+      }
+    },
+    "kanto_saffron_city_gym_psychic_noel": {
+      "entityId": "kanto_saffron_city_gym_psychic_noel",
+      "mapId": "kanto_saffron_gym",
+      "position": {
+        "x": 240.0,
+        "y": 1136.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_saffron_city_gym_psychic_noel"
+      ],
+      "trainers": {
+        "kanto_saffron_city_gym_psychic_noel": {
+          "gymBadge": null,
+          "name": "Psychic Noel",
+          "teamSize": 2,
+          "trainerClass": "Psychic"
+        }
+      }
+    },
+    "kanto_saffron_city_gym_psychic_ravi": {
+      "entityId": "kanto_saffron_city_gym_psychic_ravi",
+      "mapId": "kanto_saffron_gym",
+      "position": {
+        "x": 1104.0,
+        "y": 720.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_saffron_city_gym_psychic_ravi"
+      ],
+      "trainers": {
+        "kanto_saffron_city_gym_psychic_ravi": {
+          "gymBadge": null,
+          "name": "Psychic Ravi",
+          "teamSize": 2,
+          "trainerClass": "Psychic"
+        }
+      }
+    },
     "kanto_saffron_city_gym_sabrina": {
       "entityId": "kanto_saffron_city_gym_sabrina",
       "mapId": "kanto_saffron_gym",
@@ -6886,6 +7047,13 @@
     "kanto_route_9_hiker_jeremy": "kanto_route_9_hiker_jeremy",
     "kanto_route_9_picnicker_alicia": "kanto_route_9_picnicker_alicia",
     "kanto_route_9_picnicker_caitlin": "kanto_route_9_picnicker_caitlin",
+    "kanto_saffron_city_gym_channeler_iris": "kanto_saffron_city_gym_channeler_iris",
+    "kanto_saffron_city_gym_channeler_lina": "kanto_saffron_city_gym_channeler_lina",
+    "kanto_saffron_city_gym_channeler_mira": "kanto_saffron_city_gym_channeler_mira",
+    "kanto_saffron_city_gym_psychic_elias": "kanto_saffron_city_gym_psychic_elias",
+    "kanto_saffron_city_gym_psychic_felix": "kanto_saffron_city_gym_psychic_felix",
+    "kanto_saffron_city_gym_psychic_noel": "kanto_saffron_city_gym_psychic_noel",
+    "kanto_saffron_city_gym_psychic_ravi": "kanto_saffron_city_gym_psychic_ravi",
     "kanto_saffron_city_gym_sabrina": "kanto_saffron_city_gym_sabrina",
     "kanto_saffron_dojo_commander": "kanto_saffron_dojo_commander",
     "kanto_saffron_dojo_grunt_1": "kanto_saffron_dojo_grunt_1",
