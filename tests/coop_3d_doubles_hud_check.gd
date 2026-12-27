@@ -186,6 +186,7 @@ func _run() -> void:
 	var original_overlay := StandardMaterial3D.new()
 	target_mesh.material_overlay = original_overlay
 	focus_test_actor.add_child(target_mesh)
+	_check_target_bounds(battle.coop_presenter, presenter, hud)
 	battle.coop_presenter.cards.p1.target.visible = true
 	battle.coop_presenter.selected_target = "p1"
 	battle.coop_presenter._refresh_target_highlight()
@@ -193,10 +194,6 @@ func _run() -> void:
 		"The selected 3D Pokémon gets a mesh outline")
 	assert(battle.coop_presenter.cards.p1.target.get_theme_stylebox("normal") is StyleBoxEmpty,
 		"The 3D target hitbox must not draw a large frame")
-	battle.coop_presenter._position_native_targets()
-	assert(battle.coop_presenter.cards.p1.target.size.x <= 160.0
-		and battle.coop_presenter.cards.p1.target.size.y <= 170.0,
-		"The invisible target area stays near the Pokémon's body")
 	battle.coop_presenter.cards.p1.target.visible = false
 	battle.coop_presenter.selected_target = ""
 	battle.coop_presenter._refresh_target_highlight()
@@ -291,3 +288,34 @@ func _run() -> void:
 	host.release()
 	host.free()
 	quit()
+
+func _check_target_bounds(panel: Control, fixture: PresenterFixture, hud: Node) -> void:
+	var model: Node = panel.embedded_hosts.model_presenter
+	var previous := fixture.bounds.duplicate(true)
+	panel.embedded_hosts.model_presenter = fixture
+	panel.selected_move = 1
+	var left: Button = panel.cards.p2.target
+	var right: Button = panel.cards.p4.target
+	left.show()
+	right.show()
+	fixture.bounds.p2 = Rect2(540, 230, 300, 240)
+	fixture.bounds.p4 = Rect2(750, 230, 220, 240)
+	panel._position_native_targets()
+	assert(left.get_rect().encloses(fixture.bounds.p2), "Large models remain selectable to their edges")
+	assert(panel._pick_body(Vector2(760, 350)) == "p2" and panel._pick_body(Vector2(820, 350)) == "p4",
+		"Overlapping 3D targets resolve to the nearer Pokémon")
+	var hp: Button = panel.cards.p4.hp_target
+	assert(hp.visible and hp.get_global_rect().is_equal_approx(hud.coop_huds.p4.get_global_rect()),
+		"The HP target follows the scaled 3D card")
+	fixture.bounds.p2 = Rect2(600, 300, 35, 40)
+	panel._position_native_targets()
+	assert(left.get_rect().get_center().is_equal_approx(fixture.bounds.p2.get_center())
+		and left.size.x >= 70 and panel._pick_body(Vector2(700, 350)) == "",
+		"Camera motion updates the hit area and small models remain easy to click")
+	left.hide()
+	right.hide()
+	panel.cards.p2.hp_target.hide()
+	hp.hide()
+	panel.selected_move = 0
+	panel.embedded_hosts.model_presenter = model
+	fixture.bounds = previous

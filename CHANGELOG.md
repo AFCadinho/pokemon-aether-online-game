@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In double battles, hover over a Pokémon or its HP card to preview your target, then click either one to choose it.
+
 - Follow Blaine’s lead to Viridian Gym, uncover Giovanni’s hidden battlefield and challenge his Ground team for the Earth Badge.
 
 - After defeating Vera, challenge Blaine for the Volcano Badge. His six-Pokémon sun team opens with Torkoal and features a level 51 Magmortar.
