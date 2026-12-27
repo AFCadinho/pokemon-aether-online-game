@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- After beating Gary on Route 22, meet Dadinho outside the League reception gate for one final test.
+
 - After earning the Earth Badge, challenge Gary and his six Pokémon at the Pokémon League gate on Route 22.
 
 - Giovanni recalls his early days as a Trainer during your Viridian Gym battle.

@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="7_light"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dad_dialogue"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/custom/adinho_dad_frames.tres" id="dad_frames"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mugshots/dadinho_mugshot.png" id="dad_portrait"]
+[ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="dad_hook"]
 
 [sub_resource type="RectangleShape2D" id="GateOpening"]
 size = Vector2(126, 30)
@@ -41,6 +45,22 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities"]
 
 [node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Dadinho" parent="Entities/NPCs" instance=ExtResource("dad_dialogue")]
+position = Vector2(560, 528)
+npc_id = "kanto_pokemon_league_approach_dadinho"
+visibility_required_quest_id = "dadinho_final_test"
+visibility_required_quest_status = "active"
+display_name = "Dadinho"
+npc_sprite_frames = ExtResource("dad_frames")
+mugshot = ExtResource("dad_portrait")
+preload_quest_markers = true
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/Dadinho"]
+script = ExtResource("dad_hook")
+interaction_id = "kanto_pokemon_league_approach_dadinho_challenge"
+entity_id = "kanto_pokemon_league_approach_dadinho"
+sync_position_before_interaction = true
 
 [node name="Pokemon" type="Node2D" parent="Entities"]
 
