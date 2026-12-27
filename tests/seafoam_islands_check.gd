@@ -33,6 +33,15 @@ func _run() -> void:
 		player.name = "Probe"
 		scene.get_node("Entities/Players").add_child(player)
 		player.refresh_map_layers()
+		if floor_id != "route_20":
+			_check(player._is_cave_encounter_map(), id + " cave step detection")
+			var methods := {"cave": 0.07}
+			if floor_id != "1f":
+				methods.merge({"surf": 0.1, "old_rod": 1.0, "good_rod": 1.0, "super_rod": 1.0})
+			for method in methods:
+				var encounter := MapEncounterProvider.resolve_wild_encounter(scene, player.global_position, method)
+				_check(encounter.available and encounter.area_id == id and encounter.encounter_type == method
+					and is_equal_approx(encounter.chance, methods[method]), id + " " + method + " encounters")
 		if floor_id == "b2f":
 			for x in range(27, 45):
 				_check(player.can_move_to(Vector2(x * 32 + 16, 688)), "bridge deck")
