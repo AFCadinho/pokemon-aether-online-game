@@ -5,6 +5,8 @@
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="5_pnatt"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="pokemon"]
+
 [sub_resource type="RectangleShape2D" id="shape_A"]
 size = Vector2(60, 28)
 
@@ -108,6 +110,48 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities" unique_id=771680864]
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=534884139]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Zubat" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(304, 432)
+overworld_pokemon_id = "kanto_seafoam_islands_1f_zubat"
+species_id = "zubat"
+level = 24
+display_name = "Zubat"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 1.6
+movement_speed_pixels = 68.0
+
+[node name="Slowpoke" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(688, 368)
+overworld_pokemon_id = "kanto_seafoam_islands_1f_slowpoke"
+species_id = "slowpoke"
+level = 30
+display_name = "Slowpoke"
+facing_direction = Vector2(1, 0)
+
+[node name="Golbat" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(1872, 848)
+overworld_pokemon_id = "kanto_seafoam_islands_1f_golbat"
+species_id = "golbat"
+level = 28
+display_name = "Golbat"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 1.6
+movement_speed_pixels = 68.0
+
+[node name="Psyduck" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(1488, 752)
+overworld_pokemon_id = "kanto_seafoam_islands_1f_psyduck"
+species_id = "psyduck"
+level = 30
+display_name = "Psyduck"
+facing_direction = Vector2(-1, 0)
 
 [node name="Spawns" type="Node2D" parent="." unique_id=1033306116]
 

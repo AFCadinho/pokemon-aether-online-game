@@ -6,6 +6,10 @@
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="5_pnatt"]
 [ext_resource type="Texture2D" uid="uid://bn6mppkl5aj3u" path="res://assets/tilesets/fiver/tiles_env2_water32.png" id="6_xdia5"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="pokemon"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_m_frames.tres" id="frames"]
+
 [sub_resource type="RectangleShape2D" id="shape_E"]
 size = Vector2(28, 28)
 
@@ -143,6 +147,60 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities" unique_id=1152073012]
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=1817030348]
+
+[node name="Nils" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(1872, 784)
+trainer_id = "kanto_seafoam_islands_b3f_nils"
+sight_range_tiles = 3
+npc_id = "kanto_seafoam_islands_b3f_nils"
+npc_definition_id = "trainer_class_ace_trainer_m"
+dialogue_id = "kanto_seafoam_islands_b3f_nils_intro"
+display_name = "Ace Trainer Nils"
+facing_direction = Vector2(0, -1)
+npc_sprite_frames = ExtResource("frames")
+battle_environment_id = "cave"
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Dewgong" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(368, 624)
+overworld_pokemon_id = "kanto_seafoam_islands_b3f_dewgong"
+species_id = "dewgong"
+level = 35
+display_name = "Dewgong"
+facing_direction = Vector2(1, 0)
+
+[node name="Krabby" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(1392, 1072)
+overworld_pokemon_id = "kanto_seafoam_islands_b3f_krabby"
+species_id = "krabby"
+level = 27
+display_name = "Krabby"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 1.6
+movement_speed_pixels = 38.0
+
+[node name="Golbat" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(1008, 432)
+overworld_pokemon_id = "kanto_seafoam_islands_b3f_golbat"
+species_id = "golbat"
+level = 30
+display_name = "Golbat"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 1.6
+movement_speed_pixels = 68.0
+
+[node name="Seel" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(2032, 592)
+overworld_pokemon_id = "kanto_seafoam_islands_b3f_seel"
+species_id = "seel"
+level = 33
+display_name = "Seel"
+facing_direction = Vector2(-1, 0)
 
 [node name="Spawns" type="Node2D" parent="." unique_id=544430393]
 

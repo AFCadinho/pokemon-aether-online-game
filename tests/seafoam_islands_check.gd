@@ -12,6 +12,20 @@ func _run() -> void:
 	for floor_id in ["1f", "b1f", "b2f", "b3f", "b4f", "route_20"]:
 		var id = "kanto_route_20" if floor_id == "route_20" else "kanto_seafoam_islands_" + floor_id
 		var scene = load(loader.scene_for_map(id)).instantiate()
+		if floor_id != "route_20":
+			var pokemon = scene.get_node("Entities/Pokemon")
+			_check(pokemon.get_child_count() == 4, id + " overworld population")
+			for mon in pokemon.get_children():
+				_check(mon.overworld_pokemon_id == id + "_" + mon.species_id, id + " species binding")
+				mon.overworld_pokemon_id = "" # Keep the scene check offline.
+			var trainers = scene.get_node("Entities/NPCs")
+			var names = {"b1f": "finn", "b2f": "liv", "b3f": "nils"}
+			if names.has(floor_id):
+				var trainer = trainers.get_child(0)
+				_check(trainer.trainer_id == id + "_" + names[floor_id] and trainer.npc_id == trainer.trainer_id
+					and trainer.dialogue_id == trainer.trainer_id + "_intro" and trainer.sight_range_tiles > 0,
+					id + " battle and dialogue binding")
+				trainer.npc_metadata_loaded = true
 		root.add_child(scene)
 		maps[scene.scene_file_path] = scene
 		var player = load("res://scenes/player.tscn").instantiate()
@@ -23,7 +37,7 @@ func _run() -> void:
 			for x in range(27, 45):
 				_check(player.can_move_to(Vector2(x * 32 + 16, 688)), "bridge deck")
 		if floor_id == "b4f":
-			var water = scene.get_node("Tiles/Water").get_used_cells()[0]
+			var water = player.water_tilemap.get_used_cells()[0]
 			var center = Vector2(water * 32) + Vector2(16, 16)
 			_check(not player.can_move_to(center), "lake requires Surf")
 			player.surf_activity_active = true
@@ -43,9 +57,11 @@ func _run() -> void:
 				_check(not probe.overlaps_exit_at(other, spawn.position), trigger.transition_id + " return overlap")
 			var entry = catalog.transitions[trigger.transition_id]
 			_check(entry.sourceMapId == scene.map_id and entry.destinationAreaId == dest.map_id, trigger.transition_id)
-			var width = int(trigger.get_node("CollisionShape2D").shape.size.x) + 4
+			var hitbox = trigger.get_node("CollisionShape2D")
+			# Some exits have an offset hitbox and others use a small inset.
+			var width = roundi(hitbox.shape.size.x / 32.0) * 32
 			for offset in range(16, width, 32):
-				var tile = trigger.position + Vector2(offset - width * 0.5, 0)
+				var tile = Vector2(hitbox.position.x + trigger.position.x + offset - width * 0.5, trigger.position.y)
 				_check(trigger.contains_world_position(tile) and scene.get_node("Entities/Players/Probe").can_move_to(tile), trigger.transition_id + " entry")
 	_check(count == 20, "expected twenty transitions")
 	for scene in maps.values():

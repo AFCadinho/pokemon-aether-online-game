@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Seafoam Islands now has 20 overworld Pokémon and three trainers to challenge solo or in co-op.
+
 - Three visitors and their Pokémon now keep you company on the Pokémon League Approach. Look up to spot wild Pokémon on the cliffs.
 
 - The League reception now has two counter guards, closed passages to Johto and Mt. Silver, and a black border around the room.
