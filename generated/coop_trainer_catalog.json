@@ -383,6 +383,144 @@
         }
       }
     },
+    "kanto_cinnabar_gym_bas": {
+      "entityId": "kanto_cinnabar_gym_bas",
+      "mapId": "kanto_cinnabar_gym",
+      "position": {
+        "x": 1136.0,
+        "y": 496.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_cinnabar_gym_bas"
+      ],
+      "trainers": {
+        "kanto_cinnabar_gym_bas": {
+          "gymBadge": null,
+          "name": "Scientist Bas",
+          "teamSize": 2,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_cinnabar_gym_faye": {
+      "entityId": "kanto_cinnabar_gym_faye",
+      "mapId": "kanto_cinnabar_gym",
+      "position": {
+        "x": 656.0,
+        "y": 464.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_cinnabar_gym_faye"
+      ],
+      "trainers": {
+        "kanto_cinnabar_gym_faye": {
+          "gymBadge": null,
+          "name": "Ace Trainer Faye",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "kanto_cinnabar_gym_hugo": {
+      "entityId": "kanto_cinnabar_gym_hugo",
+      "mapId": "kanto_cinnabar_gym",
+      "position": {
+        "x": 720.0,
+        "y": 720.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_cinnabar_gym_hugo"
+      ],
+      "trainers": {
+        "kanto_cinnabar_gym_hugo": {
+          "gymBadge": null,
+          "name": "Scientist Hugo",
+          "teamSize": 2,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_cinnabar_gym_jade": {
+      "entityId": "kanto_cinnabar_gym_jade",
+      "mapId": "kanto_cinnabar_gym",
+      "position": {
+        "x": 176.0,
+        "y": 752.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_cinnabar_gym_jade"
+      ],
+      "trainers": {
+        "kanto_cinnabar_gym_jade": {
+          "gymBadge": null,
+          "name": "Scientist Jade",
+          "teamSize": 2,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_cinnabar_gym_nova": {
+      "entityId": "kanto_cinnabar_gym_nova",
+      "mapId": "kanto_cinnabar_gym",
+      "position": {
+        "x": 1040.0,
+        "y": 752.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_cinnabar_gym_nova"
+      ],
+      "trainers": {
+        "kanto_cinnabar_gym_nova": {
+          "gymBadge": null,
+          "name": "Scientist Nova",
+          "teamSize": 2,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_cinnabar_gym_vera": {
+      "entityId": "kanto_cinnabar_gym_vera",
+      "mapId": "kanto_cinnabar_gym",
+      "position": {
+        "x": 240.0,
+        "y": 496.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_cinnabar_gym_vera"
+      ],
+      "trainers": {
+        "kanto_cinnabar_gym_vera": {
+          "gymBadge": null,
+          "name": "Ace Trainer Vera",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
     "kanto_fuchsia_city_gym_juggler_kirk": {
       "entityId": "kanto_fuchsia_city_gym_juggler_kirk",
       "mapId": "kanto_fuchsia_gym",
@@ -6815,6 +6953,12 @@
     "kanto_cerulean_city_gym_picnicker_diana": "kanto_cerulean_city_gym_picnicker_diana",
     "kanto_cerulean_city_gym_swimmer_briana": "kanto_cerulean_city_gym_swimmer_briana",
     "kanto_cerulean_city_gym_swimmer_luis": "kanto_cerulean_city_gym_swimmer_luis",
+    "kanto_cinnabar_gym_bas": "kanto_cinnabar_gym_bas",
+    "kanto_cinnabar_gym_faye": "kanto_cinnabar_gym_faye",
+    "kanto_cinnabar_gym_hugo": "kanto_cinnabar_gym_hugo",
+    "kanto_cinnabar_gym_jade": "kanto_cinnabar_gym_jade",
+    "kanto_cinnabar_gym_nova": "kanto_cinnabar_gym_nova",
+    "kanto_cinnabar_gym_vera": "kanto_cinnabar_gym_vera",
     "kanto_fuchsia_city_gym_juggler_kirk": "kanto_fuchsia_city_gym_juggler_kirk",
     "kanto_fuchsia_city_gym_juggler_nate": "kanto_fuchsia_city_gym_juggler_nate",
     "kanto_fuchsia_city_gym_juggler_shawn": "kanto_fuchsia_city_gym_juggler_shawn",

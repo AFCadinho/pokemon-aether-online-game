@@ -270,6 +270,16 @@
 			"scenePath": "res://scenes/overworld/kanto/caves/mt_moon/1f.tscn",
 			"trainerId": ""
 		},
+		"interaction:kanto_oaks_lab_mewtwo_report": {
+			"mapId": "kanto_oaks_lab",
+			"position": {
+				"x": 400.0,
+				"y": 784.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/pallet_town/oaks_lab.tscn",
+			"trainerId": ""
+		},
 		"interaction:kanto_oaks_lab_oak_rock_tunnel_advice": {
 			"mapId": "kanto_oaks_lab",
 			"position": {
@@ -1449,6 +1459,66 @@
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/cerulean_city/cerulean_city.tscn",
 			"trainerId": ""
+		},
+		"kanto_cinnabar_gym_bas": {
+			"mapId": "kanto_cinnabar_gym",
+			"position": {
+				"x": 1136.0,
+				"y": 496.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+			"trainerId": "kanto_cinnabar_gym_bas"
+		},
+		"kanto_cinnabar_gym_faye": {
+			"mapId": "kanto_cinnabar_gym",
+			"position": {
+				"x": 656.0,
+				"y": 464.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+			"trainerId": "kanto_cinnabar_gym_faye"
+		},
+		"kanto_cinnabar_gym_hugo": {
+			"mapId": "kanto_cinnabar_gym",
+			"position": {
+				"x": 720.0,
+				"y": 720.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+			"trainerId": "kanto_cinnabar_gym_hugo"
+		},
+		"kanto_cinnabar_gym_jade": {
+			"mapId": "kanto_cinnabar_gym",
+			"position": {
+				"x": 176.0,
+				"y": 752.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+			"trainerId": "kanto_cinnabar_gym_jade"
+		},
+		"kanto_cinnabar_gym_nova": {
+			"mapId": "kanto_cinnabar_gym",
+			"position": {
+				"x": 1040.0,
+				"y": 752.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+			"trainerId": "kanto_cinnabar_gym_nova"
+		},
+		"kanto_cinnabar_gym_vera": {
+			"mapId": "kanto_cinnabar_gym",
+			"position": {
+				"x": 240.0,
+				"y": 496.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+			"trainerId": "kanto_cinnabar_gym_vera"
 		},
 		"kanto_cinnabar_island_beachgoer_lina": {
 			"mapId": "kanto_cinnabar_island",

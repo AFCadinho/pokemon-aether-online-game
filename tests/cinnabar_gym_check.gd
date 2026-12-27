@@ -48,10 +48,24 @@ func _run() -> void:
 		else:
 			_check_gym(scene, player)
 	_check(count == 2, "reciprocal Gym doors")
+	var nova = maps[loader.scene_for_map("kanto_cinnabar_gym")].get_node("Entities/NPCs/Nova")
+	for choice in ["yes", "no", ""]:
+		_press_answer.call_deferred(nova, choice)
+		var selected: String = await nova._ask("Test")
+		_check(selected == choice, "Yes, No and closing the question are distinct")
+		await process_frame
 	for scene in maps.values():
 		scene.free()
 	print("CINNABAR_GYM ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+func _press_answer(trainer: Node, choice: String) -> void:
+	var dialog = trainer.get_child(-1).get_child(0)
+	match choice:
+		"yes": dialog.confirm_button.pressed.emit()
+		"no": dialog.cancel_button.pressed.emit()
+		_: dialog.close_button.pressed.emit()
+
 
 func _check_gym(scene: Node, player: Node) -> void:
 	var validator = load("res://addons/tiled_tmx_importer/importer/tmx_atlas_layout_validator.gd").new()
@@ -69,28 +83,27 @@ func _check_gym(scene: Node, player: Node) -> void:
 		_check(is_equal_approx(atlas.get_tile_animation_total_duration(coords), 3.2), "lava cycle")
 		_check(not player.can_move_to(Vector2(tile * 32) + Vector2(16, 16)), "blocked lava")
 	_check(lava == 87, "animated lava tiles")
-	var entrance := Vector2i(33, 29)
 	var exit_node = scene.get_node("Exits/ToCinnabarIsland")
-	for x in range(32, 35):
-		_check(exit_node.contains_world_position(Vector2(x * 32 + 16, 976)), "full exit mat")
-	# The artist's route reserves these positions for future trainers.
-	var reserved := [Vector2i(36, 18), Vector2i(31, 8), Vector2i(24, 8), Vector2i(19, 18),
-			Vector2i(22, 27), Vector2i(7, 27), Vector2i(11, 18), Vector2i(8, 7)]
-	var queue := [entrance]
-	var distance := {entrance: 0}
-	for tile: Vector2i in queue:
-		for direction in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			var neighbor: Vector2i = tile + direction
-			if distance.has(neighbor) or neighbor in reserved:
-				continue
-			if not player.can_move_to(Vector2(neighbor * 32) + Vector2(16, 16)):
-				continue
-			if not Rect2i(0, 0, 42, 35).has_point(neighbor):
-				_check(false, "open Gym boundary")
-				return
-			queue.append(neighbor)
-			distance[neighbor] = distance[tile] + 1
-	_check(distance.get(Vector2i(8, 8)) == 94, "route through six openings to podium")
+	for offset in [-32, 0, 32]:
+		_check(exit_node.contains_world_position(exit_node.global_position + Vector2(offset, 0)), "full exit mat")
+	# Test live trainer blocking independently of the artist's static tile layout.
+	var trainers := scene.get_node("Entities/NPCs")
+	var locale := root.get_node("LocalizationManager")
+	for name in ["Nova", "Bas", "Faye", "Hugo", "Jade", "Vera"]:
+		var trainer = trainers.get_node(name)
+		var lane: Vector2 = trainer.get_feet_position() + Vector2.RIGHT * 32
+		_check(trainer.sight_range_tiles == 0, "no automatic battle before answering")
+		for lang in ["en", "nl", "pt_BR", "zh_CN"]:
+			_check(locale.has_key("gym.riddle." + trainer.trainer_id, lang), "question translated")
+		_check(scene.get_closed_route_gate_npc(lane) == trainer, "unanswered riddle blocks passage")
+		trainer._apply_trainer_progress({"riddleResult": "wrong"}, "first_encounter")
+		_check(trainer.blocks_world_position(lane), "wrong answer requires victory")
+		trainer._apply_trainer_progress({"riddleResult": "final" if name == "Vera" else "passed"}, "first_encounter")
+		_check(trainer.blocks_world_position(lane) == (name == "Vera"), "only the final trainer insists on battle")
+		trainer.apply_battle_victory_progress(trainer.trainer_id, {"firstDefeated": true})
+		_check(not trainer.blocks_world_position(lane), "victory opens the passage")
+		_check(trainer.blocks_world_position(trainer.get_feet_position()), "trainer stays for voluntary battles")
+
 
 func _check(ok: bool, label: String) -> void:
 	if not ok:

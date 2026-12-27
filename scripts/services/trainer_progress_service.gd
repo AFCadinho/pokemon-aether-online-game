@@ -19,6 +19,11 @@ func begin_rematch(trainer_id: String) -> Dictionary:
 	return await _request_progress(trainer_id, true)
 
 
+func answer_riddle(trainer_id: String, answer: bool) -> Dictionary:
+	return await _send_progress_request("/game/trainers/%s/riddle" % trainer_id.uri_encode(),
+		true, JSON.stringify({"answer": answer}))
+
+
 func start_daily_dojo() -> Dictionary:
 	return await _send_progress_request("/game/trainers/dojo/start", true)
 
@@ -135,7 +140,7 @@ func _request_progress(trainer_id: String, begin_daily_rematch: bool) -> Diction
 	return await _send_progress_request(endpoint % normalized_id.uri_encode(), begin_daily_rematch)
 
 
-func _send_progress_request(endpoint: String, post: bool) -> Dictionary:
+func _send_progress_request(endpoint: String, post: bool, body := "{}") -> Dictionary:
 	if not AuthService.is_authenticated():
 		return {
 			"success": false,
@@ -152,7 +157,7 @@ func _send_progress_request(endpoint: String, post: bool) -> Dictionary:
 	add_child(request)
 	var method := HTTPClient.METHOD_POST if post else HTTPClient.METHOD_GET
 	var headers := GatewayApiConfig.get_json_headers() if post else GatewayApiConfig.get_accept_headers()
-	var error := request.request(WebRuntime.gameplay_url(base_url + endpoint), headers, method, "{}" if post else "")
+	var error := request.request(WebRuntime.gameplay_url(base_url + endpoint), headers, method, body if post else "")
 	if error != OK:
 		request.queue_free()
 		return {

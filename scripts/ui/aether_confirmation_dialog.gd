@@ -4,6 +4,7 @@ class_name AetherConfirmationDialog
 
 signal confirmed
 signal canceled
+signal declined
 
 const DEFAULT_SIZE := Vector2(520, 230)
 const COLOR_BACKGROUND := Color("07101cf7")
@@ -43,7 +44,7 @@ func _ready() -> void:
 	_apply_styles()
 	_apply_configuration()
 	close_button.pressed.connect(_cancel)
-	cancel_button.pressed.connect(_cancel)
+	cancel_button.pressed.connect(_on_negative_button)
 	confirm_button.pressed.connect(_confirm)
 
 
@@ -184,6 +185,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _confirm() -> void:
 	hide_dialog()
 	confirmed.emit()
+
+
+# A quiz can distinguish a deliberate “No” from dismissing the dialog.
+func _on_negative_button() -> void:
+	if declined.has_connections():
+		hide_dialog()
+		declined.emit()
+	else:
+		_cancel()
 
 
 func _cancel() -> void:
