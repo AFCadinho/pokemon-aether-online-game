@@ -74,6 +74,8 @@ func _check_oak() -> void:
 	var oak := lab.get_node_or_null("Entities/NPCs/Oak")
 	_check(oak != null, "Professor Oak is present")
 	if oak != null:
+		var report := oak.get_node_or_null("MewtwoReportStoryHook")
+		_check(report != null and report.get("interaction_id") == "kanto_oaks_lab_mewtwo_report", "Oak can hear the Mewtwo report")
 		var parcel_hook := oak.get_node_or_null("ParcelRequestStoryHook")
 		var advice_hook := oak.get_node_or_null("RockTunnelAdviceStoryHook")
 		_check(parcel_hook != null, "Oak retains the Parcel story interaction")
