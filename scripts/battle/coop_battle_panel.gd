@@ -21,6 +21,18 @@ void fragment() {
 	COLOR = vec4(mix(base.rgb, glow_color.rgb, 0.12 + 0.88 * edge), base.a);
 }
 """
+
+# Resolve intersecting silhouettes by proximity, independently of scene tree order.
+class BodyTarget extends Button:
+	var controller: String
+	var pick: Callable
+
+	func _has_point(point: Vector2) -> bool:
+		return Rect2(Vector2.ZERO, size).has_point(point) and pick.call(position + point) == controller
+
+var _pointer_target := false
+var _available_border := StyleBoxFlat.new()
+var _focused_border := StyleBoxFlat.new()
 var embedded_hosts: Dictionary = {}
 var cards: Dictionary = {}
 var selected_move := 0
@@ -258,21 +270,29 @@ func _ready() -> void:
 		target_shader.code = TARGET_OUTLINE_SHADER
 		_target_glow_material = ShaderMaterial.new()
 		_target_glow_material.shader = target_shader
+		for border: StyleBoxFlat in [_available_border, _focused_border]:
+			border.set_corner_radius_all(9)
+			border.set_border_width_all(2 if border == _available_border else 3)
+			border.border_color = Color("7cdceba6") if border == _available_border else Color("67ffd1")
+			border.bg_color = Color.TRANSPARENT if border == _available_border else Color("67ffd120")
 		for controller: String in SLOTS:
-			var target := _button(stage, "", func() -> void: _select_target(controller))
-			target.visible = false
-			target.z_index = 60
-			target.focus_mode = Control.FOCUS_NONE
-			target.gui_input.connect(func(event: InputEvent) -> void:
-				if event is InputEventMouseMotion and event.relative.length_squared() > 0.0:
-					_focus_native_target(controller))
-			# Keep adjacent target areas separate while covering each sprite's body.
-			target.custom_minimum_size = Vector2(112, 152)
-			target.size = Vector2(112, 152)
-			var invisible_style := StyleBoxEmpty.new()
-			for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
-				target.add_theme_stylebox_override(state, invisible_style)
-			cards[controller] = {"target": target}
+			var target := BodyTarget.new()
+			target.controller = controller
+			target.pick = _pick_body
+			var hp_target := Button.new()
+			for button: Button in [target, hp_target]:
+				stage.add_child(button)
+				button.hide()
+				button.z_index = 60
+				button.focus_mode = Control.FOCUS_NONE
+				button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+				button.pressed.connect(_select_target.bind(controller))
+				button.gui_input.connect(_target_input.bind(controller, button))
+				button.mouse_exited.connect(_leave_target.bind(controller))
+				var empty := StyleBoxEmpty.new()
+				for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+					button.add_theme_stylebox_override(state, empty)
+			cards[controller] = {"target": target, "hp_target": hp_target}
 			var sprite := _native_sprite(controller)
 			_target_sprite_materials[controller] = sprite.material if sprite != null else null
 		stage.resized.connect(_position_native_targets)
@@ -470,33 +490,65 @@ func _create_card(parent: Control, controller: String) -> void:
 		"info": info, "target": target, "details": "", "canvas": canvas}
 
 
+func _pick_body(point: Vector2) -> String:
+	var nearest := ""
+	var distance := INF
+	for controller: String in SLOTS:
+		var card: Dictionary = cards[controller]
+		# Even an unavailable HP card must shield the model behind it.
+		if card.hp_target.get_rect().has_point(point):
+			return ""
+		if card.target.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+			continue
+		var rect: Rect2 = card.target.get_rect()
+		if not rect.has_point(point):
+			continue
+		var candidate := point.distance_squared_to(rect.get_center())
+		if candidate < distance:
+			distance = candidate
+			nearest = controller
+	return nearest
+
+
 func _position_native_targets() -> void:
-	if not _native_mode:
+	if not _native_mode or selected_move <= 0:
 		return
 	var stage: Control = embedded_hosts["stage"]
+	var inverse := stage.get_global_transform().affine_inverse()
+	var immersive := get_parent().get_node_or_null("ImmersiveHud")
+	var model := _model_presenter()
 	for controller: String in SLOTS:
 		var card: Dictionary = cards.get(controller, {})
-		var target: Button = card.get("target") as Button
+		var target := card.get("target") as Button
 		if target == null:
 			continue
-		var sprite := _native_sprite(controller)
-		var model: Node = _model_presenter()
+		var allied := controller in ["p1", "p3"]
+		var hud: Control = embedded_hosts["player_hud" if allied else "enemy_hud"]
+		var row: Control = hud.active_info_rows[1 if controller in ["p3", "p4"] else 0]
+		if immersive != null and immersive.coop_huds_active:
+			row = immersive.coop_huds[controller]
+		var hp: Button = card.hp_target
+		var hp_rect := inverse * row.get_global_rect() if row.is_visible_in_tree() else Rect2()
+		hp.position = hp_rect.position
+		hp.size = hp_rect.size
+		hp.visible = target.visible and hp_rect.has_area()
+
+		var rect := Rect2()
 		if model != null and model.handles(controller):
-			var rect: Rect2 = model.actor_visual_rect(controller)
-			if rect.has_area():
-				var inverse := stage.get_global_transform().affine_inverse()
-				var center := inverse * rect.get_center()
-				# The model itself gets the visible outline. Keep its invisible
-				# click area near the body instead of using the full wing span.
-				target.size = Vector2(clampf(rect.size.x * 0.72, 100.0, 160.0),
-					clampf(rect.size.y * 0.78, 100.0, 170.0))
-				target.position = center - target.size * 0.5
-				continue
-		if sprite != null:
-			target.size = Vector2(112, 152)
-			var center := stage.get_global_transform().affine_inverse() * sprite.global_position
-			# Keep the old top edge but include the Pokémon's feet below its origin.
-			target.position = center - Vector2(target.size.x * 0.5, target.size.y - 56.0)
+			rect = inverse * model.actor_visual_rect(controller)
+		else:
+			var sprite := _native_sprite(controller)
+			if sprite != null and sprite.visible:
+				var box: Control = embedded_hosts["player_sprite" if allied else "enemy_sprite"]
+				# Sprite bounds are in parent coordinates, including the sprite's own scale.
+				rect = inverse * sprite.get_parent().get_global_transform() * box._get_sprite_visual_rect_in_parent(sprite)
+		target.mouse_filter = Control.MOUSE_FILTER_STOP if rect.has_area() else Control.MOUSE_FILTER_IGNORE
+		if rect.has_area():
+			var extent := (rect.size + Vector2(20, 20)).max(Vector2(76, 76))
+			target.position = rect.get_center() - extent * 0.5
+			target.size = extent
+		else:
+			target.size = Vector2.ZERO
 
 
 func _model_presenter() -> Node:
@@ -1126,6 +1178,8 @@ func _update_actions() -> void:
 		child.queue_free()
 	for card: Dictionary in cards.values():
 		card.target.visible = false
+		if _native_mode:
+			card.hp_target.hide()
 	if _native_mode:
 		_refresh_target_highlight()
 	var phase := str(CoopService.activity.get("status", "starting"))
@@ -1306,17 +1360,19 @@ func _update_actions() -> void:
 				if action.get("target") == LOCATIONS[controller]:
 					cards[controller].target.visible = true
 					if _native_mode:
-						cards[controller].target.tooltip_text = "Target " + _role(controller)
+						# Later HUD children can intercept input even at a lower z-index.
+						cards[controller].target.move_to_front()
+						cards[controller].hp_target.move_to_front()
 					else:
 						cards[controller].target.text = "Target " + _role(controller)
 					if not legal_targets.has(controller):
 						legal_targets.append(controller)
 		if not legal_targets.has(selected_target):
 			selected_target = ""
-			for controller: String in SLOTS:
-				if legal_targets.has(controller):
-					selected_target = controller
-					break
+		if _native_mode:
+			_hide_coop_pokemon_hover()
+			_hide_coop_move_hover()
+			_position_native_targets()
 		_refresh_target_highlight()
 	if not _native_mode:
 		var switches := HBoxContainer.new()
@@ -1569,6 +1625,7 @@ func _select_move(slot: int) -> void:
 	if actions.size() == 1 and not actions[0].has("target"):
 		await CoopService.submit_action(actions[0])
 		return
+	_pointer_target = false
 	selected_move = slot
 	selected_target = ""
 	_update_actions()
@@ -1610,21 +1667,49 @@ func _input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_LEFT, KEY_UP, KEY_RIGHT, KEY_DOWN:
 			var direction := -1 if event.keycode in [KEY_LEFT, KEY_UP] else 1
-			_focus_native_target(targets[posmod(targets.find(selected_target) + direction, targets.size())])
+			var index := targets.find(selected_target)
+			if index < 0:
+				index = -1 if direction > 0 else 0
+			_focus_native_target(targets[posmod(index + direction, targets.size())])
 			get_viewport().set_input_as_handled()
 		KEY_SPACE, KEY_ENTER:
 			get_viewport().set_input_as_handled()
-			_select_target(selected_target)
+			if selected_target.is_empty():
+				_focus_native_target(targets.front())
+			else:
+				_select_target(selected_target)
 		KEY_ESCAPE:
 			_cancel_target_selection()
 			get_viewport().set_input_as_handled()
 
 
-func _focus_native_target(controller: String) -> void:
+func _target_input(event: InputEvent, controller: String, button: Button) -> void:
+	if event is InputEventMouseMotion and event.relative.length_squared() > 0.0:
+		# Godot keeps sending motion to the pressed button during a drag.
+		var inside := Rect2(Vector2.ZERO, button.size).has_point(event.position)
+		if button is BodyTarget:
+			inside = button._has_point(event.position)
+		if not inside:
+			_leave_target(controller)
+			return
+		_focus_native_target(controller, true)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_focus_native_target(controller, true)
+
+
+func _leave_target(controller: String) -> void:
+	if _pointer_target and selected_target == controller:
+		selected_target = ""
+		_refresh_target_highlight()
+
+
+func _focus_native_target(controller: String, pointer := false) -> void:
 	if not _native_mode or selected_move <= 0 or not cards[controller].target.visible:
 		return
-	selected_target = controller
-	_refresh_target_highlight()
+	_pointer_target = pointer
+	if controller != selected_target:
+		selected_target = controller
+		_refresh_target_highlight()
 
 
 func _refresh_target_highlight() -> void:
@@ -1637,8 +1722,9 @@ func _refresh_target_highlight() -> void:
 	for controller: String in SLOTS:
 		var target: Button = cards[controller].target
 		var sprite := _native_sprite(controller)
-		for state: String in ["normal", "hover", "pressed", "focus"]:
-			target.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		var border := _focused_border if controller == selected_target else _available_border
+		for state: String in ["normal", "hover", "pressed"]:
+			cards[controller].hp_target.add_theme_stylebox_override(state, border)
 		if sprite != null:
 			sprite.material = _target_glow_material if (model == null or not model.handles(controller)) and target.visible and controller == selected_target else _target_sprite_materials.get(controller)
 
@@ -1861,6 +1947,8 @@ func _native_sprite(controller: String) -> AnimatedSprite2D:
 
 
 func _update_coop_sprite_hover() -> void:
+	if selected_move > 0:
+		return
 	var hovered := ""
 	var mouse := get_global_mouse_position()
 	for controller: String in SLOTS:
@@ -1917,7 +2005,7 @@ func _show_coop_active_hover(controller: String) -> void:
 
 
 func _show_coop_party_hover(data: Dictionary, slot_rect: Rect2) -> void:
-	if data.get("unrevealed", false):
+	if selected_move > 0 or data.get("unrevealed", false):
 		return
 	_hovered_controller = ""
 	var display := data.duplicate(true)
@@ -1946,6 +2034,8 @@ func _hide_coop_pokemon_hover() -> void:
 
 
 func _show_coop_move_hover(data: Dictionary, slot_rect: Rect2) -> void:
+	if selected_move > 0:
+		return
 	_native_move_hover.show_for_move(data)
 	_native_move_hover.position_near_rect(slot_rect, get_viewport_rect().size)
 

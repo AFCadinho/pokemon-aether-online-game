@@ -638,39 +638,49 @@ func _run() -> void:
 		and presenter._prompt.text == "What will Jigglypuff do?",
 		"Cancel returns to available moves without submitting an action")
 	presenter._select_move(1)
+	await process_frame
 	var target_cards: Dictionary = presenter.get("cards")
 	var left_enemy_target: Rect2 = target_cards["p2"].target.get_global_rect()
 	var right_enemy_target: Rect2 = target_cards["p4"].target.get_global_rect()
-	var left_ally_target: Rect2 = target_cards["p1"].target.get_global_rect()
-	var right_ally_target: Rect2 = target_cards["p3"].target.get_global_rect()
+	var right_box: Control = mounted_battle.get_node("%EnemySpriteBox")
+	var body: Rect2 = right_wild.get_parent().get_global_transform() * right_box._get_sprite_visual_rect_in_parent(right_wild)
 	_expect(not left_enemy_target.intersects(right_enemy_target)
-		and not left_ally_target.intersects(right_ally_target)
-		and left_enemy_target.has_point(left_wild.global_position + Vector2(0, 40))
-		and right_enemy_target.has_point(right_wild.global_position + Vector2(0, 40))
-		and target_cards["p4"].target.visible,
-		"separate Pokémon hitboxes reach the feet without overlapping")
-	_expect(presenter.get("cards")["p2"].target.visible
-		and presenter.get("cards")["p4"].target.visible
-		and presenter.get("selected_target") == "p2"
-		and (target_cards["p2"].target as Button).get_theme_stylebox("normal") is StyleBoxEmpty
-		and left_wild.material is ShaderMaterial
-		and right_wild.material == null,
-		"choosing a doubles move highlights the selected Pokémon sprite")
-	(target_cards["p1"].target as Button).mouse_entered.emit()
-	_expect(presenter.get("selected_target") == "p2",
-		"a target appearing under the stationary cursor does not select the player's own Pokémon")
+		and right_enemy_target.encloses(body)
+		and right_enemy_target.size.y < body.size.y + 60.0,
+		"scaled sprite hitboxes cover the Pokémon without a large empty area above it")
+	_expect(target_cards.p2.target.visible and target_cards.p4.target.visible
+		and not target_cards.p1.target.visible and not target_cards.p1.hp_target.visible
+		and presenter.selected_target == "" and left_wild.material == null and right_wild.material == null,
+		"only legal targets are available and no move target is preselected")
+	(target_cards.p2.target as Button).mouse_entered.emit()
+	_expect(presenter.selected_target == "", "a stationary pointer does not select a target")
+	_point_at(left_enemy_target.get_center())
+	_expect(presenter.selected_target == "p2" and left_wild.material is ShaderMaterial,
+		"viewport mouse motion previews the left enemy")
+	_point_at(Vector2(5, 5))
+	_expect(presenter.selected_target == "" and left_wild.material == null,
+		"leaving the target removes the glow")
+	var hp_button: Button = target_cards.p2.hp_target
+	_point_at(hp_button.get_global_rect().get_center())
+	_expect(hp_button.visible and root.gui_get_hovered_control() == hp_button
+		and presenter.selected_target == "p2" and left_wild.material is ShaderMaterial,
+		"the HP card previews the same Pokémon as the sprite")
+	_check_target_drag(service, hp_button)
+	_expect(presenter.selected_target == "", "dragging off a target removes the highlight")
+	_check_target_click(service, hp_button)
+	presenter._update_coop_sprite_hover()
+	_expect(not presenter._native_pokemon_hover.visible, "targeting leaves the battlefield unobstructed")
 	var target_capture_path := OS.get_environment("COOP_BATTLE_TARGET_CAPTURE_PATH")
 	if not target_capture_path.is_empty():
 		await RenderingServer.frame_post_draw
 		_expect(root.get_texture().get_image().save_png(target_capture_path) == OK,
 			"co-op sprite target highlight capture saved")
-	var foot_hover := InputEventMouseMotion.new()
-	foot_hover.relative = Vector2(0, 8)
-	(target_cards["p4"].target as Button).gui_input.emit(foot_hover)
+	_point_at(Vector2(body.get_center().x, body.end.y - 1.0))
 	_expect(presenter.get("selected_target") == "p4"
 		and right_wild.material is ShaderMaterial
 		and left_wild.material == null,
 		"hovering another Pokémon moves the selection glow onto its sprite")
+	_check_target_click(service, target_cards.p4.target)
 	var target_key := InputEventKey.new()
 	target_key.pressed = true
 	target_key.keycode = KEY_LEFT
@@ -678,6 +688,8 @@ func _run() -> void:
 	_expect(presenter.get("selected_target") == "p2" and left_wild.material is ShaderMaterial
 		and right_wild.material == null,
 		"arrow keys move the sprite glow before Space confirms the target")
+	_point_at(Vector2(5, 5))
+	_expect(presenter.selected_target == "p2", "leaving an old pointer target preserves keyboard selection")
 	target_key.keycode = KEY_ESCAPE
 	presenter._input(target_key)
 	_expect(presenter.get("selected_move") == 0 and not presenter.get("cards")["p2"].target.visible
@@ -1024,6 +1036,48 @@ func _mouse_button(pressed: bool) -> InputEventMouseButton:
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = pressed
 	return event
+
+
+func _check_target_drag(service: Node, button: Button) -> void:
+	var clicks: Array[bool] = []
+	var record := func() -> void: clicks.append(true)
+	button.pressed.connect(record)
+	service.command_in_flight = true
+	_press_at(button.get_global_rect().get_center(), true)
+	var away := Vector2(5, 5)
+	_point_at(away, MOUSE_BUTTON_MASK_LEFT)
+	_press_at(away, false)
+	button.pressed.disconnect(record)
+	service.command_in_flight = false
+	_expect(clicks.is_empty(), "releasing outside the HP card cancels a click")
+
+
+func _check_target_click(service: Node, button: Button) -> void:
+	# Exercise Godot's full press/release path without issuing a network command.
+	var clicks: Array[bool] = []
+	button.pressed.connect(func() -> void: clicks.append(true), CONNECT_ONE_SHOT)
+	service.command_in_flight = true
+	var point := button.get_global_rect().get_center()
+	_point_at(point)
+	_press_at(point, true)
+	_press_at(point, false)
+	service.command_in_flight = false
+	_expect(clicks.size() == 1, "viewport click reaches the intended target button")
+
+
+func _press_at(point: Vector2, down: bool) -> void:
+	var click := _mouse_button(down)
+	click.position = point
+	click.global_position = point
+	root.push_input(click, true)
+
+
+func _point_at(point: Vector2, mask := 0) -> void:
+	var motion := _mouse_motion(Vector2(8, 1))
+	motion.button_mask = mask
+	motion.position = point
+	motion.global_position = point
+	root.push_input(motion, true)
 
 
 func _mouse_motion(delta: Vector2) -> InputEventMouseMotion:
