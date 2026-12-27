@@ -26,6 +26,14 @@ func _run() -> void:
 		"The League duel uses a separate interaction at Gary's location")
 	var gate := (load(loader.scene_for_map(GATE)) as PackedScene).instantiate()
 	var approach := (load(loader.scene_for_map(APPROACH)) as PackedScene).instantiate()
+	var dad := approach.get_node_or_null("Entities/NPCs/Dadinho")
+	var dad_hook := approach.get_node_or_null("Entities/NPCs/Dadinho/StoryHook")
+	_check(dad != null and dad.get("visibility_required_quest_id") == "dadinho_final_test"
+		and dad.get("visibility_required_quest_status") == "active" and dad.get("mugshot") != null
+		and dad.get("npc_sprite_frames") != null, "Dadinho waits outside during his final test")
+	_check(dad != null and dad_hook != null and dad_hook.get("entity_id") == dad.get("npc_id")
+		and dad_hook.get("interaction_id") == "kanto_pokemon_league_approach_dadinho_challenge"
+		and dad_hook.get("sync_position_before_interaction"), "Talking to Dadinho starts his own challenge")
 	_check(not route.has_node("Entities/Interactables/VictoryRoadPostLock"), "Route 22 gate opened")
 	_check(gate.map_id == GATE and approach.map_id == APPROACH, "League map registrations")
 	_check_link(route, "ToVictoryRoadPost", gate, "FromSouth", "up", catalog)

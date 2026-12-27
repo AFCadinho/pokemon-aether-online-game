@@ -1064,6 +1064,34 @@
         }
       }
     },
+    "kanto_pokemon_league_approach_dadinho": {
+      "entityId": "kanto_pokemon_league_approach_dadinho",
+      "mapId": "kanto_pokemon_league_approach",
+      "position": {
+        "x": 560.0,
+        "y": 528.0
+      },
+      "radius": 80.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
+      "story": {
+        "eventId": "kanto_pokemon_league_approach_dadinho_battle",
+        "eventType": "trainer_battle_won",
+        "questId": "dadinho_final_test",
+        "stepId": "battle_dadinho"
+      },
+      "trainerIds": [
+        "kanto_pokemon_league_approach_dadinho"
+      ],
+      "trainers": {
+        "kanto_pokemon_league_approach_dadinho": {
+          "gymBadge": null,
+          "name": "Dadinho",
+          "teamSize": 6,
+          "trainerClass": "story_battle"
+        }
+      }
+    },
     "kanto_pokemon_tower_gary": {
       "entityId": "kanto_pokemon_tower_gary",
       "mapId": "kanto_lavender_town_pokemon_tower",
@@ -7090,6 +7118,7 @@
     "kanto_oaks_lab_gary_squirtle": "kanto_oaks_lab_gary",
     "kanto_pewter_city_gym_hiker_flint": "kanto_pewter_city_gym_hiker_flint",
     "kanto_pewter_city_gym_youngster_stone": "kanto_pewter_city_gym_youngster_stone",
+    "kanto_pokemon_league_approach_dadinho": "kanto_pokemon_league_approach_dadinho",
     "kanto_pokemon_tower_gary": "kanto_pokemon_tower_gary",
     "kanto_pokemon_tower_gary_bulbasaur": "kanto_pokemon_tower_gary",
     "kanto_pokemon_tower_gary_charmander": "kanto_pokemon_tower_gary",

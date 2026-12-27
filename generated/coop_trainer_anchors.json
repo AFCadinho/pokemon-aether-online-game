@@ -290,6 +290,16 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/pallet_town/oaks_lab.tscn",
 			"trainerId": ""
 		},
+		"interaction:kanto_pokemon_league_approach_dadinho_challenge": {
+			"mapId": "kanto_pokemon_league_approach",
+			"position": {
+				"x": 560.0,
+				"y": 528.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
+			"trainerId": ""
+		},
 		"interaction:kanto_pokemon_tower_fuji_rescued": {
 			"mapId": "kanto_lavender_town_pokemon_tower",
 			"position": {
@@ -2368,6 +2378,16 @@
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/vermilion_city/pokemon_fan_club.tscn",
+			"trainerId": ""
+		},
+		"kanto_pokemon_league_approach_dadinho": {
+			"mapId": "kanto_pokemon_league_approach",
+			"position": {
+				"x": 560.0,
+				"y": 528.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
 			"trainerId": ""
 		},
 		"kanto_pokemon_tower_caretaker_elias": {
