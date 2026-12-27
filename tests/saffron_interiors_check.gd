@@ -107,7 +107,7 @@ func _check_gym(scene: Node) -> void:
 	_check(leader.badge_id == "marsh" and leader.badge_icon_texture != null, "Marsh Badge")
 	_check(leader.portrait_id == "showdown_sabrina_lgpe" and leader.mugshot != null, "Sabrina portrait")
 	_check(leader.sight_range_tiles == 0 and not leader.supports_trainer_rematches(), "Manual Gym challenge")
-	_check(leader.battle_environment_id == "pvp_stadium", "Indoor Gym battle")
+	_check(leader.battle_environment_id == "saffron_gym", "Indoor Gym battle")
 	leader._apply_npc_metadata({"id": id, "name": "Sabrina", "questMarkers": [
 		{"questId": "challenge_saffron_gym", "stepId": "challenge_sabrina", "statuses": ["active"]},
 	]})

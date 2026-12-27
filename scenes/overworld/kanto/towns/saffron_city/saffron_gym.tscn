@@ -577,7 +577,7 @@ npc_id = "kanto_saffron_city_gym_sabrina"
 display_name = "Sabrina"
 npc_sprite_frames = ExtResource("sabrina_frames")
 portrait_id = "showdown_sabrina_lgpe"
-battle_environment_id = "pvp_stadium"
+battle_environment_id = "saffron_gym"
 preload_quest_markers = true
 
 [node name="Tiles" type="Node2D" parent="."]

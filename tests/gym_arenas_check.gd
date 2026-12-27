@@ -7,6 +7,7 @@ const Renderer = preload("res://scripts/battle/battle_ui/experimental_battle_3d.
 const MAPS := {
 	"vermilion_city_gym": ["vermilion_city/vermilion_gym", ["GymLeaderLtSurge", "WorkerDax", "ScientistMira", "GentlemanEdwin"]],
 	"fuchsia_gym": ["fuchsia_city/fuchsia_gym", ["GymLeaderKoga", "JugglerNate", "JugglerKirk", "JugglerShawn", "TamerEdgar"]],
+	"saffron_gym": ["saffron_city/saffron_gym", ["GymLeaderSabrina"]],
 	"saffron_fighting_dojo": ["saffron_city/saffron_fighting_dojo", ["RocketGrunt1", "RocketGrunt2", "RocketGrunt3", "RocketGrunt4", "RocketCommander", "DailyBout1", "DailyBout2", "DailyBout3", "DailyBout4", "DailyBout5"]],
 	"pewter_city_gym": ["pewter_city/pewter_gym", ["GymLeaderBrock", "HikerFlint", "YoungsterStone"]],
 	"cerulean_city_gym": ["cerulean_city/cerulean_gym", ["GymLeaderMisty", "SwimmerLuis", "PicnickerDiana", "SwimmerBriana"]],
@@ -50,13 +51,17 @@ func _run() -> void:
 			"cerulean_city_gym": assert(arena.has_node("MistyDais/MistyParasol"))
 			"vermilion_city_gym": assert(arena.get_node("SwitchBins").get_child_count() == 15)
 			"fuchsia_gym": assert(arena.has_node("MirrorMaze") and arena.has_node("MoonGate"))
-			"saffron_fighting_dojo":
-				assert(arena.has_node("Tatami") and arena.has_node("MasterDais"))
-				var dojo := Profiles.get_profile(StringName(id)).get_2d_profile(false)
+			"saffron_gym", "saffron_fighting_dojo":
+				if id == "saffron_gym":
+					assert(arena.has_node("LotusCourt") and arena.has_node("PsychicGallery"))
+					assert(Arenas.resolve("auto", &"saffron_gym", "wild") == id)
+				else:
+					assert(arena.has_node("Tatami") and arena.has_node("MasterDais"))
+				var indoor := Profiles.get_profile(StringName(id)).get_2d_profile(false)
 				var stadium := Profiles.get_profile(&"pvp_stadium")
-				assert(dojo.background_texture == stadium.background_texture)
-				assert(dojo.background_video == stadium.background_video)
-				assert(dojo.platform_texture == stadium.platform_texture)
+				assert(indoor.background_texture == stadium.background_texture)
+				assert(indoor.background_video == stadium.background_video)
+				assert(indoor.platform_texture == stadium.platform_texture)
 		var meshes: Array[MeshInstance3D] = []
 		_collect(arena, meshes)
 		assert(meshes.size() < 650, "Keep standalone arena passes modest")
@@ -83,6 +88,8 @@ func _run() -> void:
 							for height in [0.5, 2.0, 4.0]:
 								var aim := Arenas.spawn(side) + Vector3(0, height, 0)
 								assert(not bounds.intersects_segment(inverse * camera, inverse * aim), "Scenery hides combatant: " + str(mesh.get_path()))
+		if id == "saffron_gym":
+			await _check_saffron_overview(world, meshes)
 		world.free()
 		print("GYM_ARENA_OK: ", id, " meshes=", meshes.size(), " camera samples=648")
 	assert(Resolver.resolve({"map_id": "kanto_pewter_city", "battle_kind": "trainer"}) == &"pewter_city")
@@ -95,3 +102,24 @@ func _collect(node: Node, result: Array[MeshInstance3D]) -> void:
 		result.append(node)
 	for child in node.get_children():
 		_collect(child, result)
+
+
+# Model fitting and the doubles multiplier can take the lens above the
+# standard roof or behind a gallery wall, beyond the nominal orbit above.
+func _check_saffron_overview(world: Node3D, meshes: Array[MeshInstance3D]) -> void:
+	var lens := Camera3D.new()
+	world.add_child(lens)
+	lens.current = true
+	for sample: Vector3 in [Vector3(19, 29, 1), Vector3(0, 9, 36), Vector3(21, 38, -13)]:
+		for yaw in range(0, 360, 15):
+			lens.position = sample.rotated(Vector3.UP, deg_to_rad(yaw))
+			lens.look_at(Vector3.UP)
+			await process_frame
+			for mesh in meshes:
+				if not mesh.is_visible_in_tree():
+					continue
+				var inverse := mesh.global_transform.affine_inverse()
+				for side in 2:
+					var aim := Arenas.spawn(side) + Vector3.UP
+					assert(not mesh.get_aabb().intersects_segment(inverse * lens.position, inverse * aim),
+						"Saffron overview obstructed by " + str(mesh.get_path()))

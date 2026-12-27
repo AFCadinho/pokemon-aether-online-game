@@ -51,6 +51,7 @@ static func resolve(context: Dictionary) -> StringName:
 			"kanto_celadon_game_corner": return &"celadon_game_corner"
 			"kanto_vermilion_city_gym": return &"vermilion_city_gym"
 			"kanto_fuchsia_gym": return &"fuchsia_gym"
+			"kanto_saffron_gym": return &"saffron_gym"
 			"kanto_saffron_fighting_dojo": return &"saffron_fighting_dojo"
 			"kanto_celadon_gym": return &"celadon_gym"
 			"kanto_lavender_town_pokemon_tower": return &"pokemon_tower"

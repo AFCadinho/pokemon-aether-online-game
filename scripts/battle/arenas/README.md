@@ -25,6 +25,7 @@ preserve existing settings and environment resources.
 | Map-specific | Vermilion Gym | `vermilion_city_gym` | Enclosed | `maps/vermilion_city_gym/arena.gd` |
 | Map-specific | Fuchsia Gym | `fuchsia_gym` | Enclosed | `maps/fuchsia_gym/arena.gd` |
 | Map-specific | Silph Co., all floors and lift | `silph_co` | Enclosed | `maps/silph_co/arena.gd` |
+| Map-specific | Saffron Gym | `saffron_gym` | Enclosed | `maps/saffron_gym/arena.gd` |
 | Map-specific | Saffron Fighting Dojo | `saffron_fighting_dojo` | Enclosed | `maps/saffron_fighting_dojo/arena.gd` |
 | Map-specific | Route 25, land/water | `route_25`, `route_25_water` | Outdoor | `maps/route_25/arena.gd` |
 

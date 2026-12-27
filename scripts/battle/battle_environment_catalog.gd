@@ -12,6 +12,7 @@ const PROFILES: Dictionary = {
 	&"celadon_game_corner": "res://resources/battle/environments/celadon_game_corner.tres",
 	&"vermilion_city_gym": "res://resources/battle/environments/vermilion_city_gym.tres",
 	&"fuchsia_gym": "res://resources/battle/environments/fuchsia_gym.tres",
+	&"saffron_gym": "res://resources/battle/environments/saffron_gym.tres",
 	&"saffron_fighting_dojo": "res://resources/battle/environments/saffron_fighting_dojo.tres",
 	&"silph_co": "res://resources/battle/environments/silph_co.tres",
 	&"celadon_gym": "res://resources/battle/environments/celadon_gym.tres",
