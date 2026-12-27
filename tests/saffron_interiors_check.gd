@@ -125,12 +125,31 @@ func _check_gym(scene: Node) -> void:
 		_check(trigger.is_teleport_pad() == trigger.name.begins_with("Pad"), str(trigger.name) + " warp effect")
 		if trigger.name.begins_with("Pad"):
 			pads[trigger.position] = scene.get_node("Spawns/" + trigger.target_spawn_name).position
+	_check_gym_trainers(scene, leader)
 	var entrance = scene.get_node("Spawns/FromSaffronCity").position
 	var reachable := _reachable(scene, pads, entrance)
 	for pad in pads:
 		_check(reachable.has(pad), "reachable pad " + str(pad))
 	_check(reachable.has(scene.get_node("Spawns/FromPadLin").position), "leader room")
 	_check(_reachable(scene, pads, scene.get_node("Spawns/FromPadLin").position).has(entrance), "return from leader")
+
+
+func _check_gym_trainers(scene: Node, leader: Node) -> void:
+	var guide = scene.get_node("Entities/NPCs/GymGuide")
+	_check(guide.npc_id == "kanto_saffron_city_gym_guide", "Saffron Gym Guide dialogue")
+	_check(guide.portrait_id == "showdown_trialguide" and guide.mugshot != null, "Guide portrait")
+	var ids := {}
+	for npc in scene.get_node("Entities/NPCs").get_children():
+		if npc == leader or npc == guide:
+			continue
+		_check(npc.trainer_id == npc.npc_id and not ids.has(npc.trainer_id), str(npc.name) + " encounter")
+		ids[npc.trainer_id] = true
+		_check(npc.mugshot != null and npc.portrait_id.begins_with("showdown_"), str(npc.name) + " portrait")
+		_check(npc.sight_range_tiles > 0, str(npc.name) + " challenges passing players")
+		for spawn in scene.get_node("Spawns").get_children():
+			_check(not npc._is_body_in_sight_range(spawn), str(npc.name) + " safe arrival at " + str(spawn.name))
+	_check(ids.size() == 7, "Seven Saffron Gym trainers")
+
 
 func _reachable(scene: Node, pads: Dictionary, start: Vector2) -> Dictionary:
 	var player = scene.get_node("Entities/Players/Probe")

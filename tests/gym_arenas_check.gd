@@ -7,7 +7,7 @@ const Renderer = preload("res://scripts/battle/battle_ui/experimental_battle_3d.
 const MAPS := {
 	"vermilion_city_gym": ["vermilion_city/vermilion_gym", ["GymLeaderLtSurge", "WorkerDax", "ScientistMira", "GentlemanEdwin"]],
 	"fuchsia_gym": ["fuchsia_city/fuchsia_gym", ["GymLeaderKoga", "JugglerNate", "JugglerKirk", "JugglerShawn", "TamerEdgar"]],
-	"saffron_gym": ["saffron_city/saffron_gym", ["GymLeaderSabrina"]],
+	"saffron_gym": ["saffron_city/saffron_gym", ["GymLeaderSabrina", "ChannelerLina", "PsychicElias", "ChannelerMira", "PsychicFelix", "PsychicRavi", "PsychicNoel", "ChannelerIris"]],
 	"saffron_fighting_dojo": ["saffron_city/saffron_fighting_dojo", ["RocketGrunt1", "RocketGrunt2", "RocketGrunt3", "RocketGrunt4", "RocketCommander", "DailyBout1", "DailyBout2", "DailyBout3", "DailyBout4", "DailyBout5"]],
 	"pewter_city_gym": ["pewter_city/pewter_gym", ["GymLeaderBrock", "HikerFlint", "YoungsterStone"]],
 	"cerulean_city_gym": ["cerulean_city/cerulean_gym", ["GymLeaderMisty", "SwimmerLuis", "PicnickerDiana", "SwimmerBriana"]],

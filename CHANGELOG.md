@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A guide welcomes you to Saffron Gym, where seven optional trainers now watch the teleport rooms.
+
 - Saffron Gym battles now have a dedicated 3D arena with floating amethysts and a lotus court.
 
 - After receiving the Master Ball at Silph Co., challenge Sabrina in Saffron Gym for the Marsh Badge. Sabrina opens with Bronzong and brings a team of six featuring her level 48 Alakazam.
