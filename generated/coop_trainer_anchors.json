@@ -6710,6 +6710,16 @@
 			"scenePath": "res://scenes/overworld/kanto/transition_buildings/route_2_viridian_forest_south_gate.tscn",
 			"trainerId": ""
 		},
+		"kanto_viridian_gym_giovanni": {
+			"mapId": "kanto_viridian_city_gym_b1f",
+			"position": {
+				"x": 624.0,
+				"y": 336.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/viridian_city/viridian_gym_b1f.tscn",
+			"trainerId": "kanto_viridian_gym_giovanni"
+		},
 		"mt_moon_warning_hiker": {
 			"mapId": "kanto_mt_moon_1f",
 			"position": {
