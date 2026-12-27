@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Giovanni recalls his early days as a Trainer during your Viridian Gym battle.
+
 - In double battles, hover over a Pokémon or its HP card to preview your target, then click either one to choose it.
 
 - Follow Blaine’s lead to Viridian Gym, uncover Giovanni’s hidden battlefield and challenge his Ground team for the Earth Badge.

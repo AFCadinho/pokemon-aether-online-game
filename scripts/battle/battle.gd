@@ -12091,9 +12091,10 @@ func _present_battle_banter_cues(cues: Array[Dictionary]) -> void:
 			replacements.merge((configured_values as Dictionary).duplicate(true), true)
 		replacements["pokemon"] = str(replacements.get("species", ""))
 		replacements["trainer"] = _get_player_display_name(player_id)
-		if not _show_trainer_command_text(player_id, _t(text_key, replacements)):
-			continue
 		var pause_seconds := float(clampi(int(cue.get("pause_ms", cue.get("pauseMs", 1000))), 0, 3000)) / 1000.0
+		var display_seconds := maxf(TrainerCommandCallout.DISPLAY_SECONDS, pause_seconds)
+		if not _show_trainer_command_text(player_id, _t(text_key, replacements), display_seconds):
+			continue
 		if pause_seconds > 0.0:
 			await get_tree().create_timer(pause_seconds).timeout
 
