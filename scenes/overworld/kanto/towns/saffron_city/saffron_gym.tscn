@@ -583,7 +583,7 @@ npc_sprite_frames = ExtResource("guide_frames")
 portrait_id = "showdown_trialguide"
 
 [node name="ChannelerLina" parent="Entities/NPCs" instance=ExtResource("trainer")]
-position = Vector2(240, 304)
+position = Vector2(368, 240)
 trainer_id = "kanto_saffron_city_gym_channeler_lina"
 sight_range_tiles = 2
 npc_id = "kanto_saffron_city_gym_channeler_lina"
@@ -594,12 +594,12 @@ portrait_id = "showdown_channeler_lgpe"
 battle_environment_id = "saffron_gym"
 
 [node name="PsychicElias" parent="Entities/NPCs" instance=ExtResource("trainer")]
-position = Vector2(656, 240)
+position = Vector2(592, 304)
 trainer_id = "kanto_saffron_city_gym_psychic_elias"
 sight_range_tiles = 2
 npc_id = "kanto_saffron_city_gym_psychic_elias"
 display_name = "Psychic Elias"
-facing_direction = Vector2(0, 1)
+facing_direction = Vector2(0, -1)
 npc_sprite_frames = ExtResource("psychic")
 portrait_id = "showdown_psychic_lgpe"
 battle_environment_id = "saffron_gym"
@@ -627,34 +627,34 @@ portrait_id = "showdown_psychic_gen6"
 battle_environment_id = "saffron_gym"
 
 [node name="PsychicRavi" parent="Entities/NPCs" instance=ExtResource("trainer")]
-position = Vector2(1104, 720)
+position = Vector2(1104, 624)
 trainer_id = "kanto_saffron_city_gym_psychic_ravi"
 sight_range_tiles = 2
 npc_id = "kanto_saffron_city_gym_psychic_ravi"
 display_name = "Psychic Ravi"
-facing_direction = Vector2(-1, 0)
+facing_direction = Vector2(0, 1)
 npc_sprite_frames = ExtResource("psychic")
 portrait_id = "showdown_psychic_lgpe"
 battle_environment_id = "saffron_gym"
 
 [node name="PsychicNoel" parent="Entities/NPCs" instance=ExtResource("trainer")]
-position = Vector2(240, 1136)
+position = Vector2(304, 1200)
 trainer_id = "kanto_saffron_city_gym_psychic_noel"
 sight_range_tiles = 2
 npc_id = "kanto_saffron_city_gym_psychic_noel"
 display_name = "Psychic Noel"
-facing_direction = Vector2(0, 1)
+facing_direction = Vector2(0, -1)
 npc_sprite_frames = ExtResource("psychic_m")
 portrait_id = "showdown_psychic_gen6"
 battle_environment_id = "saffron_gym"
 
 [node name="ChannelerIris" parent="Entities/NPCs" instance=ExtResource("trainer")]
-position = Vector2(1072, 1136)
+position = Vector2(1008, 1072)
 trainer_id = "kanto_saffron_city_gym_channeler_iris"
 sight_range_tiles = 2
 npc_id = "kanto_saffron_city_gym_channeler_iris"
 display_name = "Channeler Iris"
-facing_direction = Vector2(0, 1)
+facing_direction = Vector2(1, 0)
 npc_sprite_frames = ExtResource("channeler")
 portrait_id = "showdown_channeler_lgpe"
 battle_environment_id = "saffron_gym"

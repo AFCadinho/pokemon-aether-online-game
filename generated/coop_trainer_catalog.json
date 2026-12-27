@@ -5309,8 +5309,8 @@
       "entityId": "kanto_saffron_city_gym_channeler_iris",
       "mapId": "kanto_saffron_gym",
       "position": {
-        "x": 1072.0,
-        "y": 1136.0
+        "x": 1008.0,
+        "y": 1072.0
       },
       "radius": 80.0,
       "rivalPrefix": "",
@@ -5332,8 +5332,8 @@
       "entityId": "kanto_saffron_city_gym_channeler_lina",
       "mapId": "kanto_saffron_gym",
       "position": {
-        "x": 240.0,
-        "y": 304.0
+        "x": 368.0,
+        "y": 240.0
       },
       "radius": 80.0,
       "rivalPrefix": "",
@@ -5378,8 +5378,8 @@
       "entityId": "kanto_saffron_city_gym_psychic_elias",
       "mapId": "kanto_saffron_gym",
       "position": {
-        "x": 656.0,
-        "y": 240.0
+        "x": 592.0,
+        "y": 304.0
       },
       "radius": 80.0,
       "rivalPrefix": "",
@@ -5424,8 +5424,8 @@
       "entityId": "kanto_saffron_city_gym_psychic_noel",
       "mapId": "kanto_saffron_gym",
       "position": {
-        "x": 240.0,
-        "y": 1136.0
+        "x": 304.0,
+        "y": 1200.0
       },
       "radius": 80.0,
       "rivalPrefix": "",
@@ -5448,7 +5448,7 @@
       "mapId": "kanto_saffron_gym",
       "position": {
         "x": 1104.0,
-        "y": 720.0
+        "y": 624.0
       },
       "radius": 80.0,
       "rivalPrefix": "",

@@ -319,6 +319,20 @@ func _try_trigger_vision(body: Node2D) -> void:
 		body.face_world_position(get_feet_position())
 	await show_intro_dialogue()
 
+# The server has checked the first victory for this pad. Challenge from
+# beside it, without walking onto the pad or relying on cached rematch state.
+func challenge_at_pad(player: Node2D) -> void:
+	if not _claim_battle_interaction():
+		return
+	triggered = true
+	GameState.lock_overworld_input()
+	await _wait_for_body_tile_movement(player)
+	_face_body(player)
+	if player.has_method("face_world_position"):
+		player.face_world_position(get_feet_position())
+	await show_intro_dialogue()
+
+
 func _on_vision_area_body_exited(body: Node2D) -> void:
 	if body == vision_candidate:
 		vision_candidate = null
