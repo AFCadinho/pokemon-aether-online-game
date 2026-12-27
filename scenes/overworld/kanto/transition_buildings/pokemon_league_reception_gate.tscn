@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/gate_npc.tscn" id="6_guard"]
+[ext_resource type="Script" path="res://scripts/world/floor_visibility_mask.gd" id="7_mask"]
 
 [sub_resource type="RectangleShape2D" id="ApproachOpening"]
 size = Vector2(30, 94)
@@ -41,6 +43,46 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities"]
 
 [node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="MtSilverGuard" parent="Entities/NPCs" instance=ExtResource("6_guard")]
+position = Vector2(368, 496)
+npc_id = "kanto_league_reception_mt_silver_guard"
+npc_definition_id = "kanto_league_reception_mt_silver_guard"
+display_name = ""
+facing_direction = Vector2(0, -1)
+manual_interaction_reach_tiles = 2
+gate_id = "kanto_league_reception_mt_silver"
+guard_role = "transition_guard"
+separate_passage_dialogue = true
+guard_blocking_offset = Vector2(-128, -128)
+guard_blocking_size = Vector2(32, 96)
+passage_closed = true
+requires_party_pokemon = false
+blocked_dialogue_id = "kanto_league_reception_mt_silver_closed"
+allowed_dialogue_id = "kanto_league_reception_mt_silver_greeting"
+
+[node name="InteractionArea" parent="Entities/NPCs/MtSilverGuard" index="1"]
+position = Vector2(0, -32)
+
+[node name="JohtoGuard" parent="Entities/NPCs" instance=ExtResource("6_guard")]
+position = Vector2(560, 496)
+npc_id = "kanto_league_reception_johto_guard"
+npc_definition_id = "kanto_league_reception_johto_guard"
+display_name = ""
+facing_direction = Vector2(0, -1)
+manual_interaction_reach_tiles = 2
+gate_id = "kanto_league_reception_johto"
+guard_role = "transition_guard"
+separate_passage_dialogue = true
+guard_blocking_offset = Vector2(-96, 96)
+guard_blocking_size = Vector2(96, 32)
+passage_closed = true
+requires_party_pokemon = false
+blocked_dialogue_id = "kanto_league_reception_johto_closed"
+allowed_dialogue_id = "kanto_league_reception_johto_greeting"
+
+[node name="InteractionArea" parent="Entities/NPCs/JohtoGuard" index="1"]
+position = Vector2(0, -32)
 
 [node name="Pokemon" type="Node2D" parent="Entities"]
 
@@ -88,5 +130,29 @@ z_as_relative = false
 tile_footprint = Vector2i(3, 1)
 flow_direction = "up"
 
+[node name="FloorVisibilityMask" type="Node2D" parent="."]
+z_index = 4096
+z_as_relative = false
+script = ExtResource("7_mask")
+floor_regions = {
+&"ground_floor": Rect2(0, 0, 960, 640)
+}
+follow_player_floor = false
+
+[node name="Top" type="Polygon2D" parent="FloorVisibilityMask"]
+light_mask = 0
+
+[node name="Bottom" type="Polygon2D" parent="FloorVisibilityMask"]
+light_mask = 0
+
+[node name="Left" type="Polygon2D" parent="FloorVisibilityMask"]
+light_mask = 0
+
+[node name="Right" type="Polygon2D" parent="FloorVisibilityMask"]
+light_mask = 0
+
 [connection signal="body_entered" from="Exits/ToApproach" to="Exits/ToApproach" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToVictoryRoad1F" to="Exits/ToVictoryRoad1F" method="_on_body_entered"]
+
+[editable path="Entities/NPCs/MtSilverGuard"]
+[editable path="Entities/NPCs/JohtoGuard"]

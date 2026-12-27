@@ -10,6 +10,9 @@ class PassageStoryHook extends Node:
 		attempts += 1
 		return {"success": true, "handled": handled}
 
+class Visitor extends Node2D:
+	var last_direction := Vector2.DOWN
+
 var failed := false
 
 func _init() -> void:
@@ -21,11 +24,8 @@ func _run() -> void:
 	for file in DirAccess.get_files_at(directory):
 		if not file.ends_with(".tscn"): continue
 		var scene: Node = load(directory + file).instantiate()
-		# The League reception is an open passage, without a counter attendant.
 		if scene.map_id == "kanto_pokemon_league_reception_gate":
-			_check(not scene.has_node("Entities/NPCs/GateNPC")
-				and scene.has_node("Exits/ToApproach") and scene.has_node("Exits/ToVictoryRoad1F"),
-				"League reception connects the approach and Victory Road without a guard")
+			_check_league_reception(scene)
 			scene.free()
 			continue
 		# Talking to the west Saffron guard can hand over the quest tea.
@@ -34,7 +34,7 @@ func _run() -> void:
 			file + " uses its configured conversation and access denial behavior")
 		count += 1
 		scene.free()
-	_check(count == 13, "all thirteen staffed transition buildings audited")
+	_check(count == 13, "all thirteen single-counter gates audited")
 	var guard: Node = load("res://scenes/npcs/gate_npc.tscn").instantiate()
 	guard.set_script(load("res://tests/fixtures/transition_guard_dialogue_probe.gd"))
 	guard.separate_passage_dialogue = true
@@ -76,6 +76,31 @@ func _run() -> void:
 	guard.free()
 	print("TRANSITION_GUARD_DIALOGUE ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+func _check_league_reception(scene: Node) -> void:
+	var silver := scene.get_node("Entities/NPCs/MtSilverGuard")
+	var johto := scene.get_node("Entities/NPCs/JohtoGuard")
+	for guard in [silver, johto]:
+		guard.npc_metadata_loaded = true
+	root.add_child(scene)
+	var visitor := Visitor.new()
+	scene.add_child(visitor)
+	for guard in [silver, johto]:
+		visitor.global_position = guard.get_feet_position() + Vector2.UP * 64
+		_check(guard.separate_passage_dialogue and guard._is_player_facing_npc(visitor),
+			guard.name + " can be addressed across the counter")
+		_check(guard.allowed_dialogue_id != guard.blocked_dialogue_id and not guard.is_gate_open(),
+			guard.name + " separates conversation from passage denial")
+	for offset in [-32, 0, 32]:
+		_check(scene.get_closed_route_gate_npc(Vector2(240, 368 + offset)) == silver, "Mt. Silver guard covers west passage")
+		_check(scene.get_closed_route_gate_npc(Vector2(464 + offset, 592)) == johto, "Johto guard covers south passage")
+	for exit in scene.get_node("Exits").get_children():
+		_check(scene.get_closed_route_gate_npc(exit.global_position) == null, exit.name + " remains accessible")
+	var mask := scene.get_node("FloorVisibilityMask")
+	_check(mask.get_active_floor_region() == Rect2(0, 0, 960, 640), "Mask fits the reception artwork")
+	for side in mask.get_children():
+		_check(side.color == Color.BLACK and not side.polygon.is_empty(), "Black reception border on " + side.name)
+
 
 func _check(ok: bool, label: String) -> void:
 	if not ok:

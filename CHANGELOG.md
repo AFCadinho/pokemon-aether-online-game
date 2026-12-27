@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The League reception now has two counter guards, closed passages to Johto and Mt. Silver, and a black border around the room.
+
 - Gary and Dadinho now stop you if you try to walk around them on the way to the League.
 
 - After beating Gary on Route 22, meet Dadinho outside the League reception gate for one final test.
