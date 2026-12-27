@@ -29,6 +29,7 @@ func _run() -> void:
 		[battle.BattleType.TRAINER, &"pokemon_tower", "trainer", "pokemon_tower"],
 		[battle.BattleType.WILD, &"rocket_hideout", "wild", "rocket_hideout"],
 		[battle.BattleType.TRAINER, &"rocket_hideout", "trainer", "rocket_hideout"],
+		[battle.BattleType.TRAINER, &"saffron_gym", "trainer", "saffron_gym"],
 		[battle.BattleType.TRAINER, &"silph_co", "trainer", "silph_co"],
 		[battle.BattleType.WILD, &"route_1", "wild", "forest"],
 		[battle.BattleType.WILD, &"route_24_water", "wild", "sea"],
