@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Six Cinnabar Gym trainers now ask riddles. A correct answer lets you skip the first five battles individually. Vera always battles.
+
 - Blaine’s September 1 journal entry now reveals when he realized Mewtwo was beyond his control.
 
 - Check the locked door at Cinnabar Gym, uncover Blaine’s journal in Pokémon Mansion and find the Secret Key to get inside.

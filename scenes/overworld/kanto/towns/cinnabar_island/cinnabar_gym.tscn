@@ -1,5 +1,10 @@
 [gd_scene format=4 uid="uid://ccy4k6dnci5rs"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
+[ext_resource type="Script" path="res://scripts/world/npcs/cinnabar_trainer.gd" id="riddle"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="scientist_f"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="scientist_m"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_f_frames.tres" id="ace"]
 [ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="4_mask"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision_texture"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
@@ -122,6 +127,72 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities" unique_id=1137534654]
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=1075888256]
+
+[node name="Nova" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(1040, 752)
+script = ExtResource("riddle")
+trainer_id = "kanto_cinnabar_gym_nova"
+sight_range_tiles = 0
+npc_id = "kanto_cinnabar_gym_nova"
+display_name = "Scientist Nova"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("scientist_f")
+portrait_id = "showdown_scientistf_gen6"
+
+[node name="Bas" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(1136, 496)
+script = ExtResource("riddle")
+trainer_id = "kanto_cinnabar_gym_bas"
+sight_range_tiles = 0
+npc_id = "kanto_cinnabar_gym_bas"
+display_name = "Scientist Bas"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("scientist_m")
+portrait_id = "showdown_scientist_gen6"
+
+[node name="Faye" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(656, 464)
+script = ExtResource("riddle")
+trainer_id = "kanto_cinnabar_gym_faye"
+sight_range_tiles = 0
+npc_id = "kanto_cinnabar_gym_faye"
+display_name = "Ace Trainer Faye"
+facing_direction = Vector2(0, -1)
+npc_sprite_frames = ExtResource("ace")
+portrait_id = "showdown_acetrainerf_gen6"
+
+[node name="Hugo" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(720, 720)
+script = ExtResource("riddle")
+trainer_id = "kanto_cinnabar_gym_hugo"
+sight_range_tiles = 0
+npc_id = "kanto_cinnabar_gym_hugo"
+display_name = "Scientist Hugo"
+facing_direction = Vector2(0, -1)
+npc_sprite_frames = ExtResource("scientist_m")
+portrait_id = "showdown_scientist_gen6"
+
+[node name="Jade" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(176, 752)
+script = ExtResource("riddle")
+trainer_id = "kanto_cinnabar_gym_jade"
+sight_range_tiles = 0
+npc_id = "kanto_cinnabar_gym_jade"
+display_name = "Scientist Jade"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("scientist_f")
+portrait_id = "showdown_scientistf_gen6"
+
+[node name="Vera" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(240, 496)
+script = ExtResource("riddle")
+trainer_id = "kanto_cinnabar_gym_vera"
+sight_range_tiles = 0
+npc_id = "kanto_cinnabar_gym_vera"
+display_name = "Ace Trainer Vera"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("ace")
+portrait_id = "showdown_acetrainerf_gen6"
 
 [node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=718555822]
 z_index = 4096
