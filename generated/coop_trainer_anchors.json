@@ -5450,6 +5450,36 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
 			"trainerId": ""
 		},
+		"kanto_seafoam_islands_b1f_finn": {
+			"mapId": "kanto_seafoam_islands_b1f",
+			"position": {
+				"x": 336.0,
+				"y": 752.0
+			},
+			"radius": 112.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b1f.tscn",
+			"trainerId": "kanto_seafoam_islands_b1f_finn"
+		},
+		"kanto_seafoam_islands_b2f_liv": {
+			"mapId": "kanto_seafoam_islands_b2f",
+			"position": {
+				"x": 1520.0,
+				"y": 624.0
+			},
+			"radius": 112.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b2f.tscn",
+			"trainerId": "kanto_seafoam_islands_b2f_liv"
+		},
+		"kanto_seafoam_islands_b3f_nils": {
+			"mapId": "kanto_seafoam_islands_b3f",
+			"position": {
+				"x": 1872.0,
+				"y": 784.0
+			},
+			"radius": 112.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b3f.tscn",
+			"trainerId": "kanto_seafoam_islands_b3f_nils"
+		},
 		"kanto_silph_co_10f_grunt": {
 			"mapId": "kanto_silph_co_10f",
 			"position": {
