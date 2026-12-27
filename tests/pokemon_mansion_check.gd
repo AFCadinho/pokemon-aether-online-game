@@ -142,6 +142,16 @@ func _check_visit(maps: Dictionary, loader: Script) -> void:
 	_check(gate.closed, "moon gate closes on reset")
 	var restored: Vector2 = upstairs.get_safe_restored_player_position(gate.global_position)
 	_check(restored == gate.global_position and not gate.closed, "safe login inside a gate")
+	state.current_map = basement
+	var office = basement.get_node("Entities/Interactables/OfficeStatue")
+	var probe = basement.get_node("Entities/Players/Probe")
+	var locale := root.get_node("LocalizationManager")
+	var page := "world.mansion.journal.mansion_b1f_office"
+	await office.interact_with_player(probe)
+	_check(dialogue.last_lines.size() == 4 and dialogue.last_lines[2] == locale.text(page)
+		and dialogue.last_lines[3] == locale.text(page + ".continued"), "Blaine warns about Mewtwo before the fire")
+	await office.interact_with_player(probe)
+	_check(dialogue.last_lines.size() == 1, "using the switch again skips both journal lines")
 	state.current_map = null
 	host.queue_free()
 	await process_frame
