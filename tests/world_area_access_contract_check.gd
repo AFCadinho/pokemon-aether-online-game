@@ -219,14 +219,16 @@ func _init() -> void:
 		"Route 22 is a bounded gameplay map with a return transition to Viridian City"
 	)
 	_expect(
-		viridian_city_source.count('instance=ExtResource("23_gate_npc")') == 3
+		viridian_city_source.count('instance=ExtResource("23_gate_npc")') == 4
+		and viridian_city_source.contains('npc_id = "kanto_viridian_city_gym_guard"')
+		and viridian_city_source.contains('guarded_transition_id = "kanto_viridian_city__to_gym"')
 		and viridian_city_source.contains('npc_id = "kanto_viridian_city_north_route_guard"')
 		and viridian_city_source.contains('npc_id = "kanto_viridian_city_south_route_guard"')
 		and viridian_city_source.contains('npc_id = "kanto_viridian_city_west_route_guard"'),
-		"Viridian City has one uniquely identified guard at every route approach"
+		"Viridian City has a distinct guard at each route approach and the Gym"
 	)
 	_expect(
-		viridian_city_source.count('guard_role = "transition_guard"') == 3
+		viridian_city_source.count('guard_role = "transition_guard"') == 4
 		and not viridian_city_source.contains('[node name="RouteGates"')
 		and not route_source.contains('[node name="RouteGates"')
 		and not pallet_town_source.contains('[node name="RouteGates"')
