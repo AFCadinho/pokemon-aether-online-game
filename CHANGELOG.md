@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- After receiving the Master Ball at Silph Co., challenge Sabrina in Saffron Gym for the Marsh Badge.
+- After receiving the Master Ball at Silph Co., challenge Sabrina in Saffron Gym for the Marsh Badge. Sabrina opens with Bronzong and brings a team of six featuring her level 48 Alakazam.
 
 - Warp pads in Silph Co. and Saffron Gym now spin your trainer into a flash of light and back into view on arrival.
 
