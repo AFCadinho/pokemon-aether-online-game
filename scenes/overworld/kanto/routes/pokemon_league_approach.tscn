@@ -10,6 +10,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/npcs/custom/adinho_dad_frames.tres" id="dad_frames"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mugshots/dadinho_mugshot.png" id="dad_portrait"]
 [ext_resource type="Script" path="res://scripts/world/story/story_hook.gd" id="dad_hook"]
+[ext_resource type="Script" path="res://scripts/world/npcs/league_challenger.gd" id="league_challenger"]
 
 [sub_resource type="RectangleShape2D" id="GateOpening"]
 size = Vector2(126, 30)
@@ -47,7 +48,8 @@ y_sort_enabled = true
 [node name="NPCs" type="Node2D" parent="Entities"]
 
 [node name="Dadinho" parent="Entities/NPCs" instance=ExtResource("dad_dialogue")]
-position = Vector2(560, 528)
+script = ExtResource("league_challenger")
+position = Vector2(560, 592)
 npc_id = "kanto_pokemon_league_approach_dadinho"
 visibility_required_quest_id = "dadinho_final_test"
 visibility_required_quest_status = "active"
