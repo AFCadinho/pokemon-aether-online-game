@@ -105,16 +105,19 @@ func _on_body_entered(body: Node2D) -> void:
 	)
 
 
+func _find_trainer(id: String) -> Node:
+	for candidate: Node in get_tree().get_nodes_in_group("trainer_npcs"):
+		if str(candidate.get("trainer_id")).strip_edges() == id:
+			return candidate
+	return null
+
+
 func _handle_required_trainer(body: Node2D) -> bool:
 	var required_id := required_trainer_id.strip_edges()
 	if required_id.is_empty():
 		return false
 	is_transitioning = true
-	var trainer: Node
-	for candidate: Node in get_tree().get_nodes_in_group("trainer_npcs"):
-		if str(candidate.get("trainer_id")).strip_edges() == required_id:
-			trainer = candidate
-			break
+	var trainer := _find_trainer(required_id)
 	if trainer == null:
 		is_transitioning = false
 		push_warning("MapExit requires trainer %s, but that trainer is not present." % required_id)
@@ -195,12 +198,17 @@ func _enter_authorized_transition(
 
 	if not bool(response.get("allowed", false)):
 		world.call("cancel_authorized_teleport")
+		var access: Dictionary = response.get("access", {})
+		if is_teleport_pad() and access.get("reasonCode") == "TRAINER_BATTLE_REQUIRED":
+			# Keep the pad busy through the last movement frame. The player's
+			# tile check and Area2D can both fire for the same step.
+			var guard := _find_trainer(str(access.get("requiredTrainerId", "")))
+			if guard != null and guard.has_method("challenge_at_pad"):
+				await guard.call("challenge_at_pad", player)
+				is_transitioning = false
+				return
 		is_transitioning = false
-		await _present_denied_transition(
-			normalized_transition_id,
-			response.get("access", {}),
-			player
-		)
+		await _present_denied_transition(normalized_transition_id, access, player)
 		return
 
 	var state: Dictionary = response.get("state", {})

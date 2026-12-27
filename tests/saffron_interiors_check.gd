@@ -62,6 +62,7 @@ func _run() -> void:
 	_check(count == 37, "expected four doors and 33 teleporters")
 	for scene in maps.values():
 		scene.free()
+	await _check_pad_challenge(loader.scene_for_map("kanto_saffron_gym"))
 	print("SAFFRON_INTERIORS ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
 
@@ -149,6 +150,18 @@ func _check_gym_trainers(scene: Node, leader: Node) -> void:
 		for spawn in scene.get_node("Spawns").get_children():
 			_check(not npc._is_body_in_sight_range(spawn), str(npc.name) + " safe arrival at " + str(spawn.name))
 	_check(ids.size() == 7, "Seven Saffron Gym trainers")
+	var guards := {
+		"PadANE": "ChannelerLina", "PadFSE": "PsychicNoel", "PadGNW": "ChannelerIris",
+		"PadENE": "PsychicRavi", "PadBSW": "PsychicElias",
+	}
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://generated/coop_trainer_catalog.json"))
+	for pad_name in guards:
+		var pad = scene.get_node("Exits/" + pad_name)
+		var guard = scene.get_node("Entities/NPCs/" + guards[pad_name])
+		var activity: Dictionary = catalog.activities[guard.trainer_id]
+		var anchor := Vector2(activity.position.x, activity.position.y)
+		_check(anchor.distance_to(pad.position) <= activity.radius, pad_name + " within co-op battle range")
+		_check(not guard._is_body_in_sight_range(pad), pad_name + " avoids concurrent vision challenge")
 
 
 func _reachable(scene: Node, pads: Dictionary, start: Vector2) -> Dictionary:
@@ -174,3 +187,66 @@ func _check(ok: bool, label: String) -> void:
 	if not ok:
 		failed = true
 		push_error(label)
+
+
+# Drive the actual exit and trainer scripts without a live account or battle.
+class PadWorld extends Node:
+	var is_in_battle := false
+	var wild_battle_resume_pending := false
+	var guard_id := ""
+	var cancellations := 0
+	var warps := 0
+
+	func begin_authorized_teleport(_ignore_movement: bool) -> Dictionary:
+		return {"success": true}
+
+	func enter_transition(_id: String, _facing: String) -> Dictionary:
+		if not guard_id.is_empty():
+			return {"success": true, "allowed": false, "access": {
+				"reasonCode": "TRAINER_BATTLE_REQUIRED", "requiredTrainerId": guard_id,
+			}}
+		return {"success": true, "allowed": true, "state": {"mapId": "kanto_saffron_gym"}}
+
+	func cancel_authorized_teleport() -> void:
+		cancellations += 1
+
+	func play_warp_pad_departure_effect() -> void:
+		warps += 1
+
+	func apply_authorized_teleport_state(_state: Dictionary) -> Dictionary:
+		return {"success": true}
+
+
+func _check_pad_challenge(path: String) -> void:
+	var service := root.get_node("WorldTransitionService")
+	service.name = "OriginalTransitionService"
+	var world := PadWorld.new()
+	world.name = "WorldTransitionService"
+	root.add_child(world)
+	var gym = load(path).instantiate()
+	var player = load("res://scenes/player.tscn").instantiate()
+	player.set_script(load("res://tests/support/fuchsia_movement_probe.gd"))
+	gym.get_node("Entities/Players").add_child(player)
+	var pad = gym.get_node("Exits/PadBSW")
+	var guard = gym.get_node("Entities/NPCs/PsychicElias")
+	world.guard_id = guard.trainer_id
+	guard.set_script(load("res://tests/fixtures/trainer_vision_probe.gd"))
+	guard.trainer_id = world.guard_id
+	guard.add_to_group("trainer_npcs")
+	root.get_node("GameState").current_map = gym
+	world.add_child(gym)
+	player.position = pad.position
+	pad.is_transitioning = true
+	await pad._enter_authorized_transition(player, world, pad.transition_id, "right")
+	_check(world.cancellations == 1 and world.warps == 0, "Guard stops the warp before departure")
+	_check(guard.challenges == 1 and guard.battle_in_progress, "Pad starts the correct battle")
+	_check(not pad.is_transitioning, "Guarded pad releases its transition lock")
+	guard.finish_trainer_battle(world.guard_id, true)
+	root.get_node("GameState").unlock_overworld_input()
+	world.guard_id = ""
+	pad.is_transitioning = true
+	await pad._enter_authorized_transition(player, world, pad.transition_id, "right")
+	_check(world.warps == 1 and guard.challenges == 1, "Unlocked pad warps without another battle")
+	root.get_node("GameState").current_map = null
+	world.free()
+	service.name = "WorldTransitionService"
