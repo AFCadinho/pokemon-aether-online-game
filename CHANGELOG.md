@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android now tests 3D battles at 30 FPS first. Balanced defaults to 30 FPS, and Auto only recommends 60 FPS after a separate test on Medium.
+
 - The Town Map now points to Victory Road when you are inside the Pokémon League reception gate.
 
 - A guide welcomes you to Saffron Gym, where seven optional trainers now watch the teleport rooms.

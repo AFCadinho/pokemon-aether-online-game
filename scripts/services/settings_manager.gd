@@ -117,6 +117,7 @@ var android_recommendation := "performance"
 var android_memory_known := false
 var android_advice_seen := false
 var _android_auto_preset := ""
+var _android_auto_fps := 30
 var _android_saved_tier := ""
 var _android_ceiling := "performance"
 # Non-Android platforms always use the authored presentation.
@@ -222,6 +223,7 @@ func load_settings() -> void:
 	_adaptive_override = null
 	android_advice_seen = false
 	_android_auto_preset = ""
+	_android_auto_fps = 30
 	_android_saved_tier = ""
 	android_recommendation = _android_ceiling
 	battle_visual_choice_completed = false
@@ -274,6 +276,7 @@ func load_settings() -> void:
 		data["android_advice_seen"] = true
 		data["android_advice_tier"] = "performance"
 		data["android_auto_preset"] = ""
+		data["android_auto_fps"] = 30
 		var recovery_file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 		if recovery_file != null:
 			recovery_file.store_string(JSON.stringify(data))
@@ -313,6 +316,8 @@ func load_settings() -> void:
 			var preset := str(data.get("android_auto_preset", ""))
 			if HardwareAdvice.valid_preset(tier, preset):
 				_android_auto_preset = preset
+				# Older automatic Medium recommendations already passed a 60 FPS probe.
+				_android_auto_fps = HardwareAdvice.automatic_fps(preset, data.get("android_auto_fps", 60))
 			# Offer the new test once to previous automatic 2D users. Preserve recovery.
 			if not data.has("android_auto_preset") and tier != "performance" and is_android_3d_experimental() \
 					and android_profile == "auto" and battle_presentation_mode == "2d":
@@ -476,6 +481,7 @@ func save_settings() -> bool:
 		data["android_advice_seen"] = android_advice_seen
 		data["android_advice_tier"] = _android_saved_tier
 		data["android_auto_preset"] = _android_auto_preset
+		data["android_auto_fps"] = _android_auto_fps
 
 	var file: FileAccess = FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if file == null:
@@ -712,13 +718,13 @@ func android_settings_heavy() -> bool:
 		or battle_presentation_mode == "3d"
 
 
-func finish_android_advice(tier: String, apply: bool, preset := "") -> bool:
+func finish_android_advice(tier: String, apply: bool, preset := "", fps := 30) -> bool:
 	if not OS.has_feature("android") or tier not in HardwareAdvice.TIERS:
 		return false
 	# Persist the complete decision in one write, before changing runtime budgets.
 	var previous := effective_android_quality()
 	var before := {}
-	for key in ["_android_auto_preset", "android_advice_seen", "_android_saved_tier", "android_recommendation", "android_profile",
+	for key in ["_android_auto_preset", "_android_auto_fps", "android_advice_seen", "_android_saved_tier", "android_recommendation", "android_profile",
 			"android_override_fps", "android_override_quality", "battle_presentation_mode",
 			"battle_visual_choice_completed", "battle_visual_choice_version", "android_visual_choice_version"]:
 		before[key] = get(key)
@@ -726,6 +732,7 @@ func finish_android_advice(tier: String, apply: bool, preset := "") -> bool:
 	# Choosing manual setup must not change an existing automatic profile.
 	if apply or android_profile != "auto":
 		_android_auto_preset = preset if is_android_3d_experimental() and HardwareAdvice.valid_preset(tier, preset) else ""
+		_android_auto_fps = HardwareAdvice.automatic_fps(_android_auto_preset, fps)
 		_android_saved_tier = tier
 		android_recommendation = tier
 	if apply:
@@ -762,6 +769,12 @@ func effective_android_quality() -> String:
 func effective_android_fps() -> int:
 	if active_android_profile == "manual" or (android_override_fps and not android_battery_saver):
 		return android_fps_limit
+	return android_profile_fps()
+
+
+func android_profile_fps() -> int:
+	if android_profile == "auto" and not android_battery_saver:
+		return _android_auto_fps
 	return AndroidProfile.fps(active_android_profile)
 
 

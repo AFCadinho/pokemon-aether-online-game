@@ -143,7 +143,7 @@ func _measure() -> void:
 	var expected := {
 		"ultra": [60, "ultra", 64, 560, 980, 21, 0],
 		"quality": [60, "medium", 64, 560, 784, 17, 0],
-		"balanced": [60, "low", 40, 308, 539, 11, 24],
+		"balanced": [30, "low", 40, 308, 539, 11, 24],
 		"performance": [30, "low", 24, 140, 245, 7, 24],
 	}
 	for profile: String in expected:

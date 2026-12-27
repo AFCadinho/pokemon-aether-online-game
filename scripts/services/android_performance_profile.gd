@@ -70,7 +70,7 @@ static func battle_quality(profile: String) -> String:
 		_: return "ultra"
 
 static func fps(profile: String) -> int:
-	return 30 if profile == "performance" else 60
+	return 60 if profile in ["quality", "ultra"] else 30
 
 static func cache_bytes(profile: String) -> int:
 	match profile:

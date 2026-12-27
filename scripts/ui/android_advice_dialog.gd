@@ -30,8 +30,7 @@ func _ready() -> void:
 func start(onboarding: bool) -> void:
 	first_run = onboarding
 	hardware = Advice.inspect_device()
-	_cap = SettingsManager.effective_android_fps()
-	SettingsManager.android_session.set_probe_limit(_cap)
+	_begin_sample(30)
 	confirm_button.disabled = true
 	refresh_locale()
 	popup_centered(Vector2i(640, 275))
@@ -45,6 +44,9 @@ func _notification(what: int) -> void:
 		_intervals.clear()
 
 func _process(_delta: float) -> void:
+	# A visible system dialog can leave the game rendering at the background cap.
+	if not SettingsManager.android_session.foreground():
+		return
 	if _scene:
 		_scene.rotate_y(0.025)
 	var now := Time.get_ticks_usec()
@@ -55,15 +57,25 @@ func _process(_delta: float) -> void:
 	_last = now
 	_step += 1
 	_progress.queue_redraw()
-	if _intervals.size() < Advice.SAMPLES and now - _start < Advice.TIMEOUT_US:
+	var timed_out := now - _start >= Advice.TIMEOUT_US
+	if _intervals.size() < _sample_count() and not timed_out:
 		return
 	if _baseline.is_empty():
 		_baseline = Advice.evaluate(hardware, _intervals, _cap)
+		_baseline.fps = 30
 		_pending = Advice.candidates(hardware, _intervals, _cap, SettingsManager.is_android_3d_experimental())
-	elif Advice.stable_3d(_intervals):
+	elif _cap == 60:
+		# The 30 FPS choice is already safe. Never downgrade it for a failed promotion.
+		if not timed_out and Advice.stable_3d(_intervals, 60) and _allow_fast_probe():
+			_baseline.fps = 60
+	elif not timed_out and Advice.stable_3d(_intervals, 30):
 		_baseline.profile = "balanced" if _preset == "low" else "quality"
-		_baseline["preset"] = _preset
+		_baseline.preset = _preset
 		_pending.clear()
+		if _preset == "medium" and _allow_fast_probe():
+			# Keep both viewports, lights and raster unchanged for the second measurement.
+			_begin_sample(60)
+			return
 	else:
 		_baseline.profile = "performance"
 	if not _pending.is_empty():
@@ -77,11 +89,24 @@ func _process(_delta: float) -> void:
 	refresh_locale()
 	confirm_button.grab_focus()
 
-func _start_probe(preset: String) -> void:
-	_preset = preset
+func _allow_fast_probe() -> bool:
+	if SettingsManager.android_battery_saver or SettingsManager.android_session.policy.reduced():
+		return false
+	var power := SettingsManager.AndroidSession.read_power()
+	return not power.saver and power.thermal < 1
+
+func _sample_count() -> int:
+	return Advice.FAST_SAMPLES if _cap == 60 else Advice.SAMPLES
+
+func _begin_sample(fps: int) -> void:
+	_cap = fps
 	_step = 0
 	_intervals.clear()
-	SettingsManager.android_session.set_probe_limit(60)
+	SettingsManager.android_session.set_probe_limit(fps)
+
+func _start_probe(preset: String) -> void:
+	_preset = preset
+	_begin_sample(30)
 	if _passes.is_empty():
 		# Two offscreen passes share a private world. No model packs or GPU readbacks.
 		var world := World3D.new()
@@ -130,7 +155,7 @@ func _exit_tree() -> void:
 func _draw_progress() -> void:
 	# Bounded 2D canvas workload. No texture downloads, readbacks or model loads.
 	var cell := _progress.size / Vector2(64, 6)
-	var fraction := float(_step) / (Advice.WARMUP + Advice.SAMPLES + 1)
+	var fraction := float(_step) / (Advice.WARMUP + _sample_count() + 1)
 	for x in 64:
 		for y in 6:
 			var color := COLOR_ACCENT if x < fraction * 64 else COLOR_BORDER
@@ -146,7 +171,7 @@ func refresh_locale() -> void:
 		message = LocalizationManager.text(KEY + "result", {
 			"mode": mode,
 			"profile": LocalizationManager.text("ui.settings.android.profile." + result.profile),
-			"fps": SettingsManager.AndroidProfile.fps(result.profile)})
+			"fps": result.fps})
 		if result.has("preset"):
 			message += "\n" + LocalizationManager.text(KEY + "downloads")
 		if SettingsManager.android_battery_saver:
@@ -157,7 +182,7 @@ func refresh_locale() -> void:
 func _confirm() -> void:
 	if result.is_empty():
 		return
-	if not SettingsManager.finish_android_advice(result.profile, true, result.get("preset", "")):
+	if not SettingsManager.finish_android_advice(result.profile, true, result.get("preset", ""), result.fps):
 		message_label.text = LocalizationManager.text("ui.visual_choice.save_error")
 		return
 	super._confirm()

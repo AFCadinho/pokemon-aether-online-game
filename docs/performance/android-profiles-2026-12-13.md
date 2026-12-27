@@ -9,10 +9,13 @@ eerdere instellingen. Automatisch volgt het
 | Profiel | FPS-limiet | Advies voor gevechten | 3D-kwaliteit | Spritecache | Weer buiten | Lichtstraal | Deeltjes in 2D-gevechten |
 | --- | ---: | --- | --- | ---: | ---: | ---: | ---: |
 | Prestaties | 30 | 2D | Laag | 24 MiB | 25% | 55% | 25% |
-| Gebalanceerd | 60 | 2D of 3D | Laag | 40 MiB | 55% | 80% | 55% |
+| Gebalanceerd | 30 | 2D of 3D | Laag | 40 MiB | 55% | 80% | 55% |
 | Kwaliteit | 60 | 3D indien beschikbaar | Gemiddeld | 64 MiB | 100% | 100% | 80% |
 | Ultra | 60 | 3D indien beschikbaar | Ultra | 64 MiB | 100% | 100% | 100% |
 
+- De tabel geeft de standaardlimieten voor direct gekozen profielen.
+  Automatisch kiest bij Kwaliteit 30 FPS, tenzij de aanvullende 3D-proef
+  op Gemiddeld ook bij 60 FPS slaagt.
 - Het fysieke werkgeheugen begrenst het advies. Onder 5 GiB is dat
   Prestaties, van 5 tot 7 GiB maximaal Gebalanceerd en vanaf 7 GiB maximaal
   Kwaliteit. Hardwarekenmerken en de korte 2D-test kunnen dit verlagen.

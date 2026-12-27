@@ -103,8 +103,7 @@ func _history_checks(settings: Node, session: Node) -> void:
 	# The preceding Android-only idle sample runs with battery saver enabled.
 	# Learning belongs to an unrestricted 60 FPS session.
 	settings.set_android_battery_saver(false)
-	settings.android_recommendation = "quality"
-	settings.set_android_profile("auto")
+	_check(settings.finish_android_advice("quality", true, "medium", 60), "Measured automatic 60 FPS for learning")
 	session._scene = session.Scene.BATTLE
 	session._battle_3d = true
 	# 48 FPS for two minutes is below the sustainable target.

@@ -25,7 +25,8 @@ handmatige keuzes blijven staan totdat de speler het advies accepteert.
   de herstelmelding heen.
 
 De nieuwe velden in het lokale bestand `user://settings.json` zijn
-`android_advice_seen`, `android_advice_tier` en `android_auto_preset`. De reguliere client bewaart
+`android_advice_seen`, `android_advice_tier`, `android_auto_preset` en
+`android_auto_fps`. De reguliere client bewaart
 geen ruwe testgegevens en verstuurt het advies niet. Bestaande instellingen
 voor het delen van diagnostiek blijven onafhankelijk.
 
@@ -42,13 +43,25 @@ van 3,2 miljoen pixels vervalt voor deze proef omdat het raster begrensd is.
 Prestaties slaat de proef over. Gebalanceerd begint op Laag en Kwaliteit op Gemiddeld. Hoog en Ultra blijven
 handmatig beschikbaar gezien de eerdere S25-duurmetingen.
 
-Per niveau geldt tijdelijk een limiet van 60 FPS. Na vijf opwarmframes
+De eerste proef per niveau draait op 30 FPS. Na vijf opwarmframes
 moeten 24 intervallen binnen twee seconden binnenkomen. De grenzen zijn
-18,7 ms mediaan en 24,5 ms p95.
-Bij overschrijding volgt het volgende lagere niveau. Als Laag ook faalt
-volgt 2D op 30 FPS. Laag gebruikt Gebalanceerd, Gemiddeld gebruikt
-Kwaliteit. Dit is een korte schatting zonder echte arena of langdurige
-warmtebelasting. De grenzen zijn nog niet op fysieke toestellen gevalideerd.
+36 ms mediaan en 42 ms p95. Bij overschrijding volgt het volgende lagere
+niveau. Als Laag ook faalt volgt 2D op 30 FPS. Laag gebruikt Gebalanceerd
+op 30 FPS en Gemiddeld gebruikt Kwaliteit op 30 FPS.
+
+Alleen na een geslaagde proef op Gemiddeld volgt een extra meting in
+dezelfde scène op 60 FPS. De client slaat die stap over bij batterijbesparing,
+warmte of een actieve prestatieverlaging. Na vijf opwarmframes moeten
+48 intervallen binnen twee seconden binnenkomen. De mediaan mag maximaal
+17,5 ms zijn, p95 maximaal 20,5 ms en het langste interval 33,334 ms.
+Bij een mislukte of onvolledige meting blijft Gemiddeld op 30 FPS staan.
+Deze grenzen zijn voorlopige keuzes voor de korte proef. Een echt gevecht
+en warmte tijdens lange sessies vragen om afzonderlijke metingen.
+
+Oudere automatische adviezen voor Gemiddeld behielden al 60 FPS na een
+geslaagde 3D-proef op die snelheid. Bij het laden van zulke gegevens blijft
+die limiet behouden. Gebalanceerd volgt 30 FPS. Losse handmatige FPS-keuzes
+blijven gelden totdat de speler een nieuw advies accepteert.
 
 ## Beslisregels voor de 2D-meting
 
@@ -72,7 +85,7 @@ niet telkens bij een tijdelijke daling van het vrije geheugen.
 
 Na vijf opwarmframes meet de proef 24 intervallen met een tijdslimiet van
 twee seconden. Terugkeer uit de achtergrond begint een nieuwe reeks. Het
-framebudget is 33,33 of 16,67 ms bij de bestaande limiet van 30 of 60 FPS.
+framebudget is 33,33 ms bij de tijdelijke limiet van 30 FPS.
 Een onvolledige reeks, een mediaan boven 135% van het budget of een p95
 boven het budget plus 18 ms geeft Prestaties. Boven 112% of bij een p95
 boven het budget plus 8 ms wordt het advies maximaal Gebalanceerd.
