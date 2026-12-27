@@ -31,11 +31,16 @@ func _init() -> void:
 		"Every trainer or wild blackout completes cleanup before releasing its trainer"
 	)
 	_expect(
+		world_source.contains('var scripted_end := is_future_self_battle or reward_trainer_id == "kanto_silph_co_11f_armored_mewtwo"')
+		and world_source.contains("should_claim_trainer_reward = true\n\t\tshould_respawn_after_loss = false"),
+		"Future Self and Armored Mewtwo progress the story without triggering a blackout"
+	)
+	_expect(
 		world_source.contains(
 			"if not should_respawn_after_loss:\n"
 				+ "\t\t_finish_trainer_battle_npc(\n"
 				+ "\t\t\treward_trainer_id,\n"
-				+ "\t\t\tshould_claim_trainer_reward and not is_future_self_battle\n"
+				+ "\t\t\tshould_claim_trainer_reward and not scripted_end\n"
 				+ "\t\t)"
 		),
 		"Non-blackout trainer results still release their trainer immediately"

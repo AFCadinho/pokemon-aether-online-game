@@ -80,6 +80,9 @@
       "hitSize": 48,
       "locationGroupIds": [
         "kanto_victory_road"
+      ],
+      "mapIds": [
+        "kanto_pokemon_league_reception_gate"
       ]
     },
     "kanto_map_point_03": {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Town Map now points to Victory Road when you are inside the Pokémon League reception gate.
+
 - A guide welcomes you to Saffron Gym, where seven optional trainers now watch the teleport rooms.
 
 - Saffron Gym battles now have a dedicated 3D arena with floating amethysts and a lotus court.

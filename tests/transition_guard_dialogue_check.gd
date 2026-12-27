@@ -21,13 +21,20 @@ func _run() -> void:
 	for file in DirAccess.get_files_at(directory):
 		if not file.ends_with(".tscn"): continue
 		var scene: Node = load(directory + file).instantiate()
+		# The League reception is an open passage, without a counter attendant.
+		if scene.map_id == "kanto_pokemon_league_reception_gate":
+			_check(not scene.has_node("Entities/NPCs/GateNPC")
+				and scene.has_node("Exits/ToApproach") and scene.has_node("Exits/ToVictoryRoad1F"),
+				"League reception connects the approach and Victory Road without a guard")
+			scene.free()
+			continue
 		# Talking to the west Saffron guard can hand over the quest tea.
 		var separates_dialogue := file != "route_7_saffron_gate.tscn"
 		_check(scene.get_node("Entities/NPCs/GateNPC").separate_passage_dialogue == separates_dialogue,
 			file + " uses its configured conversation and access denial behavior")
 		count += 1
 		scene.free()
-	_check(count == 13, "all thirteen transition buildings audited")
+	_check(count == 13, "all thirteen staffed transition buildings audited")
 	var guard: Node = load("res://scenes/npcs/gate_npc.tscn").instantiate()
 	guard.set_script(load("res://tests/fixtures/transition_guard_dialogue_probe.gd"))
 	guard.separate_passage_dialogue = true
