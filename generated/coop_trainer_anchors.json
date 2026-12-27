@@ -294,7 +294,7 @@
 			"mapId": "kanto_pokemon_league_approach",
 			"position": {
 				"x": 560.0,
-				"y": 528.0
+				"y": 592.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
@@ -2384,7 +2384,7 @@
 			"mapId": "kanto_pokemon_league_approach",
 			"position": {
 				"x": 560.0,
-				"y": 528.0
+				"y": 592.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",

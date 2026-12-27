@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://bbl2ecb3px31p" path="res://scripts/world/story/story_hook.gd" id="16_story_hook"]
 [ext_resource type="PackedScene" path="res://scenes/world/lighting/night_light.tscn" id="18_mfvq1"]
 [ext_resource type="PackedScene" path="res://scenes/world/interactables/overworld_item.tscn" id="19_overworld_item"]
+[ext_resource type="Script" path="res://scripts/world/npcs/league_challenger.gd" id="league_challenger"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_viridian"]
 size = Vector2(64, 176)
@@ -392,6 +393,7 @@ interaction_id = "route_22_meet_gary"
 entity_id = "kanto_route_22_gary_oak"
 
 [node name="LeagueGary" parent="Entities/NPCs" instance=ExtResource("9_dialogue")]
+script = ExtResource("league_challenger")
 position = Vector2(336, 432)
 npc_id = "kanto_route_22_league_gary"
 npc_definition_id = "trainer_class_blue"

@@ -34,6 +34,9 @@ func _run() -> void:
 	_check(dad != null and dad_hook != null and dad_hook.get("entity_id") == dad.get("npc_id")
 		and dad_hook.get("interaction_id") == "kanto_pokemon_league_approach_dadinho_challenge"
 		and dad_hook.get("sync_position_before_interaction"), "Talking to Dadinho starts his own challenge")
+	for challenger in [league_gary, dad]:
+		_check(challenger.has_method("on_route_gate_blocked"), "League challengers guard the path")
+	_check_challenger_lanes()
 	_check(not route.has_node("Entities/Interactables/VictoryRoadPostLock"), "Route 22 gate opened")
 	_check(gate.map_id == GATE and approach.map_id == APPROACH, "League map registrations")
 	_check_link(route, "ToVictoryRoadPost", gate, "FromSouth", "up", catalog)
@@ -87,6 +90,21 @@ func _run() -> void:
 	for scene in [route, gate, approach]:
 		scene.free()
 	quit(1 if failed else 0)
+
+
+func _check_challenger_lanes() -> void:
+	var guard = load("res://scripts/world/npcs/league_challenger.gd").new()
+	guard.feet_marker = Marker2D.new()
+	guard.add_child(guard.feet_marker)
+	guard.position = Vector2(144, 208)
+	for lane in range(-2, 4):
+		var point: Vector2 = guard.position + Vector2(32 * lane, 0)
+		guard.story_visibility_active = true
+		_check(guard.blocks_world_position(point), "Challenger guards lane %d" % lane)
+		_check(not guard.blocks_world_position(point + Vector2.DOWN * 32), "Room to approach or turn back")
+		guard.story_visibility_active = false
+		_check(guard.is_gate_open() and not guard.blocks_world_position(point), "Victory frees lane %d" % lane)
+	guard.free()
 
 
 func _check_link(source, exit_name: String, destination, marker: String, facing: String, catalog: Dictionary) -> void:
