@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://c865w7mtt41pf"]
 
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/pokemon_mansion_3f/assets/pokemon_mansion_3f.visual.tileset.compact_source_1_0.texture.res" id="1_vaho7"]
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/pokemon_mansion_3f/assets/pokemon_mansion_3f.visual.tileset.compact_source_1025_0.texture.res" id="2_qchpp"]
