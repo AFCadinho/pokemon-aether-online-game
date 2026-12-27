@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://dmr0522x80wjb"]
 
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/seafoam_islands_b2f/assets/seafoam_islands_b2f.visual.tileset.compact_source_1_0.texture.res" id="1_fd88h"]
 [ext_resource type="Texture2D" path="res://generated/tiled_visuals/seafoam_islands_b2f/assets/seafoam_islands_b2f.visual.tileset.compact_source_1121_0.texture.res" id="2_aj2k4"]
