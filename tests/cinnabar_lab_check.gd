@@ -9,9 +9,11 @@ func _run() -> void:
 	var loader = load("res://scripts/services/web_asset_module_service.gd")
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://generated/world_access_catalog.json"))
 	var maps := {}
-	for id in ["kanto_cinnabar_island", "kanto_cinnabar_lab_entrance", "kanto_cinnabar_lab_lounge",
-			"kanto_cinnabar_lab_research_room", "kanto_cinnabar_lab_experiment_room"]:
+	var lab: Node
+	for id in ["kanto_cinnabar_island", "kanto_cinnabar_lab"]:
 		var scene = load(loader.scene_for_map(id)).instantiate()
+		if id == "kanto_cinnabar_lab":
+			lab = scene
 		root.add_child(scene)
 		maps[scene.scene_file_path] = scene
 		var player = load("res://scenes/player.tscn").instantiate()
@@ -35,6 +37,8 @@ func _run() -> void:
 			var entry = catalog.transitions[trigger.transition_id]
 			_check(entry.sourceMapId == scene.map_id and entry.destinationAreaId == dest.map_id, trigger.transition_id)
 			_check(entry.destination.spawnMarker == spawn.name, trigger.transition_id + " marker")
+			var point: Dictionary = entry.destination.position
+			_check(spawn.position == Vector2(point.x, point.y), trigger.transition_id + " server landing")
 			var width := roundi(trigger.get_node("CollisionShape2D").shape.size.x / 32.0) * 32
 			for offset in range(16, width, 32):
 				var tile = trigger.position + Vector2(offset - width * 0.5, 0)
@@ -45,53 +49,75 @@ func _run() -> void:
 			_check(doors.doors["Door71"].arrival_open and not doors.doors["Door71"].pieces.is_empty(), "Lab door opens on return")
 			for y in range(58, 61):
 				_check(player.can_move_to(Vector2(464, y * 32 + 16)), "clear Lab approach")
-		else:
-			_check_room(scene, player)
-	_check(count == 8, "four reciprocal door pairs")
+	_check(count == 2, "Only the island door uses server transitions")
 	for scene in maps.values():
-		scene.free()
+		if scene != lab:
+			scene.free()
+	await _check_lab(lab)
+	lab.free()
 	print("CINNABAR_LAB ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
 
-func _check_room(scene: Node, player: Node) -> void:
+
+func _check_lab(lab: Node) -> void:
 	var validator = load("res://addons/tiled_tmx_importer/importer/tmx_atlas_layout_validator.gd").new()
-	var visual_id = scene.map_id.trim_prefix("kanto_")
-	var tileset = "res://generated/tiled_visuals/%s/%s.visual.tileset.tres" % [visual_id, visual_id]
-	_check(validator.validate(scene.get_node("Visual"), tileset).is_empty(), visual_id + " atlas")
-	var start = scene.get_node("Spawns").get_child(0).position
-	var pending := [start]
-	var visited := {}
-	var bounds: Rect2 = scene.get_node("FloorVisibilityMask").floor_regions[&"ground_floor"]
-	while not pending.is_empty():
-		var pos: Vector2 = pending.pop_back()
-		if visited.has(pos) or not player.can_move_to(pos):
-			continue
-		if not bounds.has_point(pos):
-			_check(false, "open room edge")
-			continue
-		visited[pos] = true
-		var exit_tile := false
-		for trigger in scene.get_node("Exits").get_children():
-			if trigger.contains_world_position(pos):
-				exit_tile = true
-		if not exit_tile:
-			for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-				pending.append(pos + direction * 32)
-	for spawn in scene.get_node("Spawns").get_children():
-		_check(visited.has(spawn.position), "connected arrival " + spawn.name)
-	for trigger in scene.get_node("Exits").get_children():
-		var lanes := 3 if trigger.transition_facing_direction == "down" else 1
-		for i in range(lanes):
-			var point = trigger.position + Vector2((i - 1) * 32 if lanes == 3 else 0, 0)
-			_check(visited.has(point) and trigger.contains_world_position(point), "connected mat " + trigger.name)
-	if scene.map_id == "kanto_cinnabar_lab_experiment_room":
-		for x in [3, 4]:
-			for y in range(9, 15):
-				_check(visited.has(Vector2(x * 32 + 16, y * 32 + 16)), "stairs to tanks")
-		for x in range(5, 22):
-			_check(not player.can_move_to(Vector2(x * 32 + 16, 336)), "glass barrier")
-		for x in [8, 16]:
-			_check(visited.has(Vector2(x * 32 + 16, 272)), "tank access")
+	var tileset := "res://generated/tiled_visuals/cinnabar_lab/cinnabar_lab.visual.tileset.tres"
+	_check(validator.validate(lab.get_node("Visual"), tileset).is_empty(), "Combined atlas")
+	var player = lab.get_node("Entities/Players/Probe")
+	player.name = "Player"
+	player.add_to_group("player")
+	root.get_node("GameState").current_map = lab
+	player.position = lab.get_node("Spawns/FromCinnabarIsland").position
+	var mask = lab.get_node("FloorVisibilityMask")
+	_check(mask.floor_regions.size() == 4 and mask.follow_player_floor and mask.constrain_camera_to_active_floor, "Four camera regions")
+	var doors := lab.get_node("FloorTransitions")
+	_check(doors.get_child_count() == 6, "Three pairs of internal doors")
+	await process_frame
+	for room in ["Lounge", "ResearchRoom", "ExperimentRoom"]:
+		var key := StringName(room.to_snake_case())
+		var inside = lab.get_node("Spawns/" + room + "Entrance")
+		var outside = lab.get_node("Spawns/From" + room)
+		var enter = doors.get_node("To" + room)
+		var leave = doors.get_node("ReturnFrom" + room)
+		for lane in [0, -1, 1]:
+			await _walk_through(player, enter, inside, 0)
+			_check_view(lab, player, mask, key)
+			await _walk_through(player, leave, outside, lane)
+			_check_view(lab, player, mask, &"entrance")
+		# A login can place the player in any room without firing a door.
+		player.position = inside.position
+		await process_frame
+		await process_frame
+		_check_view(lab, player, mask, key)
+		player.position = outside.position
+		await process_frame
+		await process_frame
+	root.get_node("GameState").current_map = null
+
+
+func _walk_through(player: Node2D, door: Area2D, landing: Marker2D, lane: int) -> void:
+	var point := door.position + Vector2(lane * 32, 0)
+	_check(player.overlaps_exit_at(door, point), str(door.name) + " trigger width")
+	player.position = point
+	for frame in range(5):
+		await physics_frame
+	_check(player.position == landing.position and player.target_position == landing.position, str(door.name) + " arrival")
+	_check(not player.is_moving and not door.is_transitioning, str(door.name) + " movement released")
+
+
+func _check_view(lab: Node, player: Node, mask: Node, key: StringName) -> void:
+	_check(mask.active_floor == key, "Room selected " + str(key))
+	var label := "Cinnabar Pokémon Lab - " + str(key).capitalize()
+	_check(lab.get_map_display_name() == label, label)
+	var camera := player.get_node("Camera2D") as Camera2D
+	var center := Vector2(camera.limit_left + camera.limit_right, camera.limit_top + camera.limit_bottom) / 2.0
+	_check(center.is_equal_approx(mask.floor_regions[key].get_center()), label + " camera")
+	for room in mask.floor_regions:
+		var hidden := false
+		for side in ["Top", "Bottom", "Left", "Right"]:
+			hidden = hidden or Geometry2D.is_point_in_polygon(mask.floor_regions[room].get_center(), mask.get_node(side).polygon)
+		_check(hidden == (room != key), label + " visibility of " + str(room))
+
 
 func _check(ok: bool, label: String) -> void:
 	if not ok:

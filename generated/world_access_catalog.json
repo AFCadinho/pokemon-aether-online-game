@@ -1780,24 +1780,36 @@
 			},
 			"weatherProfile": "disabled"
 		},
-		"kanto_cinnabar_lab_entrance": {
+		"kanto_cinnabar_lab": {
 			"areaType": "interior",
 			"defaultMode": "open",
-			"label": "Cinnabar Pokémon Lab - Entrance",
+			"label": "Cinnabar Pokémon Lab",
 			"locationGroupId": "kanto_cinnabar_island",
 			"locationGroupLabel": "Cinnabar Island",
 			"regionName": "Kanto",
-			"sceneAliases": [],
-			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_entrance.tscn",
+			"sceneAliases": [
+				"uid://d061bdk4gw4gt"
+			],
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab.tscn",
 			"spawnPoints": {
+				"experiment_room_entrance": {
+					"facingDirection": "down",
+					"label": "Experiment Room Entrance",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "ExperimentRoomEntrance",
+					"tile": {
+						"x": 58,
+						"y": 19
+					}
+				},
 				"from_cinnabar_island": {
 					"facingDirection": "down",
 					"label": "Cinnabar Island",
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromCinnabarIsland",
 					"tile": {
-						"x": 9,
-						"y": 15
+						"x": 24,
+						"y": 40
 					}
 				},
 				"from_experiment_room": {
@@ -1806,8 +1818,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromExperimentRoom",
 					"tile": {
-						"x": 34,
-						"y": 11
+						"x": 49,
+						"y": 36
 					}
 				},
 				"from_lounge": {
@@ -1816,8 +1828,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromLounge",
 					"tile": {
-						"x": 20,
-						"y": 11
+						"x": 35,
+						"y": 36
 					}
 				},
 				"from_research_room": {
@@ -1826,77 +1838,28 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromResearchRoom",
 					"tile": {
-						"x": 27,
-						"y": 11
+						"x": 42,
+						"y": 36
 					}
-				}
-			},
-			"weatherProfile": "disabled"
-		},
-		"kanto_cinnabar_lab_experiment_room": {
-			"areaType": "interior",
-			"defaultMode": "open",
-			"label": "Cinnabar Pokémon Lab - Experiment Room",
-			"locationGroupId": "kanto_cinnabar_island",
-			"locationGroupLabel": "Cinnabar Island",
-			"regionName": "Kanto",
-			"sceneAliases": [],
-			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_experiment_room.tscn",
-			"spawnPoints": {
-				"from_pokemon_lab": {
+				},
+				"lounge_entrance": {
 					"facingDirection": "down",
-					"label": "Pokemon Lab",
+					"label": "Lounge Entrance",
 					"safeForStaffTeleport": true,
-					"spawnMarker": "FromPokemonLab",
-					"tile": {
-						"x": 12,
-						"y": 19
-					}
-				}
-			},
-			"weatherProfile": "disabled"
-		},
-		"kanto_cinnabar_lab_lounge": {
-			"areaType": "interior",
-			"defaultMode": "open",
-			"label": "Cinnabar Pokémon Lab - Lounge",
-			"locationGroupId": "kanto_cinnabar_island",
-			"locationGroupLabel": "Cinnabar Island",
-			"regionName": "Kanto",
-			"sceneAliases": [],
-			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_lounge.tscn",
-			"spawnPoints": {
-				"from_pokemon_lab": {
-					"facingDirection": "down",
-					"label": "Pokemon Lab",
-					"safeForStaffTeleport": true,
-					"spawnMarker": "FromPokemonLab",
+					"spawnMarker": "LoungeEntrance",
 					"tile": {
 						"x": 10,
-						"y": 14
+						"y": 17
 					}
-				}
-			},
-			"weatherProfile": "disabled"
-		},
-		"kanto_cinnabar_lab_research_room": {
-			"areaType": "interior",
-			"defaultMode": "open",
-			"label": "Cinnabar Pokémon Lab - Research Room",
-			"locationGroupId": "kanto_cinnabar_island",
-			"locationGroupLabel": "Cinnabar Island",
-			"regionName": "Kanto",
-			"sceneAliases": [],
-			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_research_room.tscn",
-			"spawnPoints": {
-				"from_pokemon_lab": {
+				},
+				"research_room_entrance": {
 					"facingDirection": "down",
-					"label": "Pokemon Lab",
+					"label": "Research Room Entrance",
 					"safeForStaffTeleport": true,
-					"spawnMarker": "FromPokemonLab",
+					"spawnMarker": "ResearchRoomEntrance",
 					"tile": {
-						"x": 12,
-						"y": 15
+						"x": 33,
+						"y": 17
 					}
 				}
 			},
@@ -11189,18 +11152,20 @@
 			"destinationAreaId": "kanto_cinnabar_gym",
 			"sourceMapId": "kanto_cinnabar_island"
 		},
-		"kanto_cinnabar_island__to_cinnabar_lab_entrance": {
+		"kanto_cinnabar_island__to_cinnabar_lab": {
 			"destination": {
-				"mapId": "kanto_cinnabar_lab_entrance",
-				"mapSceneAliases": [],
-				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_entrance.tscn",
+				"mapId": "kanto_cinnabar_lab",
+				"mapSceneAliases": [
+					"uid://d061bdk4gw4gt"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab.tscn",
 				"position": {
-					"x": 304.0,
-					"y": 496.0
+					"x": 784.0,
+					"y": 1296.0
 				},
 				"spawnMarker": "FromCinnabarIsland"
 			},
-			"destinationAreaId": "kanto_cinnabar_lab_entrance",
+			"destinationAreaId": "kanto_cinnabar_lab",
 			"sourceMapId": "kanto_cinnabar_island"
 		},
 		"kanto_cinnabar_island__to_pokemon_center": {
@@ -11277,7 +11242,7 @@
 			"destinationAreaId": "kanto_cinnabar_island",
 			"sourceMapId": "kanto_cinnabar_island_pokemon_center"
 		},
-		"kanto_cinnabar_lab_entrance__to_cinnabar_island": {
+		"kanto_cinnabar_lab__to_cinnabar_island": {
 			"destination": {
 				"mapId": "kanto_cinnabar_island",
 				"mapSceneAliases": [
@@ -11291,91 +11256,7 @@
 				"spawnMarker": "FromPokemonLab"
 			},
 			"destinationAreaId": "kanto_cinnabar_island",
-			"sourceMapId": "kanto_cinnabar_lab_entrance"
-		},
-		"kanto_cinnabar_lab_entrance__to_cinnabar_lab_experiment_room": {
-			"destination": {
-				"mapId": "kanto_cinnabar_lab_experiment_room",
-				"mapSceneAliases": [],
-				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_experiment_room.tscn",
-				"position": {
-					"x": 400.0,
-					"y": 624.0
-				},
-				"spawnMarker": "FromPokemonLab"
-			},
-			"destinationAreaId": "kanto_cinnabar_lab_experiment_room",
-			"sourceMapId": "kanto_cinnabar_lab_entrance"
-		},
-		"kanto_cinnabar_lab_entrance__to_cinnabar_lab_lounge": {
-			"destination": {
-				"mapId": "kanto_cinnabar_lab_lounge",
-				"mapSceneAliases": [],
-				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_lounge.tscn",
-				"position": {
-					"x": 336.0,
-					"y": 464.0
-				},
-				"spawnMarker": "FromPokemonLab"
-			},
-			"destinationAreaId": "kanto_cinnabar_lab_lounge",
-			"sourceMapId": "kanto_cinnabar_lab_entrance"
-		},
-		"kanto_cinnabar_lab_entrance__to_cinnabar_lab_research_room": {
-			"destination": {
-				"mapId": "kanto_cinnabar_lab_research_room",
-				"mapSceneAliases": [],
-				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_research_room.tscn",
-				"position": {
-					"x": 400.0,
-					"y": 496.0
-				},
-				"spawnMarker": "FromPokemonLab"
-			},
-			"destinationAreaId": "kanto_cinnabar_lab_research_room",
-			"sourceMapId": "kanto_cinnabar_lab_entrance"
-		},
-		"kanto_cinnabar_lab_experiment_room__to_cinnabar_lab_entrance": {
-			"destination": {
-				"mapId": "kanto_cinnabar_lab_entrance",
-				"mapSceneAliases": [],
-				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_entrance.tscn",
-				"position": {
-					"x": 1104.0,
-					"y": 368.0
-				},
-				"spawnMarker": "FromExperimentRoom"
-			},
-			"destinationAreaId": "kanto_cinnabar_lab_entrance",
-			"sourceMapId": "kanto_cinnabar_lab_experiment_room"
-		},
-		"kanto_cinnabar_lab_lounge__to_cinnabar_lab_entrance": {
-			"destination": {
-				"mapId": "kanto_cinnabar_lab_entrance",
-				"mapSceneAliases": [],
-				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_entrance.tscn",
-				"position": {
-					"x": 656.0,
-					"y": 368.0
-				},
-				"spawnMarker": "FromLounge"
-			},
-			"destinationAreaId": "kanto_cinnabar_lab_entrance",
-			"sourceMapId": "kanto_cinnabar_lab_lounge"
-		},
-		"kanto_cinnabar_lab_research_room__to_cinnabar_lab_entrance": {
-			"destination": {
-				"mapId": "kanto_cinnabar_lab_entrance",
-				"mapSceneAliases": [],
-				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_entrance.tscn",
-				"position": {
-					"x": 880.0,
-					"y": 368.0
-				},
-				"spawnMarker": "FromResearchRoom"
-			},
-			"destinationAreaId": "kanto_cinnabar_lab_entrance",
-			"sourceMapId": "kanto_cinnabar_lab_research_room"
+			"sourceMapId": "kanto_cinnabar_lab"
 		},
 		"kanto_diglett_cave_route_11_entrance__to_route11": {
 			"destination": {

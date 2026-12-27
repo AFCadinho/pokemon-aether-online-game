@@ -214,9 +214,9 @@ z_as_relative = false
 [node name="ToPokemonLab" type="Area2D" parent="Exits"]
 position = Vector2(464, 1872)
 script = ExtResource("3_exit")
-target_scene_path = "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab_entrance.tscn"
+target_scene_path = "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab.tscn"
 target_spawn_name = "FromCinnabarIsland"
-transition_id = "kanto_cinnabar_island__to_cinnabar_lab_entrance"
+transition_id = "kanto_cinnabar_island__to_cinnabar_lab"
 transition_facing_direction = "up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToPokemonLab"]
