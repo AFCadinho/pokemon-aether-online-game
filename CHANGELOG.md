@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Cinnabar Pokémon Lab now loads as one building. Walk between its rooms without loading a new map.
+
 - Six Cinnabar Gym trainers now ask riddles. A correct answer lets you skip the first five battles individually. Vera always battles.
 
 - Blaine’s September 1 journal entry now reveals when he realized Mewtwo was beyond his control.
