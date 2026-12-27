@@ -1,5 +1,8 @@
 [gd_scene format=4 uid="uid://ccy4k6dnci5rs"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/gym_leader_npc.tscn" id="leader"]
+[ext_resource type="Resource" path="res://resources/npcs/gym_leaders/blaine.tres" id="blaine"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/gym_leaders/blaine_frames.tres" id="blaine_frames"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
 [ext_resource type="Script" path="res://scripts/world/npcs/cinnabar_trainer.gd" id="riddle"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="scientist_f"]
@@ -193,6 +196,16 @@ display_name = "Ace Trainer Vera"
 facing_direction = Vector2(0, 1)
 npc_sprite_frames = ExtResource("ace")
 portrait_id = "showdown_acetrainerf_gen6"
+
+[node name="GymLeaderBlaine" parent="Entities/NPCs" instance=ExtResource("leader")]
+position = Vector2(272, 240)
+trainer_id = "kanto_cinnabar_gym_blaine"
+npc_profile = ExtResource("blaine")
+npc_id = "kanto_cinnabar_gym_blaine"
+display_name = "Blaine"
+npc_sprite_frames = ExtResource("blaine_frames")
+portrait_id = "showdown_blaine_lgpe"
+preload_quest_markers = true
 
 [node name="FloorVisibilityMask" type="Node2D" parent="." unique_id=718555822]
 z_index = 4096

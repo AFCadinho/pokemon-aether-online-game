@@ -1470,6 +1470,16 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
 			"trainerId": "kanto_cinnabar_gym_bas"
 		},
+		"kanto_cinnabar_gym_blaine": {
+			"mapId": "kanto_cinnabar_gym",
+			"position": {
+				"x": 272.0,
+				"y": 240.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
+			"trainerId": "kanto_cinnabar_gym_blaine"
+		},
 		"kanto_cinnabar_gym_faye": {
 			"mapId": "kanto_cinnabar_gym",
 			"position": {

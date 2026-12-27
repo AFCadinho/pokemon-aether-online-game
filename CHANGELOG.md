@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- After defeating Vera, challenge Blaine for the Volcano Badge. His six-Pokémon sun team opens with Torkoal and features a level 51 Magmortar.
+
 - The Cinnabar Pokémon Lab now loads as one building. Walk between its rooms without loading a new map.
 
 - Six Cinnabar Gym trainers now ask riddles. A correct answer lets you skip the first five battles individually. Vera always battles.
