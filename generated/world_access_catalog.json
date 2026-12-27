@@ -3544,7 +3544,9 @@
 			"locationGroupId": "kanto_route_22",
 			"locationGroupLabel": "Route 22",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://cinpwdfk2ecax"
+			],
 			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
 			"spawnPoints": {
 				"from_reception_gate": {
@@ -3553,8 +3555,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromReceptionGate",
 					"tile": {
-						"x": 7,
-						"y": 13
+						"x": 4,
+						"y": 12
 					}
 				},
 				"from_route_22_gate": {
@@ -3563,8 +3565,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromRoute22Gate",
 					"tile": {
-						"x": 18,
-						"y": 22
+						"x": 17,
+						"y": 24
 					}
 				}
 			},
@@ -12649,11 +12651,13 @@
 		"kanto_pokemon_league_reception_gate__to_approach": {
 			"destination": {
 				"mapId": "kanto_pokemon_league_approach",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cinpwdfk2ecax"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
 				"position": {
-					"x": 240.0,
-					"y": 432.0
+					"x": 144.0,
+					"y": 400.0
 				},
 				"spawnMarker": "FromReceptionGate"
 			},
@@ -14280,11 +14284,13 @@
 		"kanto_route_22_league_gate__to_approach": {
 			"destination": {
 				"mapId": "kanto_pokemon_league_approach",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cinpwdfk2ecax"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
 				"position": {
-					"x": 592.0,
-					"y": 720.0
+					"x": 560.0,
+					"y": 784.0
 				},
 				"spawnMarker": "FromRoute22Gate"
 			},

@@ -294,7 +294,7 @@
 			"mapId": "kanto_pokemon_league_approach",
 			"position": {
 				"x": 560.0,
-				"y": 592.0
+				"y": 464.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
@@ -1900,6 +1900,26 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/lavender_town/lavender_town.tscn",
 			"trainerId": ""
 		},
+		"kanto_league_reception_johto_guard": {
+			"mapId": "kanto_pokemon_league_reception_gate",
+			"position": {
+				"x": 560.0,
+				"y": 496.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/transition_buildings/pokemon_league_reception_gate.tscn",
+			"trainerId": ""
+		},
+		"kanto_league_reception_mt_silver_guard": {
+			"mapId": "kanto_pokemon_league_reception_gate",
+			"position": {
+				"x": 368.0,
+				"y": 496.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/transition_buildings/pokemon_league_reception_gate.tscn",
+			"trainerId": ""
+		},
 		"kanto_mt_moon_1f_bug_catcher_kent": {
 			"mapId": "kanto_mt_moon_1f",
 			"position": {
@@ -2384,7 +2404,7 @@
 			"mapId": "kanto_pokemon_league_approach",
 			"position": {
 				"x": 560.0,
-				"y": 592.0
+				"y": 464.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
