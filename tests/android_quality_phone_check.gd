@@ -794,7 +794,7 @@ func _run() -> void:
 		root.add_child(battle_world)
 		battle_world.add_to_group("world")
 		settings.set_android_adaptive(true)
-		if not _check(settings.finish_android_advice("quality", true, "medium"), "Apply automatic 3D advice"):
+		if not _check(settings.finish_android_advice("quality", true, "medium", 60), "Apply automatic 3D advice"):
 			_finish(); return
 	settings.battle_animations = true
 	settings.battle_presentation_mode = "3d"

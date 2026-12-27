@@ -3297,7 +3297,7 @@ func _refresh_android_profile_controls() -> void:
 	var follow := LocalizationManager.text("ui.settings.android.profile.follow")
 	var active := SettingsManager.active_android_profile
 	android_quality_options.set_item_text(quality_auto, "%s (%s)" % [follow, LocalizationManager.text("ui.settings.android.quality." + SettingsManager.AndroidProfile.battle_quality(active))])
-	android_fps_options.set_item_text(fps_auto, "%s (%d FPS)" % [follow, SettingsManager.AndroidProfile.fps(active)])
+	android_fps_options.set_item_text(fps_auto, "%s (%d FPS)" % [follow, SettingsManager.android_profile_fps()])
 	android_quality_options.set_item_disabled(quality_auto, manual)
 	android_fps_options.set_item_disabled(fps_auto, manual)
 	android_quality_options.select(SettingsManager.AndroidQuality.PRESETS.find(quality) if manual or (SettingsManager.android_override_quality and not saving) else quality_auto)

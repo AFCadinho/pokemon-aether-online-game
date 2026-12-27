@@ -2,6 +2,7 @@ extends RefCounted
 ## Only the resulting tier and preset are saved locally.
 const Profile := preload("res://scripts/services/android_performance_profile.gd")
 const SAMPLES := 24
+const FAST_SAMPLES := 48
 const WARMUP := 5
 const TIMEOUT_US := 2000000
 const TIERS := ["performance", "balanced", "quality"]
@@ -76,12 +77,20 @@ static func candidates(info: Dictionary, intervals: Array[int], cap: int, suppor
 			return ["low"]
 	return []
 
-static func stable_3d(intervals: Array[int]) -> bool:
-	if intervals.size() != SAMPLES or intervals.min() <= 0:
+static func stable_3d(intervals: Array[int], fps: int) -> bool:
+	var count := FAST_SAMPLES if fps == 60 else SAMPLES
+	if fps not in [30, 60] or intervals.size() != count or intervals.min() <= 0:
 		return false
 	intervals.sort()
-	return intervals[SAMPLES / 2] <= 18700 \
-		and intervals[ceili(SAMPLES * 0.95) - 1] <= 24500
+	var median := intervals[count / 2]
+	var p95 := intervals[ceili(count * 0.95) - 1]
+	# Allow pacing jitter at 30. A promotion needs tighter timing and no long stalls.
+	if fps == 30:
+		return median <= 36000 and p95 <= 42000
+	return median <= 17500 and p95 <= 20500 and intervals.back() <= 33334
+
+static func automatic_fps(preset: String, measured: Variant) -> int:
+	return 60 if preset == "medium" and (measured is int or measured is float) and measured == 60 else 30
 
 static func valid_preset(tier: String, preset: String) -> bool:
 	return (tier == "quality" and preset == "medium") or (tier == "balanced" and preset == "low")
