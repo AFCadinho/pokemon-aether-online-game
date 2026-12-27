@@ -2400,11 +2400,41 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/vermilion_city/pokemon_fan_club.tscn",
 			"trainerId": ""
 		},
+		"kanto_pokemon_league_approach_bram": {
+			"mapId": "kanto_pokemon_league_approach",
+			"position": {
+				"x": 240.0,
+				"y": 464.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
+			"trainerId": ""
+		},
 		"kanto_pokemon_league_approach_dadinho": {
 			"mapId": "kanto_pokemon_league_approach",
 			"position": {
 				"x": 560.0,
 				"y": 464.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
+			"trainerId": ""
+		},
+		"kanto_pokemon_league_approach_felix": {
+			"mapId": "kanto_pokemon_league_approach",
+			"position": {
+				"x": 720.0,
+				"y": 336.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",
+			"trainerId": ""
+		},
+		"kanto_pokemon_league_approach_noor": {
+			"mapId": "kanto_pokemon_league_approach",
+			"position": {
+				"x": 432.0,
+				"y": 336.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/routes/pokemon_league_approach.tscn",

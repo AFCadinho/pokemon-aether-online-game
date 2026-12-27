@@ -3579,7 +3579,9 @@
 			"locationGroupId": "kanto_pokemon_league",
 			"locationGroupLabel": "Pokémon League",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://py5uasnquqat"
+			],
 			"scenePath": "res://scenes/overworld/kanto/transition_buildings/pokemon_league_reception_gate.tscn",
 			"spawnPoints": {
 				"from_approach": {
@@ -3588,7 +3590,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromApproach",
 					"tile": {
-						"x": 21,
+						"x": 22,
 						"y": 11
 					}
 				},
@@ -3599,7 +3601,7 @@
 					"spawnMarker": "FromVictoryRoad1F",
 					"tile": {
 						"x": 14,
-						"y": 7
+						"y": 6
 					}
 				}
 			},
@@ -12623,10 +12625,12 @@
 		"kanto_pokemon_league_approach__to_reception_gate": {
 			"destination": {
 				"mapId": "kanto_pokemon_league_reception_gate",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://py5uasnquqat"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/transition_buildings/pokemon_league_reception_gate.tscn",
 				"position": {
-					"x": 688.0,
+					"x": 720.0,
 					"y": 368.0
 				},
 				"spawnMarker": "FromApproach"
@@ -19172,11 +19176,13 @@
 		"kanto_victory_road_1f__to_reception_gate": {
 			"destination": {
 				"mapId": "kanto_pokemon_league_reception_gate",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://py5uasnquqat"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/transition_buildings/pokemon_league_reception_gate.tscn",
 				"position": {
 					"x": 464.0,
-					"y": 240.0
+					"y": 208.0
 				},
 				"spawnMarker": "FromVictoryRoad1F"
 			},
