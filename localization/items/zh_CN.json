@@ -1,4 +1,9 @@
 {
+  "secret-key": {
+    "name": "秘密钥匙",
+    "shortDesc": "能打开红莲道馆大门的钥匙。",
+    "flavorText": "能打开红莲道馆大门的钥匙。"
+  },
   "skin-lapras-silph-crystal": {
     "name": "西尔佛水晶拉普拉斯",
     "shortDesc": "为拉普拉斯装备3D水晶甲壳。卸下后皮肤将放回背包。",

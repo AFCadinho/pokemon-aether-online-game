@@ -1,4 +1,9 @@
 {
+  "secret-key": {
+    "name": "Secret Key",
+    "shortDesc": "Unlocks Cinnabar Gym.",
+    "flavorText": "Unlocks Cinnabar Gym."
+  },
   "skin-lapras-silph-crystal": {
     "name": "Silph Crystal Lapras",
     "shortDesc": "Equip on Lapras for a crystal shell in 3D. Remove to return the skin to your Bag.",

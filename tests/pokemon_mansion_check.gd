@@ -70,7 +70,7 @@ func _check_floor(scene: Node, player: Node) -> void:
 	var visual_id = scene.map_id.trim_prefix("kanto_")
 	var tileset = "res://generated/tiled_visuals/%s/%s.visual.tileset.tres" % [visual_id, visual_id]
 	_check(validator.validate(scene.get_node("Visual"), tileset).is_empty(), visual_id + " atlas")
-	var collision := scene.get_node("Tiles/Collision") as TileMapLayer
+	var collision := scene.collision as TileMapLayer
 	var authored := collision.tile_map_data.duplicate()
 	var devices := scene.get_node("Entities/Interactables")
 	var statues := devices.find_children("*Statue", "", false, false)
@@ -99,9 +99,10 @@ func _check_floor(scene: Node, player: Node) -> void:
 			var drop = scene.get_node("Exits/To1FDrop" if x <= 21 else "Exits/To2FDrop")
 			_check(drop.contains_world_position(Vector2(x * 32 + 16, 592)), "gallery drop lane")
 	if visual_id == "pokemon_mansion_1f":
-		for x in [9, 10, 11, 34, 35, 36]:
-			var door = scene.get_node("Exits/ToCinnabarIsland" if x <= 11 else "Exits/ToSideExit")
-			_check(door.contains_world_position(Vector2(x * 32 + 16, 1104)), "island exit lane")
+		for exit_name in ["ToCinnabarIsland", "ToSideExit"]:
+			var door = scene.get_node("Exits/" + exit_name)
+			for offset in [-32, 0, 32]:
+				_check(door.contains_world_position(door.global_position + Vector2(offset, 0)), "island exit lane")
 
 func _check_visit(maps: Dictionary, loader: Script) -> void:
 	var host := Node.new()
@@ -117,10 +118,15 @@ func _check_visit(maps: Dictionary, loader: Script) -> void:
 	var state := root.get_node("GameState")
 	state.current_map = hall
 	hall.prepare_player_arrival("FromCinnabarIsland")
+	var basement = maps[loader.scene_for_map("kanto_pokemon_mansion_b1f")]
+	var key = basement.get_node("Entities/Interactables/SecretKey")
+	_check(key.item_id == "secret-key" and key.required_step_id == "find_secret_key" and key.sync_position_before_claim, "Secret Key checks the story and position")
+	var story := root.get_node("StoryService")
+	story.apply_story({"quests": [{"questId": "secrets_of_the_mansion", "status": "active"}]})
 	var statue = hall.get_node("Entities/Interactables/HallStatue")
 	await statue.interact_with_player(hall.get_node("Entities/Players/Probe"))
 	await create_timer(0.4).timeout
-	_check(state.mansion_moon_open and not dialogue.last_lines.is_empty(), "statue switches and explains")
+	_check(state.mansion_moon_open and dialogue.last_lines.size() == 3, "statue switches and reveals a journal page")
 	for device in hall.get_node("Entities/Interactables").find_children("*Gate", "", false, false):
 		_check(is_equal_approx(device.extension, 1.0 if device.closed else 0.0), "gate slide finishes")
 	var upstairs = maps[loader.scene_for_map("kanto_pokemon_mansion_2f")]

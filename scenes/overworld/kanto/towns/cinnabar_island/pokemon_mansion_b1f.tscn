@@ -1,5 +1,7 @@
 [gd_scene format=4 uid="uid://cpm3hanrbr6ep"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/overworld_item.tscn" id="item"]
+[ext_resource type="Script" path="res://scripts/world/interactables/rocket_hideout_item.gd" id="pickup"]
 [ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="4_mask"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision_texture"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
@@ -190,6 +192,16 @@ y_sort_enabled = true
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=1201410301]
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=1404089488]
+
+[node name="SecretKey" parent="Entities/Interactables" instance=ExtResource("item")]
+visible = false
+position = Vector2(688, 240)
+script = ExtResource("pickup")
+required_quest_id = "secrets_of_the_mansion"
+required_step_id = "find_secret_key"
+pickup_id = "kanto_pokemon_mansion_b1f_secret_key"
+item_id = "secret-key"
+sync_position_before_claim = true
 
 [node name="LabStatue" type="Node2D" parent="Entities/Interactables" unique_id=1102609823]
 position = Vector2(1136, 816)

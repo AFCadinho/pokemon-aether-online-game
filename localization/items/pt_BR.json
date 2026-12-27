@@ -1,4 +1,9 @@
 {
+  "secret-key": {
+    "name": "Chave Secreta",
+    "shortDesc": "Abre a porta do Ginásio de Cinnabar.",
+    "flavorText": "Abre a porta do Ginásio de Cinnabar."
+  },
   "skin-lapras-silph-crystal": {
     "name": "Lapras Cristal Silph",
     "shortDesc": "Equipe em Lapras para obter um casco de cristal em 3D. Remova a skin para devolvê-la à Bolsa.",
