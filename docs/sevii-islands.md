@@ -7,7 +7,8 @@ For gameplay inspection on a local development server with staff access, select 
 ## Authoring
 
 - The artist sources live under `kanto/artist/exterior/towns/sevii_islands/`. Each generated scene retains the source path in its visual metadata. Reimport a changed TMX with the existing visual ID and preserve the separate [overworld scenes](../scenes/overworld/sevii/).
-- The region contains 33 outdoor scenes, 39 dungeon scenes and 43 interiors. The lighthouse interior is a standalone design with no exterior entrance. All other maps are linked within Sevii. There is no Kanto route or change to the player starting area.
-- Collision layers are empty for manual painting. Obstacles and Surf boundaries still need authoring in Godot. This pass covers scenery and travel. It does not populate shops, NPCs, encounters, story events or puzzles.
-- Keep scene markers centered on their 32-pixel cells. The exit sets the arrival direction. The twelve wrong passages in Dotted Hole return to the first floor. Each pier has eight authorized routes sharing a single selector.
+- The region contains 33 outdoor scenes, 39 dungeon scenes and 43 interiors. The lighthouse interior is a standalone design with no exterior entrance. All other maps are linked within Sevii.
+- Edit the hidden `Collision` and `Water` TileMapLayers directly in the overworld scenes. Paint solid obstacles at their bases. Use `Water` alone for navigable water and keep bridge decks, stairs and piers clear on both layers. NPCs and quest objects handle their own movement blocking.
+- Keep scene markers centered on their 32-pixel cells. Keep the full exit width and arrival tile on the correct surface. At the map edge, retain the blocking cells just beyond the exit so players cannot leave the map if travel fails.
+- The exit sets the arrival direction. The twelve wrong passages in Dotted Hole return to the first floor. Each pier has a single selector for the other eight ports. One Island also offers a return trip to Cinnabar.
 - Regenerate the world access catalog after changing transitions, and keep the account service copy in sync. The browser downloads the `sevii-maps` module separately. The focused Godot check is [sevii_region_check.gd](../tests/sevii_region_check.gd).
