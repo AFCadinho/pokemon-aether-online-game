@@ -13,6 +13,23 @@ func _init() -> void:
 
 
 func _run() -> void:
+	var probe = load("res://tests/fixtures/league_official_probe.gd").new()
+	await probe.show_gate_dialogue()
+	_check(probe.prompts == 0 and not probe.pending_admission, "Missing badges never offer admission")
+	probe.reason = "LEAGUE_CONFIRMATION_REQUIRED"
+	await probe.show_gate_dialogue()
+	_check(probe.prompts == 1 and not probe.pending_admission, "Declining leaves the challenger in the lobby")
+	probe.accept = true
+	await probe.show_gate_dialogue()
+	_check(probe.prompts == 2 and probe.pending_admission, "Only confirmation requests Kanto entry")
+	probe.pending_admission = false
+	probe.johto = true
+	await probe.show_gate_dialogue()
+	_check(probe.lines_shown == 2 and not probe.pending_admission, "Kanto badges do not count in Johto")
+	probe.badge_region = "johto"
+	await probe.show_gate_dialogue()
+	_check(probe.lines_shown == 1 and not probe.pending_admission, "Johto remains closed with all badges")
+	probe.free()
 	var loader = load("res://scripts/services/web_asset_module_service.gd")
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CATALOG))
 	var route := (load(ROUTE) as PackedScene).instantiate()
@@ -71,6 +88,17 @@ func _run() -> void:
 		_check(next.map_id == step[0] and next.has_node("Visual"), step[0] + " map")
 		_check_link(previous, "To" + step[1], next, "From" + step[2], step[3], catalog)
 		_check_link(next, "To" + step[2], previous, "From" + step[1], step[4], catalog)
+		if next.map_id == "kanto_indigo_plateau_league_hall":
+			var official = next.get_node("Entities/NPCs/LeagueOfficial")
+			var entrance = next.get_node("Exits/ToLorelei")
+			_check(not official.johto and official.handles_world_transition(entrance.transition_id),
+				"Kanto official checks the Lorelei entrance")
+			official.feet_marker = official.get_node("FeetMarker")
+			official.transition_access_resolved = true
+			official.transition_access = {"allowed": true}
+			_check(not entrance.can_trigger_automatically() and official.guards_world_position(entrance.position), "Kanto always requires fresh confirmation")
+			_check(not official.blocks_world_position(next.get_node("Spawns/FromLorelei").position),
+				"Returning players have room to stand")
 		if next.map_id == "kanto_indigo_plateau":
 			var johto_id := "johto_indigo_plateau_league_hall"
 			var johto := (load(loader.scene_for_map(johto_id)) as PackedScene).instantiate()
@@ -86,6 +114,8 @@ func _run() -> void:
 			_check(next.get_node("Exits/ToJohtoLeagueHall").position.x < 30 * 32, "West castle to Johto")
 			_check(next.get_node("Exits/ToKantoLeagueHall").position.x > 30 * 32, "East castle to Kanto")
 			_check(johto.get_node("Exits").get_child_count() == 1, "Johto has no onward exit yet")
+			var guard = johto.get_node("Entities/NPCs/LeagueOfficial")
+			_check(guard.johto and guard.passage_closed and guard.guards_world_position(guard.position), "Johto official guards closed door")
 			johto.free()
 		if previous != approach:
 			previous.free()

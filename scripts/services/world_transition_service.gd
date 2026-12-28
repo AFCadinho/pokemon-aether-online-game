@@ -74,7 +74,8 @@ func enter_transition(
 	transition_id: String,
 	facing_direction: String,
 	confirm_entry_fee := false,
-	safari_ticket_item_id := ""
+	safari_ticket_item_id := "",
+	confirm_league_entry := false
 ) -> Dictionary:
 	var normalized_transition_id := transition_id.strip_edges()
 	var normalized_facing_direction := facing_direction.strip_edges().to_lower()
@@ -90,11 +91,12 @@ func enter_transition(
 			return checked
 		var access := _dictionary_from_value(checked.get("access", {}))
 		var reason := str(access.get("reasonCode", ""))
-		var has_admission_payment := (
+		var has_admission_confirmation := (
 			(confirm_entry_fee and reason == "ENTRY_FEE_REQUIRED")
+			or (confirm_league_entry and reason == "LEAGUE_CONFIRMATION_REQUIRED")
 			or (not safari_ticket_item_id.is_empty() and reason == "SAFARI_TICKET_REQUIRED")
 		)
-		if bool(access.get("allowed", false)) or has_admission_payment:
+		if bool(access.get("allowed", false)) or has_admission_confirmation:
 			var area_id := str(access.get("areaId", ""))
 			var scene_path := WebAssetModuleService.scene_for_map(area_id)
 			if not scene_path.is_empty():
@@ -104,6 +106,8 @@ func enter_transition(
 
 	var base_url: String = await GatewayApiConfig.get_base_url()
 	var enter_payload := {"facingDirection": normalized_facing_direction}
+	if confirm_league_entry:
+		enter_payload["confirmLeagueEntry"] = true
 	if confirm_entry_fee:
 		enter_payload["confirmEntryFee"] = true
 	if not safari_ticket_item_id.is_empty():

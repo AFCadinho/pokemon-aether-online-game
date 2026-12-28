@@ -70,7 +70,7 @@ func _run() -> void:
 	var cancelled = load("res://tests/fixtures/pewter_museum_cancelled_admission.gd").new()
 	await cancelled._offer_admission()
 	_check(cancelled.offered_fee == 100 and cancelled.pending_admission_state.is_empty()
-		and not cancelled.pending_admission_purchase, "cancelling admission never starts paid travel")
+		and not cancelled.pending_admission, "cancelling admission never starts paid travel")
 	cancelled.free()
 	var lock_probe = load("res://tests/fixtures/pewter_museum_admission_lock_probe.gd").new()
 	var gate_player := GatePlayer.new()
