@@ -6,6 +6,8 @@
 
 - League officials now check regional badges at Indigo Plateau. Confirm entry with all eight Kanto badges to reach Lorelei. The Johto League remains closed.
 
+- Attune to the Aether Beacon in Saffron City to travel through the Aethernet or set the city as your Anchor.
+
 - Challenge Moltres on Victory Road 2F each week. Your first Hard victory permanently unlocks wild Moltres on that floor.
 
 - Explore all three floors of Victory Road with wild encounters, 22 overworld Pokémon, four fellow travelers and seven trainers to battle on the way to Indigo Plateau.

@@ -265,6 +265,9 @@ music_profile_id = "kanto.pewter_city"
 
 [node name="Spawns" type="Node2D" parent="." unique_id=1008226681]
 
+[node name="TransitArrival" type="Marker2D" parent="Spawns"]
+position = Vector2(1840, 688)
+
 [node name="FromRoute5" type="Marker2D" parent="Spawns" unique_id=1423848038]
 position = Vector2(784, 176)
 
@@ -620,7 +623,8 @@ movement_wait_jitter_seconds = 1.1
 
 [node name="TransitKeeperNPC" parent="Entities/NPCs" unique_id=920204309 instance=ExtResource("20_kc5pf")]
 position = Vector2(1872, 656)
-local_destination_id = ""
+local_destination_id = "kanto_saffron_city"
+npc_id = "kanto_saffron_city_transit_keeper"
 
 [node name="Pokemon" type="Node2D" parent="Entities" unique_id=1912968135]
 
@@ -757,6 +761,8 @@ script = ExtResource("street_story")
 
 [node name="AetherBeacon" parent="Entities/Interactables" unique_id=1514353319 instance=ExtResource("23_bv3gp")]
 position = Vector2(1840, 656)
+destination_id = "kanto_saffron_city"
+interactable_id = "kanto_saffron_city_aether_beacon"
 display_name = "Aether Beacon"
 
 [node name="Tiles" type="Node2D" parent="." unique_id=1310877098]
