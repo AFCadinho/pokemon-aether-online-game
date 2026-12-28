@@ -1,5 +1,8 @@
 [gd_scene format=4]
 
+[ext_resource type="Script" path="res://scripts/world/story/sevii_story_hook.gd" id="sevii_hook"]
+[ext_resource type="Script" path="res://scripts/world/interactables/sevii_device.gd" id="device"]
+[ext_resource type="Texture2D" path="res://assets/items/icons/FIREGEM.png" id="red_gem"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_ruby_path_ruby_chamber/sevii_ruby_path_ruby_chamber.visual.tscn" id="1_visual"]
 [ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
@@ -42,6 +45,21 @@ y_sort_enabled = true
 [node name="Pokemon" type="Node2D" parent="Entities"]
 
 [node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="SeviiRuby" type="Node2D" parent="Entities/Interactables"]
+script = ExtResource("device")
+interactable_id = "sevii_ruby"
+display_name = "Ruby"
+position = Vector2(656, 368)
+
+[node name="Gem" type="Sprite2D" parent="Entities/Interactables/SeviiRuby"]
+texture = ExtResource("red_gem")
+
+[node name="StoryHook" type="Node" parent="Entities/Interactables/SeviiRuby"]
+script = ExtResource("sevii_hook")
+entity_id = "sevii_ruby"
+sync_position_before_interaction = true
+network_steps = PackedStringArray("collect_ruby")
 
 [node name="Spawns" type="Node2D" parent="."]
 

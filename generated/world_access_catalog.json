@@ -1736,6 +1736,16 @@
 						"y": 1
 					}
 				},
+				"from_sevii": {
+					"facingDirection": "down",
+					"label": "Sevii",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "FromSevii",
+					"tile": {
+						"x": 44,
+						"y": 29
+					}
+				},
 				"north_landing": {
 					"facingDirection": "down",
 					"label": "North Landing",
@@ -14997,6 +15007,20 @@
 			"destinationAreaId": "kanto_cinnabar_island",
 			"sourceMapId": "kanto_cinnabar_gym"
 		},
+		"kanto_cinnabar_island__ferry_to_one_island": {
+			"destination": {
+				"mapId": "sevii_one_island",
+				"mapSceneAliases": [],
+				"mapScenePath": "res://scenes/overworld/sevii/towns/one_island.tscn",
+				"position": {
+					"x": 848.0,
+					"y": 1264.0
+				},
+				"spawnMarker": "FromFerry"
+			},
+			"destinationAreaId": "sevii_one_island",
+			"sourceMapId": "kanto_cinnabar_island"
+		},
 		"kanto_cinnabar_island__to_cinnabar_gym": {
 			"destination": {
 				"mapId": "kanto_cinnabar_gym",
@@ -25458,6 +25482,22 @@
 				"spawnMarker": "FromFerry"
 			},
 			"destinationAreaId": "sevii_birth_island",
+			"sourceMapId": "sevii_one_island"
+		},
+		"sevii_one_island__ferry_to_cinnabar_island": {
+			"destination": {
+				"mapId": "kanto_cinnabar_island",
+				"mapSceneAliases": [
+					"uid://dqi5pnfpbt4kq"
+				],
+				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
+				"position": {
+					"x": 1424.0,
+					"y": 944.0
+				},
+				"spawnMarker": "FromSevii"
+			},
+			"destinationAreaId": "kanto_cinnabar_island",
 			"sourceMapId": "sevii_one_island"
 		},
 		"sevii_one_island__ferry_to_five_island": {

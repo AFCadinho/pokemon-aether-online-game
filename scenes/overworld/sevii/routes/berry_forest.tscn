@@ -1,5 +1,8 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="sevii_npc"]
+[ext_resource type="Script" path="res://scripts/world/story/sevii_story_hook.gd" id="sevii_hook"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/school_kid_f_frames.tres" id="lostelle_frames"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_berry_forest/sevii_berry_forest.visual.tscn" id="1_visual"]
 [ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
@@ -35,6 +38,21 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities"]
 
 [node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="SeviiLostelle" parent="Entities/NPCs" instance=ExtResource("sevii_npc")]
+visibility_required_quest_id = "sevii_local_network"
+visibility_required_quest_step_id = "rescue_lostelle"
+visibility_required_quest_status = "active"
+npc_id = "sevii_lostelle"
+npc_sprite_frames = ExtResource("lostelle_frames")
+display_name = "Lostelle"
+position = Vector2(432, 400)
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/SeviiLostelle"]
+script = ExtResource("sevii_hook")
+entity_id = "sevii_lostelle"
+sync_position_before_interaction = true
+local_steps = PackedStringArray("rescue_lostelle")
 
 [node name="Pokemon" type="Node2D" parent="Entities"]
 

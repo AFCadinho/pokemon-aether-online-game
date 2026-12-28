@@ -30,6 +30,7 @@ const QUEST_LOCALIZATION_KEYS: Array[String] = [
 	"ui.quest.filter.all",
 	"ui.quest.filter.main",
 	"ui.quest.filter.side",
+	"ui.quest.filter.sevii",
 	"ui.quest.filter.completed",
 	"ui.quest.section.active",
 	"ui.quest.section.available",

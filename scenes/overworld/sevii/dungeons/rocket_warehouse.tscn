@@ -1,5 +1,9 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="sevii_npc"]
+[ext_resource type="Script" path="res://scripts/world/story/sevii_story_hook.gd" id="sevii_hook"]
+[ext_resource type="Script" path="res://scripts/world/npcs/sevii_warehouse_guard.gd" id="guard"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/rocket_grunt_m_frames.tres" id="grunt_frames"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_rocket_warehouse/sevii_rocket_warehouse.visual.tscn" id="1_visual"]
 [ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
@@ -37,6 +41,22 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities"]
 
 [node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="SeviiGrunt" parent="Entities/NPCs" instance=ExtResource("sevii_npc")]
+script = ExtResource("guard")
+visibility_required_quest_id = "sevii_network_machine"
+visibility_required_quest_step_id = "recover_sapphire"
+visibility_required_quest_status = "active"
+npc_id = "sevii_grunt"
+npc_sprite_frames = ExtResource("grunt_frames")
+display_name = "Team Rocket"
+position = Vector2(1488, 496)
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/SeviiGrunt"]
+script = ExtResource("sevii_hook")
+entity_id = "sevii_grunt"
+sync_position_before_interaction = true
+network_steps = PackedStringArray("recover_sapphire")
 
 [node name="Pokemon" type="Node2D" parent="Entities"]
 
