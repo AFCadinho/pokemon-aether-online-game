@@ -6354,8 +6354,9 @@ func _recover_weekly_boss_result(battle_id: String) -> void:
 	if bool(receipt.get("firstHardVictory", false)):
 		EncounterMetadataService.clear_cache()
 		var boss_id := str(receipt.get("bossId", ""))
-		if boss_id in ["zapdos", "articuno"]:
-			get_tree().call_group("ui_overlay", "add_system_message", LocalizationManager.text("weekly_boss.%s_unlocked" % boss_id))
+		var unlock_key := "weekly_boss.%s_unlocked" % boss_id
+		if LocalizationManager.has_key(unlock_key):
+			get_tree().call_group("ui_overlay", "add_system_message", LocalizationManager.text(unlock_key))
 
 
 func _trace_nearby_pve_spectate(event: String, fields: Dictionary = {}) -> void:
