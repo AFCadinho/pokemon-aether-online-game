@@ -3,8 +3,6 @@ extends WorldInteractable
 const Wing := preload("res://assets/guild_base/furniture/icons/statue_right.png")
 const Seal := preload("res://scripts/world/interactables/mansion_seal.gd")
 
-var _read_page := false
-
 @onready var mansion: Node = get_node("../../..")
 
 
@@ -24,15 +22,6 @@ func interact_with_player(_player: Node2D) -> void:
 	SfxManager.play("sliding_door")
 	var key := "world.mansion.moon" if GameState.mansion_moon_open else "world.mansion.sun"
 	var lines: Array[String] = [LocalizationManager.text(key)]
-	# A page tucked under the switch should not interrupt repeat puzzle moves.
-	if not _read_page and StoryService.is_requirement_met("secrets_of_the_mansion", "", "started"):
-		var page_key := "world.mansion.journal." + interactable_id
-		if LocalizationManager.has_key(page_key):
-			lines.append(LocalizationManager.text("world.mansion.journal.found"))
-			lines.append(LocalizationManager.text(page_key))
-			if LocalizationManager.has_key(page_key + ".continued"):
-				lines.append(LocalizationManager.text(page_key + ".continued"))
-			_read_page = true
 	await show_dialogue(lines, LocalizationManager.text("world.mansion.statue"))
 
 

@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://bsy5ahfbuqvw5" path="res://scripts/world/interactables/mansion_gate.gd" id="gate"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/door_transition_hint.tscn" id="hint"]
 [ext_resource type="Script" uid="uid://p1s33ejcu7vd" path="res://scripts/world/kanto/towns/pokemon_mansion.gd" id="map"]
+[ext_resource type="Script" uid="uid://vyujgrngrf57" path="res://scripts/world/interactables/mansion_journal.gd" id="journal"]
 [ext_resource type="Script" uid="uid://bjkidx6ij7mhy" path="res://scripts/world/interactables/mansion_statue.gd" id="statue"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/pokemon_mansion_2f/pokemon_mansion_2f.visual.tscn" id="visual"]
 
@@ -311,6 +312,13 @@ movement_wait_seconds = 1.8
 movement_speed_pixels = 74.0
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=409238022]
+
+[node name="LandingJournal" type="Node2D" parent="Entities/Interactables"]
+position = Vector2(240, 720)
+script = ExtResource("journal")
+interactable_id = "mansion_2f_landing_journal"
+interactable_kind = "mansion_journal"
+page_key = "world.mansion.journal.mansion_2f_landing"
 
 [node name="LandingStatue" type="Node2D" parent="Entities/Interactables" unique_id=870719419]
 position = Vector2(592, 496)

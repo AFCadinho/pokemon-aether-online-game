@@ -37,6 +37,8 @@ func _run() -> void:
 	npc.set_script(load("res://tests/fixtures/fossil_researcher_probe.gd"))
 	npc.display_name = "Dr. Nova"
 	npc.market_stub = stub
+	for actor in lab.get_node("Entities/Pokemon").get_children():
+		root.get_node("OverworldPokemonMetadataService").overworld_pokemon_metadata_cache[actor.overworld_pokemon_id] = {"success": true, "metadata": {}}
 	root.add_child(lab)
 	npc.set_process(false)
 	root.get_node("LocalizationManager").set_locale("en")

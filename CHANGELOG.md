@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Read and revisit Blaine’s six journals on desks throughout Pokémon Mansion. The statues now only switch the gates.
+
 - Pokémon Mansion now has wild encounters on all four floors, 16 visible Pokémon, three trainer battles and two visitors with stories about the old lab.
 
 - Challenge Articuno weekly on Seafoam Islands B4F. Win on Hard to permanently unlock wild Articuno on that floor.
@@ -9,6 +11,8 @@
 - Battle in a glacial cavern on the Seafoam Islands, including a water variant for surfing and fishing, and in the ruined laboratory hall of Pokémon Mansion.
 
 - Bring a Helix Fossil, Dome Fossil or Old Amber to Dr. Nova in the Cinnabar Pokémon Lab’s Experiment Room. Open the box from your Bag to encounter a wild Lv. 30 Omanyte, Kabuto or Aerodactyl.
+
+- Meet seven new staff and visitors at Cinnabar Pokémon Lab and interact with eight Pokémon, including all three Kanto fossil species.
 
 - Wild Pokémon now appear throughout Seafoam Islands. Try fishing in the lower caves, look for Sneasel at night or Surf on B4F for a rare Lapras.
 
