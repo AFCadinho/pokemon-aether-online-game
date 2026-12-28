@@ -20,6 +20,9 @@ func _run() -> void:
 	var player := Pokemon.new("Dragonite", 100)
 	var enemy := Pokemon.new("Roaring Moon", 100)
 	for example in [
+		[battle.BattleType.WILD, &"victory_road", "wild", "victory_road"],
+		[battle.BattleType.TRAINER, &"victory_road", "trainer", "victory_road"],
+		[battle.BattleType.TRAINER, &"pokemon_league_approach", "trainer", "pokemon_league_approach"],
 		[battle.BattleType.TRAINER, &"celadon_battle_stadium", "trainer", "celadon_battle_stadium"],
 		[battle.BattleType.TRAINER, &"celadon_game_corner", "trainer", "celadon_game_corner"],
 		[battle.BattleType.TRAINER, &"celadon_gym", "trainer", "celadon_gym"],

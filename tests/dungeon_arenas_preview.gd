@@ -11,14 +11,14 @@ func _run() -> void:
 	var output := OS.get_environment("POKEAETHER_STAGE_OUTPUT")
 	assert(not output.is_empty())
 	DirAccess.make_dir_recursive_absolute(output)
-	root.title = "PokeAether — interior arena review"
+	root.title = "PokeAether — arena review"
 	root.size = Vector2i(1440, 900)
 	root.msaa_3d = Viewport.MSAA_4X
 	var ids := OS.get_environment("POKEAETHER_TEST_ARENAS")
 	if ids.is_empty():
 		ids = "pokemon_tower,rocket_hideout"
 	for id in ids.split(","):
-		assert(id in ["seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "pokemon_tower", "rocket_hideout", "celadon_game_corner", "celadon_gym", "silph_co", "saffron_gym"])
+		assert(id in ["victory_road", "pokemon_league_approach", "seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "pokemon_tower", "rocket_hideout", "celadon_game_corner", "celadon_gym", "silph_co", "saffron_gym"])
 		var world := Node3D.new()
 		root.add_child(world)
 		var environment := WorldEnvironment.new()
@@ -30,7 +30,12 @@ func _run() -> void:
 		Lighting.apply_neutral_lighting(world)
 		var camera := Camera3D.new()
 		world.add_child(camera)
-		world.add_child(Arenas.build(id, world, camera))
+		var arena := Arenas.build(id, world, camera)
+		world.add_child(arena)
+		var sun = arena.get_node_or_null("OutdoorLighting")
+		if sun:
+			sun.set_process(false)
+			sun.apply_seconds(12 * 3600)
 		camera.fov = Arenas.CAMERA_FOV
 		camera.current = true
 		var target := Arenas.camera_target(id)
@@ -47,6 +52,11 @@ func _run() -> void:
 		await create_timer(0.4).timeout
 		await RenderingServer.frame_post_draw
 		assert(root.get_texture().get_image().save_png(output.path_join(id + "-default.png")) == OK)
+		if sun:
+			sun.apply_seconds(23 * 3600)
+			await create_timer(0.4).timeout
+			await RenderingServer.frame_post_draw
+			assert(root.get_texture().get_image().save_png(output.path_join(id + "-night.png")) == OK)
 		world.free()
 	print("DUNGEON_ARENAS_PREVIEW_OK")
 	quit()

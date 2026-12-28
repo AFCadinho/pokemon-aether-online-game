@@ -14,6 +14,8 @@ const PROFILES: Dictionary = {
 	&"fuchsia_gym": "res://resources/battle/environments/fuchsia_gym.tres",
 	&"saffron_gym": "res://resources/battle/environments/saffron_gym.tres",
 	&"saffron_fighting_dojo": "res://resources/battle/environments/saffron_fighting_dojo.tres",
+	&"victory_road": "res://resources/battle/environments/victory_road.tres",
+	&"pokemon_league_approach": "res://resources/battle/environments/pokemon_league_approach.tres",
 	&"seafoam_islands": "res://resources/battle/environments/seafoam_islands.tres",
 	&"seafoam_islands_water": "res://resources/battle/environments/seafoam_islands_water.tres",
 	&"pokemon_mansion": "res://resources/battle/environments/pokemon_mansion.tres",

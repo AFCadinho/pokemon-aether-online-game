@@ -1,10 +1,12 @@
 extends SceneTree
-## Actual map/NPC selection plus full camera orbit clearance of the indoor halls.
+## Actual map/NPC selection plus full camera orbit clearance of standalone arenas.
 const Arenas = preload("res://scripts/battle/arenas/arena_catalog.gd")
 const Profiles = preload("res://scripts/battle/battle_environment_catalog.gd")
 const Resolver = preload("res://scripts/battle/battle_environment_resolver.gd")
 const Renderer = preload("res://scripts/battle/battle_ui/experimental_battle_3d.gd")
 const MAPS := {
+	"victory_road": ["1f", "2f", "3f"],
+	"pokemon_league_approach": ["pokemon_league_approach"],
 	"pokemon_mansion": ["cinnabar_island/pokemon_mansion_1f", "cinnabar_island/pokemon_mansion_2f", "cinnabar_island/pokemon_mansion_3f", "cinnabar_island/pokemon_mansion_b1f"],
 	"seafoam_islands": ["1f", "b1f", "b2f", "b3f", "b4f"],
 	"seafoam_islands_water": [], # Water selection is exercised on the same maps below.
@@ -23,9 +25,12 @@ func _run() -> void:
 		assert(Arenas.resolve("auto", StringName(id), "wild") == id)
 		assert(Arenas.resolve("auto", StringName(id), "trainer") == id)
 		assert(Arenas.resolve("cave", StringName(id), "wild") == "cave")
-		assert(not Arenas.uses_forest_assets(id) and not Arenas.uses_outdoor_lighting(id))
+		var outside := id == "pokemon_league_approach"
+		assert(not Arenas.uses_forest_assets(id) and Arenas.uses_outdoor_lighting(id) == outside)
 		for path: String in MAPS[id]:
-			var folder := "caves/seafoam_islands" if id == "seafoam_islands" else "towns"
+			var folder := "routes" if outside else "towns"
+			if id in ["victory_road", "seafoam_islands"]:
+				folder = "caves/" + id
 			var map: Node = load("res://scenes/overworld/kanto/%s/%s.tscn" % [folder, path]).instantiate()
 			var map_id: String = map.get("map_id")
 			if id == "seafoam_islands":
@@ -50,9 +55,14 @@ func _run() -> void:
 		world.add_child(arena)
 		assert(arena.get_meta("source_map") == Arenas.definition(id).map_id)
 		assert(is_zero_approx(float(arena.get_meta("surface_height"))))
-		assert(not arena.has_node("OutdoorLighting"))
-		assert(arena.has_node("GlacialVault" if id.begins_with("seafoam_islands") else "EnclosedHall"))
-		if id == "silph_co":
+		assert(arena.has_node("OutdoorLighting") == outside)
+		if id in ["pokemon_mansion", "pokemon_tower", "rocket_hideout", "silph_co"]:
+			assert(arena.has_node("EnclosedHall"))
+		if id == "victory_road":
+			assert(arena.has_node("HighBridge") and arena.has_node("UndergroundRiver"))
+		elif outside:
+			assert(arena.has_node("ReceptionGate") and arena.has_node("LeaguePlaza"))
+		elif id == "silph_co":
 			assert(arena.has_node("BattleDeck") and arena.has_node("Atrium/SilphReception"))
 			var profile := Profiles.get_profile(&"silph_co")
 			var stadium := Profiles.get_profile(&"pvp_stadium")
@@ -60,13 +70,14 @@ func _run() -> void:
 			assert(profile.background_video == stadium.background_video)
 			assert(profile.platform_texture == stadium.platform_texture)
 		elif id.begins_with("seafoam_islands"):
+			assert(arena.has_node("GlacialVault"))
 			assert(arena.has_node("IceShelf") == (id == "seafoam_islands"))
 			assert(arena.has_node("TidalChannel"))
 		elif id == "pokemon_mansion":
 			assert(arena.has_node("GrandStaircase/RoseWindow") and arena.has_node("AbandonedLab"))
 		else:
 			assert(arena.has_node("RemembranceAltar") if id == "pokemon_tower" else arena.has_node("RocketInsignia"))
-		var meshes: Array[MeshInstance3D] = []
+		var meshes: Array[GeometryInstance3D] = []
 		_collect(arena, meshes)
 		assert(meshes.size() < 650, "%s has %d meshes" % [id, meshes.size()])
 		for side in 2:
@@ -83,7 +94,7 @@ func _run() -> void:
 					var target := Arenas.camera_target(id)
 					var offset := (Arenas.camera_home(id) - target).rotated(Vector3.UP, deg_to_rad(yaw))
 					var camera: Vector3 = target + offset.rotated(offset.cross(Vector3.UP).normalized(), pitch) * zoom
-					assert(absf(camera.x) < 25 and absf(camera.z) < 30 and camera.y < 19, "Camera stays inside the hall")
+					assert(absf(camera.x) < 25 and absf(camera.z) < 30 and camera.y < 19, "Camera stays within the arena bounds")
 					for mesh in meshes:
 						var inverse := mesh.global_transform.affine_inverse()
 						var bounds := mesh.get_aabb()
@@ -108,8 +119,8 @@ func _run() -> void:
 	print("DUNGEON_ARENAS_CHECK_OK")
 	quit()
 
-func _collect(node: Node, result: Array[MeshInstance3D]) -> void:
-	if node is MeshInstance3D:
+func _collect(node: Node, result: Array[GeometryInstance3D]) -> void:
+	if node is MeshInstance3D or node is MultiMeshInstance3D:
 		result.append(node)
 	for child in node.get_children():
 		_collect(child, result)
