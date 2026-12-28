@@ -270,6 +270,20 @@ z_as_relative = false
 tile_footprint = Vector2i(8, 1)
 flow_direction = "down"
 
+[node name="FerryToCinnabarIsland" type="Area2D" parent="Exits"]
+position = Vector2(864, 1296)
+monitoring = false
+monitorable = false
+script = ExtResource("6_ferry")
+destination_label = "Cinnabar Island"
+target_scene_path = "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn"
+target_spawn_name = "FromSevii"
+transition_id = "sevii_one_island__ferry_to_cinnabar_island"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/FerryToCinnabarIsland"]
+shape = SubResource("Opening2x1")
+
 [connection signal="body_entered" from="Exits/ToOneIslandPokemonNetworkCenter" to="Exits/ToOneIslandPokemonNetworkCenter" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToOneIslandHavenhuis" to="Exits/ToOneIslandHavenhuis" method="_on_body_entered"]
 [connection signal="body_entered" from="Exits/ToOneIslandWoonhuis" to="Exits/ToOneIslandWoonhuis" method="_on_body_entered"]

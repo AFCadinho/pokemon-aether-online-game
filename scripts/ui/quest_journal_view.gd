@@ -20,7 +20,7 @@ const ACCENT := Color("#60d3ff")
 const SIDE_QUEST_ACCENT := Color("#d8b767")
 const SUCCESS := Color("#73d98b")
 const DANGER := Color("#ff6b74")
-const JOURNAL_FILTERS: Array[String] = ["all", "main", "side", "completed"]
+const JOURNAL_FILTERS: Array[String] = ["all", "main", "side", "sevii", "completed"]
 const ITEM_ICON_ROOT := "res://assets/items/icons/"
 const ITEM_REWARD_FALLBACK_ICON: Texture2D = preload("res://assets/ui/bag-icon.svg")
 const SKILL_REWARD_ICON: Texture2D = preload("res://assets/ui/skills.svg")
@@ -1135,15 +1135,7 @@ func _filter_entries(entries: Array) -> Array:
 
 
 func _entry_matches_filter(quest: Dictionary) -> bool:
-	if quest.is_empty():
-		return false
-	match selected_filter:
-		"main", "side":
-			return str(quest.get("questType", "main")) == selected_filter
-		"completed":
-			return str(quest.get("status", "")) == "completed"
-		_:
-			return true
+	return not quest.is_empty() and _quest_matches_filter_id(quest, selected_filter)
 
 
 func _refresh_filter_buttons(entries: Array) -> void:
@@ -1164,6 +1156,8 @@ func _refresh_filter_buttons(entries: Array) -> void:
 
 func _quest_matches_filter_id(quest: Dictionary, filter_id: String) -> bool:
 	match filter_id:
+		"sevii":
+			return str(quest.get("questId", "")).begins_with("sevii_")
 		"main", "side":
 			return str(quest.get("questType", "main")) == filter_id
 		"completed":

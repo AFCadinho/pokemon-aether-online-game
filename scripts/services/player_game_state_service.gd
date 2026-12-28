@@ -278,6 +278,14 @@ func accept_side_quest(quest_id: String, expected_revision: int) -> Dictionary:
 	var normalized_quest_id := quest_id.strip_edges()
 	if normalized_quest_id.is_empty() or expected_revision < 0:
 		return {"success": false, "status": 0, "error": "Invalid side quest offer."}
+	if normalized_quest_id in ["sevii_local_network", "sevii_network_machine"]:
+		# The server checks that the player is still speaking to Bill or Celio.
+		var world := GameState.get_world()
+		if world == null:
+			return {"success": false, "status": 0, "error": "World unavailable."}
+		var sync: Dictionary = await world.sync_player_position_for_world_action()
+		if not sync.get("success", false):
+			return sync
 	var request_key := "%s:%d" % [normalized_quest_id, expected_revision]
 	var request_id := str(pending_side_quest_accept_request_ids.get(request_key, ""))
 	if request_id.is_empty():

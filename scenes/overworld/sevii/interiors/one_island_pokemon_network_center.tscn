@@ -1,5 +1,10 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="sevii_npc"]
+[ext_resource type="Script" path="res://scripts/world/story/sevii_story_hook.gd" id="sevii_hook"]
+[ext_resource type="Script" path="res://scripts/world/interactables/sevii_device.gd" id="device"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/named/bill_frames.tres" id="bill_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="celio_frames"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_one_island_pokemon_network_center/sevii_one_island_pokemon_network_center.visual.tscn" id="1_visual"]
 [ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
@@ -38,9 +43,49 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="SeviiCelio" parent="Entities/NPCs" instance=ExtResource("sevii_npc")]
+preload_quest_markers = true
+npc_id = "sevii_celio"
+npc_sprite_frames = ExtResource("celio_frames")
+display_name = "Celio"
+position = Vector2(464, 272)
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/SeviiCelio"]
+script = ExtResource("sevii_hook")
+entity_id = "sevii_celio"
+sync_position_before_interaction = true
+local_steps = PackedStringArray("meet_celio")
+network_steps = PackedStringArray("deliver_ruby")
+
+[node name="SeviiBill" parent="Entities/NPCs" instance=ExtResource("sevii_npc")]
+preload_quest_markers = true
+npc_id = "sevii_bill"
+npc_sprite_frames = ExtResource("bill_frames")
+display_name = "Bill"
+position = Vector2(400, 272)
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/SeviiBill"]
+script = ExtResource("sevii_hook")
+entity_id = "sevii_bill"
+sync_position_before_interaction = true
+local_steps = PackedStringArray("meet_bill")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
 
 [node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="SeviiMachine" type="Node2D" parent="Entities/Interactables"]
+script = ExtResource("device")
+interactable_id = "sevii_machine"
+display_name = "Network Machine"
+position = Vector2(432, 208)
+
+[node name="StoryHook" type="Node" parent="Entities/Interactables/SeviiMachine"]
+script = ExtResource("sevii_hook")
+entity_id = "sevii_machine"
+sync_position_before_interaction = true
+local_steps = PackedStringArray("restore_link")
+network_steps = PackedStringArray("connect_islands")
 
 [node name="Spawns" type="Node2D" parent="."]
 

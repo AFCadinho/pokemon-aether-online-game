@@ -46,7 +46,12 @@ func _run() -> void:
 			seen[key] = true
 			var route: Dictionary = catalog.transitions[key]
 			var target: Dictionary = catalog.areas[route.destinationAreaId]
-			_check(route.sourceMapId == id and WebMaps.SEVII_MAP_SCENES.has(route.destinationAreaId), key)
+			var returning := key == "sevii_one_island__ferry_to_cinnabar_island"
+			_check(route.sourceMapId == id, key)
+			if returning:
+				_check(route.destinationAreaId == "kanto_cinnabar_island", key)
+			else:
+				_check(WebMaps.SEVII_MAP_SCENES.has(route.destinationAreaId), key)
 			_check(portal.target_scene_path == target.scenePath, key + " scene")
 			_check(portal.target_spawn_name == route.destination.spawnMarker, key + " marker")
 			var facing_matches := false
@@ -58,14 +63,14 @@ func _run() -> void:
 			if key.contains("__ferry_to_"):
 				boats += 1
 				active_boats += int(portal.can_trigger_automatically())
-				_check(portal.target_spawn_name == "FromFerry" and not portal.monitoring, key)
+				_check(portal.target_spawn_name == ("FromSevii" if returning else "FromFerry") and not portal.monitoring, key)
 			else:
 				_check(portal.body_entered.is_connected(portal._on_body_entered), key + " signal")
 		if boats > 0:
 			harbors += 1
-			_check(boats == 8 and active_boats == 1, id + " must offer one selector with eight routes")
+			_check(boats == (9 if id == "sevii_one_island" else 8) and active_boats == 1, id + " ferry routes")
 		room.free()
-	_check(harbors == 9 and seen.size() == 304, "Incomplete Sevii route set")
+	_check(harbors == 9 and seen.size() == 305, "Incomplete Sevii route set")
 	if failures.is_empty():
-		print("PASS Sevii Islands: 115 scenes, 304 exits and nine ferry selectors")
+		print("PASS Sevii Islands: 115 scenes, 305 exits and nine ferry selectors")
 	quit(int(not failures.is_empty()))

@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Import the Sevii Islands as a separate region with local map connections, nine ferry stops and an editor preview. No travel route to Kanto is open.
+- Join Bill after beating Blaine for an optional trip to the Sevii Islands. Restore the network, rescue Lostelle and return as Kanto Champion for a second chapter. Track both chapters in the Sevii tab.
+- Explore the Sevii Islands as a separate region with local map connections, nine island ferry stops and an editor preview.
 
 - Browser and Android players now download indoor 2D battle animations as needed. Each location has a matching still while loading or offline.
 

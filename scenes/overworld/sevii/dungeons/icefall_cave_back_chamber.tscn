@@ -1,5 +1,8 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="sevii_npc"]
+[ext_resource type="Script" path="res://scripts/world/story/sevii_story_hook.gd" id="sevii_hook"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/worker_frames.tres" id="technician_frames"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_icefall_cave_back_chamber/sevii_icefall_cave_back_chamber.visual.tscn" id="1_visual"]
 [ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
@@ -38,6 +41,21 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities"]
 
 [node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="SeviiTechnician" parent="Entities/NPCs" instance=ExtResource("sevii_npc")]
+visibility_required_quest_id = "sevii_network_machine"
+visibility_required_quest_step_id = "trace_signal"
+visibility_required_quest_status = "active"
+npc_id = "sevii_technician"
+npc_sprite_frames = ExtResource("technician_frames")
+display_name = "Nico"
+position = Vector2(688, 432)
+
+[node name="StoryHook" type="Node" parent="Entities/NPCs/SeviiTechnician"]
+script = ExtResource("sevii_hook")
+entity_id = "sevii_technician"
+sync_position_before_interaction = true
+network_steps = PackedStringArray("trace_signal")
 
 [node name="Pokemon" type="Node2D" parent="Entities"]
 

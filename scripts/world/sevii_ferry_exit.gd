@@ -15,6 +15,20 @@ func can_trigger_automatically() -> bool:
 	return boarding_point
 
 
+func is_route_available() -> bool:
+	var destination := transition_id.get_slice("__ferry_to_", 1)
+	match destination:
+		"cinnabar_island", "one_island":
+			# Always provide a way back for a player already on an island.
+			return true
+		"two_island", "three_isle_port":
+			return StoryService.is_requirement_met("sevii_local_network", "", "started")
+		"navel_rock", "birth_island":
+			return StoryService.is_requirement_met("sevii_network_machine")
+		_:
+			return StoryService.is_requirement_met("sevii_network_machine", "", "started")
+
+
 func _on_body_entered(body: Node2D) -> void:
 	if not boarding_point or body.name != player_node_name or is_instance_valid(_menu):
 		return
@@ -29,7 +43,7 @@ func _on_body_entered(body: Node2D) -> void:
 	choice.name = "Destinations"
 	choice.custom_minimum_size = Vector2(0, 42)
 	for sibling in get_parent().get_children():
-		if sibling.get_script() == get_script():
+		if sibling.get_script() == get_script() and sibling.is_route_available():
 			routes.append(sibling)
 			choice.add_item(sibling.destination_label)
 

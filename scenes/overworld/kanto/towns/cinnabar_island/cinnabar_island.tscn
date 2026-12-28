@@ -1,5 +1,8 @@
 [gd_scene format=4 uid="uid://dqi5pnfpbt4kq"]
 
+[ext_resource type="Script" path="res://scripts/world/npcs/sevii_guide.gd" id="guide"]
+[ext_resource type="Texture2D" path="res://assets/sprites/trainer_cards/showdown/bill.png" id="portrait"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/named/bill_frames.tres" id="guide_frames"]
 [ext_resource type="PackedScene" path="res://scenes/world/interactables/daily_smashable_rock.tscn" id="daily_rock"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/cinnabar_island/cinnabar_island.visual.tscn" id="1_visual"]
 [ext_resource type="Script" uid="uid://cwoy7c4b5aqge" path="res://scripts/world/kanto/coastal_water_map.gd" id="2_metadata"]
@@ -172,7 +175,21 @@ position = Vector2(432, 1936)
 [node name="FromPokecenter" type="Marker2D" parent="Spawns" unique_id=1985100878]
 position = Vector2(1072, 1584)
 
+[node name="FromSevii" type="Marker2D" parent="Spawns"]
+position = Vector2(1424, 944)
+
 [node name="Exits" type="Node2D" parent="." unique_id=1555927922]
+
+[node name="ToOneIsland" type="Area2D" parent="Exits"]
+position = Vector2(1424, 912)
+monitoring = false
+monitorable = false
+script = ExtResource("3_exit")
+automatic_transition = false
+target_scene_path = "res://scenes/overworld/sevii/towns/one_island.tscn"
+target_spawn_name = "FromFerry"
+transition_id = "kanto_cinnabar_island__ferry_to_one_island"
+transition_facing_direction = "up"
 
 [node name="ToRoute21" type="Area2D" parent="Exits" unique_id=233698170]
 position = Vector2(1024, 16)
@@ -287,6 +304,16 @@ interactable_id = "kanto_cinnabar_island_aether_beacon"
 display_name = "Aether Beacon"
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=1909420985]
+
+[node name="SeviiGuide" parent="Entities/NPCs" instance=ExtResource("life_npc")]
+script = ExtResource("guide")
+mugshot = ExtResource("portrait")
+visibility_required_quest_id = "challenge_cinnabar_gym"
+preload_quest_markers = true
+npc_id = "sevii_guide"
+npc_sprite_frames = ExtResource("guide_frames")
+display_name = "Bill"
+position = Vector2(1424, 912)
 
 [node name="ResearcherMira" parent="Entities/NPCs" unique_id=1399466680 instance=ExtResource("life_npc")]
 position = Vector2(720, 1968)
