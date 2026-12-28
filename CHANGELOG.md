@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Import the Sevii Islands as a separate region with local map connections, nine ferry stops and an editor preview. No travel route to Kanto is open.
+
 - Browser and Android players now download indoor 2D battle animations as needed. Each location has a matching still while loading or offline.
 
 - After defeating Gary, follow Professor Oak to the Hall of Fame, see your winning team registered and return to your room in Pallet Town.

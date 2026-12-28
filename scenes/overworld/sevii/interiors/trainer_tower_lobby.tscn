@@ -1,0 +1,91 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_trainer_tower_lobby/sevii_trainer_tower_lobby.visual.tscn" id="1_visual"]
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
+[ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+
+[sub_resource type="RectangleShape2D" id="Opening2x1"]
+size = Vector2(62, 30)
+
+[sub_resource type="RectangleShape2D" id="Opening3x1"]
+size = Vector2(94, 30)
+
+[node name="TrainerTowerLobby" type="Node2D"]
+script = ExtResource("2_meta")
+map_id = "sevii_trainer_tower_lobby"
+map_region_name = "Sevii Islands"
+map_display_name = "Trainer Tower · Lobby"
+world_access_group_id = "sevii_seven_island"
+world_access_group_label = "Seven Island"
+world_access_area_type = "interior"
+location_id = "sevii.trainer_tower_lobby"
+location_name = "Trainer Tower · Lobby"
+region_id = "sevii"
+lighting_profile = "indoor"
+weather_profile = "disabled"
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="Collision" type="TileMapLayer" parent="."]
+visible = false
+z_index = 100
+tile_set = ExtResource("5_collision")
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 20
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="FromTrainerTower" type="Marker2D" parent="Spawns"]
+position = Vector2(400, 496)
+
+[node name="FromTrainerTower2F" type="Marker2D" parent="Spawns"]
+position = Vector2(624, 304)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="ToTrainerTower" type="Area2D" parent="Exits"]
+position = Vector2(400, 560)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/routes/trainer_tower.tscn"
+target_spawn_name = "FromTrainerTowerLobby"
+transition_id = "sevii_trainer_tower_lobby__to_trainer_tower"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToTrainerTower"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToTrainerTower" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "down"
+
+[node name="ToTrainerTower2F" type="Area2D" parent="Exits"]
+position = Vector2(640, 208)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/trainer_tower_2f.tscn"
+target_spawn_name = "FromTrainerTowerLobby"
+transition_id = "sevii_trainer_tower_lobby__to_trainer_tower_2f"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToTrainerTower2F"]
+shape = SubResource("Opening2x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToTrainerTower2F" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(2, 1)
+flow_direction = "up"
+
+[connection signal="body_entered" from="Exits/ToTrainerTower" to="Exits/ToTrainerTower" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToTrainerTower2F" to="Exits/ToTrainerTower2F" method="_on_body_entered"]

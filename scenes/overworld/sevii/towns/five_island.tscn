@@ -1,0 +1,277 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_five_island/sevii_five_island.visual.tscn" id="1_visual"]
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
+[ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="Script" path="res://scripts/world/sevii_ferry_exit.gd" id="6_ferry"]
+
+[sub_resource type="RectangleShape2D" id="Opening1x1"]
+size = Vector2(30, 30)
+
+[sub_resource type="RectangleShape2D" id="Opening1x4"]
+size = Vector2(30, 126)
+
+[sub_resource type="RectangleShape2D" id="Opening2x1"]
+size = Vector2(62, 30)
+
+[sub_resource type="RectangleShape2D" id="Opening6x1"]
+size = Vector2(190, 30)
+
+[node name="FiveIsland" type="Node2D"]
+script = ExtResource("2_meta")
+map_id = "sevii_five_island"
+map_region_name = "Sevii Islands"
+map_display_name = "Five Island"
+world_access_group_id = "sevii_five_island"
+world_access_group_label = "Five Island"
+world_access_area_type = "exterior"
+location_id = "sevii.five_island"
+location_name = "Five Island"
+region_id = "sevii"
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="Collision" type="TileMapLayer" parent="."]
+visible = false
+z_index = 100
+tile_set = ExtResource("5_collision")
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 20
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="FromFiveIslandPokemonCenter" type="Marker2D" parent="Spawns"]
+position = Vector2(496, 624)
+
+[node name="FromFiveIslandKwekershuis" type="Marker2D" parent="Spawns"]
+position = Vector2(1072, 656)
+
+[node name="FromFiveIslandWeidehuis" type="Marker2D" parent="Spawns"]
+position = Vector2(1392, 688)
+
+[node name="FromFerry" type="Marker2D" parent="Spawns"]
+position = Vector2(592, 1072)
+
+[node name="FromWaterLabyrinth" type="Marker2D" parent="Spawns"]
+position = Vector2(848, 48)
+
+[node name="FromFiveIsleMeadow" type="Marker2D" parent="Spawns"]
+position = Vector2(1680, 688)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="ToFiveIslandPokemonCenter" type="Area2D" parent="Exits"]
+position = Vector2(496, 560)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/five_island_pokemon_center.tscn"
+target_spawn_name = "FromFiveIsland"
+transition_id = "sevii_five_island__to_five_island_pokemon_center"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToFiveIslandPokemonCenter"]
+shape = SubResource("Opening1x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToFiveIslandPokemonCenter" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 1)
+flow_direction = "up"
+
+[node name="ToFiveIslandKwekershuis" type="Area2D" parent="Exits"]
+position = Vector2(1072, 592)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/five_island_kwekershuis.tscn"
+target_spawn_name = "FromFiveIsland"
+transition_id = "sevii_five_island__to_five_island_kwekershuis"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToFiveIslandKwekershuis"]
+shape = SubResource("Opening1x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToFiveIslandKwekershuis" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 1)
+flow_direction = "up"
+
+[node name="ToFiveIslandWeidehuis" type="Area2D" parent="Exits"]
+position = Vector2(1392, 624)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/five_island_weidehuis.tscn"
+target_spawn_name = "FromFiveIsland"
+transition_id = "sevii_five_island__to_five_island_weidehuis"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToFiveIslandWeidehuis"]
+shape = SubResource("Opening1x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToFiveIslandWeidehuis" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 1)
+flow_direction = "up"
+
+[node name="FerryToOneIsland" type="Area2D" parent="Exits"]
+position = Vector2(608, 1104)
+monitoring = false
+monitorable = false
+script = ExtResource("6_ferry")
+destination_label = "One Island"
+boarding_point = true
+target_scene_path = "res://scenes/overworld/sevii/towns/one_island.tscn"
+target_spawn_name = "FromFerry"
+transition_id = "sevii_five_island__ferry_to_one_island"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/FerryToOneIsland"]
+shape = SubResource("Opening2x1")
+
+[node name="RouteTransitionHint" parent="Exits/FerryToOneIsland" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(2, 1)
+flow_direction = "down"
+
+[node name="FerryToTwoIsland" type="Area2D" parent="Exits"]
+position = Vector2(608, 1104)
+monitoring = false
+monitorable = false
+script = ExtResource("6_ferry")
+destination_label = "Two Island"
+target_scene_path = "res://scenes/overworld/sevii/towns/two_island.tscn"
+target_spawn_name = "FromFerry"
+transition_id = "sevii_five_island__ferry_to_two_island"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/FerryToTwoIsland"]
+shape = SubResource("Opening2x1")
+
+[node name="FerryToThreeIslePort" type="Area2D" parent="Exits"]
+position = Vector2(608, 1104)
+monitoring = false
+monitorable = false
+script = ExtResource("6_ferry")
+destination_label = "Three Island · Three Isle Port"
+target_scene_path = "res://scenes/overworld/sevii/routes/three_isle_port.tscn"
+target_spawn_name = "FromFerry"
+transition_id = "sevii_five_island__ferry_to_three_isle_port"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/FerryToThreeIslePort"]
+shape = SubResource("Opening2x1")
+
+[node name="FerryToFourIsland" type="Area2D" parent="Exits"]
+position = Vector2(608, 1104)
+monitoring = false
+monitorable = false
+script = ExtResource("6_ferry")
+destination_label = "Four Island"
+target_scene_path = "res://scenes/overworld/sevii/towns/four_island.tscn"
+target_spawn_name = "FromFerry"
+transition_id = "sevii_five_island__ferry_to_four_island"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/FerryToFourIsland"]
+shape = SubResource("Opening2x1")
+
+[node name="FerryToSixIsland" type="Area2D" parent="Exits"]
+position = Vector2(608, 1104)
+monitoring = false
+monitorable = false
+script = ExtResource("6_ferry")
+destination_label = "Six Island"
+target_scene_path = "res://scenes/overworld/sevii/towns/six_island.tscn"
+target_spawn_name = "FromFerry"
+transition_id = "sevii_five_island__ferry_to_six_island"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/FerryToSixIsland"]
+shape = SubResource("Opening2x1")
+
+[node name="FerryToSevenIsland" type="Area2D" parent="Exits"]
+position = Vector2(608, 1104)
+monitoring = false
+monitorable = false
+script = ExtResource("6_ferry")
+destination_label = "Seven Island"
+target_scene_path = "res://scenes/overworld/sevii/towns/seven_island.tscn"
+target_spawn_name = "FromFerry"
+transition_id = "sevii_five_island__ferry_to_seven_island"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/FerryToSevenIsland"]
+shape = SubResource("Opening2x1")
+
+[node name="FerryToNavelRock" type="Area2D" parent="Exits"]
+position = Vector2(608, 1104)
+monitoring = false
+monitorable = false
+script = ExtResource("6_ferry")
+destination_label = "Navel Rock"
+target_scene_path = "res://scenes/overworld/sevii/routes/navel_rock.tscn"
+target_spawn_name = "FromFerry"
+transition_id = "sevii_five_island__ferry_to_navel_rock"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/FerryToNavelRock"]
+shape = SubResource("Opening2x1")
+
+[node name="FerryToBirthIsland" type="Area2D" parent="Exits"]
+position = Vector2(608, 1104)
+monitoring = false
+monitorable = false
+script = ExtResource("6_ferry")
+destination_label = "Birth Island"
+target_scene_path = "res://scenes/overworld/sevii/routes/birth_island.tscn"
+target_spawn_name = "FromFerry"
+transition_id = "sevii_five_island__ferry_to_birth_island"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/FerryToBirthIsland"]
+shape = SubResource("Opening2x1")
+
+[node name="ToWaterLabyrinth" type="Area2D" parent="Exits"]
+position = Vector2(864, 16)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/routes/water_labyrinth.tscn"
+target_spawn_name = "FromFiveIsland"
+transition_id = "sevii_five_island__to_water_labyrinth"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToWaterLabyrinth"]
+shape = SubResource("Opening6x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToWaterLabyrinth" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(6, 1)
+flow_direction = "up"
+
+[node name="ToFiveIsleMeadow" type="Area2D" parent="Exits"]
+position = Vector2(1712, 704)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/routes/five_isle_meadow.tscn"
+target_spawn_name = "FromFiveIsland"
+transition_id = "sevii_five_island__to_five_isle_meadow"
+transition_facing_direction = "right"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToFiveIsleMeadow"]
+shape = SubResource("Opening1x4")
+
+[node name="RouteTransitionHint" parent="Exits/ToFiveIsleMeadow" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 4)
+flow_direction = "right"
+
+[connection signal="body_entered" from="Exits/ToFiveIslandPokemonCenter" to="Exits/ToFiveIslandPokemonCenter" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToFiveIslandKwekershuis" to="Exits/ToFiveIslandKwekershuis" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToFiveIslandWeidehuis" to="Exits/ToFiveIslandWeidehuis" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToWaterLabyrinth" to="Exits/ToWaterLabyrinth" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToFiveIsleMeadow" to="Exits/ToFiveIsleMeadow" method="_on_body_entered"]

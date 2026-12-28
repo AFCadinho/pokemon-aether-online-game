@@ -1,5 +1,273 @@
 {
   "maps": {
+    "sevii_one_island": {"points": {
+      "from_ferry": {"facingDirection": "up", "label": "Seagallop Ferry"},
+      "from_kindle_road": {"facingDirection": "left"},
+      "from_treasure_beach": {"facingDirection": "up", "safe": false}
+    }},
+    "sevii_two_island": {"points": {
+      "from_ferry": {"facingDirection": "up", "label": "Seagallop Ferry"}
+    }},
+    "sevii_three_island": {"points": {
+      "from_bond_bridge": {"facingDirection": "right"},
+      "from_three_isle_port": {"facingDirection": "up"}
+    }},
+    "sevii_four_island": {"points": {
+      "from_ferry": {"facingDirection": "up", "label": "Seagallop Ferry"}
+    }},
+    "sevii_five_island": {"points": {
+      "from_ferry": {"facingDirection": "up", "label": "Seagallop Ferry"},
+      "from_five_isle_meadow": {"facingDirection": "left"},
+      "from_water_labyrinth": {"safe": false}
+    }},
+    "sevii_six_island": {"points": {
+      "from_ferry": {"facingDirection": "up", "label": "Seagallop Ferry"},
+      "from_water_path": {"facingDirection": "left"}
+    }},
+    "sevii_seven_island": {"points": {
+      "from_canyon_entrance": {"facingDirection": "up"},
+      "from_ferry": {"facingDirection": "up", "label": "Seagallop Ferry"},
+      "from_trainer_tower": {"safe": false}
+    }},
+    "sevii_kindle_road": {"points": {
+      "from_mt_ember": {"safe": false},
+      "from_one_island": {"facingDirection": "right"}
+    }},
+    "sevii_mt_ember": {"points": {
+      "from_kindle_road": {"facingDirection": "up", "safe": false}
+    }},
+    "sevii_treasure_beach": {"points": {
+      "from_one_island": {"safe": false}
+    }},
+    "sevii_cape_brink": {"points": {
+      "from_two_island": {"facingDirection": "up"}
+    }},
+    "sevii_bond_bridge": {"points": {
+      "from_berry_forest": {"facingDirection": "right"},
+      "from_three_island": {"facingDirection": "left"}
+    }},
+    "sevii_berry_forest": {"points": {
+      "from_bond_bridge": {"facingDirection": "left"}
+    }},
+    "sevii_three_isle_port": {"points": {
+      "from_ferry": {"facingDirection": "up", "label": "Seagallop Ferry"}
+    }},
+    "sevii_water_labyrinth": {"points": {
+      "from_five_island": {"facingDirection": "up", "safe": false},
+      "from_resort_gorgeous": {"safe": false}
+    }},
+    "sevii_resort_gorgeous": {"points": {
+      "from_water_labyrinth": {"facingDirection": "up", "safe": false}
+    }},
+    "sevii_five_isle_meadow": {"points": {
+      "from_five_island": {"facingDirection": "right"},
+      "from_memorial_pillar": {"facingDirection": "left", "safe": false}
+    }},
+    "sevii_memorial_pillar": {"points": {
+      "from_five_isle_meadow": {"facingDirection": "right", "safe": false}
+    }},
+    "sevii_water_path": {"points": {
+      "from_green_path_east": {"facingDirection": "right"},
+      "from_ruin_valley": {"facingDirection": "up"},
+      "from_six_island": {"facingDirection": "right"}
+    }},
+    "sevii_green_path_east": {"points": {
+      "from_pattern_bush": {"facingDirection": "right"},
+      "from_water_path": {"facingDirection": "left"}
+    }},
+    "sevii_pattern_bush": {"points": {
+      "from_green_path": {"facingDirection": "right"},
+      "from_green_path_east": {"facingDirection": "left"}
+    }},
+    "sevii_green_path": {"points": {
+      "from_outcast_island": {"safe": false},
+      "from_pattern_bush": {"facingDirection": "left"}
+    }},
+    "sevii_outcast_island": {"points": {
+      "from_green_path": {"facingDirection": "up", "safe": false}
+    }},
+    "sevii_trainer_tower": {"points": {
+      "from_seven_island": {"facingDirection": "up", "safe": false}
+    }},
+    "sevii_canyon_entrance": {"points": {
+      "from_sevault_canyon": {"facingDirection": "left"}
+    }},
+    "sevii_sevault_canyon": {"points": {
+      "from_canyon_entrance": {"facingDirection": "right"},
+      "from_tanoby_ruins": {"facingDirection": "up"}
+    }},
+    "sevii_navel_rock": {"points": {
+      "from_ferry": {"facingDirection": "up", "label": "Seagallop Ferry"}
+    }},
+    "sevii_birth_island": {"points": {
+      "from_ferry": {"facingDirection": "up", "label": "Seagallop Ferry"}
+    }},
+    "sevii_ember_spa": {"points": {
+      "from_kindle_road": {"facingDirection": "up"}
+    }},
+    "sevii_mt_ember_summit_path_1f": {"points": {
+      "from_mt_ember": {"facingDirection": "up"}
+    }},
+    "sevii_mt_ember_summit_path_2f": {"points": {
+      "from_mt_ember_summit": {"facingDirection": "up"}
+    }},
+    "sevii_ruby_path_1f": {"points": {
+      "from_mt_ember": {"facingDirection": "up"}
+    }},
+    "sevii_three_isle_path": {"points": {
+      "from_three_isle_port_east": {"facingDirection": "up"},
+      "from_three_isle_port_west": {"facingDirection": "up"}
+    }},
+    "sevii_icefall_cave_entrance": {"points": {
+      "from_four_island": {"facingDirection": "up"}
+    }},
+    "sevii_rocket_warehouse": {"points": {
+      "from_five_isle_meadow": {"facingDirection": "up"}
+    }},
+    "sevii_lost_cave_1f": {"points": {
+      "from_resort_gorgeous": {"facingDirection": "up"}
+    }},
+    "sevii_altering_cave": {"points": {
+      "from_outcast_island": {"facingDirection": "up"}
+    }},
+    "sevii_dotted_hole_1f": {"points": {
+      "from_ruin_valley": {"facingDirection": "up"}
+    }},
+    "sevii_tanoby_key": {"points": {
+      "from_sevault_canyon": {"facingDirection": "up"}
+    }},
+    "sevii_viapois_chamber": {"points": {
+      "from_tanoby_ruins": {"facingDirection": "up"}
+    }},
+    "sevii_rixy_chamber": {"points": {
+      "from_tanoby_ruins": {"facingDirection": "up"}
+    }},
+    "sevii_scufib_chamber": {"points": {
+      "from_tanoby_ruins": {"facingDirection": "up"}
+    }},
+    "sevii_dilford_chamber": {"points": {
+      "from_tanoby_ruins": {"facingDirection": "up"}
+    }},
+    "sevii_weepth_chamber": {"points": {
+      "from_tanoby_ruins": {"facingDirection": "up"}
+    }},
+    "sevii_liptoo_chamber": {"points": {
+      "from_tanoby_ruins": {"facingDirection": "up"}
+    }},
+    "sevii_monean_chamber": {"points": {
+      "from_tanoby_ruins": {"facingDirection": "up"}
+    }},
+    "sevii_navel_rock_1f": {"points": {
+      "from_navel_rock": {"facingDirection": "up"}
+    }},
+    "sevii_navel_rock_upper_passage": {"points": {
+      "from_navel_rock_summit": {"facingDirection": "up"}
+    }},
+    "sevii_one_island_pokemon_network_center": {"points": {
+      "from_one_island": {"facingDirection": "up"}
+    }},
+    "sevii_one_island_havenhuis": {"points": {
+      "from_one_island": {"facingDirection": "up"}
+    }},
+    "sevii_one_island_woonhuis": {"points": {
+      "from_one_island": {"facingDirection": "up"}
+    }},
+    "sevii_one_island_lichtbaken": {"points": {
+      "preview": {"facingDirection": "up", "safe": false}
+    }},
+    "sevii_two_island_pokemon_center": {"points": {
+      "from_two_island": {"facingDirection": "up"}
+    }},
+    "sevii_two_island_joyful_game_corner": {"points": {
+      "from_two_island": {"facingDirection": "up"}
+    }},
+    "sevii_two_island_move_maniac": {"points": {
+      "from_two_island": {"facingDirection": "up"}
+    }},
+    "sevii_cape_brink_move_tutor": {"points": {
+      "from_cape_brink": {"facingDirection": "up"}
+    }},
+    "sevii_three_island_pokemon_center": {"points": {
+      "from_three_island": {"facingDirection": "up"}
+    }},
+    "sevii_three_island_kusthuis": {"points": {
+      "from_three_island": {"facingDirection": "up"}
+    }},
+    "sevii_three_island_tuinhuis": {"points": {
+      "from_three_island": {"facingDirection": "up"}
+    }},
+    "sevii_three_island_boomgaardhuis": {"points": {
+      "from_three_island": {"facingDirection": "up"}
+    }},
+    "sevii_three_island_brughuis": {"points": {
+      "from_three_island": {"facingDirection": "up"}
+    }},
+    "sevii_three_island_oeverhuis": {"points": {
+      "from_three_island": {"facingDirection": "up"}
+    }},
+    "sevii_three_island_westhuis": {"points": {
+      "from_three_island": {"facingDirection": "up"}
+    }},
+    "sevii_four_island_pokemon_center": {"points": {
+      "from_four_island": {"facingDirection": "up"}
+    }},
+    "sevii_four_island_familiehuis": {"points": {
+      "from_four_island": {"facingDirection": "up"}
+    }},
+    "sevii_four_island_day_care": {"points": {
+      "from_four_island": {"facingDirection": "up"}
+    }},
+    "sevii_four_island_huis_van_de_verzamelaar": {"points": {
+      "from_four_island": {"facingDirection": "up"}
+    }},
+    "sevii_four_island_huis_van_lorelei": {"points": {
+      "from_four_island": {"facingDirection": "up"}
+    }},
+    "sevii_five_island_pokemon_center": {"points": {
+      "from_five_island": {"facingDirection": "up"}
+    }},
+    "sevii_five_island_kwekershuis": {"points": {
+      "from_five_island": {"facingDirection": "up"}
+    }},
+    "sevii_five_island_weidehuis": {"points": {
+      "from_five_island": {"facingDirection": "up"}
+    }},
+    "sevii_resort_gorgeous_villa": {"points": {
+      "from_resort_gorgeous": {"facingDirection": "up"}
+    }},
+    "sevii_six_island_pokemon_center": {"points": {
+      "from_six_island": {"facingDirection": "up"}
+    }},
+    "sevii_six_island_boshuis": {"points": {
+      "from_six_island": {"facingDirection": "up"}
+    }},
+    "sevii_six_island_sterrenhuis": {"points": {
+      "from_six_island": {"facingDirection": "up"}
+    }},
+    "sevii_six_island_woonhuis": {"points": {
+      "from_six_island": {"facingDirection": "up"}
+    }},
+    "sevii_water_path_oeverwoning": {"points": {
+      "from_water_path": {"facingDirection": "up"}
+    }},
+    "sevii_seven_island_pokemon_center": {"points": {
+      "from_seven_island": {"facingDirection": "up"}
+    }},
+    "sevii_seven_island_trainershuis": {"points": {
+      "from_seven_island": {"facingDirection": "up"}
+    }},
+    "sevii_seven_island_huis_met_achterkamer": {"points": {
+      "from_seven_island": {"facingDirection": "up"}
+    }},
+    "sevii_seven_island_achterkamer": {"points": {
+      "from_seven_island_huis_met_achterkamer": {"facingDirection": "up"}
+    }},
+    "sevii_sevault_canyon_rusthuis": {"points": {
+      "from_sevault_canyon": {"facingDirection": "up"}
+    }},
+    "sevii_trainer_tower_lobby": {"points": {
+      "from_trainer_tower": {"facingDirection": "up"}
+    }},
     "kanto_pokemon_league_approach": {
       "points": {
         "from_reception_gate": {

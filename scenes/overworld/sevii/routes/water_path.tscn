@@ -1,0 +1,132 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_water_path/sevii_water_path.visual.tscn" id="1_visual"]
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
+[ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+
+[sub_resource type="RectangleShape2D" id="Opening1x1"]
+size = Vector2(30, 30)
+
+[sub_resource type="RectangleShape2D" id="Opening1x4"]
+size = Vector2(30, 126)
+
+[sub_resource type="RectangleShape2D" id="Opening4x1"]
+size = Vector2(126, 30)
+
+[node name="WaterPath" type="Node2D"]
+script = ExtResource("2_meta")
+map_id = "sevii_water_path"
+map_region_name = "Sevii Islands"
+map_display_name = "Water Path"
+world_access_group_id = "sevii_six_island"
+world_access_group_label = "Six Island"
+world_access_area_type = "route"
+location_id = "sevii.water_path"
+location_name = "Water Path"
+region_id = "sevii"
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="Collision" type="TileMapLayer" parent="."]
+visible = false
+z_index = 100
+tile_set = ExtResource("5_collision")
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 20
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="FromWaterPathOeverwoning" type="Marker2D" parent="Spawns"]
+position = Vector2(656, 368)
+
+[node name="FromSixIsland" type="Marker2D" parent="Spawns"]
+position = Vector2(48, 1840)
+
+[node name="FromGreenPathEast" type="Marker2D" parent="Spawns"]
+position = Vector2(48, 432)
+
+[node name="FromRuinValley" type="Marker2D" parent="Spawns"]
+position = Vector2(944, 2832)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="ToWaterPathOeverwoning" type="Area2D" parent="Exits"]
+position = Vector2(656, 304)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/water_path_oeverwoning.tscn"
+target_spawn_name = "FromWaterPath"
+transition_id = "sevii_water_path__to_water_path_oeverwoning"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToWaterPathOeverwoning"]
+shape = SubResource("Opening1x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToWaterPathOeverwoning" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 1)
+flow_direction = "up"
+
+[node name="ToSixIsland" type="Area2D" parent="Exits"]
+position = Vector2(16, 1856)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/towns/six_island.tscn"
+target_spawn_name = "FromWaterPath"
+transition_id = "sevii_water_path__to_six_island"
+transition_facing_direction = "left"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToSixIsland"]
+shape = SubResource("Opening1x4")
+
+[node name="RouteTransitionHint" parent="Exits/ToSixIsland" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 4)
+flow_direction = "left"
+
+[node name="ToGreenPathEast" type="Area2D" parent="Exits"]
+position = Vector2(16, 448)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/routes/green_path_east.tscn"
+target_spawn_name = "FromWaterPath"
+transition_id = "sevii_water_path__to_green_path_east"
+transition_facing_direction = "left"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToGreenPathEast"]
+shape = SubResource("Opening1x4")
+
+[node name="RouteTransitionHint" parent="Exits/ToGreenPathEast" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 4)
+flow_direction = "left"
+
+[node name="ToRuinValley" type="Area2D" parent="Exits"]
+position = Vector2(960, 2864)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/routes/ruin_valley.tscn"
+target_spawn_name = "FromWaterPath"
+transition_id = "sevii_water_path__to_ruin_valley"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToRuinValley"]
+shape = SubResource("Opening4x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToRuinValley" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(4, 1)
+flow_direction = "down"
+
+[connection signal="body_entered" from="Exits/ToWaterPathOeverwoning" to="Exits/ToWaterPathOeverwoning" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToSixIsland" to="Exits/ToSixIsland" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToGreenPathEast" to="Exits/ToGreenPathEast" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToRuinValley" to="Exits/ToRuinValley" method="_on_body_entered"]

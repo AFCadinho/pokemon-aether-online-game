@@ -1,0 +1,134 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_three_island_oeverhuis/assets/sevii_three_island_oeverhuis.visual.tileset.compact_source_1_0.texture.res" id="1_gow3g"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_three_island_oeverhuis/assets/sevii_three_island_oeverhuis.visual.tileset.compact_source_1025_0.texture.res" id="2_ri4sm"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_three_island_oeverhuis/assets/sevii_three_island_oeverhuis.visual.tileset.compact_source_2049_0.texture.res" id="3_cc8hh"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_three_island_oeverhuis/assets/sevii_three_island_oeverhuis.visual.tileset.compact_source_3073_0.texture.res" id="4_ayx58"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_three_island_oeverhuis/assets/sevii_three_island_oeverhuis.visual.tileset.compact_source_4097_0.texture.res" id="5_5wj1e"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_three_island_oeverhuis/assets/sevii_three_island_oeverhuis.visual.tileset.compact_source_6785_0.texture.res" id="6_vye01"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_e6i3v"]
+texture = ExtResource("1_gow3g")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k2lhw"]
+texture = ExtResource("2_ri4sm")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_w1j7a"]
+texture = ExtResource("3_cc8hh")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2f5vx"]
+texture = ExtResource("4_ayx58")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_y25cs"]
+texture = ExtResource("5_5wj1e")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fvobd"]
+texture = ExtResource("6_vye01")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_e6i3v")
+sources/1 = SubResource("TileSetAtlasSource_k2lhw")
+sources/2 = SubResource("TileSetAtlasSource_w1j7a")
+sources/3 = SubResource("TileSetAtlasSource_2f5vx")
+sources/4 = SubResource("TileSetAtlasSource_y25cs")
+sources/5 = SubResource("TileSetAtlasSource_fvobd")
+metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/exterior/towns/sevii_islands/interiors/Three Island - Oeverhuis.tmx"
+metadata/tiled_compact_atlas_version = 1

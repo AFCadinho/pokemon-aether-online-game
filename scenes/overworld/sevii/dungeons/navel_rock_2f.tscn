@@ -1,0 +1,89 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_navel_rock_2f/sevii_navel_rock_2f.visual.tscn" id="1_visual"]
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
+[ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+
+[sub_resource type="RectangleShape2D" id="Opening3x1"]
+size = Vector2(94, 30)
+
+[node name="NavelRock2F" type="Node2D"]
+script = ExtResource("2_meta")
+map_id = "sevii_navel_rock_2f"
+map_region_name = "Sevii Islands"
+map_display_name = "Navel Rock 2F"
+world_access_group_id = "sevii_navel_rock"
+world_access_group_label = "Navel Rock"
+world_access_area_type = "wilderness"
+location_id = "sevii.navel_rock_2f"
+location_name = "Navel Rock 2F"
+region_id = "sevii"
+battle_environment_id = "cave"
+lighting_profile = "indoor"
+weather_profile = "disabled"
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="Collision" type="TileMapLayer" parent="."]
+visible = false
+z_index = 100
+tile_set = ExtResource("5_collision")
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 20
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="FromNavelRock1F" type="Marker2D" parent="Spawns"]
+position = Vector2(400, 464)
+
+[node name="FromNavelRockUpperPassage" type="Marker2D" parent="Spawns"]
+position = Vector2(1168, 688)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="ToNavelRock1F" type="Area2D" parent="Exits"]
+position = Vector2(400, 400)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/navel_rock_1f.tscn"
+target_spawn_name = "FromNavelRock2F"
+transition_id = "sevii_navel_rock_2f__to_navel_rock_1f"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToNavelRock1F"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToNavelRock1F" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToNavelRockUpperPassage" type="Area2D" parent="Exits"]
+position = Vector2(1168, 624)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/navel_rock_upper_passage.tscn"
+target_spawn_name = "FromNavelRock2F"
+transition_id = "sevii_navel_rock_2f__to_navel_rock_upper_passage"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToNavelRockUpperPassage"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToNavelRockUpperPassage" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[connection signal="body_entered" from="Exits/ToNavelRock1F" to="Exits/ToNavelRock1F" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToNavelRockUpperPassage" to="Exits/ToNavelRockUpperPassage" method="_on_body_entered"]

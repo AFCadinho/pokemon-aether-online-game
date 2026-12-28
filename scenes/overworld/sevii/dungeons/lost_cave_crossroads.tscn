@@ -1,0 +1,109 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_lost_cave_crossroads/sevii_lost_cave_crossroads.visual.tscn" id="1_visual"]
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
+[ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+
+[sub_resource type="RectangleShape2D" id="Opening3x1"]
+size = Vector2(94, 30)
+
+[node name="LostCaveCrossroads" type="Node2D"]
+script = ExtResource("2_meta")
+map_id = "sevii_lost_cave_crossroads"
+map_region_name = "Sevii Islands"
+map_display_name = "Lost Cave · Crossroads"
+world_access_group_id = "sevii_five_island"
+world_access_group_label = "Five Island"
+world_access_area_type = "wilderness"
+location_id = "sevii.lost_cave_crossroads"
+location_name = "Lost Cave · Crossroads"
+region_id = "sevii"
+battle_environment_id = "cave"
+lighting_profile = "indoor"
+weather_profile = "disabled"
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="Collision" type="TileMapLayer" parent="."]
+visible = false
+z_index = 100
+tile_set = ExtResource("5_collision")
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 20
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="FromLostCaveWestGallery" type="Marker2D" parent="Spawns"]
+position = Vector2(464, 1136)
+
+[node name="FromLostCaveEastGallery" type="Marker2D" parent="Spawns"]
+position = Vector2(1328, 944)
+
+[node name="FromLostCaveInnerVaults" type="Marker2D" parent="Spawns"]
+position = Vector2(432, 464)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="ToLostCaveWestGallery" type="Area2D" parent="Exits"]
+position = Vector2(464, 1072)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/lost_cave_west_gallery.tscn"
+target_spawn_name = "FromLostCaveCrossroads"
+transition_id = "sevii_lost_cave_crossroads__to_lost_cave_west_gallery"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToLostCaveWestGallery"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToLostCaveWestGallery" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToLostCaveEastGallery" type="Area2D" parent="Exits"]
+position = Vector2(1328, 880)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/lost_cave_east_gallery.tscn"
+target_spawn_name = "FromLostCaveCrossroads"
+transition_id = "sevii_lost_cave_crossroads__to_lost_cave_east_gallery"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToLostCaveEastGallery"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToLostCaveEastGallery" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToLostCaveInnerVaults" type="Area2D" parent="Exits"]
+position = Vector2(432, 400)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/lost_cave_inner_vaults.tscn"
+target_spawn_name = "FromLostCaveCrossroads"
+transition_id = "sevii_lost_cave_crossroads__to_lost_cave_inner_vaults"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToLostCaveInnerVaults"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToLostCaveInnerVaults" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[connection signal="body_entered" from="Exits/ToLostCaveWestGallery" to="Exits/ToLostCaveWestGallery" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToLostCaveEastGallery" to="Exits/ToLostCaveEastGallery" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToLostCaveInnerVaults" to="Exits/ToLostCaveInnerVaults" method="_on_body_entered"]

@@ -1,0 +1,232 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_three_island/sevii_three_island.visual.tscn" id="1_visual"]
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
+[ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+
+[sub_resource type="RectangleShape2D" id="Opening1x1"]
+size = Vector2(30, 30)
+
+[sub_resource type="RectangleShape2D" id="Opening1x4"]
+size = Vector2(30, 126)
+
+[sub_resource type="RectangleShape2D" id="Opening4x1"]
+size = Vector2(126, 30)
+
+[node name="ThreeIsland" type="Node2D"]
+script = ExtResource("2_meta")
+map_id = "sevii_three_island"
+map_region_name = "Sevii Islands"
+map_display_name = "Three Island"
+world_access_group_id = "sevii_three_island"
+world_access_group_label = "Three Island"
+world_access_area_type = "exterior"
+location_id = "sevii.three_island"
+location_name = "Three Island"
+region_id = "sevii"
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="Collision" type="TileMapLayer" parent="."]
+visible = false
+z_index = 100
+tile_set = ExtResource("5_collision")
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 20
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="FromThreeIslandKusthuis" type="Marker2D" parent="Spawns"]
+position = Vector2(720, 528)
+
+[node name="FromThreeIslandTuinhuis" type="Marker2D" parent="Spawns"]
+position = Vector2(1072, 592)
+
+[node name="FromThreeIslandBoomgaardhuis" type="Marker2D" parent="Spawns"]
+position = Vector2(1296, 688)
+
+[node name="FromThreeIslandBrughuis" type="Marker2D" parent="Spawns"]
+position = Vector2(528, 944)
+
+[node name="FromThreeIslandOeverhuis" type="Marker2D" parent="Spawns"]
+position = Vector2(1456, 848)
+
+[node name="FromThreeIslandWesthuis" type="Marker2D" parent="Spawns"]
+position = Vector2(400, 528)
+
+[node name="FromThreeIslandPokemonCenter" type="Marker2D" parent="Spawns"]
+position = Vector2(720, 1456)
+
+[node name="FromBondBridge" type="Marker2D" parent="Spawns"]
+position = Vector2(48, 624)
+
+[node name="FromThreeIslePort" type="Marker2D" parent="Spawns"]
+position = Vector2(1072, 1808)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="ToThreeIslandKusthuis" type="Area2D" parent="Exits"]
+position = Vector2(720, 464)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/three_island_kusthuis.tscn"
+target_spawn_name = "FromThreeIsland"
+transition_id = "sevii_three_island__to_three_island_kusthuis"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToThreeIslandKusthuis"]
+shape = SubResource("Opening1x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToThreeIslandKusthuis" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 1)
+flow_direction = "up"
+
+[node name="ToThreeIslandTuinhuis" type="Area2D" parent="Exits"]
+position = Vector2(1072, 528)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/three_island_tuinhuis.tscn"
+target_spawn_name = "FromThreeIsland"
+transition_id = "sevii_three_island__to_three_island_tuinhuis"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToThreeIslandTuinhuis"]
+shape = SubResource("Opening1x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToThreeIslandTuinhuis" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 1)
+flow_direction = "up"
+
+[node name="ToThreeIslandBoomgaardhuis" type="Area2D" parent="Exits"]
+position = Vector2(1296, 624)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/three_island_boomgaardhuis.tscn"
+target_spawn_name = "FromThreeIsland"
+transition_id = "sevii_three_island__to_three_island_boomgaardhuis"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToThreeIslandBoomgaardhuis"]
+shape = SubResource("Opening1x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToThreeIslandBoomgaardhuis" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 1)
+flow_direction = "up"
+
+[node name="ToThreeIslandBrughuis" type="Area2D" parent="Exits"]
+position = Vector2(528, 880)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/three_island_brughuis.tscn"
+target_spawn_name = "FromThreeIsland"
+transition_id = "sevii_three_island__to_three_island_brughuis"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToThreeIslandBrughuis"]
+shape = SubResource("Opening1x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToThreeIslandBrughuis" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 1)
+flow_direction = "up"
+
+[node name="ToThreeIslandOeverhuis" type="Area2D" parent="Exits"]
+position = Vector2(1456, 784)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/three_island_oeverhuis.tscn"
+target_spawn_name = "FromThreeIsland"
+transition_id = "sevii_three_island__to_three_island_oeverhuis"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToThreeIslandOeverhuis"]
+shape = SubResource("Opening1x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToThreeIslandOeverhuis" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 1)
+flow_direction = "up"
+
+[node name="ToThreeIslandWesthuis" type="Area2D" parent="Exits"]
+position = Vector2(400, 464)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/three_island_westhuis.tscn"
+target_spawn_name = "FromThreeIsland"
+transition_id = "sevii_three_island__to_three_island_westhuis"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToThreeIslandWesthuis"]
+shape = SubResource("Opening1x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToThreeIslandWesthuis" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 1)
+flow_direction = "up"
+
+[node name="ToThreeIslandPokemonCenter" type="Area2D" parent="Exits"]
+position = Vector2(720, 1392)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/interiors/three_island_pokemon_center.tscn"
+target_spawn_name = "FromThreeIsland"
+transition_id = "sevii_three_island__to_three_island_pokemon_center"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToThreeIslandPokemonCenter"]
+shape = SubResource("Opening1x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToThreeIslandPokemonCenter" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 1)
+flow_direction = "up"
+
+[node name="ToBondBridge" type="Area2D" parent="Exits"]
+position = Vector2(16, 640)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/routes/bond_bridge.tscn"
+target_spawn_name = "FromThreeIsland"
+transition_id = "sevii_three_island__to_bond_bridge"
+transition_facing_direction = "left"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToBondBridge"]
+shape = SubResource("Opening1x4")
+
+[node name="RouteTransitionHint" parent="Exits/ToBondBridge" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(1, 4)
+flow_direction = "left"
+
+[node name="ToThreeIslePort" type="Area2D" parent="Exits"]
+position = Vector2(1088, 1840)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/routes/three_isle_port.tscn"
+target_spawn_name = "FromThreeIsland"
+transition_id = "sevii_three_island__to_three_isle_port"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToThreeIslePort"]
+shape = SubResource("Opening4x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToThreeIslePort" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(4, 1)
+flow_direction = "down"
+
+[connection signal="body_entered" from="Exits/ToThreeIslandKusthuis" to="Exits/ToThreeIslandKusthuis" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToThreeIslandTuinhuis" to="Exits/ToThreeIslandTuinhuis" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToThreeIslandBoomgaardhuis" to="Exits/ToThreeIslandBoomgaardhuis" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToThreeIslandBrughuis" to="Exits/ToThreeIslandBrughuis" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToThreeIslandOeverhuis" to="Exits/ToThreeIslandOeverhuis" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToThreeIslandWesthuis" to="Exits/ToThreeIslandWesthuis" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToThreeIslandPokemonCenter" to="Exits/ToThreeIslandPokemonCenter" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToBondBridge" to="Exits/ToBondBridge" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToThreeIslePort" to="Exits/ToThreeIslePort" method="_on_body_entered"]

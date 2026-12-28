@@ -1,0 +1,148 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_huis_van_lorelei/assets/sevii_four_island_huis_van_lorelei.visual.tileset.compact_source_1_0.texture.res" id="1_wlf04"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_huis_van_lorelei/assets/sevii_four_island_huis_van_lorelei.visual.tileset.compact_source_1025_0.texture.res" id="2_kxuig"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_huis_van_lorelei/assets/sevii_four_island_huis_van_lorelei.visual.tileset.compact_source_2049_0.texture.res" id="3_vkk78"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_huis_van_lorelei/assets/sevii_four_island_huis_van_lorelei.visual.tileset.compact_source_3073_0.texture.res" id="4_tur5a"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_huis_van_lorelei/assets/sevii_four_island_huis_van_lorelei.visual.tileset.compact_source_4097_0.texture.res" id="5_rnyqh"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_huis_van_lorelei/assets/sevii_four_island_huis_van_lorelei.visual.tileset.compact_source_6785_0.texture.res" id="6_dne4d"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fx5nv"]
+texture = ExtResource("1_wlf04")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sxwt1"]
+texture = ExtResource("2_kxuig")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_onbun"]
+texture = ExtResource("3_vkk78")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_c2bkd"]
+texture = ExtResource("4_tur5a")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ymibq"]
+texture = ExtResource("5_rnyqh")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7a3bv"]
+texture = ExtResource("6_dne4d")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_fx5nv")
+sources/1 = SubResource("TileSetAtlasSource_sxwt1")
+sources/2 = SubResource("TileSetAtlasSource_onbun")
+sources/3 = SubResource("TileSetAtlasSource_c2bkd")
+sources/4 = SubResource("TileSetAtlasSource_ymibq")
+sources/5 = SubResource("TileSetAtlasSource_7a3bv")
+metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/exterior/towns/sevii_islands/interiors/Four Island - Huis van Lorelei.tmx"
+metadata/tiled_compact_atlas_version = 1

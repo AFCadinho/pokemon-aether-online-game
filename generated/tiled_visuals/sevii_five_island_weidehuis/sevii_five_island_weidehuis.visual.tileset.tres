@@ -1,0 +1,127 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_five_island_weidehuis/assets/sevii_five_island_weidehuis.visual.tileset.compact_source_1_0.texture.res" id="1_gxeuf"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_five_island_weidehuis/assets/sevii_five_island_weidehuis.visual.tileset.compact_source_2049_0.texture.res" id="2_axakp"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_five_island_weidehuis/assets/sevii_five_island_weidehuis.visual.tileset.compact_source_3073_0.texture.res" id="3_jot5c"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_five_island_weidehuis/assets/sevii_five_island_weidehuis.visual.tileset.compact_source_4097_0.texture.res" id="4_d6n3d"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_five_island_weidehuis/assets/sevii_five_island_weidehuis.visual.tileset.compact_source_6785_0.texture.res" id="5_5b0d3"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_c560n"]
+texture = ExtResource("1_gxeuf")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_klhs2"]
+texture = ExtResource("2_axakp")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_reidl"]
+texture = ExtResource("3_jot5c")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_q5ksw"]
+texture = ExtResource("4_d6n3d")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sadwn"]
+texture = ExtResource("5_5b0d3")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_c560n")
+sources/1 = SubResource("TileSetAtlasSource_klhs2")
+sources/2 = SubResource("TileSetAtlasSource_reidl")
+sources/3 = SubResource("TileSetAtlasSource_q5ksw")
+sources/4 = SubResource("TileSetAtlasSource_sadwn")
+metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/exterior/towns/sevii_islands/interiors/Five Island - Weidehuis.tmx"
+metadata/tiled_compact_atlas_version = 1
