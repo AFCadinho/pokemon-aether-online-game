@@ -84,11 +84,31 @@ func _check_population(scene: Node, floor_number: int) -> void:
 	_check(trainers == (3 if floor_number == 3 else 2) and visitors == (2 if floor_number == 3 else 1),
 		area + " trainer and visitor counts")
 	var pokemon := scene.get_node("Entities/Pokemon")
-	_check(pokemon.get_child_count() == (6 if floor_number == 1 else 8), area + " overworld population")
+	var ambient_count := 0
 	for mon in pokemon.get_children():
+		if mon.get("boss_definition") != null:
+			_check(floor_number == 2 and mon.boss_definition.boss_id == "moltres", area + " weekly boss")
+			continue
+		ambient_count += 1
 		_check(mon.overworld_pokemon_id == area + "_" + mon.species_id, area + " " + mon.species_id)
 		_check(FollowerSpriteService.get_sprite_frames(mon.species_id, false) != null, mon.species_id + " sprite")
 		mon.overworld_pokemon_id = "" # Avoid network metadata in this scene test.
+	_check(ambient_count == (6 if floor_number == 1 else 8), area + " overworld population")
+	if floor_number == 2:
+		var boss = pokemon.get_node("MoltresWeeklyBoss")
+		boss._apply_boss_definition()
+		_check(boss.species_id == "moltres" and boss.movement_behavior == "idle", "Moltres remains stationary")
+		_check(FollowerSpriteService.get_sprite_frames("moltres", false) != null, "Moltres sprite")
+		var boss_catalog := "account-service/data/weekly_bosses/catalog.json"
+		var backend := ProjectSettings.globalize_path("res://../backend/")
+		if not FileAccess.file_exists(backend.path_join(boss_catalog)):
+			backend = ProjectSettings.globalize_path("res://../pokemon-aether-backend/")
+		var weekly: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(backend.path_join(boss_catalog)))
+		var expected := Vector2.INF
+		for entry in weekly.bosses:
+			if entry.bossId == boss.boss_definition.boss_id and entry.mapId == area:
+				expected = Vector2(entry.position.x, entry.position.y)
+		_check(boss.position == expected, "Moltres matches the account reservation position")
 
 
 func _center(tile: Vector2i) -> Vector2:

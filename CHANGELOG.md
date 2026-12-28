@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Challenge Moltres on Victory Road 2F each week. Your first Hard victory permanently unlocks wild Moltres on that floor.
+
 - Explore all three floors of Victory Road with wild encounters, 22 overworld Pokémon, four fellow travelers and seven trainers to battle on the way to Indigo Plateau.
 
 - Read and revisit Blaine’s six journals from your first visit to Pokémon Mansion, even before starting the quest. The statues now only switch the gates.
