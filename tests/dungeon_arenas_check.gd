@@ -64,11 +64,6 @@ func _run() -> void:
 			assert(arena.has_node("ReceptionGate") and arena.has_node("LeaguePlaza"))
 		elif id == "silph_co":
 			assert(arena.has_node("BattleDeck") and arena.has_node("Atrium/SilphReception"))
-			var profile := Profiles.get_profile(&"silph_co")
-			var stadium := Profiles.get_profile(&"pvp_stadium")
-			assert(profile.background_texture == stadium.background_texture)
-			assert(profile.background_video == stadium.background_video)
-			assert(profile.platform_texture == stadium.platform_texture)
 		elif id.begins_with("seafoam_islands"):
 			assert(arena.has_node("GlacialVault"))
 			assert(arena.has_node("IceShelf") == (id == "seafoam_islands"))

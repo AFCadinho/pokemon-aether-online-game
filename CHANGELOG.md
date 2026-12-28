@@ -13,6 +13,8 @@
 - Attune to the Aether Beacons in Saffron City, on Cinnabar Island and outside the Kanto League Hall at Indigo Plateau to travel through the Aethernet or set your Anchor.
 - Guild teleports are unavailable during Elite Four and Champion challenges.
 
+- Battle on animated 2D stages in Kanto’s gyms, caves, Route 18 Mine, Pokémon Tower, Pokémon Mansion, Silph Co., the Fighting Dojo and all five Indigo Plateau challenge rooms. Seafoam Islands has separate land and water scenes.
+
 - Enjoy animated 2D battle backgrounds at the Power Plant, aboard the S.S. Anne, in the Rocket Hideout, at the Celadon Game Corner and in Celadon Gym.
 
 - Challenge Moltres on Victory Road 2F each week. Your first Hard victory permanently unlocks wild Moltres on that floor.
