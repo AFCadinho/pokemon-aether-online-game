@@ -14,6 +14,9 @@ func _run() -> void:
 		var scene = load(loader.scene_for_map(id)).instantiate()
 		if id == "kanto_cinnabar_lab":
 			lab = scene
+		# Keep this physics check offline when overworld Pokémon enter the tree.
+		for actor in scene.get_node("Entities/Pokemon").get_children():
+			root.get_node("OverworldPokemonMetadataService").overworld_pokemon_metadata_cache[actor.overworld_pokemon_id] = {"success": true, "metadata": {}}
 		root.add_child(scene)
 		maps[scene.scene_file_path] = scene
 		var player = load("res://scenes/player.tscn").instantiate()
@@ -68,6 +71,7 @@ func _check_lab(lab: Node) -> void:
 	player.add_to_group("player")
 	root.get_node("GameState").current_map = lab
 	player.position = lab.get_node("Spawns/FromCinnabarIsland").position
+	await _check_residents(lab, player)
 	var mask = lab.get_node("FloorVisibilityMask")
 	_check(mask.floor_regions.size() == 4 and mask.follow_player_floor and mask.constrain_camera_to_active_floor, "Four camera regions")
 	var doors := lab.get_node("FloorTransitions")
@@ -93,6 +97,50 @@ func _check_lab(lab: Node) -> void:
 		await process_frame
 		await process_frame
 	root.get_node("GameState").current_map = null
+
+
+func _check_residents(lab: Node, player: Node2D) -> void:
+	var reserved := {}
+	for spawn in lab.get_node("Spawns").get_children():
+		reserved[spawn.position] = spawn.name
+	var species := {}
+	var regions: Dictionary = lab.get_node("FloorVisibilityMask").floor_regions
+	var occupied_rooms := {}
+	var residents := lab.get_node("Entities/NPCs").get_children()
+	residents.append_array(lab.get_node("Entities/Pokemon").get_children())
+	for actor in residents:
+		if actor.get("species_id") != null:
+			species[actor.species_id] = true
+			_check(not actor.overworld_pokemon_id.is_empty() and not actor.dialogue_id.is_empty(), actor.name + " interaction")
+			for room in regions:
+				if regions[room].has_point(actor.position):
+					occupied_rooms[room] = true
+		else:
+			_check(not actor.npc_id.is_empty(), actor.name + " identity")
+		_check(actor.npc_sprite_frames != null, actor.name + " sprite")
+		var axis := Vector2.RIGHT if actor.movement_behavior == "pace_horizontal" else Vector2.DOWN
+		var radius: int = 0 if actor.movement_behavior == "idle" else actor.movement_tiles
+		for offset in range(-radius, radius + 1):
+			var point: Vector2 = actor.position + axis * 32 * offset
+			_check(not reserved.has(point), actor.name + " avoids other residents and spawns")
+			reserved[point] = actor.name
+	_check(occupied_rooms.size() == regions.size(), "Overworld Pokémon in every room")
+	_check(species.has_all(["omanyte", "kabuto", "aerodactyl"]), "Kanto fossil exhibits")
+
+	var guide = lab.get_node("Entities/NPCs/GuideLeo")
+	var npcs = root.get_node("NpcMetadataService")
+	var dialogues = root.get_node("DialogueMetadataService")
+	var key: String = npcs._get_cache_key(npcs._get_http_locale(), guide.npc_id)
+	npcs.npc_metadata_cache[key] = {"success": true, "metadata": {"dialogueId": guide.dialogue_id}}
+	key = dialogues._get_cache_key(dialogues._get_http_locale(), guide.dialogue_id)
+	dialogues.dialogue_metadata_cache[key] = {"success": true, "metadata": {"lines": ["Welcome"]}}
+	var start := player.position
+	player.position = guide.position + Vector2.DOWN * 96
+	player.last_direction = Vector2.UP
+	for frame in range(3):
+		await physics_frame
+	_check(guide.player_nearby and guide._is_player_facing_npc(player), "Speak to Leo across the front desk")
+	player.position = start
 
 
 func _walk_through(player: Node2D, door: Area2D, landing: Marker2D, lane: int) -> void:

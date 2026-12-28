@@ -1,6 +1,14 @@
 [gd_scene format=4 uid="uid://d061bdk4gw4gt"]
 
 [ext_resource type="PackedScene" uid="uid://cqj4cmsw38oxt" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="overworld_pokemon"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/mart_m_frames.tres" id="lab_mart_m"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/hiker_frames.tres" id="lab_hiker"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/collector_frames.tres" id="lab_collector"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/school_kid_f_frames.tres" id="lab_school_kid_f"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/gentleman_frames.tres" id="lab_gentleman"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="lab_scientist_f"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/worker_frames.tres" id="lab_worker"]
 [ext_resource type="Script" path="res://scripts/world/npcs/fossil_researcher.gd" id="revival"]
 [ext_resource type="SpriteFrames" uid="uid://caas815hh7buy" path="res://assets/npcs/classes/scientist_m_frames.tres" id="scientist_m"]
 [ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="4_mask"]
@@ -271,6 +279,189 @@ npc_definition_id = "trainer_class_scientist_m"
 display_name = "Dr. Nova"
 npc_sprite_frames = ExtResource("scientist_m")
 
+[node name="GuideLeo" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(720, 1072)
+npc_id = "kanto_cinnabar_lab_guide_leo"
+npc_definition_id = "trainer_class_mart_m"
+npc_sprite_frames = ExtResource("lab_mart_m")
+display_name = "Guide Leo"
+dialogue_id = "kanto_cinnabar_lab_guide_leo_default"
+manual_interaction_reach_tiles = 3
+
+[node name="InteractionArea" parent="Entities/NPCs/GuideLeo" index="1"]
+position = Vector2(0, 64)
+
+[node name="HikerRolf" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(880, 1104)
+npc_id = "kanto_cinnabar_lab_hiker_rolf"
+npc_definition_id = "trainer_class_hiker"
+npc_sprite_frames = ExtResource("lab_hiker")
+display_name = "Hiker Rolf"
+dialogue_id = "kanto_cinnabar_lab_hiker_rolf_default"
+facing_direction = Vector2(0, -1)
+
+[node name="CollectorGus" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1200, 1264)
+npc_id = "kanto_cinnabar_lab_collector_gus"
+npc_definition_id = "trainer_class_collector"
+npc_sprite_frames = ExtResource("lab_collector")
+display_name = "Collector Gus"
+dialogue_id = "kanto_cinnabar_lab_collector_gus_default"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_speed_pixels = 35.0
+movement_wait_seconds = 2.4
+movement_wait_jitter_seconds = 1
+
+[node name="StudentLiv" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(240, 432)
+npc_id = "kanto_cinnabar_lab_student_liv"
+npc_definition_id = "trainer_class_school_kid_f"
+npc_sprite_frames = ExtResource("lab_school_kid_f")
+display_name = "Student Liv"
+dialogue_id = "kanto_cinnabar_lab_student_liv_default"
+facing_direction = Vector2(1, 0)
+
+[node name="GrandpaOtto" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(432, 464)
+npc_id = "kanto_cinnabar_lab_grandpa_otto"
+npc_definition_id = "trainer_class_gentleman"
+npc_sprite_frames = ExtResource("lab_gentleman")
+display_name = "Grandpa Otto"
+dialogue_id = "kanto_cinnabar_lab_grandpa_otto_default"
+facing_direction = Vector2(-1, 0)
+
+[node name="DrLin" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(976, 400)
+npc_id = "kanto_cinnabar_lab_dr_lin"
+npc_definition_id = "trainer_class_scientist_f"
+npc_sprite_frames = ExtResource("lab_scientist_f")
+display_name = "Dr. Lin"
+dialogue_id = "kanto_cinnabar_lab_dr_lin_default"
+facing_direction = Vector2(-1, 0)
+
+[node name="TechnicianDex" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1168, 400)
+npc_id = "kanto_cinnabar_lab_technician_dex"
+npc_definition_id = "trainer_class_worker"
+npc_sprite_frames = ExtResource("lab_worker")
+display_name = "Technician Dex"
+dialogue_id = "kanto_cinnabar_lab_technician_dex_default"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_speed_pixels = 40.0
+movement_wait_seconds = 3.2
+movement_wait_jitter_seconds = 1.1
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Cubone" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(976, 1136)
+overworld_pokemon_id = "kanto_cinnabar_lab_cubone"
+species_id = "cubone"
+level = 27
+display_name = "Cubone"
+dialogue_id = "kanto_cinnabar_lab_cubone_cry"
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_speed_pixels = 48.0
+movement_wait_seconds = 1.4
+movement_wait_jitter_seconds = 0.6
+
+[node name="Kabuto" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(1456, 1264)
+overworld_pokemon_id = "kanto_cinnabar_lab_kabuto"
+species_id = "kabuto"
+level = 30
+display_name = "Kabuto"
+dialogue_id = "kanto_cinnabar_lab_kabuto_cry"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_speed_pixels = 38.0
+movement_wait_seconds = 1.8
+movement_wait_jitter_seconds = 0.7
+
+[node name="Meowth" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(336, 368)
+overworld_pokemon_id = "kanto_cinnabar_lab_meowth"
+species_id = "meowth"
+level = 24
+display_name = "Meowth"
+dialogue_id = "kanto_cinnabar_lab_meowth_cry"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_speed_pixels = 53.0
+movement_wait_seconds = 1.6
+movement_wait_jitter_seconds = 0.8
+
+[node name="Slowpoke" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(496, 528)
+overworld_pokemon_id = "kanto_cinnabar_lab_slowpoke"
+species_id = "slowpoke"
+level = 29
+display_name = "Slowpoke"
+dialogue_id = "kanto_cinnabar_lab_slowpoke_cry"
+facing_direction = Vector2(-1, 0)
+
+[node name="Magnemite" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(816, 400)
+overworld_pokemon_id = "kanto_cinnabar_lab_magnemite"
+species_id = "magnemite"
+level = 33
+display_name = "Magnemite"
+dialogue_id = "kanto_cinnabar_lab_magnemite_cry"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_speed_pixels = 44.0
+movement_wait_seconds = 1.2
+movement_wait_jitter_seconds = 0.6
+
+[node name="Porygon" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(1328, 400)
+overworld_pokemon_id = "kanto_cinnabar_lab_porygon"
+species_id = "porygon"
+level = 32
+display_name = "Porygon"
+dialogue_id = "kanto_cinnabar_lab_porygon_cry"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_speed_pixels = 50.0
+movement_wait_seconds = 2
+movement_wait_jitter_seconds = 0.8
+
+[node name="Omanyte" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(1776, 272)
+overworld_pokemon_id = "kanto_cinnabar_lab_omanyte"
+species_id = "omanyte"
+level = 30
+display_name = "Omanyte"
+dialogue_id = "kanto_cinnabar_lab_omanyte_cry"
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_speed_pixels = 30.0
+movement_wait_seconds = 2.6
+movement_wait_jitter_seconds = 1.1
+
+[node name="Aerodactyl" parent="Entities/Pokemon" instance=ExtResource("overworld_pokemon")]
+position = Vector2(2032, 272)
+overworld_pokemon_id = "kanto_cinnabar_lab_aerodactyl"
+species_id = "aerodactyl"
+level = 30
+display_name = "Aerodactyl"
+dialogue_id = "kanto_cinnabar_lab_aerodactyl_cry"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_speed_pixels = 60.0
+movement_wait_seconds = 3
+movement_wait_jitter_seconds = 1.3
+
 [node name="Tiles" type="Node2D" parent="." unique_id=1417156852]
 visible = false
 
@@ -286,3 +477,5 @@ tile_set = SubResource("TileSet_6bmms")
 [connection signal="body_entered" from="FloorTransitions/ReturnFromResearchRoom" to="FloorTransitions/ReturnFromResearchRoom" method="_on_body_entered"]
 [connection signal="body_entered" from="FloorTransitions/ToExperimentRoom" to="FloorTransitions/ToExperimentRoom" method="_on_body_entered"]
 [connection signal="body_entered" from="FloorTransitions/ReturnFromExperimentRoom" to="FloorTransitions/ReturnFromExperimentRoom" method="_on_body_entered"]
+
+[editable path="Entities/NPCs/GuideLeo"]
