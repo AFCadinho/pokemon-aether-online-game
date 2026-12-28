@@ -140,11 +140,13 @@ func _check_visit(maps: Dictionary, loader: Script) -> void:
 	var key = basement.get_node("Entities/Interactables/SecretKey")
 	_check(key.item_id == "secret-key" and key.required_step_id == "find_secret_key" and key.sync_position_before_claim, "Secret Key checks the story and position")
 	var story := root.get_node("StoryService")
+	var first_book = hall.get_node("Entities/Interactables/HallJournal")
+	_check(not first_book.visible and not first_book.is_processing(), "journals wait for the Mansion quest")
 	story.apply_story({"quests": [{"questId": "secrets_of_the_mansion", "status": "active"}]})
 	var statue = hall.get_node("Entities/Interactables/HallStatue")
 	await statue.interact_with_player(hall.get_node("Entities/Players/Probe"))
 	await create_timer(0.4).timeout
-	_check(state.mansion_moon_open and dialogue.last_lines.size() == 3, "statue switches and reveals a journal page")
+	_check(state.mansion_moon_open and dialogue.last_lines.size() == 1, "statue only switches the gates")
 	for device in hall.get_node("Entities/Interactables").find_children("*Gate", "", false, false):
 		_check(is_equal_approx(device.extension, 1.0 if device.closed else 0.0), "gate slide finishes")
 	var upstairs = maps[loader.scene_for_map("kanto_pokemon_mansion_2f")]
@@ -160,16 +162,30 @@ func _check_visit(maps: Dictionary, loader: Script) -> void:
 	_check(gate.closed, "moon gate closes on reset")
 	var restored: Vector2 = upstairs.get_safe_restored_player_position(gate.global_position)
 	_check(restored == gate.global_position and not gate.closed, "safe login inside a gate")
-	state.current_map = basement
-	var office = basement.get_node("Entities/Interactables/OfficeStatue")
-	var probe = basement.get_node("Entities/Players/Probe")
 	var locale := root.get_node("LocalizationManager")
-	var page := "world.mansion.journal.mansion_b1f_office"
-	await office.interact_with_player(probe)
-	_check(dialogue.last_lines.size() == 4 and dialogue.last_lines[2] == locale.text(page)
-		and dialogue.last_lines[3] == locale.text(page + ".continued"), "Blaine warns about Mewtwo before the fire")
-	await office.interact_with_player(probe)
-	_check(dialogue.last_lines.size() == 1, "using the switch again skips both journal lines")
+	var pages := {"1f": ["Hall"], "2f": ["Landing"], "3f": ["Gallery"], "b1f": ["Lab", "Office", "Tanks"]}
+	var original_gate_state = state.mansion_moon_open
+	for floor_id in pages:
+		var floor_scene = maps[loader.scene_for_map("kanto_pokemon_mansion_" + floor_id)]
+		state.current_map = floor_scene
+		var probe = floor_scene.get_node("Entities/Players/Probe")
+		for room in pages[floor_id]:
+			var book = floor_scene.get_node("Entities/Interactables/" + room + "Journal")
+			var page = "world.mansion.journal.mansion_" + floor_id + "_" + room.to_lower()
+			var expected = [locale.text(page)]
+			if room == "Office":
+				expected.append(locale.text(page + ".continued"))
+			_check(book.visible and book.is_processing() and locale.has_key(page), page + " available")
+			probe.position = book.position + Vector2.DOWN * 32 * book.blocked_tile_footprint.y
+			probe.last_direction = Vector2.UP
+			_check(book._is_player_facing_interactable(probe), page + " readable from the front")
+			for attempt in 2:
+				dialogue.last_lines.clear()
+				await book.interact_with_player(probe)
+				_check(dialogue.last_lines == expected, page + " shows the full entry on every read")
+				_check(state.mansion_moon_open == original_gate_state, page + " leaves gates alone")
+	story.apply_story({"quests": [{"questId": "secrets_of_the_mansion", "status": "completed"}]})
+	_check(first_book.visible and first_book.is_processing(), "journals stay available after completion")
 	state.current_map = null
 	host.queue_free()
 	await process_frame
