@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://csalpyb2i51j7"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/daily_smashable_rock.tscn" id="daily_rock"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/seafoam_islands_b3f/seafoam_islands_b3f.visual.tscn" id="1_visual"]
 [ext_resource type="Script" uid="uid://e7ovuc1k8gd2" path="res://scripts/world/map_metadata.gd" id="2_metadata"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="3_exit"]
@@ -203,6 +204,15 @@ species_id = "seel"
 level = 33
 display_name = "Seel"
 facing_direction = Vector2(-1, 0)
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="RockSmashEast" parent="Entities/Interactables" instance=ExtResource("daily_rock")]
+position = Vector2(2096, 1008)
+rock_id = "kanto_seafoam_islands_b3f_rock_east"
+rock_variant = 1
+rock_visual_style = 1
+required_rock_smash_level = 50
 
 [node name="Spawns" type="Node2D" parent="." unique_id=544430393]
 

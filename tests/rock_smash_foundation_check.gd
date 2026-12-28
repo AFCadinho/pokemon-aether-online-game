@@ -202,7 +202,58 @@ func _run() -> void:
 				"Rock Smash quest, cave and route rocks, daily reset, and errors are translated for %s" % locale
 			)
 
+	_check_late_kanto_rocks()
 	quit(1 if failed else 0)
+
+
+func _check_late_kanto_rocks() -> void:
+	var sites := {
+		"kanto_route_20": {"west": 20, "east": 20},
+		"kanto_cinnabar_island": {"volcano": 20},
+		"kanto_seafoam_islands_b1f": {"west": 20, "east": 20},
+		"kanto_seafoam_islands_b2f": {"west": 50},
+		"kanto_seafoam_islands_b3f": {"east": 50},
+		"kanto_victory_road_1f": {"central": 50},
+		"kanto_victory_road_2f": {"south": 50},
+		"kanto_victory_road_3f": {"east": 75},
+	}
+	var loader = load("res://scripts/services/web_asset_module_service.gd")
+	var palette = load("res://scripts/world/interactables/rock_smash_level_palette.gd")
+	var game_state = root.get_node("GameState")
+	var previous_map = game_state.current_map
+	for map_id: String in sites:
+		var scene = load(loader.scene_for_map(map_id)).instantiate()
+		# Keep this movement check offline.
+		for npc in scene.get_node("Entities/NPCs").get_children():
+			npc.set("npc_metadata_loaded", true)
+		if scene.has_node("Entities/Pokemon"):
+			for mon in scene.get_node("Entities/Pokemon").get_children():
+				mon.overworld_pokemon_id = ""
+		game_state.current_map = scene
+		root.add_child(scene)
+		var player = load("res://scenes/player.tscn").instantiate()
+		player.set_script(load("res://tests/support/fuchsia_movement_probe.gd"))
+		scene.get_node("Entities/Players").add_child(player)
+		player.refresh_map_layers()
+		var expected: Dictionary = sites[map_id].duplicate()
+		for rock in scene.get_node("Entities/Interactables").get_children():
+			if rock.get("rock_id") == null:
+				continue
+			var suffix: String = rock.rock_id.trim_prefix(map_id + "_rock_")
+			var level: int = expected.get(suffix, -1)
+			_check(level == rock.required_rock_smash_level and expected.erase(suffix), rock.rock_id + " ID and level")
+			_check(rock.obstacle_sprite.self_modulate == palette.color_for_required_level(level), rock.rock_id + " color")
+			var point: Vector2 = rock.global_position
+			var approaches := 0
+			for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+				if player.can_move_to(point + direction * 32):
+					approaches += 1
+			_check(approaches >= 2 and not player.can_move_to(point), rock.rock_id + " accessible from dry land")
+			rock.blocks_movement = false
+			_check(player.can_move_to(point), rock.rock_id + " walkable after clearing")
+		_check(expected.is_empty(), map_id + " has all daily rocks")
+		game_state.current_map = previous_map
+		scene.free()
 
 
 func _check(condition: bool, label: String) -> void:

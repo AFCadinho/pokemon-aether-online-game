@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://dqi5pnfpbt4kq"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/daily_smashable_rock.tscn" id="daily_rock"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/cinnabar_island/cinnabar_island.visual.tscn" id="1_visual"]
 [ext_resource type="Script" uid="uid://cwoy7c4b5aqge" path="res://scripts/world/kanto/coastal_water_map.gd" id="2_metadata"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="3_exit"]
@@ -247,6 +248,13 @@ z_index = 5
 [node name="Players" type="Node2D" parent="Entities" unique_id=835082047]
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=734961310]
+
+[node name="RockSmashVolcano" parent="Entities/Interactables" instance=ExtResource("daily_rock")]
+position = Vector2(752, 688)
+rock_id = "kanto_cinnabar_island_rock_volcano"
+rock_variant = 2
+rock_visual_style = 2
+required_rock_smash_level = 20
 
 [node name="CinnabarIslandSign" parent="Entities/Interactables" unique_id=2012447037 instance=ExtResource("4_ou6b4")]
 position = Vector2(848, 1776)
