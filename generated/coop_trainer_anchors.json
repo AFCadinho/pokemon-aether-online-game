@@ -1810,6 +1810,56 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/celadon_city/game_corner.tscn",
 			"trainerId": "kanto_celadon_game_corner_rocket_guard"
 		},
+		"kanto_indigo_plateau_agatha": {
+			"mapId": "kanto_indigo_plateau_agatha",
+			"position": {
+				"x": 368.0,
+				"y": 336.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/agatha.tscn",
+			"trainerId": "kanto_indigo_plateau_agatha"
+		},
+		"kanto_indigo_plateau_bruno": {
+			"mapId": "kanto_indigo_plateau_bruno",
+			"position": {
+				"x": 464.0,
+				"y": 336.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/bruno.tscn",
+			"trainerId": "kanto_indigo_plateau_bruno"
+		},
+		"kanto_indigo_plateau_champion": {
+			"mapId": "kanto_indigo_plateau_champion",
+			"position": {
+				"x": 432.0,
+				"y": 368.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/champion.tscn",
+			"trainerId": ""
+		},
+		"kanto_indigo_plateau_lance": {
+			"mapId": "kanto_indigo_plateau_lance",
+			"position": {
+				"x": 368.0,
+				"y": 304.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/lance.tscn",
+			"trainerId": "kanto_indigo_plateau_lance"
+		},
+		"kanto_indigo_plateau_lorelei": {
+			"mapId": "kanto_indigo_plateau_lorelei",
+			"position": {
+				"x": 400.0,
+				"y": 368.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/lorelei.tscn",
+			"trainerId": "kanto_indigo_plateau_lorelei"
+		},
 		"kanto_lavender_fuji_helper": {
 			"mapId": "kanto_lavender_town_mr_fuji_house",
 			"position": {

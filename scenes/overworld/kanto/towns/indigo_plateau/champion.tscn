@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/gary_sprite_frames.tres" id="frames"]
+[ext_resource type="Script" path="res://scripts/world/npcs/rival_trainer_npc.gd" id="rival"]
+
 [sub_resource type="RectangleShape2D" id="LanceOpening"]
 size = Vector2(94, 30)
 
@@ -41,6 +45,19 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities"]
 
 [node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Gary" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(432, 368)
+script = ExtResource("rival")
+trainer_id = ""
+rival_encounter_id = "kanto_indigo_plateau_champion_gary"
+sight_range_tiles = 1
+portrait_id = "showdown_blue_lgpe"
+npc_id = "kanto_indigo_plateau_champion"
+dialogue_id = "kanto_indigo_plateau_champion_intro"
+display_name = "Gary Oak"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("frames")
 
 [node name="Pokemon" type="Node2D" parent="Entities"]
 
