@@ -11,6 +11,12 @@
 [ext_resource type="Script" uid="uid://bjkidx6ij7mhy" path="res://scripts/world/interactables/mansion_statue.gd" id="statue"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/pokemon_mansion_b1f/pokemon_mansion_b1f.visual.tscn" id="visual"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="pokemon"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="scientist_f"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/elder_f_frames.tres" id="elder_f"]
+
 [sub_resource type="RectangleShape2D" id="trigger_1x1"]
 size = Vector2(32, 30)
 
@@ -155,6 +161,10 @@ world_access_area_type = "interior"
 location_id = "kanto.pokemon_mansion.b1f"
 location_name = "Pokémon Mansion B1F"
 region_id = "kanto"
+encounter_area_id = "kanto_pokemon_mansion_b1f"
+step_encounter_type = "cave"
+battle_environment_id = "cave"
+cave_encounter_chance = 0.07
 lighting_profile = "indoor"
 weather_profile = "disabled"
 
@@ -190,6 +200,65 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities" unique_id=528161199]
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=1201410301]
+
+[node name="Vera" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(880, 656)
+trainer_id = "kanto_pokemon_mansion_b1f_vera"
+sight_range_tiles = 3
+battle_environment_id = "cave"
+npc_id = "kanto_pokemon_mansion_b1f_vera"
+npc_definition_id = "trainer_class_scientist_f"
+dialogue_id = "kanto_pokemon_mansion_b1f_vera_intro"
+display_name = "Scientist Vera"
+facing_direction = Vector2(1, 0)
+npc_sprite_frames = ExtResource("scientist_f")
+
+[node name="Ruth" parent="Entities/NPCs" instance=ExtResource("dialogue")]
+position = Vector2(1072, 464)
+npc_id = "kanto_pokemon_mansion_b1f_ruth"
+npc_definition_id = "trainer_class_elder_f"
+dialogue_id = "kanto_pokemon_mansion_b1f_ruth_default"
+display_name = "Ruth"
+facing_direction = Vector2(0, -1)
+npc_sprite_frames = ExtResource("elder_f")
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Ditto" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(432, 304)
+overworld_pokemon_id = "kanto_pokemon_mansion_b1f_ditto"
+species_id = "ditto"
+level = 30
+display_name = "Ditto"
+facing_direction = Vector2(1, 0)
+
+[node name="Grimer" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(208, 624)
+overworld_pokemon_id = "kanto_pokemon_mansion_b1f_grimer"
+species_id = "grimer"
+level = 29
+display_name = "Grimer"
+facing_direction = Vector2(1, 0)
+
+[node name="Weezing" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(1168, 496)
+overworld_pokemon_id = "kanto_pokemon_mansion_b1f_weezing"
+species_id = "weezing"
+level = 36
+display_name = "Weezing"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 1.8
+movement_speed_pixels = 36.0
+
+[node name="Muk" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(432, 976)
+overworld_pokemon_id = "kanto_pokemon_mansion_b1f_muk"
+species_id = "muk"
+level = 34
+display_name = "Muk"
+facing_direction = Vector2(1, 0)
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=1404089488]
 
