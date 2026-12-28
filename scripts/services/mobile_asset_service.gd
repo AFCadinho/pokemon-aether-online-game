@@ -1,14 +1,16 @@
 extends Node
-## Immutable release assets share a persistent, bounded Android cache.
+## Keep web playback files out of the persistent user filesystem. The browser
+## already caches immutable releases and only needs a small working set here.
 const Cache := preload("res://scripts/services/mobile_asset_cache.gd")
-var cache := Cache.new()
+var cache := Cache.new("/tmp/battle-media", 8 * 1024 * 1024) if OS.has_feature("web") else Cache.new()
 var _pending: Dictionary = {}
 var _catalog: Dictionary = {}
 var _catalog_loading := false
 var _catalog_retry_at := 0
 
 func fetch_url(url: String, sha := "", limit := 4 * 1024 * 1024) -> String:
-	if not url.begins_with("https://") and not url.begins_with("http://127.0.0.1:"):
+	var local_preview := OS.has_feature("web") and url.begins_with("http://localhost:")
+	if not local_preview and not url.begins_with("https://") and not url.begins_with("http://127.0.0.1:"):
 		return ""
 	var cached := cache.read_path(url, sha, limit)
 	if cached != "":
@@ -35,6 +37,8 @@ func fetch_url(url: String, sha := "", limit := 4 * 1024 * 1024) -> String:
 	return path
 
 func release_prefix() -> String:
+	if OS.has_feature("web"):
+		return WebRuntime.release_asset_prefix()
 	var pinned := str(ProjectSettings.get_setting("application/config/android_asset_build_id", ""))
 	if pinned != "":
 		if "/" in pinned or ".." in pinned or ":" in pinned or "\\" in pinned:

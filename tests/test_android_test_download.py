@@ -25,6 +25,7 @@ class AndroidTestDownloadTests(unittest.TestCase):
             (root / 'release/manifest-android.json').write_text(json.dumps({'game': game}))
             payload = {'home-icons/catalog.json': b'{}', 'home-icons/icon.png': b'png',
                        'login-media/world.ogv': b'video',
+                       'battle-media/ss_anne.ogv': b'animation',
                        'browser-audio/assets/audio/sfx/pokemon_cries/PIKACHU.ogg': b'ogg'}
             catalog = {}
             for relative, body in payload.items():
@@ -91,7 +92,8 @@ class AndroidTestDownloadTests(unittest.TestCase):
                     self.assertNotIn('manifest-web.json', keys)
                     self.assertNotIn('web-release-config.json', keys)
                     if mode in ('--assets-only', '--repair-active-assets'):
-                        self.assertEqual(len(keys), 5)
+                        self.assertEqual(len(keys), len(payload) + 1)
+                        self.assertIn(f'android/releases/{build}/battle-media/ss_anne.ogv', keys)
                         self.assertEqual(keys[-1], f'android/releases/{build}/mobile-assets/catalog.json')
                         evidence = json.loads(Path('android-test-download.json').read_text())
                         self.assertEqual(evidence['activeAssetsRepaired'], mode == '--repair-active-assets')
@@ -106,7 +108,7 @@ class AndroidTestDownloadTests(unittest.TestCase):
                         if mode == '--plan-active-assets':
                             plan = json.loads(Path('android-active-asset-repair-plan.json').read_text())
                             self.assertEqual(plan['destinationPrefix'], f'android/releases/{build}/')
-                            self.assertEqual(plan['assetCount'], 4)
+                            self.assertEqual(plan['assetCount'], len(payload))
             finally:
                 os.chdir(original)
 

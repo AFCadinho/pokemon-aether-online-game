@@ -1,9 +1,9 @@
 # Android on-demand assets
 
 Android now keeps all native maps and the small HOME placeholder in the APK,
-while HOME icons, normal Pokémon cries and the original login-world Theora video
-load individually from the immutable asset release pinned to the signed APK. Unused anime cries
-are excluded. Desktop loading and browser trade restrictions are unchanged.
+while HOME icons, normal Pokémon cries, the login video and indoor 2D battle
+videos load individually from the immutable asset release pinned to the signed
+APK. Unused anime cries are excluded. Desktop loading and browser trade restrictions are unchanged.
 
 Android builds stamp `application/config/android_asset_build_id` with their
 immutable APK build ID. `MobileAssetService` downloads
@@ -12,15 +12,17 @@ without needing a browser release. Unstamped local builds retain the active
 `web-release-config.json` fallback. The manifest records exact
 byte sizes and SHA-256 checksums for the existing `home-icons/` and
 `browser-audio/assets/audio/sfx/pokemon_cries/` objects, plus
-`login-media/world.ogv`. Browser MP4 playback remains unchanged; native playback
-uses the original Theora file, preserving resolution, frame rate and quality.
+`login-media/world.ogv` and `battle-media/<environment_id>.ogv`. Android
+uses the original Theora files. Indoor battles immediately display the matching
+bundled still. The performance profile keeps it and skips video downloads.
+Other profiles request the animation when the 2D background is visible.
 
 The app-owned `user://mobile-assets-v1` cache has a 256 MiB payload limit. It
 coalesces concurrent downloads, verifies checksums, commits completed files
 atomically, removes corrupt files and evicts the least recently used unpinned
-files. An active login video is pinned until the login screen exits. Immutable
-battle sprite sheets and metadata use the same cache; their existing content
-validation remains in place. A cached release configuration allows cached
+files. Active login and battle videos remain pinned until the screen exits or the
+environment changes. Immutable battle sprite sheets and metadata use the same
+cache with their existing content validation. A cached release configuration allows cached
 assets to be used if refreshing the configuration fails. Music continues using
 its existing persistent pack service.
 

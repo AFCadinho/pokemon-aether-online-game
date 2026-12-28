@@ -27,6 +27,8 @@ def main():
         'cry with space.ogg': b'fixture-body',
         'home-icons/catalog.json': json.dumps({'normal': {'Pikachu': 'home-icons/icon.png'}, 'shiny': {}}).encode(),
         'home-icons/icon.png': icon,
+        'battle-media/ss_anne.ogv': (Path(__file__).resolve().parents[1]
+                                    / 'assets/video/battle/indoor/ss_anne.ogv').read_bytes(),
     }
 
     class Handler(BaseHTTPRequestHandler):
@@ -61,9 +63,10 @@ def main():
         server.shutdown()
         server.server_close()
     if result.returncode or any(counts.get(path) != 1 for path in (
-            '/asset', '/mobile-assets/catalog.json', '/home-icons/catalog.json', '/home-icons/icon.png')):
+            '/asset', '/mobile-assets/catalog.json', '/home-icons/catalog.json', '/home-icons/icon.png',
+            '/battle-media/ss_anne.ogv')):
         raise SystemExit(f'Mobile asset check failed: exit={result.returncode}, requests={counts}')
-    print('PASS mobile HTTP coalescing and HOME catalog/image downloads across restart')
+    print('PASS mobile HTTP coalescing, cached HOME icons and indoor battle playback')
 
 
 if __name__ == '__main__':

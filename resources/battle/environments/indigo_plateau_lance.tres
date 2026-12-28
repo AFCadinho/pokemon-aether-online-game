@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="BattleEnvironmentProfile" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="BattleEnvironmentProfile" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/battle/battle_environment_profile.gd" id="1_profile"]
 [ext_resource type="Texture2D" path="res://assets/background/battle/environments/indigo_plateau_lance_fallback.jpg" id="2_background"]
-[ext_resource type="VideoStream" path="res://assets/video/battle/indigo_plateau_lance.ogv" id="3_video"]
 [ext_resource type="Texture2D" path="res://resources/battle/transparent_platform.tres" id="4_platform"]
 
 [resource]
@@ -11,5 +10,5 @@ script = ExtResource("1_profile")
 environment_id = &"indigo_plateau_lance"
 arena_3d_id = "indigo_plateau_lance"
 background_texture = ExtResource("2_background")
-background_video = ExtResource("3_video")
+indoor_video = true
 platform_texture = ExtResource("4_platform")

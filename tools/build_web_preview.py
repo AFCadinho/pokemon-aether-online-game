@@ -15,9 +15,9 @@ import subprocess
 import struct
 import time
 try:
-    from .build_web_on_demand import prepare_home_icons, prepare_login_media, prepare_mobile_assets
+    from .build_web_on_demand import prepare_home_icons, prepare_login_media, prepare_mobile_assets, validate_indoor_pack
 except ImportError:
-    from build_web_on_demand import prepare_home_icons, prepare_login_media, prepare_mobile_assets
+    from build_web_on_demand import prepare_home_icons, prepare_login_media, prepare_mobile_assets, validate_indoor_pack
 
 ROOT = Path(__file__).resolve().parents[1]
 # Browser audio is external; only its availability catalog stays bundled.
@@ -346,6 +346,7 @@ def main():
     packed_sizes = pack_entry_sizes(pck_path)
     packed_names = set(packed_sizes)
     validate_sprite_only_pack(packed_names)
+    validate_indoor_pack(ROOT, packed_names)
     excluded_sources = ('assets/sprites/pokemon/pokemon_home/', 'assets/sprites/pokemon/pokemon_home_shiny/', 'assets/video/login_background.ogv')
     if any(name.startswith(excluded_sources) for name in packed_names):
         raise RuntimeError('Web PCK embeds on-demand HOME icons or login video.')

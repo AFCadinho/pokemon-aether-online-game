@@ -155,6 +155,7 @@ class PackageWebReleaseTests(unittest.TestCase):
                 'home-icons/abc.png': b'icon',
                 'login-media/world.mp4': b'video',
                 'login-media/world.ogv': b'native video',
+                'battle-media/ss_anne.ogv': b'indoor video',
                 'mobile-assets/catalog.json': b'{}',
                 'login-media/poster.webp': b'poster',
                 'login-media/.source-sha256': b'private build marker',
@@ -203,7 +204,9 @@ class PackageWebReleaseTests(unittest.TestCase):
             )
             self.assertFalse((pages / 'index.pck').exists())
             self.assertTrue((r2 / 'index.pck').is_file())
-            for name in ('home-icons/catalog.json', 'home-icons/abc.png', 'login-media/world.mp4', 'login-media/poster.webp', 'login-media/world.ogv', 'mobile-assets/catalog.json'):
+            for name in ('home-icons/catalog.json', 'home-icons/abc.png', 'login-media/world.mp4',
+                         'login-media/poster.webp', 'login-media/world.ogv', 'mobile-assets/catalog.json',
+                         'battle-media/ss_anne.ogv'):
                 self.assertTrue((r2 / name).is_file())
                 self.assertFalse((pages / name).exists())
             self.assertFalse((r2 / 'login-media/.source-sha256').exists())
@@ -216,6 +219,9 @@ class PackageWebReleaseTests(unittest.TestCase):
             release = json.loads((r2 / 'web-release.json').read_text(encoding='utf-8'))
             self.assertEqual(release['objects'][0]['key'].split('/')[0:3], ['web', 'releases', 'build-123'])
             objects = {item['source']: item for item in release['objects']}
+            video = objects['battle-media/ss_anne.ogv']
+            self.assertEqual(video['key'], 'web/releases/build-123/battle-media/ss_anne.ogv')
+            self.assertIn('immutable', video['cacheControl'])
             for name in ('aether-clash-maps', 'kanto-through-misty-maps', 'kanto-extended-maps'):
                 path = f'modules/{name}.pck'
                 self.assertEqual(objects[path]['key'], f'web/releases/build-123/{path}')

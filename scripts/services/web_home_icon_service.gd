@@ -119,12 +119,7 @@ func _load_image(relative: String) -> Image:
 	return image
 
 func _asset_url(relative: String) -> String:
-	var origin := WebRuntime.api_base_url().trim_suffix("/api")
-	var config := WebRuntime.web_release_config()
-	var prefix := ""
-	if not config.is_empty():
-		prefix = "web/releases/%s/" % str(config.get("buildId", ""))
-	return origin + "/" + prefix + relative
+	return WebRuntime.release_asset_prefix() + relative
 
 func _download(url: String) -> PackedByteArray:
 	var request := HTTPRequest.new()

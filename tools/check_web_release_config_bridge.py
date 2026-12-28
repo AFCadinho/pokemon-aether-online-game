@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Exercise the real Godot web bridge and HOME URL resolver in Chromium, locally."""
+"""Exercise the Godot web bridge, HOME URLs and battle downloads in local Chromium."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -13,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 PROBE = '''extends Node
 const Runtime := preload("res://web_runtime.gd")
+const Assets := preload("res://scripts/services/mobile_asset_service.gd")
 
 class IconLoader extends RefCounted:
 {icon_resolver}
@@ -27,7 +30,21 @@ func _ready() -> void:
 		"releaseConfigLoads": config.get("buildId", "") == "test-build-42-1",
 		"nestedConfigLoads": config.get("spriteStyles", {{}}).has("animated"),
 		"homeUrlUsesBuild": icon_url == expected, "homeUrl": icon_url}}
+	var assets := Assets.new()
+	add_child(assets)
+	var path: String = await assets.fetch("battle-media/ss_anne.ogv")
+	result["battleMediaFetched"] = not path.is_empty()
+	if path != "":
+		var stream := VideoStreamTheora.new()
+		stream.file = path
+		var player := VideoStreamPlayer.new()
+		add_child(player)
+		player.stream = stream
+		player.play()
+		await get_tree().create_timer(0.25).timeout
+		result["battleMediaPlays"] = player.is_playing() and player.get_video_texture().get_size() == Vector2(1152, 648)
 	JavaScriptBridge.eval("delete window.POKEAETHER_WEB_RELEASE", true)
+	result["previewUsesOrigin"] = await assets.release_prefix() == Runtime.api_base_url().trim_suffix("/api") + "/"
 	result["missingConfigIsEmpty"] = Runtime.web_release_config().is_empty()
 	JavaScriptBridge.eval("window.POKEAETHER_WEB_RELEASE = [1, 2, 3]", true)
 	result["nonObjectConfigIsEmpty"] = Runtime.web_release_config().is_empty()
@@ -55,6 +72,20 @@ NODE_PROBE = '''const { chromium } = require('playwright');
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        prefix = '/web/releases/test-build-42-1/'
+        name = 'battle-media/ss_anne.ogv'
+        if self.path not in (prefix + 'mobile-assets/catalog.json', prefix + name):
+            return super().do_GET()
+        video = (ROOT / 'assets/video/battle/indoor/ss_anne.ogv').read_bytes()
+        catalog = {name: {'size': len(video), 'sha256': hashlib.sha256(video).hexdigest()}}
+        body = video if self.path == prefix + name else json.dumps(catalog).encode()
+        self.send_response(200)
+        self.send_header('Content-Type', 'video/ogg' if self.path == prefix + name else 'application/json')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def log_message(self, *args):
         pass
 
@@ -73,6 +104,10 @@ def main():
         runtime = subprocess.check_output(["git", "show", args.runtime_ref + ":scripts/services/web_runtime.gd"],
                                           cwd=ROOT, text=True)
     (fixture / "web_runtime.gd").write_text(runtime)
+    services = fixture / 'scripts/services'
+    services.mkdir(parents=True, exist_ok=True)
+    for name in ('mobile_asset_cache.gd', 'mobile_asset_service.gd'):
+        (services / name).write_text((ROOT / 'scripts/services' / name).read_text())
     service = (ROOT / "scripts/services/web_home_icon_service.gd").read_text()
     resolver = service.split("func _asset_url(", 1)[1].split("\nfunc _download(", 1)[0]
     resolver = "\n".join("\t" + line for line in ("func _asset_url(" + resolver).splitlines())
@@ -98,7 +133,7 @@ def main():
     finally:
         server.shutdown()
         server.server_close()
-    print("web_release_config_bridge: PASS (real web bridge and versioned HOME icon URL)")
+    print("web_release_config_bridge: PASS (real web bridge, versioned HOME URL and battle video playback)")
 
 
 if __name__ == "__main__":

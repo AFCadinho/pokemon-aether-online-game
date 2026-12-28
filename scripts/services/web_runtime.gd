@@ -29,6 +29,14 @@ static func api_base_url() -> String:
 	return origin + "/api"
 
 
+static func release_asset_prefix() -> String:
+	var origin := api_base_url().trim_suffix("/api")
+	var config := web_release_config()
+	if config.is_empty():
+		return origin + "/"
+	return origin + "/web/releases/%s/" % str(config.get("buildId", ""))
+
+
 static func gameplay_url(url: String) -> String:
 	if not OS.has_feature("web"):
 		return url

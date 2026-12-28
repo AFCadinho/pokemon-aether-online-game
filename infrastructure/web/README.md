@@ -415,8 +415,16 @@ size budget. The native browser video plays behind the transparent login UI,
 including fullscreen, pauses when the tab is hidden, and releases its source
 when the login scene exits. Native clients keep playing the original OGV.
 
-Packaging places HOME images, their catalog, and login media in the immutable
-release R2 payload. Browser requests use `/web/releases/<build-id>/...` on the
+Indoor 2D battle profiles with `indoor_video = true` use
+`assets/video/battle/indoor/<environment_id>.ogv` on desktop. Web and
+Android exports keep each matching still in the core pack. A visible 2D battle
+requests its video from `battle-media/` using the release's
+`mobile-assets/catalog.json` sizes and SHA-256 digests. The browser uses
+an 8 MiB temporary playback cache alongside normal HTTP caching. Failed
+downloads leave the still visible for that encounter.
+
+Packaging places these videos, HOME images, catalogs and login media in the
+immutable release R2 payload. Browser requests use `/web/releases/<build-id>/...` on the
 Pages origin, whose existing function forwards range/cache headers to R2.
 These changes are local until the usual separately authorized candidate
 publication; no existing bucket objects need overwriting.
