@@ -45,14 +45,27 @@ func _run() -> void:
 	await npc.interact_with_player(null)
 	_check(npc.last_dialogue == "default" and stub.purchases.is_empty(), "Explain fossils on empty inventory")
 
-	var pairs := {"helix-fossil": "omanyte-box", "dome-fossil": "kabuto-box", "old-amber": "aerodactyl-box"}
-	for fossil: String in pairs:
-		var box: String = pairs[fossil]
-		stub.offers.append({"itemId": box, "name": box, "costs": [{"currency": fossil}]})
+	var recipes := {
+		"omanyte": ["helix-fossil"], "kabuto": ["dome-fossil"], "aerodactyl": ["old-amber"],
+		"lileep": ["root-fossil"], "anorith": ["claw-fossil"], "cranidos": ["skull-fossil"],
+		"shieldon": ["armor-fossil"], "tirtouga": ["cover-fossil"], "archen": ["plume-fossil"],
+		"tyrunt": ["jaw-fossil"], "amaura": ["sail-fossil"],
+		"dracozolt": ["fossilized-bird", "fossilized-drake"],
+		"arctozolt": ["fossilized-bird", "fossilized-dino"],
+		"dracovish": ["fossilized-fish", "fossilized-drake"],
+		"arctovish": ["fossilized-fish", "fossilized-dino"],
+	}
+	var items = root.get_node("ItemLocalization")
+	for species: String in recipes:
+		var box := species + "-box"
+		var costs := []
+		for fossil: String in recipes[species]:
+			costs.append({"currency": fossil, "amount": 1})
+		stub.offers.append({"itemId": box, "name": box, "costs": costs})
 		for locale in ["en", "nl", "pt_BR", "zh_CN"]:
-			var items = root.get_node("ItemLocalization")
-			var hint: String = items.short_description(fossil, "", locale)
-			_check("Nova" in hint or "诺瓦" in hint, fossil + " lab hint " + locale)
+			for fossil: String in recipes[species]:
+				var hint: String = items.short_description(fossil, "", locale)
+				_check("Nova" in hint or "诺瓦" in hint, fossil + " lab hint " + locale)
 			_check(not items.display_name(box, "", locale).is_empty(), box + " name " + locale)
 			_check("30" in items.short_description(box, "", locale), box + " level " + locale)
 	_resolve.call_deferred(npc, -1)
@@ -65,6 +78,10 @@ func _run() -> void:
 	_check("Kabuto" in npc.last_dialogue, "Name the received box")
 	var inventory = root.get_node("InventoryService")
 	_check(inventory.cached_inventory_items[0].useAction == "open_pokemon_prize_box", "Bag updates immediately")
+	await process_frame
+	_resolve.call_deferred(npc, recipes.keys().find("dracovish"))
+	await npc.interact_with_player(null)
+	_check(stub.purchases.back() == ["cinnabar_fossil_revival", "dracovish-box", 1], "Select a Galar combination")
 	stub.offers.clear()
 	stub.pending = "aerodactyl-box"
 	await npc.interact_with_player(null)
@@ -85,13 +102,21 @@ func _resolve(npc: Node, index: int) -> void:
 	var dialog = npc.get_child(-1).get_child(0)
 	var row: Node = dialog.custom_content.get_child(0)
 	var select: OptionButton = row.get_child(0)
-	_check(select.item_count == 3 and "Omanyte" in select.get_item_text(0), "All choices shown")
-	_check(row.get_child(1).texture != null and select.get_item_icon(0) != null, "Preview and fossil icons")
+	var ingredients: Node = dialog.custom_content.get_child(1)
+	_check(select.item_count == 15 and "Omanyte" in select.get_item_text(0), "All choices shown")
+	_check(row.get_child(1).texture != null and ingredients.get_child(0).texture != null, "Preview and fossil icons")
+	_check(ingredients.get_child_count() == 2 and "Helix" in ingredients.get_child(1).text, "Single fossil cost")
 	if index < 0:
 		dialog.cancel_button.pressed.emit()
 	else:
 		select.select(index)
 		select.item_selected.emit(index)
+		var offer: Dictionary = npc.market_stub.offers[index]
+		_check(ingredients.get_child_count() == offer.costs.size() * 3 - 1, "All required items shown")
+		for i in range(offer.costs.size()):
+			var fossil: String = offer.costs[i].currency
+			_check(ingredients.get_child(3 * i).texture != null, "Icon for " + fossil)
+			_check(ingredients.get_child(3 * i + 1).text == root.get_node("ItemLocalization").display_name(fossil), "Name for " + fossil)
 		dialog.confirm_button.pressed.emit()
 
 

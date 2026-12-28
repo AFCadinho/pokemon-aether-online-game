@@ -1,5 +1,5 @@
 {
-  "npc.fossil.prompt": "想复活哪块化石？每块化石可以换取一个盒子。从背包中打开盒子，就会遇到一只30级的野生宝可梦。",
+  "npc.fossil.prompt": "请选择盒子。我会用掉下方列出的化石。从背包中打开盒子，就会遇到一只30级的野生宝可梦。",
   "npc.fossil.revive": "复活",
   "npc.fossil.received": "复活成功！我把{box}放进了你的背包。打开前记得准备好精灵球！",
   "backend.error.reward_trainers_incomplete": "请先击败金珠桥上的全部五位训练家，再来领取奖励。",
@@ -1219,7 +1219,7 @@
   "mentor.karate_master.help.daily.2": "在“技能”下打开“岩石粉碎”并选择“岩石”以查看哪些位置今天仍然可用。",
   "mentor.karate_master.help.treasure.1": "珍珠、星尘、硬石和金块等普通宝藏有 30% 的出现几率。它们是额外奖励，不是必定掉落。",
   "mentor.karate_master.help.treasure.2": "更高等级的岩石会给予更多宝可元，并可能获得大珍珠、星星碎片、大金块和彗星碎片。物品会直接放入背包。",
-  "mentor.karate_master.help.fossils.1": "完整的化石可以作为岩石粉碎 20 级以上的奖励出现。你永远不需要收集化石碎片。",
+  "mentor.karate_master.help.fossils.1": "碎岩达到20级后，就有机会额外获得完整的化石。红莲岛宝可梦研究所的诺瓦博士可以帮你复活它们。",
   "mentor.karate_master.help.fossils.2": "螺旋和圆顶化石首先可用。老琥珀在 50 级加入化石表；您当前的机会显示在技能下方。",
   "story.kanto.challenge_pewter_gym.title": "挑战深灰市道馆",
   "story.kanto.challenge_pewter_gym.summary": "Dadinho 相信您已经准备好迎接第一个道馆挑战。沿着公路向北穿过常磐森林到达深灰市。",

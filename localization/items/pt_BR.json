@@ -1,4 +1,100 @@
 {
+  "lileep-box": {
+    "name": "Caixa de Lileep",
+    "shortDesc": "Abra para encontrar um Lileep selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "root-fossil": {
+    "name": "Fóssil de Raiz",
+    "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Lileep."
+  },
+  "anorith-box": {
+    "name": "Caixa de Anorith",
+    "shortDesc": "Abra para encontrar um Anorith selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "claw-fossil": {
+    "name": "Fóssil de Garra",
+    "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Anorith."
+  },
+  "cranidos-box": {
+    "name": "Caixa de Cranidos",
+    "shortDesc": "Abra para encontrar um Cranidos selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "skull-fossil": {
+    "name": "Fóssil de Crânio",
+    "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Cranidos."
+  },
+  "shieldon-box": {
+    "name": "Caixa de Shieldon",
+    "shortDesc": "Abra para encontrar um Shieldon selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "armor-fossil": {
+    "name": "Fóssil de Armadura",
+    "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Shieldon."
+  },
+  "tirtouga-box": {
+    "name": "Caixa de Tirtouga",
+    "shortDesc": "Abra para encontrar um Tirtouga selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "cover-fossil": {
+    "name": "Fóssil de Tartaruga",
+    "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Tirtouga."
+  },
+  "archen-box": {
+    "name": "Caixa de Archen",
+    "shortDesc": "Abra para encontrar um Archen selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "plume-fossil": {
+    "name": "Fóssil de Pluma",
+    "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Archen."
+  },
+  "tyrunt-box": {
+    "name": "Caixa de Tyrunt",
+    "shortDesc": "Abra para encontrar um Tyrunt selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "jaw-fossil": {
+    "name": "Fóssil de Mandíbula",
+    "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Tyrunt."
+  },
+  "amaura-box": {
+    "name": "Caixa de Amaura",
+    "shortDesc": "Abra para encontrar um Amaura selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "sail-fossil": {
+    "name": "Fóssil de Vela",
+    "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Amaura."
+  },
+  "dracozolt-box": {
+    "name": "Caixa de Dracozolt",
+    "shortDesc": "Abra para encontrar um Dracozolt selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "arctozolt-box": {
+    "name": "Caixa de Arctozolt",
+    "shortDesc": "Abra para encontrar um Arctozolt selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "dracovish-box": {
+    "name": "Caixa de Dracovish",
+    "shortDesc": "Abra para encontrar um Dracovish selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "arctovish-box": {
+    "name": "Caixa de Arctovish",
+    "shortDesc": "Abra para encontrar um Arctovish selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "fossilized-bird": {
+    "name": "Pássaro Fossilizado",
+    "shortDesc": "No Laboratório Pokémon de Cinnabar, o Dr. Nova combina este item com Dragão Fossilizado para obter Dracozolt ou com Dino Fossilizado para obter Arctozolt."
+  },
+  "fossilized-drake": {
+    "name": "Dragão Fossilizado",
+    "shortDesc": "No Laboratório Pokémon de Cinnabar, o Dr. Nova combina este item com Pássaro Fossilizado para obter Dracozolt ou com Peixe Fossilizado para obter Dracovish."
+  },
+  "fossilized-dino": {
+    "name": "Dino Fossilizado",
+    "shortDesc": "No Laboratório Pokémon de Cinnabar, o Dr. Nova combina este item com Pássaro Fossilizado para obter Arctozolt ou com Peixe Fossilizado para obter Arctovish."
+  },
+  "fossilized-fish": {
+    "name": "Peixe Fossilizado",
+    "shortDesc": "No Laboratório Pokémon de Cinnabar, o Dr. Nova combina este item com Dragão Fossilizado para obter Dracovish ou com Dino Fossilizado para obter Arctovish."
+  },
   "helix-fossil": {
     "name": "Fóssil de Hélice",
     "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Omanyte."

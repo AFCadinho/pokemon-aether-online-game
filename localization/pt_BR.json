@@ -1,5 +1,5 @@
 {
-  "npc.fossil.prompt": "Qual fóssil devo reviver? Cada fóssil rende uma caixa. Abra a caixa na Bolsa para encontrar um Pokémon selvagem de nível 30.",
+  "npc.fossil.prompt": "Escolha uma caixa. Vou usar os fósseis abaixo. Abra a caixa na Bolsa para encontrar um Pokémon selvagem de nível 30.",
   "npc.fossil.revive": "Reviver",
   "npc.fossil.received": "Está vivo! Coloquei a {box} na sua Bolsa. Prepare as Poké Bolas antes de abrir a caixa!",
   "backend.error.reward_trainers_incomplete": "Derrote os cinco Treinadores da Ponte Nugget antes de receber o prêmio.",
@@ -1219,7 +1219,7 @@
   "mentor.karate_master.help.daily.2": "Abra Rock Smash em Habilidades e escolha Rochas para ver quais locais ainda estão disponíveis hoje.",
   "mentor.karate_master.help.treasure.1": "Tesouros comuns como Pearls, Stardust, Hard Stones e Nuggets têm 30% de chance de aparecer. Eles são um bônus, não uma recompensa garantida.",
   "mentor.karate_master.help.treasure.2": "Rochas de nível maior têm recompensas maiores em Pokédollars e podem sortear Big Pearls, Star Pieces, Big Nuggets e Comet Shards. Os itens vão direto para sua Bolsa.",
-  "mentor.karate_master.help.fossils.1": "A partir do nível 20 de Rock Smash, fósseis completos podem aparecer como bônus. Você nunca precisa juntar fragmentos de fósseis.",
+  "mentor.karate_master.help.fossils.1": "A partir do nível 20 de Rock Smash, você pode encontrar fósseis completos como bônus. Leve-os ao Dr. Nova no Laboratório Pokémon de Cinnabar.",
   "mentor.karate_master.help.fossils.2": "Helix Fossils e Dome Fossils aparecem a partir do nível 20. Old Amber entra na tabela no nível 50.",
   "story.kanto.challenge_pewter_gym.title": "Desafie o Ginásio de Pewter City",
   "story.kanto.challenge_pewter_gym.summary": "Dadinho acredita que você está pronto para seu primeiro desafio de Ginásio. Siga a estrada ao norte pela Viridian Forest até Pewter City.",
