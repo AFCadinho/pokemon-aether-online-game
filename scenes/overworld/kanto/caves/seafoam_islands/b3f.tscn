@@ -161,7 +161,6 @@ dialogue_id = "kanto_seafoam_islands_b3f_nils_intro"
 display_name = "Ace Trainer Nils"
 facing_direction = Vector2(0, -1)
 npc_sprite_frames = ExtResource("frames")
-battle_environment_id = "cave"
 
 [node name="Pokemon" type="Node2D" parent="Entities"]
 

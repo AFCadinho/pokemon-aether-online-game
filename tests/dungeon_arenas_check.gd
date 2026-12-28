@@ -5,6 +5,9 @@ const Profiles = preload("res://scripts/battle/battle_environment_catalog.gd")
 const Resolver = preload("res://scripts/battle/battle_environment_resolver.gd")
 const Renderer = preload("res://scripts/battle/battle_ui/experimental_battle_3d.gd")
 const MAPS := {
+	"pokemon_mansion": ["cinnabar_island/pokemon_mansion_1f", "cinnabar_island/pokemon_mansion_2f", "cinnabar_island/pokemon_mansion_3f", "cinnabar_island/pokemon_mansion_b1f"],
+	"seafoam_islands": ["1f", "b1f", "b2f", "b3f", "b4f"],
+	"seafoam_islands_water": [], # Water selection is exercised on the same maps below.
 	"silph_co": ["saffron_city/silph_co_1f", "saffron_city/silph_co_2f", "saffron_city/silph_co_3f", "saffron_city/silph_co_4f", "saffron_city/silph_co_5f", "saffron_city/silph_co_6f", "saffron_city/silph_co_7f", "saffron_city/silph_co_8f", "saffron_city/silph_co_9f", "saffron_city/silph_co_10f", "saffron_city/silph_co_11f", "saffron_city/silph_co_elevator"],
 	"pokemon_tower": ["lavender_town/pokemon_tower"],
 	"rocket_hideout": ["celadon_city/rocket_hideout_b1f", "celadon_city/rocket_hideout_b2f", "celadon_city/rocket_hideout_b3f", "celadon_city/rocket_hideout_b4f", "celadon_city/rocket_hideout_elevator"],
@@ -22,8 +25,13 @@ func _run() -> void:
 		assert(Arenas.resolve("cave", StringName(id), "wild") == "cave")
 		assert(not Arenas.uses_forest_assets(id) and not Arenas.uses_outdoor_lighting(id))
 		for path: String in MAPS[id]:
-			var map: Node = load("res://scenes/overworld/kanto/towns/%s.tscn" % path).instantiate()
+			var folder := "caves/seafoam_islands" if id == "seafoam_islands" else "towns"
+			var map: Node = load("res://scenes/overworld/kanto/%s/%s.tscn" % [folder, path]).instantiate()
 			var map_id: String = map.get("map_id")
+			if id == "seafoam_islands":
+				for method in ["surf", "old_rod", "good_rod", "super_rod"]:
+					assert(Resolver.resolve({"map_id": map_id, "battle_kind": "wild", "encounter_type": method}) == &"seafoam_islands_water")
+				assert(Resolver.resolve({"map_id": map_id, "battle_kind": "wild", "player_on_water": true}) == &"seafoam_islands_water")
 			for kind in ["trainer", "wild"]:
 				var context := {"map_id": map_id, "battle_kind": kind, "map_environment_id": map.get("battle_environment_id")}
 				assert(Resolver.resolve(context) == StringName(id), path)
@@ -42,7 +50,8 @@ func _run() -> void:
 		world.add_child(arena)
 		assert(arena.get_meta("source_map") == Arenas.definition(id).map_id)
 		assert(is_zero_approx(float(arena.get_meta("surface_height"))))
-		assert(arena.has_node("EnclosedHall") and not arena.has_node("OutdoorLighting"))
+		assert(not arena.has_node("OutdoorLighting"))
+		assert(arena.has_node("GlacialVault" if id.begins_with("seafoam_islands") else "EnclosedHall"))
 		if id == "silph_co":
 			assert(arena.has_node("BattleDeck") and arena.has_node("Atrium/SilphReception"))
 			var profile := Profiles.get_profile(&"silph_co")
@@ -50,11 +59,16 @@ func _run() -> void:
 			assert(profile.background_texture == stadium.background_texture)
 			assert(profile.background_video == stadium.background_video)
 			assert(profile.platform_texture == stadium.platform_texture)
+		elif id.begins_with("seafoam_islands"):
+			assert(arena.has_node("IceShelf") == (id == "seafoam_islands"))
+			assert(arena.has_node("TidalChannel"))
+		elif id == "pokemon_mansion":
+			assert(arena.has_node("GrandStaircase/RoseWindow") and arena.has_node("AbandonedLab"))
 		else:
 			assert(arena.has_node("RemembranceAltar") if id == "pokemon_tower" else arena.has_node("RocketInsignia"))
 		var meshes: Array[MeshInstance3D] = []
 		_collect(arena, meshes)
-		assert(meshes.size() < 650, "Keep standalone arena passes modest")
+		assert(meshes.size() < 650, "%s has %d meshes" % [id, meshes.size()])
 		for side in 2:
 			var contact := Arenas.spawn(side)
 			var supported := false
@@ -81,7 +95,7 @@ func _run() -> void:
 		# The material-response pass must get its own arena and release independently.
 		var response_world := Node3D.new()
 		root.add_child(response_world)
-		var response_arena := Arenas.build(id, response_world)
+		var response_arena := Arenas.build(id, response_world, null, "ultra", true)
 		response_world.add_child(response_arena)
 		assert(response_arena != arena and response_arena.get_child_count() == arena.get_child_count())
 		var response_ref: WeakRef = weakref(response_arena)

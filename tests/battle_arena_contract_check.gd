@@ -23,7 +23,7 @@ func _init() -> void:
 	for id in Arenas.IDS:
 		assert(Arenas.validate(id)==id)
 		var entry := Arenas.definition(id)
-		assert(entry.scope == ("map" if (id in ["celadon_battle_stadium", "celadon_game_corner", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "saffron_fighting_dojo", "silph_co"] or id.ends_with("_gym") or id.begins_with("safari_") or id.begins_with("route_") or id.begins_with("cerulean_city")) else "generic"))
+		assert(entry.scope == ("map" if (id in ["seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "celadon_battle_stadium", "celadon_game_corner", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "saffron_fighting_dojo", "silph_co"] or id.ends_with("_gym") or id.begins_with("safari_") or id.begins_with("route_") or id.begins_with("cerulean_city")) else "generic"))
 		if id != "classic":
 			assert(ResourceLoader.exists("res://scripts/battle/arenas/" + entry.builder))
 			var script := Arenas._builder_script(id)
@@ -33,7 +33,7 @@ func _init() -> void:
 				var region = script.new(id) if id.begins_with("safari_") else script.new()
 				assert(id.begins_with("safari_") or id in ["route_3", "forest"] or "water_battle" in region)
 		if entry.scope == "map":
-			assert(entry.map_id == {"ss_anne": "kanto_ss_anne_3f", "pokemon_tower": "kanto_lavender_town_pokemon_tower", "rocket_hideout": "kanto_rocket_hideout_b1f", "silph_co": "kanto_silph_co_1f"}.get(id, "kanto_" + id.trim_suffix("_water")))
+			assert(entry.map_id == {"pokemon_mansion": "kanto_pokemon_mansion_1f", "seafoam_islands_water": "kanto_seafoam_islands_1f", "seafoam_islands": "kanto_seafoam_islands_1f", "ss_anne": "kanto_ss_anne_3f", "pokemon_tower": "kanto_lavender_town_pokemon_tower", "rocket_hideout": "kanto_rocket_hideout_b1f", "silph_co": "kanto_silph_co_1f"}.get(id, "kanto_" + id.trim_suffix("_water")))
 		assert((Arenas.camera_home(id) - Arenas.battle_origin(id)).is_equal_approx(Vector3(2.5, 5, 16) if id == "stadium" else Vector3(4, 5.5, 12)))
 		assert((Arenas.camera_target(id) - Arenas.battle_origin(id)).is_equal_approx(Vector3(0, 2.8, 0) if id == "stadium" else Vector3(0, 1.3, 0)))
 	assert(Arenas.CAMERA_FOV == 48.0)

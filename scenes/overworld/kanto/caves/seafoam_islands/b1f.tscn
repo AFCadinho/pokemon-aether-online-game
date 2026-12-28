@@ -161,7 +161,6 @@ dialogue_id = "kanto_seafoam_islands_b1f_finn_intro"
 display_name = "Hiker Finn"
 facing_direction = Vector2(1, 0)
 npc_sprite_frames = ExtResource("frames")
-battle_environment_id = "cave"
 
 [node name="Pokemon" type="Node2D" parent="Entities"]
 

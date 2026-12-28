@@ -261,7 +261,6 @@ y_sort_enabled = true
 position = Vector2(976, 336)
 trainer_id = "kanto_pokemon_mansion_2f_jules"
 sight_range_tiles = 3
-battle_environment_id = "cave"
 npc_id = "kanto_pokemon_mansion_2f_jules"
 npc_definition_id = "trainer_class_collector"
 dialogue_id = "kanto_pokemon_mansion_2f_jules_intro"
