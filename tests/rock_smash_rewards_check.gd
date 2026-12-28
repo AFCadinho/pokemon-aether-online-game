@@ -14,7 +14,7 @@ func _run() -> void:
 	var rewards = panel.rewards_section
 	rewards.player_level = 25
 	rewards.catalog = {
-		"level": 50, "itemChancePercent": 30, "fossilChancePercent": 0.4,
+		"level": 80, "itemChancePercent": 30, "fossilChancePercent": 0.55,
 		"items": [
 			{"itemId": "pearl", "quantity": 1, "chancePercent": 5.1},
 			{"itemId": "resonite-ore", "quantity": 1, "chancePercent": 1.8},
@@ -22,8 +22,8 @@ func _run() -> void:
 			{"itemId": "super-repel", "quantity": 1, "chancePercent": 0.6},
 			{"itemId": "max-repel", "quantity": 1, "chancePercent": 0.3},
 		],
-		"fossils": [{"itemId": "old-amber", "quantity": 1, "chancePercent": 0.08}],
-		"rocks": [{"requiredLevel": 50, "money": 1225, "experience": 70}],
+		"fossils": [],
+		"rocks": [{"requiredLevel": 50, "money": 1400, "experience": 70}],
 		"experienceMultiplier": 2,
 	}
 	rewards._render()
@@ -33,10 +33,27 @@ func _run() -> void:
 		_check(labels[0].text == ["Repel ×1", "Super Repel ×1", "Max Repel ×1"][index], "Rewards displays the Repel name and amount")
 		_check(labels[1].text == ["0.6%", "0.6%", "0.3%"][index], "Rewards displays the per-smash Repel chance")
 	_check(not rewards.preview_level.visible, "Level preview starts collapsed")
-	_check(rewards.summary.text.contains("50"), "Preview identifies the reward level")
+	_check(rewards.summary.text.contains("80"), "Preview identifies the reward level")
+	var fossils := [
+		"helix-fossil", "dome-fossil", "root-fossil", "claw-fossil", "skull-fossil", "armor-fossil",
+		"old-amber", "cover-fossil", "plume-fossil", "jaw-fossil", "sail-fossil",
+		"fossilized-bird", "fossilized-fish", "fossilized-drake", "fossilized-dino",
+	]
+	for fossil: String in fossils:
+		rewards.catalog["fossils"].append({
+			"itemId": fossil, "quantity": 1, "chancePercent": 0.018966 if fossil == "old-amber" else 0.037931,
+		})
 	rewards.category.select(1)
 	rewards._render()
-	_check(rewards.rows.get_child_count() == 1, "Fossils replaces the item list")
+	_check(rewards.rows.get_child_count() == 15, "Fossils lists all complete fossils and Galar parts")
+	_check(rewards.summary.text.contains("0.55%"), "Fossils shows the overall chance")
+	for index in range(fossils.size()):
+		var icon = rewards.rows.get_child(index).find_children("*", "TextureRect", true, false)[0]
+		_check(icon.texture != null and icon.texture.resource_path.ends_with(
+			fossils[index].to_upper().replace("-", "") + ".png"), "Fossil icon " + fossils[index])
+	var fossil_labels: Array = rewards.rows.get_child(14).find_children("*", "Label", true, false)
+	_check(fossil_labels[0].text == "Fossilized Dino ×1" and fossil_labels[1].text == "0.037931%",
+		"Galar parts show the item name and full per-rock chance")
 	_check(rewards._percent(0.125) == "0.125%", "Rare chances retain precision")
 	rewards.category.select(2)
 	rewards._render()

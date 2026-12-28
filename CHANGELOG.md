@@ -14,6 +14,8 @@
 
 - Dr. Nova at Cinnabar Pokémon Lab revives all 15 fossil Pokémon, including the four Galar combinations. Open your box from the Bag to start a wild Lv. 30 encounter.
 
+- Rock Smash now unlocks all 11 complete fossils and four Galar fossil parts between levels 20 and 80. Check Skills for the odds and take your finds to Dr. Nova.
+
 - Meet seven new staff and visitors at Cinnabar Pokémon Lab and interact with eight Pokémon, including all three Kanto fossil species.
 
 - Wild Pokémon now appear throughout Seafoam Islands. Try fishing in the lower caves, look for Sneasel at night or Surf on B4F for a rare Lapras.
