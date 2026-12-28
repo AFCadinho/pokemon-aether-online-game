@@ -45,6 +45,7 @@ const CODE_TO_KEY: Dictionary = {
 	"guild_design_manager_required": "ui.guild_design.manager_required",
 	"guild_base_identity_required": "ui.guild_base.error.access",
 	"WORLD_TRANSITION_ACTIVITY_BLOCKED": "backend.error.action_blocked",
+	"TRANSIT_ACTIVITY_BLOCKED": "backend.error.action_blocked",
 	"LAND_MOUNT_REQUIRED": "ui.cycling_road.mount_required",
 	"LAND_MOUNT_DISMOUNT_BLOCKED": "ui.cycling_road.dismount_blocked",
 	"NORTHBOUND_MOVEMENT_BLOCKED": "ui.cycling_road.north_blocked",
