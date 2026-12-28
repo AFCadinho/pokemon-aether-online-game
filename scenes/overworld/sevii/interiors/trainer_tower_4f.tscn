@@ -5,6 +5,10 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="scientist_m_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening2x1"]
 size = Vector2(62, 30)
@@ -39,7 +43,34 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="TrainerNoel" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(656, 272)
+trainer_id = "sevii_trainer_tower_4f_noel"
+sight_range_tiles = 4
+portrait_id = "showdown_scientist_gen7"
+npc_id = "sevii_trainer_tower_4f_noel"
+dialogue_id = "sevii_trainer_tower_4f_noel_intro"
+display_name = "Scientist Noel"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("scientist_m_frames")
+
+[node name="DialogueCas" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(176, 560)
+npc_id = "sevii_trainer_tower_4f_cas"
+dialogue_id = "sevii_trainer_tower_4f_cas_default"
+display_name = "Cas"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("scientist_m_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Abra" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(336, 336)
+overworld_pokemon_id = "sevii_trainer_tower_4f_abra"
+species_id = "abra"
+level = 23
+display_name = "Abra"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

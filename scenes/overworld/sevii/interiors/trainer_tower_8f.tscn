@@ -5,6 +5,11 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_m_frames.tres" id="ace_trainer_m_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/black_belt_frames.tres" id="black_belt_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening2x1"]
 size = Vector2(62, 30)
@@ -39,7 +44,34 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="TrainerVic" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(432, 208)
+trainer_id = "sevii_trainer_tower_8f_vic"
+sight_range_tiles = 4
+portrait_id = "showdown_acetrainer_gen6"
+npc_id = "sevii_trainer_tower_8f_vic"
+dialogue_id = "sevii_trainer_tower_8f_vic_intro"
+display_name = "Ace Trainer Vic"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("ace_trainer_m_frames")
+
+[node name="DialogueVin" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(304, 432)
+npc_id = "sevii_trainer_tower_8f_vin"
+dialogue_id = "sevii_trainer_tower_8f_vin_default"
+display_name = "Vin"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("black_belt_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Hitmontop" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(528, 304)
+overworld_pokemon_id = "sevii_trainer_tower_8f_hitmontop"
+species_id = "hitmontop"
+level = 23
+display_name = "Hitmontop"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

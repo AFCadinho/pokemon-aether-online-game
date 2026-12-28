@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening3x1"]
 size = Vector2(94, 30)
@@ -65,7 +66,31 @@ entity_id = "sevii_father"
 sync_position_before_interaction = true
 local_steps = PackedStringArray("find_father", "reunite")
 
+[node name="DialogueNoa" parent="Entities/NPCs" instance=ExtResource("sevii_npc")]
+position = Vector2(624, 240)
+npc_id = "sevii_two_island_joyful_game_corner_noa"
+dialogue_id = "sevii_two_island_joyful_game_corner_noa_default"
+display_name = "Noa"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("home_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Porygon" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(560, 496)
+overworld_pokemon_id = "sevii_two_island_joyful_game_corner_porygon"
+species_id = "porygon"
+level = 23
+display_name = "Porygon"
+facing_direction = Vector2(0, 1)
+
+[node name="Pikachu" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(144, 400)
+overworld_pokemon_id = "sevii_two_island_joyful_game_corner_pikachu"
+species_id = "pikachu"
+level = 23
+display_name = "Pikachu"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

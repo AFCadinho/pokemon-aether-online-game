@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="scientist_f_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening3x1"]
 size = Vector2(94, 30)
@@ -39,7 +42,23 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="DialogueKeira" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(112, 400)
+npc_id = "sevii_six_island_sterrenhuis_keira"
+dialogue_id = "sevii_six_island_sterrenhuis_keira_default"
+display_name = "Keira"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("scientist_f_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Clefairy" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(528, 368)
+overworld_pokemon_id = "sevii_six_island_sterrenhuis_clefairy"
+species_id = "clefairy"
+level = 23
+display_name = "Clefairy"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

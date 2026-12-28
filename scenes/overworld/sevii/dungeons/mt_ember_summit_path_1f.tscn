@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/hiker_frames.tres" id="hiker_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening3x1"]
 size = Vector2(94, 30)
@@ -26,6 +29,9 @@ region_id = "sevii"
 battle_environment_id = "cave"
 lighting_profile = "indoor"
 weather_profile = "disabled"
+encounter_area_id = "sevii_mt_ember_summit_path_1f"
+step_encounter_type = "cave"
+cave_encounter_chance = 0.07
 
 [node name="Visual" parent="." instance=ExtResource("1_visual")]
 
@@ -43,7 +49,51 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="DialogueBas" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(720, 400)
+npc_id = "sevii_mt_ember_summit_path_1f_bas"
+dialogue_id = "sevii_mt_ember_summit_path_1f_bas_default"
+display_name = "Bas"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("hiker_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Machoke" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(1392, 752)
+overworld_pokemon_id = "sevii_mt_ember_summit_path_1f_machoke"
+species_id = "machoke"
+level = 39
+display_name = "Machoke"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.35
+movement_speed_pixels = 62.0
+
+[node name="Geodude" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(912, 880)
+overworld_pokemon_id = "sevii_mt_ember_summit_path_1f_geodude"
+species_id = "geodude"
+level = 32
+display_name = "Geodude"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.35
+movement_speed_pixels = 56.0
+
+[node name="Machop" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(1584, 432)
+overworld_pokemon_id = "sevii_mt_ember_summit_path_1f_machop"
+species_id = "machop"
+level = 34
+display_name = "Machop"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.60
+movement_speed_pixels = 62.0
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 
