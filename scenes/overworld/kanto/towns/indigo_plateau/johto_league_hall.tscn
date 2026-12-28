@@ -5,7 +5,8 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
-[ext_resource type="PackedScene" path="res://scenes/world/interactables/locked_door_interactable.tscn" id="6_lock"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/gate_npc.tscn" id="gate"]
+[ext_resource type="Script" path="res://scripts/world/npcs/league_official.gd" id="official"]
 
 [sub_resource type="RectangleShape2D" id="IndigoPlateauOpening"]
 size = Vector2(94, 30)
@@ -40,14 +41,21 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="LeagueOfficial" parent="Entities/NPCs" instance=ExtResource("gate")]
+position = Vector2(880, 208)
+script = ExtResource("official")
+gate_id = "johto_league_official"
+guard_role = "transition_guard"
+johto = true
+passage_closed = true
+guard_blocking_size = Vector2(32, 32)
+requires_party_pokemon = false
+display_name = ""
+localized_display_name_key = "npc.league.official"
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
 
 [node name="Interactables" type="Node2D" parent="Entities"]
-
-[node name="NorthGateLock" parent="Entities/Interactables" instance=ExtResource("6_lock")]
-position = Vector2(880, 176)
-interactable_id = "johto_indigo_plateau_league_gate"
-display_name = "Johto League"
 
 [node name="Spawns" type="Node2D" parent="."]
 

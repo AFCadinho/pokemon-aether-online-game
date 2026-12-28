@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/gate_npc.tscn" id="gate"]
+[ext_resource type="Script" path="res://scripts/world/npcs/league_official.gd" id="official"]
+
 [sub_resource type="RectangleShape2D" id="IndigoPlateauOpening"]
 size = Vector2(94, 30)
 
@@ -41,6 +44,17 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities"]
 
 [node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="LeagueOfficial" parent="Entities/NPCs" instance=ExtResource("gate")]
+position = Vector2(592, 176)
+script = ExtResource("official")
+gate_id = "kanto_league_official"
+guard_role = "transition_guard"
+guarded_transition_id = "kanto_indigo_plateau_league_hall__to_lorelei"
+guard_blocking_size = Vector2(32, 32)
+requires_party_pokemon = false
+display_name = ""
+localized_display_name_key = "npc.league.official"
 
 [node name="Pokemon" type="Node2D" parent="Entities"]
 
@@ -78,6 +92,7 @@ script = ExtResource("3_exit")
 target_scene_path = "res://scenes/overworld/kanto/towns/indigo_plateau/lorelei.tscn"
 target_spawn_name = "FromKantoLeagueHall"
 transition_id = "kanto_indigo_plateau_league_hall__to_lorelei"
+automatic_transition = false
 transition_facing_direction = "up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToLorelei"]
