@@ -5,6 +5,11 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_f_frames.tres" id="ace_trainer_f_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/picnicker_frames.tres" id="picnicker_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening2x1"]
 size = Vector2(62, 30)
@@ -39,7 +44,34 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="TrainerRose" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(688, 368)
+trainer_id = "sevii_trainer_tower_7f_rose"
+sight_range_tiles = 4
+portrait_id = "showdown_acetrainerf_gen6"
+npc_id = "sevii_trainer_tower_7f_rose"
+dialogue_id = "sevii_trainer_tower_7f_rose_intro"
+display_name = "Ranger Rose"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("ace_trainer_f_frames")
+
+[node name="DialogueMae" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(528, 560)
+npc_id = "sevii_trainer_tower_7f_mae"
+dialogue_id = "sevii_trainer_tower_7f_mae_default"
+display_name = "Mae"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("picnicker_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Skiploom" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(208, 560)
+overworld_pokemon_id = "sevii_trainer_tower_7f_skiploom"
+species_id = "skiploom"
+level = 23
+display_name = "Skiploom"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

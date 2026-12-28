@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
 [ext_resource type="Script" path="res://scripts/world/sevii_ferry_exit.gd" id="6_ferry"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ss_anne_sailor_frames.tres" id="ss_anne_sailor_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening2x1"]
 size = Vector2(62, 30)
@@ -47,7 +50,39 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="DialogueCor" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(496, 880)
+npc_id = "sevii_navel_rock_cor"
+dialogue_id = "sevii_navel_rock_cor_default"
+display_name = "Cor"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("ss_anne_sailor_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Krabby" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(912, 368)
+overworld_pokemon_id = "sevii_navel_rock_krabby"
+species_id = "krabby"
+level = 23
+display_name = "Krabby"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.35
+movement_speed_pixels = 50.0
+
+[node name="Wingull" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(208, 720)
+overworld_pokemon_id = "sevii_navel_rock_wingull"
+species_id = "wingull"
+level = 23
+display_name = "Wingull"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 1.85
+movement_speed_pixels = 56.0
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

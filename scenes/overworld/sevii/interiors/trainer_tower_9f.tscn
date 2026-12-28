@@ -5,6 +5,11 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/veteran_m_frames.tres" id="veteran_m_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/elder_f_frames.tres" id="elder_f_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening2x1"]
 size = Vector2(62, 30)
@@ -42,7 +47,34 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="TrainerRex" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(496, 400)
+trainer_id = "sevii_trainer_tower_9f_rex"
+sight_range_tiles = 4
+portrait_id = "showdown_veteran_gen6"
+npc_id = "sevii_trainer_tower_9f_rex"
+dialogue_id = "sevii_trainer_tower_9f_rex_intro"
+display_name = "Veteran Rex"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("veteran_m_frames")
+
+[node name="DialogueCora" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(688, 592)
+npc_id = "sevii_trainer_tower_9f_cora"
+dialogue_id = "sevii_trainer_tower_9f_cora_default"
+display_name = "Cora"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("elder_f_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Eevee" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(688, 400)
+overworld_pokemon_id = "sevii_trainer_tower_9f_eevee"
+species_id = "eevee"
+level = 23
+display_name = "Eevee"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

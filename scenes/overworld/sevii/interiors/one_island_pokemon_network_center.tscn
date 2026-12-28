@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_f_frames.tres" id="scientist_f_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening3x1"]
 size = Vector2(94, 30)
@@ -71,7 +73,31 @@ entity_id = "sevii_bill"
 sync_position_before_interaction = true
 local_steps = PackedStringArray("meet_bill")
 
+[node name="DialogueLexi" parent="Entities/NPCs" instance=ExtResource("sevii_npc")]
+position = Vector2(688, 400)
+npc_id = "sevii_one_island_pokemon_network_center_lexi"
+dialogue_id = "sevii_one_island_pokemon_network_center_lexi_default"
+display_name = "Lexi"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("scientist_f_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Magnemite" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(80, 528)
+overworld_pokemon_id = "sevii_one_island_pokemon_network_center_magnemite"
+species_id = "magnemite"
+level = 23
+display_name = "Magnemite"
+facing_direction = Vector2(0, 1)
+
+[node name="Porygon" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(560, 560)
+overworld_pokemon_id = "sevii_one_island_pokemon_network_center_porygon"
+species_id = "porygon"
+level = 23
+display_name = "Porygon"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

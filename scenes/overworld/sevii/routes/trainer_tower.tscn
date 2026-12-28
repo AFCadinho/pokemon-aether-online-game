@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/black_belt_frames.tres" id="black_belt_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening1x1"]
 size = Vector2(30, 30)
@@ -23,6 +26,8 @@ world_access_area_type = "route"
 location_id = "sevii.trainer_tower"
 location_name = "Trainer Tower"
 region_id = "sevii"
+encounter_area_id = "sevii_trainer_tower"
+surf_encounter_chance = 0.1
 
 [node name="Visual" parent="." instance=ExtResource("1_visual")]
 
@@ -46,7 +51,39 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="DialogueJay" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(624, 784)
+npc_id = "sevii_trainer_tower_jay"
+dialogue_id = "sevii_trainer_tower_jay_default"
+display_name = "Jay"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("black_belt_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Machop" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(1200, 720)
+overworld_pokemon_id = "sevii_trainer_tower_machop"
+species_id = "machop"
+level = 23
+display_name = "Machop"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.10
+movement_speed_pixels = 56.0
+
+[node name="Makuhita" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(240, 592)
+overworld_pokemon_id = "sevii_trainer_tower_makuhita"
+species_id = "makuhita"
+level = 23
+display_name = "Makuhita"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.10
+movement_speed_pixels = 62.0
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

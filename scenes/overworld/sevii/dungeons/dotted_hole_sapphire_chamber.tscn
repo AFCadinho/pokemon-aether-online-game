@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="scientist_m_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening3x1"]
 size = Vector2(94, 30)
@@ -64,7 +66,27 @@ entity_id = "sevii_scientist"
 sync_position_before_interaction = true
 network_steps = PackedStringArray("find_sapphire")
 
+[node name="DialogueYann" parent="Entities/NPCs" instance=ExtResource("sevii_npc")]
+position = Vector2(816, 752)
+npc_id = "sevii_dotted_hole_sapphire_chamber_yann"
+dialogue_id = "sevii_dotted_hole_sapphire_chamber_yann_default"
+display_name = "Yann"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("scientist_m_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Sableye" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(432, 752)
+overworld_pokemon_id = "sevii_dotted_hole_sapphire_chamber_sableye"
+species_id = "sableye"
+level = 23
+display_name = "Sableye"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.35
+movement_speed_pixels = 62.0
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

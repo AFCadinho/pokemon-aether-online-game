@@ -5,6 +5,12 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/gentleman_frames.tres" id="gentleman_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/lass_frames.tres" id="lass_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/ace_trainer_f_frames.tres" id="ace_trainer_f_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening1x1"]
 size = Vector2(30, 30)
@@ -26,6 +32,8 @@ world_access_area_type = "route"
 location_id = "sevii.resort_gorgeous"
 location_name = "Resort Gorgeous"
 region_id = "sevii"
+encounter_area_id = "sevii_resort_gorgeous"
+surf_encounter_chance = 0.1
 
 [node name="Visual" parent="." instance=ExtResource("1_visual")]
 
@@ -49,7 +57,84 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="TrainerFelix" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(1168, 752)
+trainer_id = "sevii_resort_gorgeous_felix"
+sight_range_tiles = 4
+portrait_id = "showdown_gentleman_gen6"
+npc_id = "sevii_resort_gorgeous_felix"
+dialogue_id = "sevii_resort_gorgeous_felix_intro"
+display_name = "Gentleman Felix"
+facing_direction = Vector2(-1, 0)
+npc_sprite_frames = ExtResource("gentleman_frames")
+
+[node name="TrainerRosa" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(304, 752)
+trainer_id = "sevii_resort_gorgeous_rosa"
+sight_range_tiles = 4
+portrait_id = "showdown_lass_gen6"
+npc_id = "sevii_resort_gorgeous_rosa"
+dialogue_id = "sevii_resort_gorgeous_rosa_intro"
+display_name = "Lass Rosa"
+facing_direction = Vector2(1, 0)
+npc_sprite_frames = ExtResource("lass_frames")
+
+[node name="TrainerLynn" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(752, 656)
+trainer_id = "sevii_resort_gorgeous_lynn"
+sight_range_tiles = 4
+portrait_id = "showdown_acetrainerf_gen6"
+npc_id = "sevii_resort_gorgeous_lynn"
+dialogue_id = "sevii_resort_gorgeous_lynn_intro"
+display_name = "Ace Trainer Lynn"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("ace_trainer_f_frames")
+
+[node name="DialogueOtto" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(912, 816)
+npc_id = "sevii_resort_gorgeous_otto"
+dialogue_id = "sevii_resort_gorgeous_otto_default"
+display_name = "Otto"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("gentleman_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Persian" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(2000, 816)
+overworld_pokemon_id = "sevii_resort_gorgeous_persian"
+species_id = "persian"
+level = 40
+display_name = "Persian"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.10
+movement_speed_pixels = 44.0
+
+[node name="Hoppip" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(656, 304)
+overworld_pokemon_id = "sevii_resort_gorgeous_hoppip"
+species_id = "hoppip"
+level = 10
+display_name = "Hoppip"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 1.60
+movement_speed_pixels = 68.0
+
+[node name="Pidgeotto" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(1616, 336)
+overworld_pokemon_id = "sevii_resort_gorgeous_pidgeotto"
+species_id = "pidgeotto"
+level = 23
+display_name = "Pidgeotto"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 1.60
+movement_speed_pixels = 44.0
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

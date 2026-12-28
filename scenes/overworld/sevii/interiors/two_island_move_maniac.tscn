@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/elder_frames.tres" id="elder_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening3x1"]
 size = Vector2(94, 30)
@@ -39,7 +42,23 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="DialogueWim" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(208, 336)
+npc_id = "sevii_two_island_move_maniac_wim"
+dialogue_id = "sevii_two_island_move_maniac_wim_default"
+display_name = "Wim"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("elder_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Slowpoke" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(496, 336)
+overworld_pokemon_id = "sevii_two_island_move_maniac_slowpoke"
+species_id = "slowpoke"
+level = 23
+display_name = "Slowpoke"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

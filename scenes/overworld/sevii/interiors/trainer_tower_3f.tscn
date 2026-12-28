@@ -5,6 +5,11 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/picnicker_frames.tres" id="picnicker_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/lass_frames.tres" id="lass_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening2x1"]
 size = Vector2(62, 30)
@@ -39,7 +44,42 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="TrainerIsa" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(560, 432)
+trainer_id = "sevii_trainer_tower_3f_isa"
+sight_range_tiles = 4
+portrait_id = "showdown_picnicker_gen6"
+npc_id = "sevii_trainer_tower_3f_isa"
+dialogue_id = "sevii_trainer_tower_3f_isa_intro"
+display_name = "Picnicker Isa"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("picnicker_frames")
+
+[node name="DialogueAva" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(336, 336)
+npc_id = "sevii_trainer_tower_3f_ava"
+dialogue_id = "sevii_trainer_tower_3f_ava_default"
+display_name = "Ava"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("lass_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Plusle" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(688, 496)
+overworld_pokemon_id = "sevii_trainer_tower_3f_plusle"
+species_id = "plusle"
+level = 23
+display_name = "Plusle"
+facing_direction = Vector2(0, 1)
+
+[node name="Minun" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(208, 208)
+overworld_pokemon_id = "sevii_trainer_tower_3f_minun"
+species_id = "minun"
+level = 23
+display_name = "Minun"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

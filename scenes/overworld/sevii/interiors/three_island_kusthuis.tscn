@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/lass_frames.tres" id="lass_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
 
 [sub_resource type="RectangleShape2D" id="Opening3x1"]
 size = Vector2(94, 30)
@@ -39,7 +42,23 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="DialogueVera" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(400, 336)
+npc_id = "sevii_three_island_kusthuis_vera"
+dialogue_id = "sevii_three_island_kusthuis_vera_default"
+display_name = "Vera"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("lass_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Shellder" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(112, 400)
+overworld_pokemon_id = "sevii_three_island_kusthuis_shellder"
+species_id = "shellder"
+level = 23
+display_name = "Shellder"
+facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

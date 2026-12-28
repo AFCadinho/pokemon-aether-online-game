@@ -5,6 +5,13 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/biker_frames.tres" id="biker_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/school_kid_f_frames.tres" id="school_kid_f_frames"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/elder_frames.tres" id="elder_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/policeman_frames.tres" id="policeman_frames"]
 
 [sub_resource type="RectangleShape2D" id="Opening1x1"]
 size = Vector2(30, 30)
@@ -26,6 +33,8 @@ world_access_area_type = "exterior"
 location_id = "sevii.three_island"
 location_name = "Three Island"
 region_id = "sevii"
+encounter_area_id = "sevii_three_island"
+surf_encounter_chance = 0.1
 
 [node name="Visual" parent="." instance=ExtResource("1_visual")]
 
@@ -49,7 +58,135 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="TrainerAxel" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(784, 560)
+trainer_id = "sevii_three_island_axel"
+sight_range_tiles = 4
+portrait_id = "showdown_punkguy"
+npc_id = "sevii_three_island_axel"
+dialogue_id = "sevii_three_island_axel_intro"
+display_name = "Biker Axel"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("biker_frames")
+
+[node name="TrainerDex" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(880, 816)
+trainer_id = "sevii_three_island_dex"
+sight_range_tiles = 4
+portrait_id = "showdown_punkguy"
+npc_id = "sevii_three_island_dex"
+dialogue_id = "sevii_three_island_dex_intro"
+display_name = "Biker Dex"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("biker_frames")
+
+[node name="TrainerMick" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(1008, 1200)
+trainer_id = "sevii_three_island_mick"
+sight_range_tiles = 4
+portrait_id = "showdown_punkguy"
+npc_id = "sevii_three_island_mick"
+dialogue_id = "sevii_three_island_mick_intro"
+display_name = "Biker Mick"
+facing_direction = Vector2(-1, 0)
+npc_sprite_frames = ExtResource("biker_frames")
+
+[node name="TrainerRocco" parent="Entities/NPCs" instance=ExtResource("trainer_npc")]
+position = Vector2(464, 560)
+trainer_id = "sevii_three_island_rocco"
+sight_range_tiles = 4
+portrait_id = "showdown_punkguy"
+npc_id = "sevii_three_island_rocco"
+dialogue_id = "sevii_three_island_rocco_intro"
+display_name = "Biker Rocco"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("biker_frames")
+
+[node name="DialogueNoor" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(688, 976)
+npc_id = "sevii_three_island_noor"
+dialogue_id = "sevii_three_island_noor_default"
+display_name = "Noor"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("school_kid_f_frames")
+
+[node name="DialogueOtto" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1200, 912)
+npc_id = "sevii_three_island_otto"
+dialogue_id = "sevii_three_island_otto_default"
+display_name = "Otto"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("elder_frames")
+
+[node name="DialogueJo" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1360, 720)
+npc_id = "sevii_three_island_jo"
+dialogue_id = "sevii_three_island_jo_default"
+display_name = "Jo"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("policeman_frames")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Pidgeotto" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(1712, 656)
+overworld_pokemon_id = "sevii_three_island_pidgeotto"
+species_id = "pidgeotto"
+level = 23
+display_name = "Pidgeotto"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.35
+movement_speed_pixels = 44.0
+
+[node name="Venonat" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(944, 1520)
+overworld_pokemon_id = "sevii_three_island_venonat"
+species_id = "venonat"
+level = 23
+display_name = "Venonat"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.60
+movement_speed_pixels = 56.0
+
+[node name="Meowth" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(1552, 912)
+overworld_pokemon_id = "sevii_three_island_meowth"
+species_id = "meowth"
+level = 23
+display_name = "Meowth"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.35
+movement_speed_pixels = 62.0
+
+[node name="Poliwag" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(1232, 1712)
+overworld_pokemon_id = "sevii_three_island_poliwag"
+species_id = "poliwag"
+level = 23
+display_name = "Poliwag"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.35
+movement_speed_pixels = 62.0
+
+[node name="Persian" parent="Entities/Pokemon" instance=ExtResource("wildlife")]
+position = Vector2(1424, 1264)
+overworld_pokemon_id = "sevii_three_island_persian"
+species_id = "persian"
+level = 40
+display_name = "Persian"
+facing_direction = Vector2(0, 1)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 2.60
+movement_speed_pixels = 68.0
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 

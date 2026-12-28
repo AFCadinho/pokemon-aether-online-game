@@ -7367,6 +7367,1639 @@
           "trainerClass": "gym_leader"
         }
       }
+    },
+    "sevii_bond_bridge_finn": {
+      "entityId": "sevii_bond_bridge_finn",
+      "mapId": "sevii_bond_bridge",
+      "position": {
+        "x": 752.0,
+        "y": 912.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/bond_bridge.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_bond_bridge_finn"
+      ],
+      "trainers": {
+        "sevii_bond_bridge_finn": {
+          "gymBadge": null,
+          "name": "Swimmer Finn",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_bond_bridge_lily": {
+      "entityId": "sevii_bond_bridge_lily",
+      "mapId": "sevii_bond_bridge",
+      "position": {
+        "x": 1072.0,
+        "y": 656.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/bond_bridge.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_bond_bridge_lily"
+      ],
+      "trainers": {
+        "sevii_bond_bridge_lily": {
+          "gymBadge": null,
+          "name": "Swimmer Lily",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_bond_bridge_nora": {
+      "entityId": "sevii_bond_bridge_nora",
+      "mapId": "sevii_bond_bridge",
+      "position": {
+        "x": 432.0,
+        "y": 368.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/bond_bridge.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_bond_bridge_nora"
+      ],
+      "trainers": {
+        "sevii_bond_bridge_nora": {
+          "gymBadge": null,
+          "name": "Lass Nora",
+          "teamSize": 2,
+          "trainerClass": "Lass"
+        }
+      }
+    },
+    "sevii_bond_bridge_tess": {
+      "entityId": "sevii_bond_bridge_tess",
+      "mapId": "sevii_bond_bridge",
+      "position": {
+        "x": 1584.0,
+        "y": 816.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/bond_bridge.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_bond_bridge_tess"
+      ],
+      "trainers": {
+        "sevii_bond_bridge_tess": {
+          "gymBadge": null,
+          "name": "Picnicker Tess",
+          "teamSize": 3,
+          "trainerClass": "Picnicker"
+        }
+      }
+    },
+    "sevii_canyon_entrance_mats": {
+      "entityId": "sevii_canyon_entrance_mats",
+      "mapId": "sevii_canyon_entrance",
+      "position": {
+        "x": 624.0,
+        "y": 688.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/canyon_entrance.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_canyon_entrance_mats"
+      ],
+      "trainers": {
+        "sevii_canyon_entrance_mats": {
+          "gymBadge": null,
+          "name": "Ace Trainer Mats",
+          "teamSize": 2,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_canyon_entrance_romy": {
+      "entityId": "sevii_canyon_entrance_romy",
+      "mapId": "sevii_canyon_entrance",
+      "position": {
+        "x": 1296.0,
+        "y": 944.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/canyon_entrance.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_canyon_entrance_romy"
+      ],
+      "trainers": {
+        "sevii_canyon_entrance_romy": {
+          "gymBadge": null,
+          "name": "Ace Trainer Romy",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_five_isle_meadow_don": {
+      "entityId": "sevii_five_isle_meadow_don",
+      "mapId": "sevii_five_isle_meadow",
+      "position": {
+        "x": 560.0,
+        "y": 880.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/five_isle_meadow.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_five_isle_meadow_don"
+      ],
+      "trainers": {
+        "sevii_five_isle_meadow_don": {
+          "gymBadge": null,
+          "name": "Rocket Grunt Don",
+          "teamSize": 2,
+          "trainerClass": "Team Rocket"
+        }
+      }
+    },
+    "sevii_five_isle_meadow_mick": {
+      "entityId": "sevii_five_isle_meadow_mick",
+      "mapId": "sevii_five_isle_meadow",
+      "position": {
+        "x": 560.0,
+        "y": 496.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/five_isle_meadow.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_five_isle_meadow_mick"
+      ],
+      "trainers": {
+        "sevii_five_isle_meadow_mick": {
+          "gymBadge": null,
+          "name": "Rocket Grunt Mick",
+          "teamSize": 2,
+          "trainerClass": "Team Rocket"
+        }
+      }
+    },
+    "sevii_five_isle_meadow_zack": {
+      "entityId": "sevii_five_isle_meadow_zack",
+      "mapId": "sevii_five_isle_meadow",
+      "position": {
+        "x": 1520.0,
+        "y": 912.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/five_isle_meadow.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_five_isle_meadow_zack"
+      ],
+      "trainers": {
+        "sevii_five_isle_meadow_zack": {
+          "gymBadge": null,
+          "name": "Rocket Grunt Zack",
+          "teamSize": 3,
+          "trainerClass": "Team Rocket"
+        }
+      }
+    },
+    "sevii_green_path_ava": {
+      "entityId": "sevii_green_path_ava",
+      "mapId": "sevii_green_path",
+      "position": {
+        "x": 464.0,
+        "y": 208.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/green_path.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_green_path_ava"
+      ],
+      "trainers": {
+        "sevii_green_path_ava": {
+          "gymBadge": null,
+          "name": "Swimmer Ava",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_green_path_vic": {
+      "entityId": "sevii_green_path_vic",
+      "mapId": "sevii_green_path",
+      "position": {
+        "x": 496.0,
+        "y": 624.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/green_path.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_green_path_vic"
+      ],
+      "trainers": {
+        "sevii_green_path_vic": {
+          "gymBadge": null,
+          "name": "Swimmer Vic",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_icefall_cave_back_chamber_rogan": {
+      "entityId": "sevii_icefall_cave_back_chamber_rogan",
+      "mapId": "sevii_icefall_cave_back_chamber",
+      "position": {
+        "x": 240.0,
+        "y": 528.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/dungeons/icefall_cave_back_chamber.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_icefall_cave_back_chamber_rogan"
+      ],
+      "trainers": {
+        "sevii_icefall_cave_back_chamber_rogan": {
+          "gymBadge": null,
+          "name": "Rocket Grunt Rogan",
+          "teamSize": 2,
+          "trainerClass": "Team Rocket"
+        }
+      }
+    },
+    "sevii_kindle_road_annie": {
+      "entityId": "sevii_kindle_road_annie",
+      "mapId": "sevii_kindle_road",
+      "position": {
+        "x": 624.0,
+        "y": 1136.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/kindle_road.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_kindle_road_annie"
+      ],
+      "trainers": {
+        "sevii_kindle_road_annie": {
+          "gymBadge": null,
+          "name": "Picnicker Annie",
+          "teamSize": 2,
+          "trainerClass": "Picnicker"
+        }
+      }
+    },
+    "sevii_kindle_road_han": {
+      "entityId": "sevii_kindle_road_han",
+      "mapId": "sevii_kindle_road",
+      "position": {
+        "x": 752.0,
+        "y": 1200.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/kindle_road.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_kindle_road_han"
+      ],
+      "trainers": {
+        "sevii_kindle_road_han": {
+          "gymBadge": null,
+          "name": "Black Belt Han",
+          "teamSize": 2,
+          "trainerClass": "Crush Kin"
+        }
+      }
+    },
+    "sevii_kindle_road_kyo": {
+      "entityId": "sevii_kindle_road_kyo",
+      "mapId": "sevii_kindle_road",
+      "position": {
+        "x": 784.0,
+        "y": 1552.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/kindle_road.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_kindle_road_kyo"
+      ],
+      "trainers": {
+        "sevii_kindle_road_kyo": {
+          "gymBadge": null,
+          "name": "Black Belt Kyo",
+          "teamSize": 2,
+          "trainerClass": "Crush Kin"
+        }
+      }
+    },
+    "sevii_kindle_road_nico": {
+      "entityId": "sevii_kindle_road_nico",
+      "mapId": "sevii_kindle_road",
+      "position": {
+        "x": 1200.0,
+        "y": 1136.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/kindle_road.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_kindle_road_nico"
+      ],
+      "trainers": {
+        "sevii_kindle_road_nico": {
+          "gymBadge": null,
+          "name": "Swimmer Nico",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_kindle_road_sven": {
+      "entityId": "sevii_kindle_road_sven",
+      "mapId": "sevii_kindle_road",
+      "position": {
+        "x": 976.0,
+        "y": 1200.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/kindle_road.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_kindle_road_sven"
+      ],
+      "trainers": {
+        "sevii_kindle_road_sven": {
+          "gymBadge": null,
+          "name": "Camper Sven",
+          "teamSize": 3,
+          "trainerClass": "Camper"
+        }
+      }
+    },
+    "sevii_kindle_road_vera": {
+      "entityId": "sevii_kindle_road_vera",
+      "mapId": "sevii_kindle_road",
+      "position": {
+        "x": 272.0,
+        "y": 1232.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/kindle_road.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_kindle_road_vera"
+      ],
+      "trainers": {
+        "sevii_kindle_road_vera": {
+          "gymBadge": null,
+          "name": "Swimmer Vera",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_lost_cave_crossroads_hugo": {
+      "entityId": "sevii_lost_cave_crossroads_hugo",
+      "mapId": "sevii_lost_cave_crossroads",
+      "position": {
+        "x": 1360.0,
+        "y": 304.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/dungeons/lost_cave_crossroads.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_lost_cave_crossroads_hugo"
+      ],
+      "trainers": {
+        "sevii_lost_cave_crossroads_hugo": {
+          "gymBadge": null,
+          "name": "Psychic Hugo",
+          "teamSize": 3,
+          "trainerClass": "Hex Maniac"
+        }
+      }
+    },
+    "sevii_lost_cave_east_gallery_eve": {
+      "entityId": "sevii_lost_cave_east_gallery_eve",
+      "mapId": "sevii_lost_cave_east_gallery",
+      "position": {
+        "x": 560.0,
+        "y": 400.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/dungeons/lost_cave_east_gallery.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_lost_cave_east_gallery_eve"
+      ],
+      "trainers": {
+        "sevii_lost_cave_east_gallery_eve": {
+          "gymBadge": null,
+          "name": "Channeler Eve",
+          "teamSize": 2,
+          "trainerClass": "Hex Maniac"
+        }
+      }
+    },
+    "sevii_lost_cave_inner_vaults_selma": {
+      "entityId": "sevii_lost_cave_inner_vaults_selma",
+      "mapId": "sevii_lost_cave_inner_vaults",
+      "position": {
+        "x": 1136.0,
+        "y": 400.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/dungeons/lost_cave_inner_vaults.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_lost_cave_inner_vaults_selma"
+      ],
+      "trainers": {
+        "sevii_lost_cave_inner_vaults_selma": {
+          "gymBadge": null,
+          "name": "Lass Selma",
+          "teamSize": 2,
+          "trainerClass": "Lass"
+        }
+      }
+    },
+    "sevii_memorial_pillar_dean": {
+      "entityId": "sevii_memorial_pillar_dean",
+      "mapId": "sevii_memorial_pillar",
+      "position": {
+        "x": 560.0,
+        "y": 1648.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/memorial_pillar.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_memorial_pillar_dean"
+      ],
+      "trainers": {
+        "sevii_memorial_pillar_dean": {
+          "gymBadge": null,
+          "name": "Bird Keeper Dean",
+          "teamSize": 2,
+          "trainerClass": "Bird Keeper"
+        }
+      }
+    },
+    "sevii_memorial_pillar_paul": {
+      "entityId": "sevii_memorial_pillar_paul",
+      "mapId": "sevii_memorial_pillar",
+      "position": {
+        "x": 848.0,
+        "y": 1584.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/memorial_pillar.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_memorial_pillar_paul"
+      ],
+      "trainers": {
+        "sevii_memorial_pillar_paul": {
+          "gymBadge": null,
+          "name": "Bird Keeper Paul",
+          "teamSize": 2,
+          "trainerClass": "Bird Keeper"
+        }
+      }
+    },
+    "sevii_memorial_pillar_ravi": {
+      "entityId": "sevii_memorial_pillar_ravi",
+      "mapId": "sevii_memorial_pillar",
+      "position": {
+        "x": 720.0,
+        "y": 1328.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/memorial_pillar.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_memorial_pillar_ravi"
+      ],
+      "trainers": {
+        "sevii_memorial_pillar_ravi": {
+          "gymBadge": null,
+          "name": "Bird Keeper Ravi",
+          "teamSize": 2,
+          "trainerClass": "Bird Keeper"
+        }
+      }
+    },
+    "sevii_mt_ember_esha": {
+      "entityId": "sevii_mt_ember_esha",
+      "mapId": "sevii_mt_ember",
+      "position": {
+        "x": 1136.0,
+        "y": 1200.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/mt_ember.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_mt_ember_esha"
+      ],
+      "trainers": {
+        "sevii_mt_ember_esha": {
+          "gymBadge": null,
+          "name": "Ace Trainer Esha",
+          "teamSize": 2,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_mt_ember_gen": {
+      "entityId": "sevii_mt_ember_gen",
+      "mapId": "sevii_mt_ember",
+      "position": {
+        "x": 880.0,
+        "y": 1488.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/mt_ember.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_mt_ember_gen"
+      ],
+      "trainers": {
+        "sevii_mt_ember_gen": {
+          "gymBadge": null,
+          "name": "Black Belt Gen",
+          "teamSize": 2,
+          "trainerClass": "Crush Kin"
+        }
+      }
+    },
+    "sevii_mt_ember_milo": {
+      "entityId": "sevii_mt_ember_milo",
+      "mapId": "sevii_mt_ember",
+      "position": {
+        "x": 720.0,
+        "y": 1264.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/mt_ember.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_mt_ember_milo"
+      ],
+      "trainers": {
+        "sevii_mt_ember_milo": {
+          "gymBadge": null,
+          "name": "Hiker Milo",
+          "teamSize": 3,
+          "trainerClass": "Hiker"
+        }
+      }
+    },
+    "sevii_outcast_island_kate": {
+      "entityId": "sevii_outcast_island_kate",
+      "mapId": "sevii_outcast_island",
+      "position": {
+        "x": 176.0,
+        "y": 784.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/outcast_island.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_outcast_island_kate"
+      ],
+      "trainers": {
+        "sevii_outcast_island_kate": {
+          "gymBadge": null,
+          "name": "Swimmer Kate",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_outcast_island_rudy": {
+      "entityId": "sevii_outcast_island_rudy",
+      "mapId": "sevii_outcast_island",
+      "position": {
+        "x": 144.0,
+        "y": 272.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/outcast_island.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_outcast_island_rudy"
+      ],
+      "trainers": {
+        "sevii_outcast_island_rudy": {
+          "gymBadge": null,
+          "name": "Swimmer Rudy",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_pattern_bush_lars": {
+      "entityId": "sevii_pattern_bush_lars",
+      "mapId": "sevii_pattern_bush",
+      "position": {
+        "x": 816.0,
+        "y": 528.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/pattern_bush.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_pattern_bush_lars"
+      ],
+      "trainers": {
+        "sevii_pattern_bush_lars": {
+          "gymBadge": null,
+          "name": "Youngster Lars",
+          "teamSize": 2,
+          "trainerClass": "Youngster"
+        }
+      }
+    },
+    "sevii_pattern_bush_mia": {
+      "entityId": "sevii_pattern_bush_mia",
+      "mapId": "sevii_pattern_bush",
+      "position": {
+        "x": 688.0,
+        "y": 816.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/pattern_bush.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_pattern_bush_mia"
+      ],
+      "trainers": {
+        "sevii_pattern_bush_mia": {
+          "gymBadge": null,
+          "name": "Picnicker Mia",
+          "teamSize": 2,
+          "trainerClass": "Picnicker"
+        }
+      }
+    },
+    "sevii_pattern_bush_rem": {
+      "entityId": "sevii_pattern_bush_rem",
+      "mapId": "sevii_pattern_bush",
+      "position": {
+        "x": 1040.0,
+        "y": 688.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/pattern_bush.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_pattern_bush_rem"
+      ],
+      "trainers": {
+        "sevii_pattern_bush_rem": {
+          "gymBadge": null,
+          "name": "Bug Catcher Rem",
+          "teamSize": 2,
+          "trainerClass": "Bug Catcher"
+        }
+      }
+    },
+    "sevii_pattern_bush_rick": {
+      "entityId": "sevii_pattern_bush_rick",
+      "mapId": "sevii_pattern_bush",
+      "position": {
+        "x": 1456.0,
+        "y": 624.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/pattern_bush.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_pattern_bush_rick"
+      ],
+      "trainers": {
+        "sevii_pattern_bush_rick": {
+          "gymBadge": null,
+          "name": "Bug Catcher Rick",
+          "teamSize": 2,
+          "trainerClass": "Bug Catcher"
+        }
+      }
+    },
+    "sevii_pattern_bush_ty": {
+      "entityId": "sevii_pattern_bush_ty",
+      "mapId": "sevii_pattern_bush",
+      "position": {
+        "x": 304.0,
+        "y": 624.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/pattern_bush.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_pattern_bush_ty"
+      ],
+      "trainers": {
+        "sevii_pattern_bush_ty": {
+          "gymBadge": null,
+          "name": "Bug Catcher Ty",
+          "teamSize": 2,
+          "trainerClass": "Bug Catcher"
+        }
+      }
+    },
+    "sevii_resort_gorgeous_felix": {
+      "entityId": "sevii_resort_gorgeous_felix",
+      "mapId": "sevii_resort_gorgeous",
+      "position": {
+        "x": 1168.0,
+        "y": 752.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/resort_gorgeous.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_resort_gorgeous_felix"
+      ],
+      "trainers": {
+        "sevii_resort_gorgeous_felix": {
+          "gymBadge": null,
+          "name": "Gentleman Felix",
+          "teamSize": 2,
+          "trainerClass": "Gentleman"
+        }
+      }
+    },
+    "sevii_resort_gorgeous_lynn": {
+      "entityId": "sevii_resort_gorgeous_lynn",
+      "mapId": "sevii_resort_gorgeous",
+      "position": {
+        "x": 752.0,
+        "y": 656.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/resort_gorgeous.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_resort_gorgeous_lynn"
+      ],
+      "trainers": {
+        "sevii_resort_gorgeous_lynn": {
+          "gymBadge": null,
+          "name": "Ace Trainer Lynn",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_resort_gorgeous_rosa": {
+      "entityId": "sevii_resort_gorgeous_rosa",
+      "mapId": "sevii_resort_gorgeous",
+      "position": {
+        "x": 304.0,
+        "y": 752.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/resort_gorgeous.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_resort_gorgeous_rosa"
+      ],
+      "trainers": {
+        "sevii_resort_gorgeous_rosa": {
+          "gymBadge": null,
+          "name": "Lass Rosa",
+          "teamSize": 2,
+          "trainerClass": "Lass"
+        }
+      }
+    },
+    "sevii_rocket_warehouse_cole": {
+      "entityId": "sevii_rocket_warehouse_cole",
+      "mapId": "sevii_rocket_warehouse",
+      "position": {
+        "x": 560.0,
+        "y": 752.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/dungeons/rocket_warehouse.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_rocket_warehouse_cole"
+      ],
+      "trainers": {
+        "sevii_rocket_warehouse_cole": {
+          "gymBadge": null,
+          "name": "Rocket Grunt Cole",
+          "teamSize": 2,
+          "trainerClass": "Team Rocket"
+        }
+      }
+    },
+    "sevii_rocket_warehouse_marco": {
+      "entityId": "sevii_rocket_warehouse_marco",
+      "mapId": "sevii_rocket_warehouse",
+      "position": {
+        "x": 1424.0,
+        "y": 688.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/dungeons/rocket_warehouse.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_rocket_warehouse_marco"
+      ],
+      "trainers": {
+        "sevii_rocket_warehouse_marco": {
+          "gymBadge": null,
+          "name": "Rocket Admin Marco",
+          "teamSize": 3,
+          "trainerClass": "Team Rocket"
+        }
+      }
+    },
+    "sevii_rocket_warehouse_nick": {
+      "entityId": "sevii_rocket_warehouse_nick",
+      "mapId": "sevii_rocket_warehouse",
+      "position": {
+        "x": 1168.0,
+        "y": 752.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/dungeons/rocket_warehouse.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_rocket_warehouse_nick"
+      ],
+      "trainers": {
+        "sevii_rocket_warehouse_nick": {
+          "gymBadge": null,
+          "name": "Scientist Nick",
+          "teamSize": 3,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "sevii_rocket_warehouse_rico": {
+      "entityId": "sevii_rocket_warehouse_rico",
+      "mapId": "sevii_rocket_warehouse",
+      "position": {
+        "x": 400.0,
+        "y": 368.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/dungeons/rocket_warehouse.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_rocket_warehouse_rico"
+      ],
+      "trainers": {
+        "sevii_rocket_warehouse_rico": {
+          "gymBadge": null,
+          "name": "Rocket Grunt Rico",
+          "teamSize": 2,
+          "trainerClass": "Team Rocket"
+        }
+      }
+    },
+    "sevii_ruin_valley_ed": {
+      "entityId": "sevii_ruin_valley_ed",
+      "mapId": "sevii_ruin_valley",
+      "position": {
+        "x": 1264.0,
+        "y": 1392.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/ruin_valley.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_ruin_valley_ed"
+      ],
+      "trainers": {
+        "sevii_ruin_valley_ed": {
+          "gymBadge": null,
+          "name": "Psychic Ed",
+          "teamSize": 2,
+          "trainerClass": "Hex Maniac"
+        }
+      }
+    },
+    "sevii_ruin_valley_june": {
+      "entityId": "sevii_ruin_valley_june",
+      "mapId": "sevii_ruin_valley",
+      "position": {
+        "x": 592.0,
+        "y": 1488.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/ruin_valley.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_ruin_valley_june"
+      ],
+      "trainers": {
+        "sevii_ruin_valley_june": {
+          "gymBadge": null,
+          "name": "Psychic June",
+          "teamSize": 3,
+          "trainerClass": "Hex Maniac"
+        }
+      }
+    },
+    "sevii_ruin_valley_otis": {
+      "entityId": "sevii_ruin_valley_otis",
+      "mapId": "sevii_ruin_valley",
+      "position": {
+        "x": 816.0,
+        "y": 1360.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/ruin_valley.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_ruin_valley_otis"
+      ],
+      "trainers": {
+        "sevii_ruin_valley_otis": {
+          "gymBadge": null,
+          "name": "Hiker Otis",
+          "teamSize": 2,
+          "trainerClass": "Hiker"
+        }
+      }
+    },
+    "sevii_sevault_canyon_clint": {
+      "entityId": "sevii_sevault_canyon_clint",
+      "mapId": "sevii_sevault_canyon",
+      "position": {
+        "x": 784.0,
+        "y": 1296.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/sevault_canyon.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_sevault_canyon_clint"
+      ],
+      "trainers": {
+        "sevii_sevault_canyon_clint": {
+          "gymBadge": null,
+          "name": "Ranger Clint",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_sevault_canyon_dean": {
+      "entityId": "sevii_sevault_canyon_dean",
+      "mapId": "sevii_sevault_canyon",
+      "position": {
+        "x": 560.0,
+        "y": 1424.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/sevault_canyon.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_sevault_canyon_dean"
+      ],
+      "trainers": {
+        "sevii_sevault_canyon_dean": {
+          "gymBadge": null,
+          "name": "Ace Trainer Dean",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_sevault_canyon_glen": {
+      "entityId": "sevii_sevault_canyon_glen",
+      "mapId": "sevii_sevault_canyon",
+      "position": {
+        "x": 880.0,
+        "y": 1616.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/sevault_canyon.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_sevault_canyon_glen"
+      ],
+      "trainers": {
+        "sevii_sevault_canyon_glen": {
+          "gymBadge": null,
+          "name": "Hiker Glen",
+          "teamSize": 2,
+          "trainerClass": "Hiker"
+        }
+      }
+    },
+    "sevii_sevault_canyon_hana": {
+      "entityId": "sevii_sevault_canyon_hana",
+      "mapId": "sevii_sevault_canyon",
+      "position": {
+        "x": 752.0,
+        "y": 560.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/sevault_canyon.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_sevault_canyon_hana"
+      ],
+      "trainers": {
+        "sevii_sevault_canyon_hana": {
+          "gymBadge": null,
+          "name": "Ace Trainer Hana",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_sevault_canyon_koji": {
+      "entityId": "sevii_sevault_canyon_koji",
+      "mapId": "sevii_sevault_canyon",
+      "position": {
+        "x": 752.0,
+        "y": 912.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/sevault_canyon.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_sevault_canyon_koji"
+      ],
+      "trainers": {
+        "sevii_sevault_canyon_koji": {
+          "gymBadge": null,
+          "name": "Black Belt Koji",
+          "teamSize": 2,
+          "trainerClass": "Crush Kin"
+        }
+      }
+    },
+    "sevii_sevault_canyon_lara": {
+      "entityId": "sevii_sevault_canyon_lara",
+      "mapId": "sevii_sevault_canyon",
+      "position": {
+        "x": 1104.0,
+        "y": 1360.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/sevault_canyon.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_sevault_canyon_lara"
+      ],
+      "trainers": {
+        "sevii_sevault_canyon_lara": {
+          "gymBadge": null,
+          "name": "Ranger Lara",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_tanoby_ruins_don": {
+      "entityId": "sevii_tanoby_ruins_don",
+      "mapId": "sevii_tanoby_ruins",
+      "position": {
+        "x": 2000.0,
+        "y": 272.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/tanoby_ruins.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_tanoby_ruins_don"
+      ],
+      "trainers": {
+        "sevii_tanoby_ruins_don": {
+          "gymBadge": null,
+          "name": "Psychic Don",
+          "teamSize": 2,
+          "trainerClass": "Hex Maniac"
+        }
+      }
+    },
+    "sevii_tanoby_ruins_mai": {
+      "entityId": "sevii_tanoby_ruins_mai",
+      "mapId": "sevii_tanoby_ruins",
+      "position": {
+        "x": 2992.0,
+        "y": 1232.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/tanoby_ruins.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_tanoby_ruins_mai"
+      ],
+      "trainers": {
+        "sevii_tanoby_ruins_mai": {
+          "gymBadge": null,
+          "name": "Swimmer Mai",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_tanoby_ruins_nigel": {
+      "entityId": "sevii_tanoby_ruins_nigel",
+      "mapId": "sevii_tanoby_ruins",
+      "position": {
+        "x": 1840.0,
+        "y": 304.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/tanoby_ruins.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_tanoby_ruins_nigel"
+      ],
+      "trainers": {
+        "sevii_tanoby_ruins_nigel": {
+          "gymBadge": null,
+          "name": "Gentleman Nigel",
+          "teamSize": 2,
+          "trainerClass": "Gentleman"
+        }
+      }
+    },
+    "sevii_three_island_axel": {
+      "entityId": "sevii_three_island_axel",
+      "mapId": "sevii_three_island",
+      "position": {
+        "x": 784.0,
+        "y": 560.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/towns/three_island.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_three_island_axel"
+      ],
+      "trainers": {
+        "sevii_three_island_axel": {
+          "gymBadge": null,
+          "name": "Biker Axel",
+          "teamSize": 2,
+          "trainerClass": "Biker"
+        }
+      }
+    },
+    "sevii_three_island_dex": {
+      "entityId": "sevii_three_island_dex",
+      "mapId": "sevii_three_island",
+      "position": {
+        "x": 880.0,
+        "y": 816.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/towns/three_island.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_three_island_dex"
+      ],
+      "trainers": {
+        "sevii_three_island_dex": {
+          "gymBadge": null,
+          "name": "Biker Dex",
+          "teamSize": 2,
+          "trainerClass": "Biker"
+        }
+      }
+    },
+    "sevii_three_island_mick": {
+      "entityId": "sevii_three_island_mick",
+      "mapId": "sevii_three_island",
+      "position": {
+        "x": 1008.0,
+        "y": 1200.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/towns/three_island.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_three_island_mick"
+      ],
+      "trainers": {
+        "sevii_three_island_mick": {
+          "gymBadge": null,
+          "name": "Biker Mick",
+          "teamSize": 2,
+          "trainerClass": "Biker"
+        }
+      }
+    },
+    "sevii_three_island_rocco": {
+      "entityId": "sevii_three_island_rocco",
+      "mapId": "sevii_three_island",
+      "position": {
+        "x": 464.0,
+        "y": 560.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/towns/three_island.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_three_island_rocco"
+      ],
+      "trainers": {
+        "sevii_three_island_rocco": {
+          "gymBadge": null,
+          "name": "Biker Rocco",
+          "teamSize": 2,
+          "trainerClass": "Biker"
+        }
+      }
+    },
+    "sevii_trainer_tower_2f_hiro": {
+      "entityId": "sevii_trainer_tower_2f_hiro",
+      "mapId": "sevii_trainer_tower_2f",
+      "position": {
+        "x": 528.0,
+        "y": 368.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/interiors/trainer_tower_2f.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_trainer_tower_2f_hiro"
+      ],
+      "trainers": {
+        "sevii_trainer_tower_2f_hiro": {
+          "gymBadge": null,
+          "name": "Black Belt Hiro",
+          "teamSize": 2,
+          "trainerClass": "Crush Kin"
+        }
+      }
+    },
+    "sevii_trainer_tower_3f_isa": {
+      "entityId": "sevii_trainer_tower_3f_isa",
+      "mapId": "sevii_trainer_tower_3f",
+      "position": {
+        "x": 560.0,
+        "y": 432.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/interiors/trainer_tower_3f.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_trainer_tower_3f_isa"
+      ],
+      "trainers": {
+        "sevii_trainer_tower_3f_isa": {
+          "gymBadge": null,
+          "name": "Picnicker Isa",
+          "teamSize": 3,
+          "trainerClass": "Picnicker"
+        }
+      }
+    },
+    "sevii_trainer_tower_4f_noel": {
+      "entityId": "sevii_trainer_tower_4f_noel",
+      "mapId": "sevii_trainer_tower_4f",
+      "position": {
+        "x": 656.0,
+        "y": 272.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/interiors/trainer_tower_4f.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_trainer_tower_4f_noel"
+      ],
+      "trainers": {
+        "sevii_trainer_tower_4f_noel": {
+          "gymBadge": null,
+          "name": "Scientist Noel",
+          "teamSize": 3,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "sevii_trainer_tower_5f_robin": {
+      "entityId": "sevii_trainer_tower_5f_robin",
+      "mapId": "sevii_trainer_tower_5f",
+      "position": {
+        "x": 464.0,
+        "y": 368.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/interiors/trainer_tower_5f.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_trainer_tower_5f_robin"
+      ],
+      "trainers": {
+        "sevii_trainer_tower_5f_robin": {
+          "gymBadge": null,
+          "name": "Gentleman Robin",
+          "teamSize": 3,
+          "trainerClass": "Gentleman"
+        }
+      }
+    },
+    "sevii_trainer_tower_6f_kate": {
+      "entityId": "sevii_trainer_tower_6f_kate",
+      "mapId": "sevii_trainer_tower_6f",
+      "position": {
+        "x": 336.0,
+        "y": 400.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/interiors/trainer_tower_6f.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_trainer_tower_6f_kate"
+      ],
+      "trainers": {
+        "sevii_trainer_tower_6f_kate": {
+          "gymBadge": null,
+          "name": "Ace Trainer Kate",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_trainer_tower_7f_rose": {
+      "entityId": "sevii_trainer_tower_7f_rose",
+      "mapId": "sevii_trainer_tower_7f",
+      "position": {
+        "x": 688.0,
+        "y": 368.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/interiors/trainer_tower_7f.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_trainer_tower_7f_rose"
+      ],
+      "trainers": {
+        "sevii_trainer_tower_7f_rose": {
+          "gymBadge": null,
+          "name": "Ranger Rose",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_trainer_tower_8f_vic": {
+      "entityId": "sevii_trainer_tower_8f_vic",
+      "mapId": "sevii_trainer_tower_8f",
+      "position": {
+        "x": 432.0,
+        "y": 208.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/interiors/trainer_tower_8f.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_trainer_tower_8f_vic"
+      ],
+      "trainers": {
+        "sevii_trainer_tower_8f_vic": {
+          "gymBadge": null,
+          "name": "Ace Trainer Vic",
+          "teamSize": 4,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_trainer_tower_9f_rex": {
+      "entityId": "sevii_trainer_tower_9f_rex",
+      "mapId": "sevii_trainer_tower_9f",
+      "position": {
+        "x": 496.0,
+        "y": 400.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/interiors/trainer_tower_9f.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_trainer_tower_9f_rex"
+      ],
+      "trainers": {
+        "sevii_trainer_tower_9f_rex": {
+          "gymBadge": null,
+          "name": "Veteran Rex",
+          "teamSize": 5,
+          "trainerClass": "Veteran"
+        }
+      }
+    },
+    "sevii_treasure_beach_alma": {
+      "entityId": "sevii_treasure_beach_alma",
+      "mapId": "sevii_treasure_beach",
+      "position": {
+        "x": 144.0,
+        "y": 848.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/treasure_beach.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_treasure_beach_alma"
+      ],
+      "trainers": {
+        "sevii_treasure_beach_alma": {
+          "gymBadge": null,
+          "name": "Swimmer Alma",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_water_labyrinth_hugo": {
+      "entityId": "sevii_water_labyrinth_hugo",
+      "mapId": "sevii_water_labyrinth",
+      "position": {
+        "x": 1392.0,
+        "y": 1104.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/water_labyrinth.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_water_labyrinth_hugo"
+      ],
+      "trainers": {
+        "sevii_water_labyrinth_hugo": {
+          "gymBadge": null,
+          "name": "Swimmer Hugo",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_water_labyrinth_yara": {
+      "entityId": "sevii_water_labyrinth_yara",
+      "mapId": "sevii_water_labyrinth",
+      "position": {
+        "x": 144.0,
+        "y": 592.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/water_labyrinth.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_water_labyrinth_yara"
+      ],
+      "trainers": {
+        "sevii_water_labyrinth_yara": {
+          "gymBadge": null,
+          "name": "Swimmer Yara",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_water_path_bram": {
+      "entityId": "sevii_water_path_bram",
+      "mapId": "sevii_water_path",
+      "position": {
+        "x": 752.0,
+        "y": 1456.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/water_path.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_water_path_bram"
+      ],
+      "trainers": {
+        "sevii_water_path_bram": {
+          "gymBadge": null,
+          "name": "Ace Trainer Bram",
+          "teamSize": 2,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "sevii_water_path_lia": {
+      "entityId": "sevii_water_path_lia",
+      "mapId": "sevii_water_path",
+      "position": {
+        "x": 1328.0,
+        "y": 1232.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/water_path.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_water_path_lia"
+      ],
+      "trainers": {
+        "sevii_water_path_lia": {
+          "gymBadge": null,
+          "name": "Swimmer Lia",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
+    },
+    "sevii_water_path_stan": {
+      "entityId": "sevii_water_path_stan",
+      "mapId": "sevii_water_path",
+      "position": {
+        "x": 656.0,
+        "y": 2576.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/sevii/routes/water_path.tscn",
+      "story": null,
+      "trainerIds": [
+        "sevii_water_path_stan"
+      ],
+      "trainers": {
+        "sevii_water_path_stan": {
+          "gymBadge": null,
+          "name": "Swimmer Stan",
+          "teamSize": 2,
+          "trainerClass": "Swimmer"
+        }
+      }
     }
   },
   "identities": {
@@ -7715,7 +9348,78 @@
     "kanto_viridian_forest_bug_catcher_doug": "kanto_viridian_forest_bug_catcher_doug",
     "kanto_viridian_forest_bug_catcher_rick": "kanto_viridian_forest_bug_catcher_rick",
     "kanto_viridian_forest_bug_catcher_sammy": "kanto_viridian_forest_bug_catcher_sammy",
-    "kanto_viridian_gym_giovanni": "kanto_viridian_gym_giovanni"
+    "kanto_viridian_gym_giovanni": "kanto_viridian_gym_giovanni",
+    "sevii_bond_bridge_finn": "sevii_bond_bridge_finn",
+    "sevii_bond_bridge_lily": "sevii_bond_bridge_lily",
+    "sevii_bond_bridge_nora": "sevii_bond_bridge_nora",
+    "sevii_bond_bridge_tess": "sevii_bond_bridge_tess",
+    "sevii_canyon_entrance_mats": "sevii_canyon_entrance_mats",
+    "sevii_canyon_entrance_romy": "sevii_canyon_entrance_romy",
+    "sevii_five_isle_meadow_don": "sevii_five_isle_meadow_don",
+    "sevii_five_isle_meadow_mick": "sevii_five_isle_meadow_mick",
+    "sevii_five_isle_meadow_zack": "sevii_five_isle_meadow_zack",
+    "sevii_green_path_ava": "sevii_green_path_ava",
+    "sevii_green_path_vic": "sevii_green_path_vic",
+    "sevii_icefall_cave_back_chamber_rogan": "sevii_icefall_cave_back_chamber_rogan",
+    "sevii_kindle_road_annie": "sevii_kindle_road_annie",
+    "sevii_kindle_road_han": "sevii_kindle_road_han",
+    "sevii_kindle_road_kyo": "sevii_kindle_road_kyo",
+    "sevii_kindle_road_nico": "sevii_kindle_road_nico",
+    "sevii_kindle_road_sven": "sevii_kindle_road_sven",
+    "sevii_kindle_road_vera": "sevii_kindle_road_vera",
+    "sevii_lost_cave_crossroads_hugo": "sevii_lost_cave_crossroads_hugo",
+    "sevii_lost_cave_east_gallery_eve": "sevii_lost_cave_east_gallery_eve",
+    "sevii_lost_cave_inner_vaults_selma": "sevii_lost_cave_inner_vaults_selma",
+    "sevii_memorial_pillar_dean": "sevii_memorial_pillar_dean",
+    "sevii_memorial_pillar_paul": "sevii_memorial_pillar_paul",
+    "sevii_memorial_pillar_ravi": "sevii_memorial_pillar_ravi",
+    "sevii_mt_ember_esha": "sevii_mt_ember_esha",
+    "sevii_mt_ember_gen": "sevii_mt_ember_gen",
+    "sevii_mt_ember_milo": "sevii_mt_ember_milo",
+    "sevii_outcast_island_kate": "sevii_outcast_island_kate",
+    "sevii_outcast_island_rudy": "sevii_outcast_island_rudy",
+    "sevii_pattern_bush_lars": "sevii_pattern_bush_lars",
+    "sevii_pattern_bush_mia": "sevii_pattern_bush_mia",
+    "sevii_pattern_bush_rem": "sevii_pattern_bush_rem",
+    "sevii_pattern_bush_rick": "sevii_pattern_bush_rick",
+    "sevii_pattern_bush_ty": "sevii_pattern_bush_ty",
+    "sevii_resort_gorgeous_felix": "sevii_resort_gorgeous_felix",
+    "sevii_resort_gorgeous_lynn": "sevii_resort_gorgeous_lynn",
+    "sevii_resort_gorgeous_rosa": "sevii_resort_gorgeous_rosa",
+    "sevii_rocket_warehouse_cole": "sevii_rocket_warehouse_cole",
+    "sevii_rocket_warehouse_marco": "sevii_rocket_warehouse_marco",
+    "sevii_rocket_warehouse_nick": "sevii_rocket_warehouse_nick",
+    "sevii_rocket_warehouse_rico": "sevii_rocket_warehouse_rico",
+    "sevii_ruin_valley_ed": "sevii_ruin_valley_ed",
+    "sevii_ruin_valley_june": "sevii_ruin_valley_june",
+    "sevii_ruin_valley_otis": "sevii_ruin_valley_otis",
+    "sevii_sevault_canyon_clint": "sevii_sevault_canyon_clint",
+    "sevii_sevault_canyon_dean": "sevii_sevault_canyon_dean",
+    "sevii_sevault_canyon_glen": "sevii_sevault_canyon_glen",
+    "sevii_sevault_canyon_hana": "sevii_sevault_canyon_hana",
+    "sevii_sevault_canyon_koji": "sevii_sevault_canyon_koji",
+    "sevii_sevault_canyon_lara": "sevii_sevault_canyon_lara",
+    "sevii_tanoby_ruins_don": "sevii_tanoby_ruins_don",
+    "sevii_tanoby_ruins_mai": "sevii_tanoby_ruins_mai",
+    "sevii_tanoby_ruins_nigel": "sevii_tanoby_ruins_nigel",
+    "sevii_three_island_axel": "sevii_three_island_axel",
+    "sevii_three_island_dex": "sevii_three_island_dex",
+    "sevii_three_island_mick": "sevii_three_island_mick",
+    "sevii_three_island_rocco": "sevii_three_island_rocco",
+    "sevii_trainer_tower_2f_hiro": "sevii_trainer_tower_2f_hiro",
+    "sevii_trainer_tower_3f_isa": "sevii_trainer_tower_3f_isa",
+    "sevii_trainer_tower_4f_noel": "sevii_trainer_tower_4f_noel",
+    "sevii_trainer_tower_5f_robin": "sevii_trainer_tower_5f_robin",
+    "sevii_trainer_tower_6f_kate": "sevii_trainer_tower_6f_kate",
+    "sevii_trainer_tower_7f_rose": "sevii_trainer_tower_7f_rose",
+    "sevii_trainer_tower_8f_vic": "sevii_trainer_tower_8f_vic",
+    "sevii_trainer_tower_9f_rex": "sevii_trainer_tower_9f_rex",
+    "sevii_treasure_beach_alma": "sevii_treasure_beach_alma",
+    "sevii_water_labyrinth_hugo": "sevii_water_labyrinth_hugo",
+    "sevii_water_labyrinth_yara": "sevii_water_labyrinth_yara",
+    "sevii_water_path_bram": "sevii_water_path_bram",
+    "sevii_water_path_lia": "sevii_water_path_lia",
+    "sevii_water_path_stan": "sevii_water_path_stan"
   },
   "schemaVersion": 1
 }
