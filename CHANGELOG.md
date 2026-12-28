@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explore all three floors of Victory Road with wild encounters, 22 overworld Pokémon, four fellow travelers and seven trainers to battle on the way to Indigo Plateau.
+
 - Read and revisit Blaine’s six journals from your first visit to Pokémon Mansion, even before starting the quest. The statues now only switch the gates.
 
 - Pokémon Mansion now has wild encounters on all four floors, 16 visible Pokémon, three trainer battles and two visitors with stories about the old lab.

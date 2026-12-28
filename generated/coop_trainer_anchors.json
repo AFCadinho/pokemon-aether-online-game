@@ -6530,6 +6530,116 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/vermilion_docks/vermilion_docks.tscn",
 			"trainerId": ""
 		},
+		"kanto_victory_road_1f_aya": {
+			"mapId": "kanto_victory_road_1f",
+			"position": {
+				"x": 816.0,
+				"y": 784.0
+			},
+			"radius": 144.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/1f.tscn",
+			"trainerId": "kanto_victory_road_1f_aya"
+		},
+		"kanto_victory_road_1f_bas": {
+			"mapId": "kanto_victory_road_1f",
+			"position": {
+				"x": 1008.0,
+				"y": 1488.0
+			},
+			"radius": 144.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/1f.tscn",
+			"trainerId": "kanto_victory_road_1f_bas"
+		},
+		"kanto_victory_road_1f_pim": {
+			"mapId": "kanto_victory_road_1f",
+			"position": {
+				"x": 1264.0,
+				"y": 1744.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/1f.tscn",
+			"trainerId": ""
+		},
+		"kanto_victory_road_2f_dario": {
+			"mapId": "kanto_victory_road_2f",
+			"position": {
+				"x": 1072.0,
+				"y": 1232.0
+			},
+			"radius": 144.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/2f.tscn",
+			"trainerId": "kanto_victory_road_2f_dario"
+		},
+		"kanto_victory_road_2f_ines": {
+			"mapId": "kanto_victory_road_2f",
+			"position": {
+				"x": 1040.0,
+				"y": 688.0
+			},
+			"radius": 144.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/2f.tscn",
+			"trainerId": "kanto_victory_road_2f_ines"
+		},
+		"kanto_victory_road_2f_mara": {
+			"mapId": "kanto_victory_road_2f",
+			"position": {
+				"x": 432.0,
+				"y": 1264.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/2f.tscn",
+			"trainerId": ""
+		},
+		"kanto_victory_road_3f_ada": {
+			"mapId": "kanto_victory_road_3f",
+			"position": {
+				"x": 752.0,
+				"y": 240.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
+			"trainerId": ""
+		},
+		"kanto_victory_road_3f_ivar": {
+			"mapId": "kanto_victory_road_3f",
+			"position": {
+				"x": 1776.0,
+				"y": 1680.0
+			},
+			"radius": 144.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
+			"trainerId": "kanto_victory_road_3f_ivar"
+		},
+		"kanto_victory_road_3f_kai": {
+			"mapId": "kanto_victory_road_3f",
+			"position": {
+				"x": 2288.0,
+				"y": 1488.0
+			},
+			"radius": 144.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
+			"trainerId": "kanto_victory_road_3f_kai"
+		},
+		"kanto_victory_road_3f_lina": {
+			"mapId": "kanto_victory_road_3f",
+			"position": {
+				"x": 848.0,
+				"y": 560.0
+			},
+			"radius": 144.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
+			"trainerId": "kanto_victory_road_3f_lina"
+		},
+		"kanto_victory_road_3f_teun": {
+			"mapId": "kanto_victory_road_3f",
+			"position": {
+				"x": 2160.0,
+				"y": 272.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
+			"trainerId": ""
+		},
 		"kanto_viridian_city_ace_trainer_victor": {
 			"mapId": "kanto_viridian_city",
 			"position": {
