@@ -1,4 +1,4 @@
-> **Upcoming gameplay additions:** This guide includes the planned expansion from **29 to 55 daily rocks**, plus Legendary Mining Drops and Collector Hugo's museum sale. These additions are documented for the next gameplay update. Screenshots labelled **preview** show the updated development build; they do not confirm that a feature is live.
+> **Upcoming gameplay additions:** This guide includes the planned expansion from **29 to 65 daily rocks**, plus Legendary Mining Drops and Collector Hugo's museum sale. These additions are documented for the next gameplay update. Screenshots labelled **preview** show the updated development build; they do not confirm that a feature is live.
 
 Rock Smash lets you break fixed rocks to earn Skill XP and find useful items. The rocks stay in the same places and return every day.
 
@@ -54,9 +54,9 @@ Open **Skills → Rock Smash → Rocks** to see the exact locations, level requi
 
 The locations above contain **29 daily rocks**. Story access, map access and your Rock Smash level can limit which ones you can reach.
 
-### Upcoming expansion: 26 more rocks
+### Upcoming expansion with 36 more rocks
 
-The next expansion adds the following fixed daily rocks, bringing the total to **55**. These new locations use the same once-per-UTC-day reset and award **35 base XP per rock**.
+The next expansion adds the following fixed daily rocks, bringing the total to **65**. These new locations use the same once-per-UTC-day reset and award **35 base XP per rock**.
 
 | New location | Added rocks | Required Rock Smash levels |
 |---|---:|---|
@@ -68,6 +68,12 @@ The next expansion adds the following fixed daily rocks, bringing the total to *
 | Route 15 | 2 | Level 20 |
 | Route 18 — surface | 2 | Level 20 |
 | Route 18 Underground Mine | 6 | three at Level 20, two at Level 50 and one at Level 75 |
+| Route 20 | 2 | Level 20, one on each beach outside the Seafoam Islands caves |
+| Cinnabar Island | 1 | Level 20, on the volcano |
+| Seafoam Islands B1F | 2 | Level 20, one on each side |
+| Seafoam Islands B2F and B3F | 2 | Level 50, one per floor |
+| Victory Road 1F and 2F | 2 | Level 50, one per floor |
+| Victory Road 3F | 1 | Level 75, along the eastern wall |
 
 **Entering the Route 18 mine requires Rock Smash Level 20.** Mine Foreman Niels stands beside the entrance. Meeting the entry requirement does not unlock the Level 50 or 75 rocks inside; you still need each rock's required skill level.
 
@@ -76,7 +82,7 @@ In **Skills → Rock Smash → Rocks**, choose an area to see its daily completi
 <!-- pa-guide-screenshot:rock-smash-expansion:route18 -->
 ![Preview: Route 18 daily rocks](upload://dtzT7eOzom3cPgyqfvMThDdIO5I.png)
 
-*Preview of the updated Rocks tab at Level 75. Route 18 includes two surface rocks and six mine rocks; two are marked as smashed today. The overall catalog contains 55 rocks.*
+*Preview of the updated Rocks tab at Level 75. Route 18 includes two surface rocks and six mine rocks; two are marked as smashed today. This earlier preview shows 55 rocks, before the ten coastal and cave additions.*
 
 <!-- pa-guide-screenshot:rock-smash-expansion:rock-tunnel -->
 ![Preview: Rock Tunnel daily rocks](upload://aZnCCNbdBaBULnaKVSxP1LBfnyg.png)

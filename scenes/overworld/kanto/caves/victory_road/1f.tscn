@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/daily_smashable_rock.tscn" id="daily_rock"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/victory_road_1f/victory_road_1f.visual.tscn" id="1_visual"]
 [ext_resource type="Script" path="res://scripts/world/kanto/caves/victory_road.gd" id="2_metadata"]
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
@@ -153,6 +154,13 @@ movement_wait_seconds = 1.6
 movement_speed_pixels = 68.0
 
 [node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="RockSmashCentral" parent="Entities/Interactables" instance=ExtResource("daily_rock")]
+position = Vector2(816, 1200)
+rock_id = "kanto_victory_road_1f_rock_central"
+rock_variant = 0
+rock_visual_style = 1
+required_rock_smash_level = 50
 
 [node name="Spawns" type="Node2D" parent="."]
 

@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/daily_smashable_rock.tscn" id="daily_rock"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/route_20/route_20.visual.tscn" id="1_visual"]
 [ext_resource type="Script" uid="uid://cwoy7c4b5aqge" path="res://scripts/world/kanto/coastal_water_map.gd" id="2_metadata"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="3_exit"]
@@ -144,6 +145,22 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities"]
 
 [node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="RockSmashWest" parent="Entities/Interactables" instance=ExtResource("daily_rock")]
+position = Vector2(1744, 624)
+rock_id = "kanto_route_20_rock_west"
+rock_variant = 0
+rock_visual_style = 2
+required_rock_smash_level = 20
+
+[node name="RockSmashEast" parent="Entities/Interactables" instance=ExtResource("daily_rock")]
+position = Vector2(2928, 976)
+rock_id = "kanto_route_20_rock_east"
+rock_variant = 1
+rock_visual_style = 2
+required_rock_smash_level = 20
 
 [node name="Spawns" type="Node2D" parent="."]
 
