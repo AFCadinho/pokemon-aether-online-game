@@ -7,6 +7,8 @@ preserve existing settings and environment resources.
 
 | Scope | Terrain/map | Stable ID | Lighting | Builder |
 | --- | --- | --- | --- | --- |
+| Map-specific | Seafoam Islands, all floors | `seafoam_islands`, `seafoam_islands_water` | Enclosed | `maps/seafoam_islands/arena.gd` |
+| Map-specific | Pokémon Mansion, all floors | `pokemon_mansion` | Enclosed | `maps/pokemon_mansion/arena.gd` |
 | Map-specific | S.S. Anne, all four floors | `ss_anne` | Outdoor | `maps/ss_anne/arena.gd` |
 | Generic | Grassfield | `forest` | Outdoor | `generic/grassfield_arena.gd` |
 | Generic | Cave | `cave` | Enclosed | `generic/cave_arena.gd` |
