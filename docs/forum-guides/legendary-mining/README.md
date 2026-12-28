@@ -1,33 +1,27 @@
-# Legendary Mining forum guide update
+# Official Rock Smash Guide
 
-Updates the existing [Official Rock Smash Guide](https://forums.pokeaether.com/t/official-rock-smash-guide/59), post 66, under its existing author adinho and public Exploration & Activities category.
+[Topic 59](https://forums.pokeaether.com/t/official-rock-smash-guide/59) is the existing guide by adinho in Exploration & Activities, a public subcategory of Official Guides. The Skills panel links to this topic.
 
-The guide labels the expansion from 29 to 55 daily rocks, Legendary Mining Drops and the museum sale as upcoming gameplay additions. Revision 6 adds the eight new map locations and their level distributions, the Route 18 mine entry requirement, daily skill tracking, the updated 75 Aetherite lesson reward, Repel drops and a reachable money example. The former Rocks and Rewards screenshots are replaced by three native interface previews; the two Legendary Mining screenshots remain. No gameplay deployment is performed.
+`59-guide.md` matches the published Markdown of post 66. Revision 7 covers 65 daily rocks, rewards, all 15 fossil items, the four Galar combinations, Dr. Nova’s encounter boxes and Collector Hugo’s ore sale. It describes the development catalog in the present tense. The forum edit did not deploy game changes.
 
-59-guide.md is the exact published Markdown, including Discourse upload references. publication.json records its revision and public verification.
+`publication.json` records the post version and digest, the four new uploads and the public verification. The anonymous public topic page and JSON were checked after editing. All six images loaded, and the four new images matched the local pixels.
 
-## Native captures
+## Skills screenshots
 
-capture.gd renders the museum, the actual sell-all confirmation and the Rock Smash Rewards control without authenticating a player or starting a backend. Its fixture has two Emberite Ore and one of every other ore, worth 445,000 Pokédollars. The rewards fixture uses base chances at Level 100 with no protection bonus.
+`capture-rock-expansion.gd` renders the real Skills panel without signing in or starting a backend. The synthetic Level 80 player has completed two rocks on Route 18. The fixture uses the account service’s `_rock_smash_rocks`, `total_experience_for_level` and `rock_smash_reward_catalog(80)` with no boosts or prior misses. `capture-provenance.json` records the source commits, fixture digest and completed rock IDs.
 
-The three PNGs were visually checked. The two interface screenshots are attached to the guide; the unobstructed museum image is retained for position review.
+Run this command from the game workspace, replacing both occurrences of slot-a with the assigned slot if needed.
 
-Run the capture through the assigned slot:
+    ops/worktrees/slot-env slot-a -- godot --path .worktrees/slot-a/frontend --rendering-method gl_compatibility --script res://docs/forum-guides/legendary-mining/capture-rock-expansion.gd
 
-    ops/worktrees/slot-env slot-c -- godot --path .worktrees/slot-c/frontend --rendering-method gl_compatibility --script res://docs/forum-guides/legendary-mining/capture.gd
+- `04-daily-rocks-route18.png` shows 2/8 in the area and 2/65 overall.
+- `05-daily-rocks-rock-tunnel.png` shows eight rocks across two floors.
+- `06-item-rewards.png` is a local reference for the item table. The guide uses the percentages as text because the three Repel icons render as question marks.
+- `07-victory-road.png` shows one rock per floor and the Tier 5 rock on 3F.
+- `08-fossil-rewards.png` shows all eleven complete fossils and four Galar parts.
 
-Forum edits use Discourse UploadCreator and PostRevisor with existing-author, category, duplicate-topic, version and content-digest guards; the rendered preview and saved attachments are checked. No game deployment is performed.
+## Museum and mining screenshots
 
-## Rock expansion captures — 22 October 2026
+`capture.gd` renders the museum, Hugo’s confirmation and the Legendary Mining Drops panel. Use the same command with `capture.gd` as the script. The fixture has two Emberite Ore and one of every other ore worth 445,000 Pokédollars in total. The reward panel uses base chances at Level 100.
 
-`capture-rock-expansion.gd` renders the real Skills panel from `captures-rock-expansion.json`. The fixture derives its 55 rock records and level-75 item probabilities from the backend development catalog. It uses a synthetic Level 75 player, with the Route 18 surface west rock and mine northwest rock marked complete. It does not authenticate, read account data or start a backend. Any unauthenticated reward request is invalidated before the successful local reward fixture is rendered.
-
-- `04-daily-rocks-route18.png`: eight surface/mine cards, 2/8 area completion and 2/55 overall.
-- `05-daily-rocks-rock-tunnel.png`: eight cards with separate floor labels.
-- `06-item-rewards.png`: native Items category showing all three Repel types and per-smash probabilities.
-
-All three images were visually inspected before upload. `capture-provenance.json` records source commits, the backend catalog digest and the synthetic state. `publication.json` records revision 6, upload metadata and anonymous public JSON/HTML verification. The existing author, category (20, under Official Guides 13) and topic are preserved.
-
-Reproduce from the assigned slot:
-
-    ops/worktrees/slot-env slot-c -- godot --path .worktrees/slot-c/frontend --rendering-method gl_compatibility --script res://docs/forum-guides/legendary-mining/capture-rock-expansion.gd
+The guide retains `02-sell-all-confirmation.png` and `03-legendary-mining-rewards.png`. The unobstructed museum view in `01-museum-ore-buyer.png` is a local reference.
