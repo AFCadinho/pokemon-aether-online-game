@@ -14,10 +14,30 @@ func _run() -> void:
 		var scene = load(loader.scene_for_map(id)).instantiate()
 		if floor_id != "route_20":
 			var pokemon = scene.get_node("Entities/Pokemon")
-			_check(pokemon.get_child_count() == 4, id + " overworld population")
+			var ambient_count := 0
 			for mon in pokemon.get_children():
+				if mon.get("boss_definition") != null:
+					_check(floor_id == "b4f" and mon.boss_definition.boss_id == "articuno", id + " weekly boss")
+					continue
+				ambient_count += 1
 				_check(mon.overworld_pokemon_id == id + "_" + mon.species_id, id + " species binding")
 				mon.overworld_pokemon_id = "" # Keep the scene check offline.
+			_check(ambient_count == 4, id + " overworld population")
+			if floor_id == "b4f":
+				var boss = pokemon.get_node("ArticunoWeeklyBoss")
+				boss._apply_boss_definition()
+				_check(boss.species_id == "articuno" and boss.movement_behavior == "idle", "Articuno remains on the island")
+				_check(FollowerSpriteService.get_sprite_frames("articuno", false) != null, "Articuno sprite")
+				var boss_catalog := "account-service/data/weekly_bosses/catalog.json"
+				var backend := ProjectSettings.globalize_path("res://../backend/")
+				if not FileAccess.file_exists(backend.path_join(boss_catalog)):
+					backend = ProjectSettings.globalize_path("res://../pokemon-aether-backend/")
+				var weekly: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(backend.path_join(boss_catalog)))
+				var expected := Vector2.INF
+				for entry in weekly.bosses:
+					if entry.bossId == boss.boss_definition.boss_id and entry.mapId == id:
+						expected = Vector2(entry.position.x, entry.position.y)
+				_check(boss.position == expected, "Articuno matches the account reservation position")
 			var trainers = scene.get_node("Entities/NPCs")
 			var names = {"b1f": "finn", "b2f": "liv", "b3f": "nils"}
 			if names.has(floor_id):

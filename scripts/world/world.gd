@@ -2398,7 +2398,7 @@ func _resume_saved_trainer_battle(saved_state: Dictionary) -> Dictionary:
 		return {"resumed": false, "retryable": true}
 	active_weekly_boss_id = str(response.get("weeklyBossId", ""))
 	if not active_weekly_boss_id.is_empty():
-		trainer_data["_battle_sprite_frames"] = FollowerSpriteService.get_sprite_frames(str(response.get("trainerData", {}).get("speciesId", "zapdos")), false)
+		trainer_data["_battle_sprite_frames"] = FollowerSpriteService.get_sprite_frames(str(response.get("trainerData", {}).get("speciesId", active_weekly_boss_id)), false)
 	var lead_slot := maxi(PlayerSave.get_first_usable_party_slot() - 1, 0)
 	var player_pokemon := PlayerSave.party[lead_slot] as Pokemon
 	active_trainer_id = str(trainer_data["id"])
@@ -6352,7 +6352,10 @@ func _recover_weekly_boss_result(battle_id: String) -> void:
 			get_tree().call_group("ui_overlay", "add_currency_reward_notification", str(reward.get("currency", "")), int(reward.get("amount", 0)))
 	SfxManager.play("item_received")
 	if bool(receipt.get("firstHardVictory", false)):
-		get_tree().call_group("ui_overlay", "add_system_message", LocalizationManager.text("weekly_boss.zapdos_unlocked"))
+		EncounterMetadataService.clear_cache()
+		var boss_id := str(receipt.get("bossId", ""))
+		if boss_id in ["zapdos", "articuno"]:
+			get_tree().call_group("ui_overlay", "add_system_message", LocalizationManager.text("weekly_boss.%s_unlocked" % boss_id))
 
 
 func _trace_nearby_pve_spectate(event: String, fields: Dictionary = {}) -> void:

@@ -99,6 +99,8 @@ func _open_difficulty_selector(player: Node2D) -> void:
 	var unlock_message := ""
 	if boss_definition.boss_id == "zapdos":
 		unlock_message = LocalizationManager.text("weekly_boss.hard_unlock")
+	elif boss_definition.boss_id == "articuno":
+		unlock_message = LocalizationManager.text("weekly_boss.articuno_hard_unlock")
 	dialog.configure_boss(display_name, dialog_status, unlock_message)
 	dialog.difficulty_selected.connect(func(difficulty: String):
 		selected["difficulty"] = difficulty

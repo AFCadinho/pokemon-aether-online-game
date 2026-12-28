@@ -6855,6 +6855,8 @@
   "weekly_boss.bp": "{amount} Battle Points",
   "weekly_boss.item_rolls": "Sorteios de itens: {count}",
   "weekly_boss.challenge": "Desafiar",
+  "weekly_boss.articuno_hard_unlock": "Vença Articuno uma vez no modo Hard para encontrar Articuno selvagem no B4F das Ilhas Espuma.",
+  "weekly_boss.articuno_unlocked": "Articuno selvagem liberado no B4F das Ilhas Espuma! Você pode capturá-lo sem limite semanal.",
   "weekly_boss.hard_unlock": "Vença no Hard uma vez para desbloquear Zapdos selvagem na Power Plant.",
   "weekly_boss.easy": "Easy",
   "weekly_boss.intermediate": "Intermediate",
