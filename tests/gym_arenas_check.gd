@@ -5,6 +5,11 @@ const Profiles = preload("res://scripts/battle/battle_environment_catalog.gd")
 const Resolver = preload("res://scripts/battle/battle_environment_resolver.gd")
 const Renderer = preload("res://scripts/battle/battle_ui/experimental_battle_3d.gd")
 const MAPS := {
+	"indigo_plateau_lorelei": ["indigo_plateau/lorelei", []],
+	"indigo_plateau_bruno": ["indigo_plateau/bruno", []],
+	"indigo_plateau_agatha": ["indigo_plateau/agatha", []],
+	"indigo_plateau_lance": ["indigo_plateau/lance", []],
+	"indigo_plateau_champion": ["indigo_plateau/champion", []],
 	"cinnabar_gym": ["cinnabar_island/cinnabar_gym", ["GymLeaderBlaine", "Nova", "Bas", "Faye", "Hugo", "Jade", "Vera"]],
 	"viridian_city_gym": ["viridian_city/viridian_gym", []],
 	"viridian_city_gym_b1f": ["viridian_city/viridian_gym_b1f", ["GymLeaderGiovanni"]],
@@ -25,6 +30,8 @@ func _run() -> void:
 		var map_id := "kanto_" + id
 		assert(Profiles.get_profile(StringName(id)).is_valid())
 		assert(Arenas.resolve("auto", StringName(id)) == id)
+		if id.begins_with("indigo_plateau_"):
+			assert(Arenas.resolve("auto", StringName(id), "wild") == id)
 		assert(Arenas.resolve("cave", StringName(id)) == "cave")
 		assert(not Arenas.uses_forest_assets(id) and not Arenas.uses_outdoor_lighting(id))
 		for kind in ["trainer", "wild"]:
@@ -51,6 +58,11 @@ func _run() -> void:
 		assert(is_zero_approx(float(arena.get_meta("surface_height"))))
 		assert(arena.has_node("EnclosedHall") and not arena.has_node("OutdoorLighting"))
 		match id:
+			"indigo_plateau_lorelei": assert(arena.has_node("Gallery/Bay0/FrostDial"))
+			"indigo_plateau_bruno": assert(arena.has_node("Gallery/Bay0/SummitDrum"))
+			"indigo_plateau_agatha": assert(arena.has_node("Gallery/Bay0/VioletVeil"))
+			"indigo_plateau_lance": assert(arena.has_node("Gallery/Bay0/DragonGate"))
+			"indigo_plateau_champion": assert(arena.has_node("Gallery/Bay0/LaurelCrown"))
 			"cinnabar_gym":
 				assert(arena.has_node("LavaChannel") and arena.has_node("Gallery/Bay0/VolcanoSeal"))
 				assert(arena.find_children("QuizStation", "Node3D", true, false).size() == 6)
@@ -100,7 +112,7 @@ func _run() -> void:
 							for height in [0.5, 2.0, 4.0]:
 								var aim := Arenas.spawn(side) + Vector3(0, height, 0)
 								assert(not bounds.intersects_segment(inverse * camera, inverse * aim), "Scenery hides combatant: " + str(mesh.get_path()))
-		if id in ["saffron_gym", "cinnabar_gym", "viridian_city_gym", "viridian_city_gym_b1f"]:
+		if id.begins_with("indigo_plateau_") or id in ["saffron_gym", "cinnabar_gym", "viridian_city_gym", "viridian_city_gym_b1f"]:
 			await _check_overview(world, meshes)
 			var response := Node3D.new()
 			root.add_child(response)
