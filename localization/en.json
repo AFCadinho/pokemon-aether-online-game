@@ -108,7 +108,7 @@
   "npc.league.official": "League Official",
   "npc.league.kanto_badges": "Only Trainers with all eight Kanto Badges may challenge the Elite Four.",
   "npc.league.verified": "All eight Kanto Badges confirmed! Beyond these doors is Lorelei’s chamber.",
-  "npc.league.confirm": "If you lose or turn back, you’ll have to start again with Lorelei. Are you ready to challenge the Elite Four?",
+  "npc.league.confirm": "If you lose or return to the lobby, you’ll have to start again with Lorelei. Are you ready to challenge the Elite Four?",
   "npc.league.johto_badges": "You’ll need all eight Johto Badges to challenge the Johto Elite Four.",
   "npc.league.johto_closed": "The Johto League is closed for now.",
   "npc.museum.admission_prompt": "The museum entrance is free. Access to the exhibitions beyond the blue barriers costs {fee} Pokedollars for this visit. Would you like to pay?",

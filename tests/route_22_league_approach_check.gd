@@ -88,6 +88,15 @@ func _run() -> void:
 		_check(next.map_id == step[0] and next.has_node("Visual"), step[0] + " map")
 		_check_link(previous, "To" + step[1], next, "From" + step[2], step[3], catalog)
 		_check_link(next, "To" + step[2], previous, "From" + step[1], step[4], catalog)
+		if step[1] in ["Lorelei", "Bruno", "Agatha", "Lance", "Champion"]:
+			var trainer = next.get_node("Entities/NPCs").get_child(0)
+			_check(trainer.npc_id == next.map_id and trainer.sight_range_tiles == 1
+				and trainer.npc_sprite_frames.has_animation("idle_down"), step[1] + " trainer")
+			if step[1] == "Champion":
+				_check(trainer.rival_encounter_id == next.map_id + "_gary" and trainer.trainer_id.is_empty(),
+					"Champion uses the saved rival starter")
+			else:
+				_check(trainer.trainer_id == next.map_id, step[1] + " battle identity")
 		if next.map_id == "kanto_indigo_plateau_league_hall":
 			var official = next.get_node("Entities/NPCs/LeagueOfficial")
 			var entrance = next.get_node("Exits/ToLorelei")
