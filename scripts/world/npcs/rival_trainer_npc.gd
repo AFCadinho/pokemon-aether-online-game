@@ -112,6 +112,9 @@ func _resolve_rival_trainer_id() -> String:
 
 func _apply_trainer_progress(progress: Dictionary, fallback_state: String) -> void:
 	_encounter_allows_rematches = bool(progress.get("rematchEligible", false))
+	# Keep Gary present when resuming Oak's ceremony after reconnecting.
+	if rival_encounter_id == "kanto_indigo_plateau_champion_gary" and progress.get("firstDefeated", false):
+		_won_in_current_map_visit = true
 	super._apply_trainer_progress(progress, fallback_state)
 
 

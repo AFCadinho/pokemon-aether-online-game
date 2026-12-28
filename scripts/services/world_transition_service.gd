@@ -168,6 +168,22 @@ func _confirm_viridian_gym_access(action: String, transition_id: String) -> Dict
 	return {"success": true, "access": access}
 
 
+func get_league_ceremony() -> Dictionary:
+	var base_url: String = await GatewayApiConfig.get_base_url()
+	return await _request_json(
+		base_url + "/game/world/kanto-league/ceremony", HTTPClient.METHOD_GET,
+		GatewayApiConfig.get_accept_headers(), ""
+	)
+
+
+func finish_league_ceremony(entry_id: String) -> Dictionary:
+	var base_url: String = await GatewayApiConfig.get_base_url()
+	return await _request_json(
+		base_url + "/game/world/kanto-league/ceremony/" + entry_id.uri_encode() + "/home",
+		HTTPClient.METHOD_POST, GatewayApiConfig.get_accept_headers(), ""
+	)
+
+
 func get_safari_visit() -> Dictionary:
 	var base_url: String = await GatewayApiConfig.get_base_url()
 	return await _request_json(

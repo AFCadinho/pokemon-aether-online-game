@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- After defeating Gary, follow Professor Oak to the Hall of Fame, see your winning team registered and return to your room in Pallet Town.
+
 - Your entire party now recovers HP and PP, revives and clears status conditions after each Kanto Elite Four and Champion battle.
 
 - Face Lorelei, Bruno, Agatha, Lance and Champion Gary in Kanto. Winning unlocks the Hall of Fame and raises the level cap to 100. Losing or returning to the lobby resets the challenge.

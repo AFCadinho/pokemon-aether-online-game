@@ -2,6 +2,7 @@ extends Node2D
 
 enum TeleportEffect { NONE, AETHERNET, WARP_PAD }
 
+const LeagueCeremony := preload("res://scripts/world/league_ceremony.gd")
 const StartupTiming := preload("res://scripts/debug/startup_timing.gd")
 const BATTLE_SCENE_PATH := "res://scenes/battle/battle.tscn"
 const LOGIN_SCENE_PATH := "res://scenes/interface/login_screen.tscn"
@@ -1822,6 +1823,16 @@ func _cancel_wild_encounter_transition() -> void:
 		return
 	await wild_encounter_transition.reveal()
 
+func _resume_league_ceremony(map: Node) -> void:
+	if not is_instance_valid(map) or map != GameState.current_map or has_node("LeagueCeremony"):
+		return
+	var ceremony := LeagueCeremony.new()
+	ceremony.name = "LeagueCeremony"
+	add_child(ceremony)
+	await ceremony.run(self, map, WorldTransitionService)
+	ceremony.queue_free()
+
+
 func move_player_to_map(map: Node) -> void:
 	var players: Node = map.get_node_or_null("Entities/Players")
 	var player_parent: Node = players if players != null else map
@@ -1830,6 +1841,8 @@ func move_player_to_map(map: Node) -> void:
 		player.get_parent().remove_child(player)
 		
 	player_parent.add_child(player)
+	if _get_map_id(map) in [LeagueCeremony.CHAMPION, LeagueCeremony.HALL]:
+		_resume_league_ceremony.call_deferred(map)
 	_ensure_remote_players_container(map)
 	if OS.has_feature("mobile"):
 		# Start the party and local encounter-pool downloads as soon as a map is
@@ -5009,6 +5022,8 @@ func _on_battle_ended(result: Dictionary) -> void:
 	if should_offer_shiny_replay_favorite:
 		_show_shiny_replay_favorite_dialog(reward_battle_id, reward_species)
 	battle_results_pending = false
+	if should_claim_trainer_reward and reward_trainer_id.begins_with(LeagueCeremony.CHAMPION + "_gary_"):
+		_resume_league_ceremony.call_deferred(GameState.current_map)
 
 
 func _show_shiny_replay_favorite_dialog(battle_id: String, species: String) -> void:
