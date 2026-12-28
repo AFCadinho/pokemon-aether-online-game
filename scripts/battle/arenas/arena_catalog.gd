@@ -1,6 +1,6 @@
 extends RefCounted
 ## Arena presentation contract. No battle rules or species-specific offsets.
-const IDS := ["victory_road", "pokemon_league_approach", "seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "celadon_battle_stadium", "celadon_game_corner", "celadon_gym", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "pewter_city_gym", "cerulean_city_gym", "vermilion_city_gym", "fuchsia_gym", "saffron_fighting_dojo", "saffron_gym", "silph_co", "classic", "forest", "cave", "sea", "stadium", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water", "safari_1", "safari_1_water", "safari_2", "safari_2_water", "safari_3", "safari_3_water", "safari_4", "safari_4_water"]
+const IDS := ["cinnabar_gym", "viridian_city_gym", "viridian_city_gym_b1f", "victory_road", "pokemon_league_approach", "seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "celadon_battle_stadium", "celadon_game_corner", "celadon_gym", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "pewter_city_gym", "cerulean_city_gym", "vermilion_city_gym", "fuchsia_gym", "saffron_fighting_dojo", "saffron_gym", "silph_co", "classic", "forest", "cave", "sea", "stadium", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water", "safari_1", "safari_1_water", "safari_2", "safari_2_water", "safari_3", "safari_3_water", "safari_4", "safari_4_water"]
 const Framing = preload("res://scripts/battle/arenas/shared/framing.gd")
 const Grassland = preload("res://scripts/battle/arenas/shared/mesh_grassland.gd")
 const OutdoorLighting = preload("res://scripts/battle/arenas/shared/outdoor_lighting.gd")
@@ -46,6 +46,9 @@ static func prepare_forest(manifest_path: String) -> String:
 
 # Stable IDs preserve saved selections. Scope/type make the authoring structure explicit.
 const DEFINITIONS := {
+	"cinnabar_gym": {"scope": "map", "map_id": "kanto_cinnabar_gym", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/cinnabar_gym/arena.gd"},
+	"viridian_city_gym": {"scope": "map", "map_id": "kanto_viridian_city_gym", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/viridian_city_gym/arena.gd"},
+	"viridian_city_gym_b1f": {"scope": "map", "map_id": "kanto_viridian_city_gym_b1f", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/viridian_city_gym_b1f/arena.gd"},
 	"victory_road": {"scope": "map", "map_id": "kanto_victory_road_1f", "terrain": "cave", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/victory_road/arena.gd"},
 	"pokemon_league_approach": {"scope": "map", "map_id": "kanto_pokemon_league_approach", "terrain": "stone", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/pokemon_league_approach/arena.gd"},
 	"seafoam_islands": {"scope": "map", "map_id": "kanto_seafoam_islands_1f", "terrain": "cave", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/seafoam_islands/arena.gd"},

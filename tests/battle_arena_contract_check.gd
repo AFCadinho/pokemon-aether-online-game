@@ -23,7 +23,7 @@ func _init() -> void:
 	for id in Arenas.IDS:
 		assert(Arenas.validate(id)==id)
 		var entry := Arenas.definition(id)
-		assert(entry.scope == ("map" if (id in ["victory_road", "pokemon_league_approach", "seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "celadon_battle_stadium", "celadon_game_corner", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "saffron_fighting_dojo", "silph_co"] or id.ends_with("_gym") or id.begins_with("safari_") or id.begins_with("route_") or id.begins_with("cerulean_city")) else "generic"))
+		assert(entry.scope == ("map" if (id in ["viridian_city_gym_b1f", "victory_road", "pokemon_league_approach", "seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "celadon_battle_stadium", "celadon_game_corner", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "saffron_fighting_dojo", "silph_co"] or id.ends_with("_gym") or id.begins_with("safari_") or id.begins_with("route_") or id.begins_with("cerulean_city")) else "generic"))
 		if id != "classic":
 			assert(ResourceLoader.exists("res://scripts/battle/arenas/" + entry.builder))
 			var script := Arenas._builder_script(id)
