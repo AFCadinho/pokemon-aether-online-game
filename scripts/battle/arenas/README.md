@@ -29,6 +29,11 @@ preserve existing settings and environment resources.
 | Map-specific | Vermilion Gym | `vermilion_city_gym` | Enclosed | `maps/vermilion_city_gym/arena.gd` |
 | Map-specific | Fuchsia Gym | `fuchsia_gym` | Enclosed | `maps/fuchsia_gym/arena.gd` |
 | Map-specific | Silph Co., all floors and lift | `silph_co` | Enclosed | `maps/silph_co/arena.gd` |
+| Map-specific | Indigo Plateau, Lorelei | `indigo_plateau_lorelei` | Enclosed | `maps/indigo_plateau/lorelei/arena.gd` |
+| Map-specific | Indigo Plateau, Bruno | `indigo_plateau_bruno` | Enclosed | `maps/indigo_plateau/bruno/arena.gd` |
+| Map-specific | Indigo Plateau, Agatha | `indigo_plateau_agatha` | Enclosed | `maps/indigo_plateau/agatha/arena.gd` |
+| Map-specific | Indigo Plateau, Lance | `indigo_plateau_lance` | Enclosed | `maps/indigo_plateau/lance/arena.gd` |
+| Map-specific | Indigo Plateau, Champion | `indigo_plateau_champion` | Enclosed | `maps/indigo_plateau/champion/arena.gd` |
 | Map-specific | Cinnabar Gym | `cinnabar_gym` | Enclosed | `maps/cinnabar_gym/arena.gd` |
 | Map-specific | Viridian Gym 1F | `viridian_city_gym` | Enclosed | `maps/viridian_city_gym/arena.gd` |
 | Map-specific | Viridian Gym B1F | `viridian_city_gym_b1f` | Enclosed | `maps/viridian_city_gym_b1f/arena.gd` |

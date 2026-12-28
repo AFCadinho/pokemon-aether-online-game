@@ -12,6 +12,8 @@
 
 - Challenge Articuno weekly on Seafoam Islands B4F. Win on Hard to permanently unlock wild Articuno on that floor.
 
+- Each Elite Four room and the Champion’s Chamber at Indigo Plateau now has its own 3D battle arena.
+
 - New 3D battle arenas for Cinnabar Gym and both floors of Viridian Gym.
 
 - New 3D battle arenas bring the bridges of Victory Road and the Pokémon League Approach plaza into battle.
