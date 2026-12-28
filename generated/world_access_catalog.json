@@ -2293,6 +2293,16 @@
 						"x": 29,
 						"y": 32
 					}
+				},
+				"transit_arrival": {
+					"facingDirection": "down",
+					"label": "Transit Arrival",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "TransitArrival",
+					"tile": {
+						"x": 53,
+						"y": 13
+					}
 				}
 			},
 			"weatherProfile": "outdoor"

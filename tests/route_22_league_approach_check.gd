@@ -109,6 +109,19 @@ func _run() -> void:
 			_check(not official.blocks_world_position(next.get_node("Spawns/FromLorelei").position),
 				"Returning players have room to stand")
 		if next.map_id == "kanto_indigo_plateau":
+			var beacon = next.get_node("Entities/Interactables/AetherBeacon")
+			var keeper = next.get_node("Entities/NPCs/TransitKeeperNPC")
+			var spawn = next.get_node("Spawns/TransitArrival")
+			var point: Dictionary = catalog.areas[next.map_id].spawnPoints.transit_arrival
+			keeper.npc_metadata_loaded = true
+			root.add_child(next)
+			_check(beacon.destination_id == next.map_id and keeper.local_destination_id == next.map_id
+				and beacon._find_local_keeper() == keeper, "Plateau Beacon finds its Keeper")
+			_check(point.spawnMarker == spawn.name and spawn.position == beacon.position + Vector2.DOWN * 32
+				and spawn.position == Vector2(point.tile.x, point.tile.y) * 32 + Vector2(16, 16),
+				"Aethernet arrival matches the catalog and faces the Beacon")
+			for portal in next.get_node("Exits").get_children():
+				_check(not portal.contains_world_position(spawn.position), "Transit arrival outside " + portal.name)
 			var johto_id := "johto_indigo_plateau_league_hall"
 			var johto := (load(loader.scene_for_map(johto_id)) as PackedScene).instantiate()
 			_check(johto.map_id == johto_id and johto.has_node("Visual"), "Johto League Hall map")

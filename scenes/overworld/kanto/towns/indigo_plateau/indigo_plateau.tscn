@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/aether_beacon_placeholder.tscn" id="6_beacon"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/transit_keeper_npc.tscn" id="7_keeper"]
 
 [sub_resource type="RectangleShape2D" id="VictoryRoad3FOpening"]
 size = Vector2(94, 30)
@@ -40,11 +42,26 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="TransitKeeperNPC" parent="Entities/NPCs" instance=ExtResource("7_keeper")]
+position = Vector2(1616, 400)
+local_destination_id = "kanto_indigo_plateau"
+npc_id = "kanto_indigo_plateau_transit_keeper"
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 
+[node name="AetherBeacon" parent="Entities/Interactables" instance=ExtResource("6_beacon")]
+z_index = 400
+position = Vector2(1712, 400)
+destination_id = "kanto_indigo_plateau"
+interactable_id = "kanto_indigo_plateau_aether_beacon"
+display_name = "Aether Beacon"
+
 [node name="Spawns" type="Node2D" parent="."]
+
+[node name="TransitArrival" type="Marker2D" parent="Spawns"]
+position = Vector2(1712, 432)
 
 [node name="FromVictoryRoad3F" type="Marker2D" parent="Spawns"]
 position = Vector2(944, 1040)
