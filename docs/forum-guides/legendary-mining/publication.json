@@ -1,59 +1,73 @@
 {
   "topicId": 59,
   "postId": 66,
-  "version": 6,
+  "version": 7,
   "author": "adinho",
   "categoryId": 20,
   "category": "Exploration & Activities",
-  "contentSha256": "444ac5006129662ce6279b41a541426fa0ffa1f0725bc4d20c807a93d7ad6df8",
-  "imageCount": 5,
+  "contentSha256": "d4b9f84622e3186511725e1664d5ae10f6b4f22ca829bcbffb048bbe21b59c05",
+  "publishedAt": "2026-12-28T01:29:33Z",
+  "imageCount": 6,
+  "tableCount": 7,
+  "details": 3,
   "uploadIds": [
-    222,
-    223,
-    224
+    229,
+    230,
+    231,
+    232
   ],
   "images": [
     {
-      "id": 222,
+      "id": 229,
       "filename": "04-daily-rocks-route18.png",
-      "url": "/uploads/default/original/1X/5e74391a769f330bcc889bbeed7ec13f1241d97a.png",
-      "shortUrl": "upload://dtzT7eOzom3cPgyqfvMThDdIO5I.png",
+      "url": "/uploads/default/original/1X/d34d242b5a70cb74352597484051c3748c909082.png",
+      "shortUrl": "upload://u9g1hBvlHUhsdjAmEm9yn1aZhom.png",
       "width": 824,
-      "height": 864,
-      "sha256": "950ade392f50da0ae0533c2b8715419602374fac61fe6d2283f747466104e31f",
-      "servedSha256": "5ed903ccfff20a2c72b762199602962c970b4585b7d1a3166d913df0c2155061",
-      "publicPixelsVerified": true
+      "height": 670,
+      "sha256": "5d06d95612c351c93100bab0e27c30899cd5e1aa3b33bb2ec77862636904e279",
+      "publicPixelsVerified": true,
+      "servedSha256": "6f64b0b4f4bd06bea16fa1d4fdfb48c6d5098e4494415dd8579dda0f11518f8b"
     },
     {
-      "id": 223,
+      "id": 230,
       "filename": "05-daily-rocks-rock-tunnel.png",
-      "url": "/uploads/default/original/1X/4d0600568f9194a0c2017d3819fc31dfc3291e60.png",
-      "shortUrl": "upload://aZnCCNbdBaBULnaKVSxP1LBfnyg.png",
+      "url": "/uploads/default/original/1X/4fdb680b964105bb84de93a2cd61577712fca8e0.png",
+      "shortUrl": "upload://borNmQHJiVWFf588FpFFjcQnba0.png",
       "width": 824,
-      "height": 864,
-      "sha256": "485aca704b855224e80e3ec502324d16dacf4a64070ec9ddc8f157149732ad31",
-      "servedSha256": "b7e7f891c4855dda30c5c050cd36241f072426d76ac03aefae8521db8f23caa0",
-      "publicPixelsVerified": true
+      "height": 670,
+      "sha256": "119a9ca9b82d5ba5a4b983cbb5f472980ce14b9ad3f3bf0a9df30aa0c67aa89d",
+      "publicPixelsVerified": true,
+      "servedSha256": "f9e64a8a5ae2058435fdce2f490818925693f6b228d5060f5d5ec1bf9b6c1a41"
     },
     {
-      "id": 224,
-      "filename": "06-item-rewards.png",
-      "url": "/uploads/default/original/1X/6f1b5f31fe0b3eb65ea6daee261e0d486afaadcf.png",
-      "shortUrl": "upload://fQTDSh9mZe4ofUHYEcsrvWobKF1.png",
+      "id": 231,
+      "filename": "07-victory-road.png",
+      "url": "/uploads/default/original/1X/a9f5a214c0ec8c3d0f12532c4347a6b10be96e12.png",
+      "shortUrl": "upload://ofwXsCnISB5yIw3jhAmlU4Qa00y.png",
       "width": 824,
-      "height": 864,
-      "sha256": "bd7960713eb89df30662351fc376e33b8e31d0c1697bc7e8e78696f0414052d6",
-      "servedSha256": "701a10e3f315f0a9355926198c36095b945d9f67a53d967fec2a3754b614dd51",
-      "publicPixelsVerified": true
+      "height": 568,
+      "sha256": "dd74cde252306040591ab8f4fa0fcd31145f0dedf3b16dae9c7008b035224f58",
+      "publicPixelsVerified": true,
+      "servedSha256": "41792e370030766bb3b7c31b73a04d99124fe2faa65da8f8822d9d4c894b8ed3"
+    },
+    {
+      "id": 232,
+      "filename": "08-fossil-rewards.png",
+      "url": "/uploads/default/original/1X/23ca3e072f7d5eba5bbc53583c38a10fdaf86120.png",
+      "shortUrl": "upload://56C0QeDgZEq3juOsMEriXrfh55e.png",
+      "width": 824,
+      "height": 1271,
+      "sha256": "baf6ae57c70df06b6555764d1f0043f842b57b6167d2f5b09f830c3eaa718f7a",
+      "publicPixelsVerified": true,
+      "servedSha256": "187c432c78a596a687d6215ca3a66344e70bf4afcb893ca77721da44571cdde4"
     }
   ],
   "url": "https://forums.pokeaether.com/t/official-rock-smash-guide/59",
-  "publishedAt": "2026-10-22T17:26:06Z",
-  "upcomingUpdateNotice": true,
-  "gameplayDeployment": "Unreleased additions remain marked upcoming; no game deployment performed",
+  "upcomingUpdateNotice": false,
+  "gameplayDeployment": "Guide edit only. No game deployment performed.",
   "publicJsonChecked": true,
   "publicPageChecked": true,
-  "verification": "Anonymous HTTP requests through the forum web server, with the public Host and HTTPS forwarded scheme",
-  "verifiedAt": "2026-10-22T17:26:37.958612+00:00",
-  "publicUploadsChecked": true
+  "publicUploadsChecked": true,
+  "verification": "Anonymous HTTPS requests to the public topic HTML, JSON and all six original images.",
+  "verifiedAt": "2026-12-28T01:29:42.532128+00:00"
 }
