@@ -49,6 +49,13 @@ static func resolve(context: Dictionary) -> StringName:
 			"kanto_indigo_plateau_agatha": return &"indigo_plateau_agatha"
 			"kanto_indigo_plateau_lance": return &"indigo_plateau_lance"
 			"kanto_indigo_plateau_champion": return &"indigo_plateau_champion"
+			"kanto_mt_moon_1f", "kanto_mt_moon_b1f", "kanto_mt_moon_b2f":
+				return &"mt_moon"
+			"kanto_diglett_cave_route_11_entrance", "kanto_diglett_cave_route_2_entrance", "kanto_diglett_cave_tunnel":
+				return &"diglett_cave"
+			"kanto_rock_tunnel_1f", "kanto_rock_tunnel_b1f":
+				return &"rock_tunnel"
+			"kanto_route_18_mine": return &"route_18_mine"
 			"kanto_power_plant": return &"power_plant"
 			"kanto_cinnabar_gym": return &"cinnabar_gym"
 			"kanto_viridian_city_gym": return &"viridian_city_gym"

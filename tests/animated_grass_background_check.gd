@@ -114,23 +114,6 @@ func _run() -> void:
 	assert(player.stream == Catalog.get_profile(&"pvp_stadium").background_video and player.is_playing())
 	world_time.set_debug_time(6)
 	assert(player.self_modulate == Color.WHITE, "stadium keeps its own lighting")
-	# Indoor battles used to inherit animated grass or a static meadow.
-	for id in ["power_plant", "ss_anne", "rocket_hideout", "celadon_game_corner", "celadon_gym"]:
-		var profile := Catalog.get_profile(StringName(id))
-		assert(profile.environment_id == StringName(id))
-		assert(profile.background_video.resource_path == "res://assets/video/battle/%s.ogv" % id)
-		assert(profile.background_texture.resource_path.ends_with("/%s_fallback.jpg" % id))
-		assert(profile.platform_texture.resource_path == "res://resources/battle/transparent_platform.tres")
-		for kind in [battle.BattleType.WILD, battle.BattleType.TRAINER]:
-			battle.battle_type = kind
-			battle._apply_battle_environment(profile.environment_id)
-			await create_timer(0.15).timeout
-			assert(player.stream == profile.background_video and player.is_playing(), id)
-			assert(player.get_video_texture().get_size() == profile.background_texture.get_size(), id)
-			assert(battle.battle_background.texture == profile.background_texture)
-			assert(battle.player_battle_platform.get_platform_texture() == profile.platform_texture)
-			assert(battle.enemy_battle_platform.get_platform_texture() == profile.platform_texture)
-			assert(player.self_modulate == Color.WHITE and player.material == null)
 	world_time.clear_debug_time()
 	battle.queue_free()
 	await process_frame

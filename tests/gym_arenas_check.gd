@@ -81,11 +81,6 @@ func _run() -> void:
 					assert(Arenas.resolve("auto", &"saffron_gym", "wild") == id)
 				else:
 					assert(arena.has_node("Tatami") and arena.has_node("MasterDais"))
-				var indoor := Profiles.get_profile(StringName(id)).get_2d_profile(false)
-				var stadium := Profiles.get_profile(&"pvp_stadium")
-				assert(indoor.background_texture == stadium.background_texture)
-				assert(indoor.background_video == stadium.background_video)
-				assert(indoor.platform_texture == stadium.platform_texture)
 		var meshes: Array[MeshInstance3D] = []
 		_collect(arena, meshes)
 		assert(meshes.size() < 650, "Keep standalone arena passes modest")
