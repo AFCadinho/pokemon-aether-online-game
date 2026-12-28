@@ -73,7 +73,7 @@ npc_id = "kanto_viridian_gym_giovanni"
 display_name = "Giovanni"
 npc_sprite_frames = ExtResource("boss")
 portrait_id = "showdown_giovanni_lgpe"
-battle_environment_id = "pvp_stadium"
+battle_environment_id = "viridian_city_gym_b1f"
 preload_quest_markers = true
 
 [node name="Spawns" type="Node2D" parent="." unique_id=1971351119]

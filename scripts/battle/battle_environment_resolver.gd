@@ -44,6 +44,9 @@ static func resolve(context: Dictionary) -> StringName:
 	# Authored venues retain their environment on every floor. Explicit/PvP wins.
 	if battle_kind in ["wild", "trainer"]:
 		match location:
+			"kanto_cinnabar_gym": return &"cinnabar_gym"
+			"kanto_viridian_city_gym": return &"viridian_city_gym"
+			"kanto_viridian_city_gym_b1f": return &"viridian_city_gym_b1f"
 			"kanto_victory_road_1f", "kanto_victory_road_2f", "kanto_victory_road_3f":
 				return &"victory_road"
 			"kanto_pokemon_league_approach":

@@ -5,6 +5,9 @@ const Profiles = preload("res://scripts/battle/battle_environment_catalog.gd")
 const Resolver = preload("res://scripts/battle/battle_environment_resolver.gd")
 const Renderer = preload("res://scripts/battle/battle_ui/experimental_battle_3d.gd")
 const MAPS := {
+	"cinnabar_gym": ["cinnabar_island/cinnabar_gym", ["GymLeaderBlaine", "Nova", "Bas", "Faye", "Hugo", "Jade", "Vera"]],
+	"viridian_city_gym": ["viridian_city/viridian_gym", []],
+	"viridian_city_gym_b1f": ["viridian_city/viridian_gym_b1f", ["GymLeaderGiovanni"]],
 	"vermilion_city_gym": ["vermilion_city/vermilion_gym", ["GymLeaderLtSurge", "WorkerDax", "ScientistMira", "GentlemanEdwin"]],
 	"fuchsia_gym": ["fuchsia_city/fuchsia_gym", ["GymLeaderKoga", "JugglerNate", "JugglerKirk", "JugglerShawn", "TamerEdgar"]],
 	"saffron_gym": ["saffron_city/saffron_gym", ["GymLeaderSabrina", "ChannelerLina", "PsychicElias", "ChannelerMira", "PsychicFelix", "PsychicRavi", "PsychicNoel", "ChannelerIris"]],
@@ -32,6 +35,7 @@ func _run() -> void:
 				assert(Resolver.resolve(context) == &"water")
 		assert(Resolver.resolve({"map_id": map_id, "battle_kind": "pvp"}) == &"pvp_stadium")
 		var map: Node = load("res://scenes/overworld/kanto/towns/%s.tscn" % MAPS[id][0]).instantiate()
+		assert(map.get("map_id") == map_id)
 		root.add_child(map)
 		await process_frame
 		for npc_name: String in MAPS[id][1]:
@@ -47,6 +51,14 @@ func _run() -> void:
 		assert(is_zero_approx(float(arena.get_meta("surface_height"))))
 		assert(arena.has_node("EnclosedHall") and not arena.has_node("OutdoorLighting"))
 		match id:
+			"cinnabar_gym":
+				assert(arena.has_node("LavaChannel") and arena.has_node("Gallery/Bay0/VolcanoSeal"))
+				assert(arena.find_children("QuizStation", "Node3D", true, false).size() == 6)
+			"viridian_city_gym":
+				assert(arena.has_node("Gallery/Bay0/EarthDais"))
+			"viridian_city_gym_b1f":
+				assert(arena.has_node("Gallery/Bay0/RocketInsignia"))
+				assert(arena.has_node("Gallery/Bay1/Containment"))
 			"pewter_city_gym": assert(arena.has_node("BrockDais"))
 			"cerulean_city_gym": assert(arena.has_node("MistyDais/MistyParasol"))
 			"vermilion_city_gym": assert(arena.get_node("SwitchBins").get_child_count() == 15)
@@ -88,8 +100,14 @@ func _run() -> void:
 							for height in [0.5, 2.0, 4.0]:
 								var aim := Arenas.spawn(side) + Vector3(0, height, 0)
 								assert(not bounds.intersects_segment(inverse * camera, inverse * aim), "Scenery hides combatant: " + str(mesh.get_path()))
-		if id == "saffron_gym":
-			await _check_saffron_overview(world, meshes)
+		if id in ["saffron_gym", "cinnabar_gym", "viridian_city_gym", "viridian_city_gym_b1f"]:
+			await _check_overview(world, meshes)
+			var response := Node3D.new()
+			root.add_child(response)
+			var copy := Arenas.build(id, response, null, "ultra", true)
+			response.add_child(copy)
+			assert(copy != arena and copy.get_child_count() == arena.get_child_count())
+			response.free()
 		world.free()
 		print("GYM_ARENA_OK: ", id, " meshes=", meshes.size(), " camera samples=648")
 	assert(Resolver.resolve({"map_id": "kanto_pewter_city", "battle_kind": "trainer"}) == &"pewter_city")
@@ -106,7 +124,7 @@ func _collect(node: Node, result: Array[MeshInstance3D]) -> void:
 
 # Model fitting and the doubles multiplier can take the lens above the
 # standard roof or behind a gallery wall, beyond the nominal orbit above.
-func _check_saffron_overview(world: Node3D, meshes: Array[MeshInstance3D]) -> void:
+func _check_overview(world: Node3D, meshes: Array[MeshInstance3D]) -> void:
 	var lens := Camera3D.new()
 	world.add_child(lens)
 	lens.current = true
@@ -122,4 +140,4 @@ func _check_saffron_overview(world: Node3D, meshes: Array[MeshInstance3D]) -> vo
 				for side in 2:
 					var aim := Arenas.spawn(side) + Vector3.UP
 					assert(not mesh.get_aabb().intersects_segment(inverse * lens.position, inverse * aim),
-						"Saffron overview obstructed by " + str(mesh.get_path()))
+						"Gym overview obstructed by " + str(mesh.get_path()))

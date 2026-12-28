@@ -8,6 +8,8 @@
 
 - Challenge Articuno weekly on Seafoam Islands B4F. Win on Hard to permanently unlock wild Articuno on that floor.
 
+- New 3D battle arenas for Cinnabar Gym and both floors of Viridian Gym.
+
 - New 3D battle arenas bring the bridges of Victory Road and the Pokémon League Approach plaza into battle.
 
 - Battle in a glacial cavern on the Seafoam Islands, including a water variant for surfing and fishing, and in the ruined laboratory hall of Pokémon Mansion.

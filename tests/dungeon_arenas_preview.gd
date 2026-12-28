@@ -18,7 +18,7 @@ func _run() -> void:
 	if ids.is_empty():
 		ids = "pokemon_tower,rocket_hideout"
 	for id in ids.split(","):
-		assert(id in ["victory_road", "pokemon_league_approach", "seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "pokemon_tower", "rocket_hideout", "celadon_game_corner", "celadon_gym", "silph_co", "saffron_gym"])
+		assert(id in ["cinnabar_gym", "viridian_city_gym", "viridian_city_gym_b1f", "victory_road", "pokemon_league_approach", "seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "pokemon_tower", "rocket_hideout", "celadon_game_corner", "celadon_gym", "silph_co", "saffron_gym"])
 		var world := Node3D.new()
 		root.add_child(world)
 		var environment := WorldEnvironment.new()
