@@ -1,5 +1,5 @@
 {
-  "npc.fossil.prompt": "Choose a fossil to revive. It takes one fossil to make one box. Open the box from your Bag to encounter a wild Lv. 30 Pokémon.",
+  "npc.fossil.prompt": "Choose a box. I’ll use the fossils shown below. Open the box from your Bag to encounter a wild Lv. 30 Pokémon.",
   "npc.fossil.revive": "Revive",
   "npc.fossil.received": "It's alive! I put the {box} in your Bag. Have your Poké Balls ready before you open it!",
   "backend.error.reward_trainers_incomplete": "Defeat all five Nugget Bridge trainers before claiming the prize.",
@@ -1253,7 +1253,7 @@
   "mentor.karate_master.help.daily.2": "Open Rock Smash under Skills and choose Rocks to see which locations are still available today.",
   "mentor.karate_master.help.treasure.1": "Regular treasures such as Pearls, Stardust, Hard Stones, and Nuggets have a 30% chance to appear. They are a bonus, not a guaranteed drop.",
   "mentor.karate_master.help.treasure.2": "Higher-level rocks have larger Pokédollar rewards and can roll Big Pearls, Star Pieces, Big Nuggets, and Comet Shards. Items go directly into your Bag.",
-  "mentor.karate_master.help.fossils.1": "Complete fossils can appear as a bonus from Rock Smash level 20 onward. You never need to collect fossil fragments.",
+  "mentor.karate_master.help.fossils.1": "From Rock Smash level 20, you can find complete fossils as a bonus. Dr. Nova can revive them at Cinnabar Pokémon Lab.",
   "mentor.karate_master.help.fossils.2": "Helix and Dome Fossils are available first. Old Amber joins the fossil table at level 50; your current chance is shown under Skills.",
   "story.kanto.challenge_pewter_gym.title": "Challenge the Pewter City Gym",
   "story.kanto.challenge_pewter_gym.summary": "Dadinho believes you are ready for your first Gym challenge. Follow the road north through Viridian Forest to Pewter City.",

@@ -1,4 +1,100 @@
 {
+  "lileep-box": {
+    "name": "Lileep Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Lileep. The box is consumed when the battle starts."
+  },
+  "root-fossil": {
+    "name": "Root Fossil",
+    "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive a Lileep Box."
+  },
+  "anorith-box": {
+    "name": "Anorith Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Anorith. The box is consumed when the battle starts."
+  },
+  "claw-fossil": {
+    "name": "Claw Fossil",
+    "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive an Anorith Box."
+  },
+  "cranidos-box": {
+    "name": "Cranidos Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Cranidos. The box is consumed when the battle starts."
+  },
+  "skull-fossil": {
+    "name": "Skull Fossil",
+    "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive a Cranidos Box."
+  },
+  "shieldon-box": {
+    "name": "Shieldon Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Shieldon. The box is consumed when the battle starts."
+  },
+  "armor-fossil": {
+    "name": "Armor Fossil",
+    "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive a Shieldon Box."
+  },
+  "tirtouga-box": {
+    "name": "Tirtouga Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Tirtouga. The box is consumed when the battle starts."
+  },
+  "cover-fossil": {
+    "name": "Cover Fossil",
+    "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive a Tirtouga Box."
+  },
+  "archen-box": {
+    "name": "Archen Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Archen. The box is consumed when the battle starts."
+  },
+  "plume-fossil": {
+    "name": "Plume Fossil",
+    "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive an Archen Box."
+  },
+  "tyrunt-box": {
+    "name": "Tyrunt Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Tyrunt. The box is consumed when the battle starts."
+  },
+  "jaw-fossil": {
+    "name": "Jaw Fossil",
+    "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive a Tyrunt Box."
+  },
+  "amaura-box": {
+    "name": "Amaura Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Amaura. The box is consumed when the battle starts."
+  },
+  "sail-fossil": {
+    "name": "Sail Fossil",
+    "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive an Amaura Box."
+  },
+  "dracozolt-box": {
+    "name": "Dracozolt Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Dracozolt. The box is consumed when the battle starts."
+  },
+  "arctozolt-box": {
+    "name": "Arctozolt Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Arctozolt. The box is consumed when the battle starts."
+  },
+  "dracovish-box": {
+    "name": "Dracovish Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Dracovish. The box is consumed when the battle starts."
+  },
+  "arctovish-box": {
+    "name": "Arctovish Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Arctovish. The box is consumed when the battle starts."
+  },
+  "fossilized-bird": {
+    "name": "Fossilized Bird",
+    "shortDesc": "At Cinnabar Pokémon Lab, Dr. Nova can combine this with Fossilized Drake for Dracozolt or Fossilized Dino for Arctozolt."
+  },
+  "fossilized-drake": {
+    "name": "Fossilized Drake",
+    "shortDesc": "At Cinnabar Pokémon Lab, Dr. Nova can combine this with Fossilized Bird for Dracozolt or Fossilized Fish for Dracovish."
+  },
+  "fossilized-dino": {
+    "name": "Fossilized Dino",
+    "shortDesc": "At Cinnabar Pokémon Lab, Dr. Nova can combine this with Fossilized Bird for Arctozolt or Fossilized Fish for Arctovish."
+  },
+  "fossilized-fish": {
+    "name": "Fossilized Fish",
+    "shortDesc": "At Cinnabar Pokémon Lab, Dr. Nova can combine this with Fossilized Drake for Dracovish or Fossilized Dino for Arctovish."
+  },
   "helix-fossil": {
     "name": "Helix Fossil",
     "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive an Omanyte Box."

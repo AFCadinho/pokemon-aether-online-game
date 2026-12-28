@@ -1,4 +1,100 @@
 {
+  "lileep-box": {
+    "name": "Lileep Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Lileep van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "root-fossil": {
+    "name": "Wortelfossiel",
+    "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Lileep Box."
+  },
+  "anorith-box": {
+    "name": "Anorith Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Anorith van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "claw-fossil": {
+    "name": "Klauwfossiel",
+    "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Anorith Box."
+  },
+  "cranidos-box": {
+    "name": "Cranidos Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Cranidos van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "skull-fossil": {
+    "name": "Schedelfossiel",
+    "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Cranidos Box."
+  },
+  "shieldon-box": {
+    "name": "Shieldon Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Shieldon van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "armor-fossil": {
+    "name": "Pantserfossiel",
+    "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Shieldon Box."
+  },
+  "tirtouga-box": {
+    "name": "Tirtouga Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Tirtouga van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "cover-fossil": {
+    "name": "Dekselfossiel",
+    "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Tirtouga Box."
+  },
+  "archen-box": {
+    "name": "Archen Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Archen van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "plume-fossil": {
+    "name": "Verenfossiel",
+    "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Archen Box."
+  },
+  "tyrunt-box": {
+    "name": "Tyrunt Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Tyrunt van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "jaw-fossil": {
+    "name": "Kaakfossiel",
+    "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Tyrunt Box."
+  },
+  "amaura-box": {
+    "name": "Amaura Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Amaura van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "sail-fossil": {
+    "name": "Zeilfossiel",
+    "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Amaura Box."
+  },
+  "dracozolt-box": {
+    "name": "Dracozolt Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Dracozolt van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "arctozolt-box": {
+    "name": "Arctozolt Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Arctozolt van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "dracovish-box": {
+    "name": "Dracovish Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Dracovish van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "arctovish-box": {
+    "name": "Arctovish Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Arctovish van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "fossilized-bird": {
+    "name": "Versteende vogel",
+    "shortDesc": "Bij Dr. Nova in het Cinnabar Pokémon Lab levert dit samen met Versteende draak een Dracozolt Box op en met Versteende dino een Arctozolt Box."
+  },
+  "fossilized-drake": {
+    "name": "Versteende draak",
+    "shortDesc": "Bij Dr. Nova in het Cinnabar Pokémon Lab levert dit samen met Versteende vogel een Dracozolt Box op en met Versteende vis een Dracovish Box."
+  },
+  "fossilized-dino": {
+    "name": "Versteende dino",
+    "shortDesc": "Bij Dr. Nova in het Cinnabar Pokémon Lab levert dit samen met Versteende vogel een Arctozolt Box op en met Versteende vis een Arctovish Box."
+  },
+  "fossilized-fish": {
+    "name": "Versteende vis",
+    "shortDesc": "Bij Dr. Nova in het Cinnabar Pokémon Lab levert dit samen met Versteende draak een Dracovish Box op en met Versteende dino een Arctovish Box."
+  },
   "helix-fossil": {
     "name": "Helixfossiel",
     "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Omanyte Box."

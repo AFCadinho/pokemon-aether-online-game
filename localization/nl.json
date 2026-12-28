@@ -1,5 +1,5 @@
 {
-  "npc.fossil.prompt": "Welk fossiel zal ik tot leven wekken? Voor één fossiel krijg je één box. Open die vanuit je tas om een wilde Pokémon van level 30 tegen te komen.",
+  "npc.fossil.prompt": "Kies een box. Ik gebruik hiervoor de fossielen die je hieronder ziet. Open de box vanuit je tas voor een gevecht met een wilde Pokémon van level 30.",
   "npc.fossil.revive": "Tot leven wekken",
   "npc.fossil.received": "Het leeft! De {box} zit in je tas. Zorg dat je Poké Balls bij je hebt als je de box opent!",
   "backend.error.reward_trainers_incomplete": "Versla alle vijf trainers op Nugget Bridge voordat je de prijs ophaalt.",
@@ -1253,7 +1253,7 @@
   "mentor.karate_master.help.daily.2": "Open Rock Smash onder Skills en kies Rotsen om te zien welke locaties vandaag nog beschikbaar zijn.",
   "mentor.karate_master.help.treasure.1": "Normale schatten zoals Pearls, Stardust, Hard Stones en Nuggets hebben 30% kans om te verschijnen. Ze zijn een bonus, geen gegarandeerde drop.",
   "mentor.karate_master.help.treasure.2": "Rotsen van hogere levels hebben grotere Pokédollar-beloningen en kunnen Big Pearls, Star Pieces, Big Nuggets en Comet Shards rollen. Items gaan direct naar je Bag.",
-  "mentor.karate_master.help.fossils.1": "Vanaf Rock Smash-level 20 kunnen complete fossielen als bonus verschijnen. Je hoeft nooit fossielfragmenten te verzamelen.",
+  "mentor.karate_master.help.fossils.1": "Vanaf Rock Smash-level 20 kun je complete fossielen vinden als bonus. Dr. Nova kan ze tot leven wekken in het Cinnabar Pokémon Lab.",
   "mentor.karate_master.help.fossils.2": "Helix Fossils en Dome Fossils verschijnen vanaf level 20. Old Amber wordt vanaf level 50 aan de tabel toegevoegd.",
   "story.kanto.challenge_pewter_gym.title": "Daag de Pewter City Gym uit",
   "story.kanto.challenge_pewter_gym.summary": "Dadinho denkt dat je klaar bent voor je eerste Gym-uitdaging. Volg de weg noordwaarts door Viridian Forest naar Pewter City.",

@@ -10,7 +10,7 @@
 
 - Battle in a glacial cavern on the Seafoam Islands, including a water variant for surfing and fishing, and in the ruined laboratory hall of Pokémon Mansion.
 
-- Bring a Helix Fossil, Dome Fossil or Old Amber to Dr. Nova in the Cinnabar Pokémon Lab’s Experiment Room. Open the box from your Bag to encounter a wild Lv. 30 Omanyte, Kabuto or Aerodactyl.
+- Dr. Nova at Cinnabar Pokémon Lab revives all 15 fossil Pokémon, including the four Galar combinations. Open your box from the Bag to start a wild Lv. 30 encounter.
 
 - Meet seven new staff and visitors at Cinnabar Pokémon Lab and interact with eight Pokémon, including all three Kanto fossil species.
 
