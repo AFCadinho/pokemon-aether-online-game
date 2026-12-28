@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Your entire party now recovers HP and PP, revives and clears status conditions after each Kanto Elite Four and Champion battle.
+
 - Face Lorelei, Bruno, Agatha, Lance and Champion Gary in Kanto. Winning unlocks the Hall of Fame and raises the level cap to 100. Losing or returning to the lobby resets the challenge.
 
 - League officials now check regional badges at Indigo Plateau. Confirm entry with all eight Kanto badges to reach Lorelei. The Johto League remains closed.
