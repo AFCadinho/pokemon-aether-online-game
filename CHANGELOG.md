@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Read and revisit Blaine’s six journals on desks throughout Pokémon Mansion. The statues now only switch the gates.
+- Read and revisit Blaine’s six journals from your first visit to Pokémon Mansion, even before starting the quest. The statues now only switch the gates.
 
 - Pokémon Mansion now has wild encounters on all four floors, 16 visible Pokémon, three trainer battles and two visitors with stories about the old lab.
 
