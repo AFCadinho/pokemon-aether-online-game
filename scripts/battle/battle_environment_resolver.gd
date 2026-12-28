@@ -41,9 +41,13 @@ static func resolve(context: Dictionary) -> StringName:
 		var water := WATER_ENCOUNTER_TYPES.has(_normalize_key(context.get("encounter_type", ""))) or bool(context.get("player_on_water", false))
 		return StringName(location.trim_prefix("kanto_") + ("_water" if water else ""))
 
-	# Authored interiors retain their environment on every floor. Explicit/PvP wins.
+	# Authored venues retain their environment on every floor. Explicit/PvP wins.
 	if battle_kind in ["wild", "trainer"]:
 		match location:
+			"kanto_victory_road_1f", "kanto_victory_road_2f", "kanto_victory_road_3f":
+				return &"victory_road"
+			"kanto_pokemon_league_approach":
+				return &"pokemon_league_approach"
 			"kanto_seafoam_islands_1f", "kanto_seafoam_islands_b1f", "kanto_seafoam_islands_b2f", "kanto_seafoam_islands_b3f", "kanto_seafoam_islands_b4f":
 				var water := WATER_ENCOUNTER_TYPES.has(_normalize_key(context.get("encounter_type", ""))) or bool(context.get("player_on_water", false))
 				return &"seafoam_islands_water" if water else &"seafoam_islands"

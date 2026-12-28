@@ -7,6 +7,8 @@ preserve existing settings and environment resources.
 
 | Scope | Terrain/map | Stable ID | Lighting | Builder |
 | --- | --- | --- | --- | --- |
+| Map-specific | Victory Road, all floors | `victory_road` | Enclosed | `maps/victory_road/arena.gd` |
+| Map-specific | Pokémon League Approach | `pokemon_league_approach` | Outdoor | `maps/pokemon_league_approach/arena.gd` |
 | Map-specific | Seafoam Islands, all floors | `seafoam_islands`, `seafoam_islands_water` | Enclosed | `maps/seafoam_islands/arena.gd` |
 | Map-specific | Pokémon Mansion, all floors | `pokemon_mansion` | Enclosed | `maps/pokemon_mansion/arena.gd` |
 | Map-specific | S.S. Anne, all four floors | `ss_anne` | Outdoor | `maps/ss_anne/arena.gd` |

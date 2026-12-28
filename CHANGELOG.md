@@ -8,6 +8,8 @@
 
 - Challenge Articuno weekly on Seafoam Islands B4F. Win on Hard to permanently unlock wild Articuno on that floor.
 
+- New 3D battle arenas bring the bridges of Victory Road and the Pokémon League Approach plaza into battle.
+
 - Battle in a glacial cavern on the Seafoam Islands, including a water variant for surfing and fishing, and in the ruined laboratory hall of Pokémon Mansion.
 
 - Dr. Nova at Cinnabar Pokémon Lab revives all 15 fossil Pokémon, including the four Galar combinations. Open your box from the Bag to start a wild Lv. 30 encounter.
