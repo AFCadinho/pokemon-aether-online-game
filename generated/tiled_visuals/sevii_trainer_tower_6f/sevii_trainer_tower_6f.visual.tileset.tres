@@ -1,0 +1,171 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_6f/assets/sevii_trainer_tower_6f.visual.tileset.compact_source_1_0.texture.res" id="1_sxsh0"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_6f/assets/sevii_trainer_tower_6f.visual.tileset.compact_source_1025_0.texture.res" id="2_7jyta"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_6f/assets/sevii_trainer_tower_6f.visual.tileset.compact_source_2049_0.texture.res" id="3_g015j"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_6f/assets/sevii_trainer_tower_6f.visual.tileset.compact_source_3073_0.texture.res" id="4_5bgxw"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_6f/assets/sevii_trainer_tower_6f.visual.tileset.compact_source_4097_0.texture.res" id="5_a0atq"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_6f/assets/sevii_trainer_tower_6f.visual.tileset.compact_source_5121_0.texture.res" id="6_ljpi5"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_6f/assets/sevii_trainer_tower_6f.visual.tileset.compact_source_5865_0.texture.res" id="7_iipox"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_6f/assets/sevii_trainer_tower_6f.visual.tileset.compact_source_6785_0.texture.res" id="8_eosr1"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vod6u"]
+texture = ExtResource("1_sxsh0")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_avp8t"]
+texture = ExtResource("2_7jyta")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_oncuf"]
+texture = ExtResource("3_g015j")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_t7q6c"]
+texture = ExtResource("4_5bgxw")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iqoqw"]
+texture = ExtResource("5_a0atq")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_br3m8"]
+texture = ExtResource("6_ljpi5")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fs0ii"]
+texture = ExtResource("7_iipox")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+6:4/0 = 0
+0:5/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_00hul"]
+texture = ExtResource("8_eosr1")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_vod6u")
+sources/1 = SubResource("TileSetAtlasSource_avp8t")
+sources/2 = SubResource("TileSetAtlasSource_oncuf")
+sources/3 = SubResource("TileSetAtlasSource_t7q6c")
+sources/4 = SubResource("TileSetAtlasSource_iqoqw")
+sources/5 = SubResource("TileSetAtlasSource_br3m8")
+sources/6 = SubResource("TileSetAtlasSource_fs0ii")
+sources/7 = SubResource("TileSetAtlasSource_00hul")
+metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/exterior/towns/sevii_islands/interiors/Trainer Tower - 6F.tmx"
+metadata/tiled_compact_atlas_version = 1

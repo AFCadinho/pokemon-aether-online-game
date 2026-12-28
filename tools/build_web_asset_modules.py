@@ -107,6 +107,12 @@ def main():
         args.godot, output, "kanto-extended-maps", "Web Extended Kanto Maps", extended_scenes,
         tuple(path.removeprefix("res://").encode() for path in extended_scenes),
         tuple(path.removeprefix("res://").encode() for path in misty_scenes))
+    sevii_scenes = [area["scenePath"] for map_id, area in catalog["areas"].items()
+                    if map_id.startswith("sevii_")]
+    modules["sevii-maps"] = build_module(
+        args.godot, output, "sevii-maps", "Web Sevii Maps", sevii_scenes,
+        tuple(path.removeprefix("res://").encode() for path in sevii_scenes),
+        tuple(path.removeprefix("res://").encode() for path in misty_scenes + extended_scenes))
     # Publish one manifest only after every pack passes validation.
     (output / "manifest.json").write_text(json.dumps({"schemaVersion": 1, "modules": modules}, indent=2) + "\n", encoding="utf-8")
 

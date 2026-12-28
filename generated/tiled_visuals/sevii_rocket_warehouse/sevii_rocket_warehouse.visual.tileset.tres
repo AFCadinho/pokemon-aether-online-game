@@ -1,0 +1,128 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_rocket_warehouse/assets/sevii_rocket_warehouse.visual.tileset.compact_source_21001_0.texture.res" id="1_r5xgl"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_rocket_warehouse/assets/sevii_rocket_warehouse.visual.tileset.compact_source_23049_0.texture.res" id="2_d2edl"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_rocket_warehouse/assets/sevii_rocket_warehouse.visual.tileset.compact_source_24073_0.texture.res" id="3_luv3y"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_rocket_warehouse/assets/sevii_rocket_warehouse.visual.tileset.compact_source_25097_0.texture.res" id="4_gerdj"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_rocket_warehouse/assets/sevii_rocket_warehouse.visual.tileset.compact_source_26865_0.texture.res" id="5_vrwhb"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_rocket_warehouse/assets/sevii_rocket_warehouse.visual.tileset.compact_source_26866_0.texture.res" id="6_i3bb0"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hli2u"]
+texture = ExtResource("1_r5xgl")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fttir"]
+texture = ExtResource("2_d2edl")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mh12d"]
+texture = ExtResource("3_luv3y")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nib1h"]
+texture = ExtResource("4_gerdj")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3m2tc"]
+texture = ExtResource("5_vrwhb")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ui1ay"]
+texture = ExtResource("6_i3bb0")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_hli2u")
+sources/1 = SubResource("TileSetAtlasSource_fttir")
+sources/2 = SubResource("TileSetAtlasSource_mh12d")
+sources/3 = SubResource("TileSetAtlasSource_nib1h")
+sources/4 = SubResource("TileSetAtlasSource_3m2tc")
+sources/5 = SubResource("TileSetAtlasSource_ui1ay")
+metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/exterior/towns/sevii_islands/dungeons/Rocket Warehouse.tmx"
+metadata/tiled_compact_atlas_version = 1

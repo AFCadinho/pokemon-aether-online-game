@@ -1,0 +1,68 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_one_island_woonhuis/sevii_one_island_woonhuis.visual.tscn" id="1_visual"]
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
+[ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+
+[sub_resource type="RectangleShape2D" id="Opening3x1"]
+size = Vector2(94, 30)
+
+[node name="OneIslandWoonhuis" type="Node2D"]
+script = ExtResource("2_meta")
+map_id = "sevii_one_island_woonhuis"
+map_region_name = "Sevii Islands"
+map_display_name = "One Island · Woonhuis"
+world_access_group_id = "sevii_one_island"
+world_access_group_label = "One Island"
+world_access_area_type = "interior"
+location_id = "sevii.one_island_woonhuis"
+location_name = "One Island · Woonhuis"
+region_id = "sevii"
+lighting_profile = "indoor"
+weather_profile = "disabled"
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="Collision" type="TileMapLayer" parent="."]
+visible = false
+z_index = 100
+tile_set = ExtResource("5_collision")
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 20
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="FromOneIsland" type="Marker2D" parent="Spawns"]
+position = Vector2(304, 496)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="ToOneIsland" type="Area2D" parent="Exits"]
+position = Vector2(304, 560)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/towns/one_island.tscn"
+target_spawn_name = "FromOneIslandWoonhuis"
+transition_id = "sevii_one_island_woonhuis__to_one_island"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToOneIsland"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToOneIsland" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "down"
+
+[connection signal="body_entered" from="Exits/ToOneIsland" to="Exits/ToOneIsland" method="_on_body_entered"]

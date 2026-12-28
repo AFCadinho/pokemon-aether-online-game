@@ -1,0 +1,90 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_seven_island_achterkamer/assets/sevii_seven_island_achterkamer.visual.tileset.compact_source_1_0.texture.res" id="1_4nofd"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_seven_island_achterkamer/assets/sevii_seven_island_achterkamer.visual.tileset.compact_source_1025_0.texture.res" id="2_7bray"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_seven_island_achterkamer/assets/sevii_seven_island_achterkamer.visual.tileset.compact_source_3073_0.texture.res" id="3_pv48t"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_seven_island_achterkamer/assets/sevii_seven_island_achterkamer.visual.tileset.compact_source_4097_0.texture.res" id="4_nikow"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8fukc"]
+texture = ExtResource("1_4nofd")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_kqqak"]
+texture = ExtResource("2_7bray")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6gs6c"]
+texture = ExtResource("3_pv48t")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fcl75"]
+texture = ExtResource("4_nikow")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_8fukc")
+sources/1 = SubResource("TileSetAtlasSource_kqqak")
+sources/2 = SubResource("TileSetAtlasSource_6gs6c")
+sources/3 = SubResource("TileSetAtlasSource_fcl75")
+metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/exterior/towns/sevii_islands/interiors/Seven Island - Achterkamer.tmx"
+metadata/tiled_compact_atlas_version = 1

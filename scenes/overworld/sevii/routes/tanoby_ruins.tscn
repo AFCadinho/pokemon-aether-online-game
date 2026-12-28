@@ -1,0 +1,209 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_tanoby_ruins/sevii_tanoby_ruins.visual.tscn" id="1_visual"]
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
+[ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+
+[sub_resource type="RectangleShape2D" id="Opening3x1"]
+size = Vector2(94, 30)
+
+[sub_resource type="RectangleShape2D" id="Opening4x1"]
+size = Vector2(126, 30)
+
+[node name="TanobyRuins" type="Node2D"]
+script = ExtResource("2_meta")
+map_id = "sevii_tanoby_ruins"
+map_region_name = "Sevii Islands"
+map_display_name = "Tanoby Ruins"
+world_access_group_id = "sevii_seven_island"
+world_access_group_label = "Seven Island"
+world_access_area_type = "route"
+location_id = "sevii.tanoby_ruins"
+location_name = "Tanoby Ruins"
+region_id = "sevii"
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="Collision" type="TileMapLayer" parent="."]
+visible = false
+z_index = 100
+tile_set = ExtResource("5_collision")
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 20
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="FromViapoisChamber" type="Marker2D" parent="Spawns"]
+position = Vector2(400, 976)
+
+[node name="FromRixyChamber" type="Marker2D" parent="Spawns"]
+position = Vector2(944, 624)
+
+[node name="FromScufibChamber" type="Marker2D" parent="Spawns"]
+position = Vector2(1488, 1104)
+
+[node name="FromDilfordChamber" type="Marker2D" parent="Spawns"]
+position = Vector2(2032, 880)
+
+[node name="FromWeepthChamber" type="Marker2D" parent="Spawns"]
+position = Vector2(2576, 528)
+
+[node name="FromLiptooChamber" type="Marker2D" parent="Spawns"]
+position = Vector2(3120, 1008)
+
+[node name="FromMoneanChamber" type="Marker2D" parent="Spawns"]
+position = Vector2(3664, 688)
+
+[node name="FromSevaultCanyon" type="Marker2D" parent="Spawns"]
+position = Vector2(1904, 48)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="ToViapoisChamber" type="Area2D" parent="Exits"]
+position = Vector2(400, 912)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/viapois_chamber.tscn"
+target_spawn_name = "FromTanobyRuins"
+transition_id = "sevii_tanoby_ruins__to_viapois_chamber"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToViapoisChamber"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToViapoisChamber" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToRixyChamber" type="Area2D" parent="Exits"]
+position = Vector2(944, 560)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/rixy_chamber.tscn"
+target_spawn_name = "FromTanobyRuins"
+transition_id = "sevii_tanoby_ruins__to_rixy_chamber"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToRixyChamber"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToRixyChamber" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToScufibChamber" type="Area2D" parent="Exits"]
+position = Vector2(1488, 1040)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/scufib_chamber.tscn"
+target_spawn_name = "FromTanobyRuins"
+transition_id = "sevii_tanoby_ruins__to_scufib_chamber"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToScufibChamber"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToScufibChamber" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToDilfordChamber" type="Area2D" parent="Exits"]
+position = Vector2(2032, 816)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/dilford_chamber.tscn"
+target_spawn_name = "FromTanobyRuins"
+transition_id = "sevii_tanoby_ruins__to_dilford_chamber"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToDilfordChamber"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToDilfordChamber" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToWeepthChamber" type="Area2D" parent="Exits"]
+position = Vector2(2576, 464)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/weepth_chamber.tscn"
+target_spawn_name = "FromTanobyRuins"
+transition_id = "sevii_tanoby_ruins__to_weepth_chamber"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToWeepthChamber"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToWeepthChamber" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToLiptooChamber" type="Area2D" parent="Exits"]
+position = Vector2(3120, 944)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/liptoo_chamber.tscn"
+target_spawn_name = "FromTanobyRuins"
+transition_id = "sevii_tanoby_ruins__to_liptoo_chamber"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToLiptooChamber"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToLiptooChamber" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToMoneanChamber" type="Area2D" parent="Exits"]
+position = Vector2(3664, 624)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/monean_chamber.tscn"
+target_spawn_name = "FromTanobyRuins"
+transition_id = "sevii_tanoby_ruins__to_monean_chamber"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToMoneanChamber"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToMoneanChamber" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToSevaultCanyon" type="Area2D" parent="Exits"]
+position = Vector2(1920, 16)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/routes/sevault_canyon.tscn"
+target_spawn_name = "FromTanobyRuins"
+transition_id = "sevii_tanoby_ruins__to_sevault_canyon"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToSevaultCanyon"]
+shape = SubResource("Opening4x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToSevaultCanyon" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(4, 1)
+flow_direction = "up"
+
+[connection signal="body_entered" from="Exits/ToViapoisChamber" to="Exits/ToViapoisChamber" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToRixyChamber" to="Exits/ToRixyChamber" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToScufibChamber" to="Exits/ToScufibChamber" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToDilfordChamber" to="Exits/ToDilfordChamber" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToWeepthChamber" to="Exits/ToWeepthChamber" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToLiptooChamber" to="Exits/ToLiptooChamber" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToMoneanChamber" to="Exits/ToMoneanChamber" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToSevaultCanyon" to="Exits/ToSevaultCanyon" method="_on_body_entered"]

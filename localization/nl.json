@@ -6,6 +6,7 @@
   "ui.rocket_hideout.lift.current_floor": "{floor} (huidige verdieping)",
   "ui.silph_co.lift.title": "Silph Co.-lift",
   "ui.rocket_hideout.lift.title": "Rocket Hideout-lift",
+  "ui.sevii.ferry.destination": "Kies een haven op de Sevii-eilanden.",
   "ui.rocket_hideout.lift.prompt": "Kies een verdieping.",
   "ui.settings.battle.quality": "3D-gevechtskwaliteit",
   "ui.settings.battle.fps_unlimited": "Onbeperkt (VSync kan FPS begrenzen)",

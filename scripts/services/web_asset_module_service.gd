@@ -8,6 +8,7 @@ const MAX_PACK_BYTES := 64 * 1024 * 1024
 const MANIFEST_PATH := "/modules/manifest.json"
 const MODULE_SCENE := "res://scenes/overworld/aether_clash/aether_clash_duel.tscn"
 const MISTY_MODULE_NAME := "kanto-through-misty-maps"
+const SEVII_MODULE_NAME := "sevii-maps"
 const EXTENDED_MODULE_NAME := "kanto-extended-maps"
 const MISTY_MODULE_SCENE := "res://scenes/overworld/kanto/routes/kanto_route_3.tscn"
 const MISTY_MAP_SCENES := {
@@ -27,6 +28,123 @@ const MISTY_MAP_SCENES := {
 	"kanto_route_24": "res://scenes/overworld/kanto/routes/kanto_route_24.tscn",
 	"kanto_route_25": "res://scenes/overworld/kanto/routes/route25/kanto_route_25.tscn",
 	"kanto_route_25_bills_house": "res://scenes/overworld/kanto/routes/route25/bills_house.tscn",
+}
+const SEVII_MAP_SCENES := {
+	"sevii_one_island": "res://scenes/overworld/sevii/towns/one_island.tscn",
+	"sevii_two_island": "res://scenes/overworld/sevii/towns/two_island.tscn",
+	"sevii_three_island": "res://scenes/overworld/sevii/towns/three_island.tscn",
+	"sevii_four_island": "res://scenes/overworld/sevii/towns/four_island.tscn",
+	"sevii_five_island": "res://scenes/overworld/sevii/towns/five_island.tscn",
+	"sevii_six_island": "res://scenes/overworld/sevii/towns/six_island.tscn",
+	"sevii_seven_island": "res://scenes/overworld/sevii/towns/seven_island.tscn",
+	"sevii_kindle_road": "res://scenes/overworld/sevii/routes/kindle_road.tscn",
+	"sevii_mt_ember": "res://scenes/overworld/sevii/routes/mt_ember.tscn",
+	"sevii_mt_ember_summit": "res://scenes/overworld/sevii/routes/mt_ember_summit.tscn",
+	"sevii_treasure_beach": "res://scenes/overworld/sevii/routes/treasure_beach.tscn",
+	"sevii_cape_brink": "res://scenes/overworld/sevii/routes/cape_brink.tscn",
+	"sevii_bond_bridge": "res://scenes/overworld/sevii/routes/bond_bridge.tscn",
+	"sevii_berry_forest": "res://scenes/overworld/sevii/routes/berry_forest.tscn",
+	"sevii_three_isle_port": "res://scenes/overworld/sevii/routes/three_isle_port.tscn",
+	"sevii_water_labyrinth": "res://scenes/overworld/sevii/routes/water_labyrinth.tscn",
+	"sevii_resort_gorgeous": "res://scenes/overworld/sevii/routes/resort_gorgeous.tscn",
+	"sevii_five_isle_meadow": "res://scenes/overworld/sevii/routes/five_isle_meadow.tscn",
+	"sevii_memorial_pillar": "res://scenes/overworld/sevii/routes/memorial_pillar.tscn",
+	"sevii_water_path": "res://scenes/overworld/sevii/routes/water_path.tscn",
+	"sevii_green_path_east": "res://scenes/overworld/sevii/routes/green_path_east.tscn",
+	"sevii_pattern_bush": "res://scenes/overworld/sevii/routes/pattern_bush.tscn",
+	"sevii_green_path": "res://scenes/overworld/sevii/routes/green_path.tscn",
+	"sevii_outcast_island": "res://scenes/overworld/sevii/routes/outcast_island.tscn",
+	"sevii_ruin_valley": "res://scenes/overworld/sevii/routes/ruin_valley.tscn",
+	"sevii_trainer_tower": "res://scenes/overworld/sevii/routes/trainer_tower.tscn",
+	"sevii_trainer_tower_roof": "res://scenes/overworld/sevii/routes/trainer_tower_roof.tscn",
+	"sevii_canyon_entrance": "res://scenes/overworld/sevii/routes/canyon_entrance.tscn",
+	"sevii_sevault_canyon": "res://scenes/overworld/sevii/routes/sevault_canyon.tscn",
+	"sevii_tanoby_ruins": "res://scenes/overworld/sevii/routes/tanoby_ruins.tscn",
+	"sevii_navel_rock": "res://scenes/overworld/sevii/routes/navel_rock.tscn",
+	"sevii_navel_rock_summit": "res://scenes/overworld/sevii/routes/navel_rock_summit.tscn",
+	"sevii_birth_island": "res://scenes/overworld/sevii/routes/birth_island.tscn",
+	"sevii_ember_spa": "res://scenes/overworld/sevii/dungeons/ember_spa.tscn",
+	"sevii_mt_ember_summit_path_1f": "res://scenes/overworld/sevii/dungeons/mt_ember_summit_path_1f.tscn",
+	"sevii_mt_ember_summit_path_2f": "res://scenes/overworld/sevii/dungeons/mt_ember_summit_path_2f.tscn",
+	"sevii_ruby_path_1f": "res://scenes/overworld/sevii/dungeons/ruby_path_1f.tscn",
+	"sevii_ruby_path_b1f": "res://scenes/overworld/sevii/dungeons/ruby_path_b1f.tscn",
+	"sevii_ruby_path_b2f": "res://scenes/overworld/sevii/dungeons/ruby_path_b2f.tscn",
+	"sevii_ruby_path_ruby_chamber": "res://scenes/overworld/sevii/dungeons/ruby_path_ruby_chamber.tscn",
+	"sevii_three_isle_path": "res://scenes/overworld/sevii/dungeons/three_isle_path.tscn",
+	"sevii_icefall_cave_entrance": "res://scenes/overworld/sevii/dungeons/icefall_cave_entrance.tscn",
+	"sevii_icefall_cave_ice_shelf": "res://scenes/overworld/sevii/dungeons/icefall_cave_ice_shelf.tscn",
+	"sevii_icefall_cave_basin_b1f": "res://scenes/overworld/sevii/dungeons/icefall_cave_basin_b1f.tscn",
+	"sevii_icefall_cave_back_chamber": "res://scenes/overworld/sevii/dungeons/icefall_cave_back_chamber.tscn",
+	"sevii_rocket_warehouse": "res://scenes/overworld/sevii/dungeons/rocket_warehouse.tscn",
+	"sevii_lost_cave_1f": "res://scenes/overworld/sevii/dungeons/lost_cave_1f.tscn",
+	"sevii_lost_cave_west_gallery": "res://scenes/overworld/sevii/dungeons/lost_cave_west_gallery.tscn",
+	"sevii_lost_cave_crossroads": "res://scenes/overworld/sevii/dungeons/lost_cave_crossroads.tscn",
+	"sevii_lost_cave_east_gallery": "res://scenes/overworld/sevii/dungeons/lost_cave_east_gallery.tscn",
+	"sevii_lost_cave_inner_vaults": "res://scenes/overworld/sevii/dungeons/lost_cave_inner_vaults.tscn",
+	"sevii_altering_cave": "res://scenes/overworld/sevii/dungeons/altering_cave.tscn",
+	"sevii_dotted_hole_1f": "res://scenes/overworld/sevii/dungeons/dotted_hole_1f.tscn",
+	"sevii_dotted_hole_b1f": "res://scenes/overworld/sevii/dungeons/dotted_hole_b1f.tscn",
+	"sevii_dotted_hole_b2f": "res://scenes/overworld/sevii/dungeons/dotted_hole_b2f.tscn",
+	"sevii_dotted_hole_b3f": "res://scenes/overworld/sevii/dungeons/dotted_hole_b3f.tscn",
+	"sevii_dotted_hole_b4f": "res://scenes/overworld/sevii/dungeons/dotted_hole_b4f.tscn",
+	"sevii_dotted_hole_sapphire_chamber": "res://scenes/overworld/sevii/dungeons/dotted_hole_sapphire_chamber.tscn",
+	"sevii_tanoby_key": "res://scenes/overworld/sevii/dungeons/tanoby_key.tscn",
+	"sevii_viapois_chamber": "res://scenes/overworld/sevii/dungeons/viapois_chamber.tscn",
+	"sevii_rixy_chamber": "res://scenes/overworld/sevii/dungeons/rixy_chamber.tscn",
+	"sevii_scufib_chamber": "res://scenes/overworld/sevii/dungeons/scufib_chamber.tscn",
+	"sevii_dilford_chamber": "res://scenes/overworld/sevii/dungeons/dilford_chamber.tscn",
+	"sevii_weepth_chamber": "res://scenes/overworld/sevii/dungeons/weepth_chamber.tscn",
+	"sevii_liptoo_chamber": "res://scenes/overworld/sevii/dungeons/liptoo_chamber.tscn",
+	"sevii_monean_chamber": "res://scenes/overworld/sevii/dungeons/monean_chamber.tscn",
+	"sevii_navel_rock_1f": "res://scenes/overworld/sevii/dungeons/navel_rock_1f.tscn",
+	"sevii_navel_rock_2f": "res://scenes/overworld/sevii/dungeons/navel_rock_2f.tscn",
+	"sevii_navel_rock_upper_passage": "res://scenes/overworld/sevii/dungeons/navel_rock_upper_passage.tscn",
+	"sevii_navel_rock_b1f": "res://scenes/overworld/sevii/dungeons/navel_rock_b1f.tscn",
+	"sevii_navel_rock_b2f": "res://scenes/overworld/sevii/dungeons/navel_rock_b2f.tscn",
+	"sevii_navel_rock_depths": "res://scenes/overworld/sevii/dungeons/navel_rock_depths.tscn",
+	"sevii_one_island_pokemon_network_center": "res://scenes/overworld/sevii/interiors/one_island_pokemon_network_center.tscn",
+	"sevii_one_island_havenhuis": "res://scenes/overworld/sevii/interiors/one_island_havenhuis.tscn",
+	"sevii_one_island_woonhuis": "res://scenes/overworld/sevii/interiors/one_island_woonhuis.tscn",
+	"sevii_one_island_lichtbaken": "res://scenes/overworld/sevii/interiors/one_island_lichtbaken.tscn",
+	"sevii_two_island_pokemon_center": "res://scenes/overworld/sevii/interiors/two_island_pokemon_center.tscn",
+	"sevii_two_island_joyful_game_corner": "res://scenes/overworld/sevii/interiors/two_island_joyful_game_corner.tscn",
+	"sevii_two_island_move_maniac": "res://scenes/overworld/sevii/interiors/two_island_move_maniac.tscn",
+	"sevii_cape_brink_move_tutor": "res://scenes/overworld/sevii/interiors/cape_brink_move_tutor.tscn",
+	"sevii_three_island_pokemon_center": "res://scenes/overworld/sevii/interiors/three_island_pokemon_center.tscn",
+	"sevii_three_island_kusthuis": "res://scenes/overworld/sevii/interiors/three_island_kusthuis.tscn",
+	"sevii_three_island_tuinhuis": "res://scenes/overworld/sevii/interiors/three_island_tuinhuis.tscn",
+	"sevii_three_island_boomgaardhuis": "res://scenes/overworld/sevii/interiors/three_island_boomgaardhuis.tscn",
+	"sevii_three_island_brughuis": "res://scenes/overworld/sevii/interiors/three_island_brughuis.tscn",
+	"sevii_three_island_oeverhuis": "res://scenes/overworld/sevii/interiors/three_island_oeverhuis.tscn",
+	"sevii_three_island_westhuis": "res://scenes/overworld/sevii/interiors/three_island_westhuis.tscn",
+	"sevii_four_island_pokemon_center": "res://scenes/overworld/sevii/interiors/four_island_pokemon_center.tscn",
+	"sevii_four_island_familiehuis": "res://scenes/overworld/sevii/interiors/four_island_familiehuis.tscn",
+	"sevii_four_island_day_care": "res://scenes/overworld/sevii/interiors/four_island_day_care.tscn",
+	"sevii_four_island_huis_van_de_verzamelaar": "res://scenes/overworld/sevii/interiors/four_island_huis_van_de_verzamelaar.tscn",
+	"sevii_four_island_huis_van_lorelei": "res://scenes/overworld/sevii/interiors/four_island_huis_van_lorelei.tscn",
+	"sevii_five_island_pokemon_center": "res://scenes/overworld/sevii/interiors/five_island_pokemon_center.tscn",
+	"sevii_five_island_kwekershuis": "res://scenes/overworld/sevii/interiors/five_island_kwekershuis.tscn",
+	"sevii_five_island_weidehuis": "res://scenes/overworld/sevii/interiors/five_island_weidehuis.tscn",
+	"sevii_resort_gorgeous_villa": "res://scenes/overworld/sevii/interiors/resort_gorgeous_villa.tscn",
+	"sevii_six_island_pokemon_center": "res://scenes/overworld/sevii/interiors/six_island_pokemon_center.tscn",
+	"sevii_six_island_boshuis": "res://scenes/overworld/sevii/interiors/six_island_boshuis.tscn",
+	"sevii_six_island_sterrenhuis": "res://scenes/overworld/sevii/interiors/six_island_sterrenhuis.tscn",
+	"sevii_six_island_woonhuis": "res://scenes/overworld/sevii/interiors/six_island_woonhuis.tscn",
+	"sevii_water_path_oeverwoning": "res://scenes/overworld/sevii/interiors/water_path_oeverwoning.tscn",
+	"sevii_seven_island_pokemon_center": "res://scenes/overworld/sevii/interiors/seven_island_pokemon_center.tscn",
+	"sevii_seven_island_trainershuis": "res://scenes/overworld/sevii/interiors/seven_island_trainershuis.tscn",
+	"sevii_seven_island_huis_met_achterkamer": "res://scenes/overworld/sevii/interiors/seven_island_huis_met_achterkamer.tscn",
+	"sevii_seven_island_achterkamer": "res://scenes/overworld/sevii/interiors/seven_island_achterkamer.tscn",
+	"sevii_sevault_canyon_rusthuis": "res://scenes/overworld/sevii/interiors/sevault_canyon_rusthuis.tscn",
+	"sevii_trainer_tower_lobby": "res://scenes/overworld/sevii/interiors/trainer_tower_lobby.tscn",
+	"sevii_trainer_tower_2f": "res://scenes/overworld/sevii/interiors/trainer_tower_2f.tscn",
+	"sevii_trainer_tower_3f": "res://scenes/overworld/sevii/interiors/trainer_tower_3f.tscn",
+	"sevii_trainer_tower_4f": "res://scenes/overworld/sevii/interiors/trainer_tower_4f.tscn",
+	"sevii_trainer_tower_5f": "res://scenes/overworld/sevii/interiors/trainer_tower_5f.tscn",
+	"sevii_trainer_tower_6f": "res://scenes/overworld/sevii/interiors/trainer_tower_6f.tscn",
+	"sevii_trainer_tower_7f": "res://scenes/overworld/sevii/interiors/trainer_tower_7f.tscn",
+	"sevii_trainer_tower_8f": "res://scenes/overworld/sevii/interiors/trainer_tower_8f.tscn",
+	"sevii_trainer_tower_9f": "res://scenes/overworld/sevii/interiors/trainer_tower_9f.tscn"
 }
 const EXTENDED_MAP_SCENES := {
 	"kanto_route_22_league_gate": "res://scenes/overworld/kanto/transition_buildings/route_22_league_gate.tscn",
@@ -184,6 +302,8 @@ var _module_results: Dictionary = {}
 
 
 static func scene_for_map(map_id: String) -> String:
+	if SEVII_MAP_SCENES.has(map_id):
+		return SEVII_MAP_SCENES[map_id]
 	return str(MISTY_MAP_SCENES.get(map_id, EXTENDED_MAP_SCENES.get(map_id, "")))
 
 
@@ -197,6 +317,8 @@ static func module_for_scene(scene_path: String) -> String:
 		"res://scenes/overworld/aether_clash/waiting_area_preview.tscn",
 	]:
 		return MODULE_NAME
+	if scene_path in SEVII_MAP_SCENES.values():
+		return SEVII_MODULE_NAME
 	if scene_path in MISTY_MAP_SCENES.values():
 		return MISTY_MODULE_NAME
 	if scene_path in EXTENDED_MAP_SCENES.values():

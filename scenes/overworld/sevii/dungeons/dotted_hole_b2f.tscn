@@ -1,0 +1,140 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_dotted_hole_b2f/sevii_dotted_hole_b2f.visual.tscn" id="1_visual"]
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
+[ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+
+[sub_resource type="RectangleShape2D" id="Opening3x1"]
+size = Vector2(94, 30)
+
+[node name="DottedHoleB2F" type="Node2D"]
+script = ExtResource("2_meta")
+map_id = "sevii_dotted_hole_b2f"
+map_region_name = "Sevii Islands"
+map_display_name = "Dotted Hole B2F"
+world_access_group_id = "sevii_six_island"
+world_access_group_label = "Six Island"
+world_access_area_type = "wilderness"
+location_id = "sevii.dotted_hole_b2f"
+location_name = "Dotted Hole B2F"
+region_id = "sevii"
+battle_environment_id = "cave"
+lighting_profile = "indoor"
+weather_profile = "disabled"
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="Collision" type="TileMapLayer" parent="."]
+visible = false
+z_index = 100
+tile_set = ExtResource("5_collision")
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 20
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="FromDottedHoleB1F" type="Marker2D" parent="Spawns"]
+position = Vector2(624, 688)
+
+[node name="FromDottedHoleB3F" type="Marker2D" parent="Spawns"]
+position = Vector2(624, 368)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="ToDottedHoleB1F" type="Area2D" parent="Exits"]
+position = Vector2(624, 624)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/dotted_hole_b1f.tscn"
+target_spawn_name = "FromDottedHoleB2F"
+transition_id = "sevii_dotted_hole_b2f__to_dotted_hole_b1f"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToDottedHoleB1F"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToDottedHoleB1F" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToDottedHoleB3F" type="Area2D" parent="Exits"]
+position = Vector2(624, 304)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/dotted_hole_b3f.tscn"
+target_spawn_name = "FromDottedHoleB2F"
+transition_id = "sevii_dotted_hole_b2f__to_dotted_hole_b3f"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToDottedHoleB3F"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToDottedHoleB3F" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToDottedHole1FR04" type="Area2D" parent="Exits"]
+position = Vector2(976, 624)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/dotted_hole_1f.tscn"
+target_spawn_name = "FromWrongPassage"
+transition_id = "sevii_dotted_hole_b2f__to_dotted_hole_1f_r04"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToDottedHole1FR04"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToDottedHole1FR04" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToDottedHole1FR05" type="Area2D" parent="Exits"]
+position = Vector2(624, 944)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/dotted_hole_1f.tscn"
+target_spawn_name = "FromWrongPassage"
+transition_id = "sevii_dotted_hole_b2f__to_dotted_hole_1f_r05"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToDottedHole1FR05"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToDottedHole1FR05" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToDottedHole1FR06" type="Area2D" parent="Exits"]
+position = Vector2(272, 624)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/dotted_hole_1f.tscn"
+target_spawn_name = "FromWrongPassage"
+transition_id = "sevii_dotted_hole_b2f__to_dotted_hole_1f_r06"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToDottedHole1FR06"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToDottedHole1FR06" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[connection signal="body_entered" from="Exits/ToDottedHoleB1F" to="Exits/ToDottedHoleB1F" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToDottedHoleB3F" to="Exits/ToDottedHoleB3F" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToDottedHole1FR04" to="Exits/ToDottedHole1FR04" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToDottedHole1FR05" to="Exits/ToDottedHole1FR05" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToDottedHole1FR06" to="Exits/ToDottedHole1FR06" method="_on_body_entered"]

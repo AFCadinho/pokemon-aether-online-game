@@ -1,0 +1,109 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://generated/tiled_visuals/sevii_mt_ember/sevii_mt_ember.visual.tscn" id="1_visual"]
+[ext_resource type="Script" path="res://scripts/world/map_metadata.gd" id="2_meta"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="3_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
+[ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
+
+[sub_resource type="RectangleShape2D" id="Opening3x1"]
+size = Vector2(94, 30)
+
+[sub_resource type="RectangleShape2D" id="Opening6x1"]
+size = Vector2(190, 30)
+
+[node name="MtEmber" type="Node2D"]
+script = ExtResource("2_meta")
+map_id = "sevii_mt_ember"
+map_region_name = "Sevii Islands"
+map_display_name = "Mt. Ember"
+world_access_group_id = "sevii_one_island"
+world_access_group_label = "One Island"
+world_access_area_type = "route"
+location_id = "sevii.mt_ember"
+location_name = "Mt. Ember"
+region_id = "sevii"
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="Collision" type="TileMapLayer" parent="."]
+visible = false
+z_index = 100
+tile_set = ExtResource("5_collision")
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 20
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="Entities"]
+
+[node name="NPCs" type="Node2D" parent="Entities"]
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Interactables" type="Node2D" parent="Entities"]
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="FromMtEmberSummitPath1F" type="Marker2D" parent="Spawns"]
+position = Vector2(656, 880)
+
+[node name="FromRubyPath1F" type="Marker2D" parent="Spawns"]
+position = Vector2(1168, 848)
+
+[node name="FromKindleRoad" type="Marker2D" parent="Spawns"]
+position = Vector2(784, 1744)
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="ToMtEmberSummitPath1F" type="Area2D" parent="Exits"]
+position = Vector2(656, 816)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/mt_ember_summit_path_1f.tscn"
+target_spawn_name = "FromMtEmber"
+transition_id = "sevii_mt_ember__to_mt_ember_summit_path_1f"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToMtEmberSummitPath1F"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToMtEmberSummitPath1F" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToRubyPath1F" type="Area2D" parent="Exits"]
+position = Vector2(1168, 784)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/dungeons/ruby_path_1f.tscn"
+target_spawn_name = "FromMtEmber"
+transition_id = "sevii_mt_ember__to_ruby_path_1f"
+transition_facing_direction = "up"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToRubyPath1F"]
+shape = SubResource("Opening3x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToRubyPath1F" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(3, 1)
+flow_direction = "up"
+
+[node name="ToKindleRoad" type="Area2D" parent="Exits"]
+position = Vector2(800, 1776)
+script = ExtResource("3_exit")
+target_scene_path = "res://scenes/overworld/sevii/routes/kindle_road.tscn"
+target_spawn_name = "FromMtEmber"
+transition_id = "sevii_mt_ember__to_kindle_road"
+transition_facing_direction = "down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToKindleRoad"]
+shape = SubResource("Opening6x1")
+
+[node name="RouteTransitionHint" parent="Exits/ToKindleRoad" instance=ExtResource("4_hint")]
+z_as_relative = false
+tile_footprint = Vector2i(6, 1)
+flow_direction = "down"
+
+[connection signal="body_entered" from="Exits/ToMtEmberSummitPath1F" to="Exits/ToMtEmberSummitPath1F" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToRubyPath1F" to="Exits/ToRubyPath1F" method="_on_body_entered"]
+[connection signal="body_entered" from="Exits/ToKindleRoad" to="Exits/ToKindleRoad" method="_on_body_entered"]

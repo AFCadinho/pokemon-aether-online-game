@@ -1,0 +1,109 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_navel_rock_1f/assets/sevii_navel_rock_1f.visual.tileset.compact_source_1_0.texture.res" id="1_rg1l7"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_navel_rock_1f/assets/sevii_navel_rock_1f.visual.tileset.compact_source_1601_0.texture.res" id="2_yg8oc"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_navel_rock_1f/assets/sevii_navel_rock_1f.visual.tileset.compact_source_13265_0.texture.res" id="3_3fegb"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_navel_rock_1f/assets/sevii_navel_rock_1f.visual.tileset.compact_source_20001_0.texture.res" id="4_jbip1"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fquhb"]
+texture = ExtResource("1_rg1l7")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bpy2t"]
+texture = ExtResource("2_yg8oc")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jynw5"]
+texture = ExtResource("3_3fegb")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_icfua"]
+texture = ExtResource("4_jbip1")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_fquhb")
+sources/1 = SubResource("TileSetAtlasSource_bpy2t")
+sources/2 = SubResource("TileSetAtlasSource_jynw5")
+sources/3 = SubResource("TileSetAtlasSource_icfua")
+metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/exterior/towns/sevii_islands/dungeons/Navel Rock 1F.tmx"
+metadata/tiled_compact_atlas_version = 1

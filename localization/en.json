@@ -6,6 +6,7 @@
   "ui.rocket_hideout.lift.current_floor": "{floor} (current floor)",
   "ui.silph_co.lift.title": "Silph Co. elevator",
   "ui.rocket_hideout.lift.title": "Rocket Hideout lift",
+  "ui.sevii.ferry.destination": "Choose a port in the Sevii Islands.",
   "ui.rocket_hideout.lift.prompt": "Choose a floor.",
   "ui.settings.battle.quality": "3D battle quality",
   "ui.settings.battle.fps_unlimited": "Unlimited (VSync may limit FPS)",

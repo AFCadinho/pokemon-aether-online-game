@@ -1,0 +1,134 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_3f/assets/sevii_trainer_tower_3f.visual.tileset.compact_source_1_0.texture.res" id="1_611rp"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_3f/assets/sevii_trainer_tower_3f.visual.tileset.compact_source_2049_0.texture.res" id="2_8b24x"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_3f/assets/sevii_trainer_tower_3f.visual.tileset.compact_source_3073_0.texture.res" id="3_kdge0"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_3f/assets/sevii_trainer_tower_3f.visual.tileset.compact_source_5121_0.texture.res" id="4_1jup1"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_trainer_tower_3f/assets/sevii_trainer_tower_3f.visual.tileset.compact_source_5865_0.texture.res" id="5_gehsu"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5k8bk"]
+texture = ExtResource("1_611rp")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ddptg"]
+texture = ExtResource("2_8b24x")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hb26k"]
+texture = ExtResource("3_kdge0")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vxv74"]
+texture = ExtResource("4_1jup1")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ob6ki"]
+texture = ExtResource("5_gehsu")
+margins = Vector2i(2, 2)
+separation = Vector2i(4, 4)
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+6:4/0 = 0
+0:5/0 = 0
+1:5/0 = 0
+2:5/0 = 0
+3:5/0 = 0
+4:5/0 = 0
+
+[resource]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_5k8bk")
+sources/1 = SubResource("TileSetAtlasSource_ddptg")
+sources/2 = SubResource("TileSetAtlasSource_hb26k")
+sources/3 = SubResource("TileSetAtlasSource_vxv74")
+sources/4 = SubResource("TileSetAtlasSource_ob6ki")
+metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/exterior/towns/sevii_islands/interiors/Trainer Tower - 3F.tmx"
+metadata/tiled_compact_atlas_version = 1

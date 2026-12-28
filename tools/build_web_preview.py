@@ -57,10 +57,14 @@ def validate_world_map_export_partition(root: Path) -> None:
         raise RuntimeError(f'Browser map partition misses current Kanto maps: {missing}')
     core = presets['Web Local Preview']
     excluded = json.loads(core['exclude_filter']).split(',')
+    sevii_ids = [map_id for map_id in catalog['areas'] if map_id.startswith('sevii_')]
     for preset_name, map_ids in (
         ('Web Misty Maps Trial', misty_scope['additionalMapIds']),
         ('Web Extended Kanto Maps', full_scope['extendedMapIds']),
+        ('Web Sevii Maps', sevii_ids),
     ):
+        if not map_ids:
+            continue
         selected = {json.loads(value) for value in re.findall(r'"[^"\n]*"', presets[preset_name]['export_files'])}
         for map_id in map_ids:
             path = catalog['areas'][map_id]['scenePath']
@@ -357,7 +361,8 @@ def main():
                 raise RuntimeError('Web PCK embeds imported HOME textures.')
     full_scope = json.loads((ROOT / 'docs/browser-full-world-scope.json').read_text())
     world_catalog = json.loads((ROOT / 'generated/world_access_catalog.json').read_text())
-    for map_id in full_scope['extendedMapIds']:
+    sevii_ids = [key for key in world_catalog['areas'] if key.startswith('sevii_')]
+    for map_id in full_scope['extendedMapIds'] + sevii_ids:
         scene = str(world_catalog['areas'][map_id]['scenePath']).removeprefix('res://')
         if scene in packed_names or scene + '.remap' in packed_names:
             raise RuntimeError(f'Web core embeds on-demand world map: {map_id}')
