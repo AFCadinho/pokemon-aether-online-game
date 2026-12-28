@@ -31,7 +31,7 @@ Every successful smash gives:
 - 35 base Rock Smash XP;
 - Pokédollars, with the amount based on the rock requirement and your Rock Smash level;
 - a **30% chance** for one regular treasure item;
-- a possible complete fossil from Level 20 onward as an extra reward;
+- a chance at an extra fossil from Level 20, including Galar parts from Level 80;
 - in the upcoming update, an independent Legendary Mining Drop roll based on the rock's tier.
 
 An active **Global Skill EXP Boost** doubles the Rock Smash XP. It does not double items or fossil chances.
@@ -179,25 +179,32 @@ Fossil revival remains in **Cinnabar**. Hugo buys mining ores rather than revivi
 
 ## Fossils
 
-From Rock Smash Level 20 onward, every smashed rock has a small chance to give a complete fossil as an extra reward.
+Every rock you smash has a separate chance to give you one fossil or fossil part. That chance starts at **0.25% per rock** at Rock Smash Level 20 and reaches **0.65%** at Level 100. Your skill level determines what you can find on any rock. Earlier finds stay available.
 
-- **Level 20:** Helix Fossil and Dome Fossil become available.
-- **Level 50:** Old Amber is added.
-- **Level 100:** the fossil chance reaches its current maximum.
+| Rock Smash level | New finds |
+| --- | --- |
+| 20 | Helix Fossil and Dome Fossil |
+| 30 | Root Fossil and Claw Fossil |
+| 40 | Skull Fossil and Armor Fossil |
+| 50 | Old Amber |
+| 60 | Cover Fossil and Plume Fossil |
+| 70 | Jaw Fossil and Sail Fossil |
+| 80 | Fossilized Bird, Fossilized Fish, Fossilized Drake and Fossilized Dino |
 
-The chance starts at **0.25% per rock** at Level 20 and can grow to **0.65% per rock** at Level 100.
+Old Amber is half as likely as any other individual find. Check **Skills → Rock Smash → Rewards → Fossils** for your chance per rock.
 
-You receive the complete fossil immediately. There are no fossil fragments to collect.
+Take one complete fossil to **Dr. Nova** in the **Cinnabar Pokémon Lab**. For Galar, bring a **Bird or Fish** together with a **Drake or Dino**. Open the box you receive from your Bag to encounter a wild Level 30 Pokémon.
 
 ## Useful milestones
 
 - **Level 1:** training rocks and basic treasure;
 - **Level 5:** more locations, Super Repel and better valuable-item chances;
 - **Level 10:** Big Pearl and Star Piece;
-- **Level 20:** complete fossils;
+- **Level 20:** first fossils;
 - **Level 25:** Big Nugget and Max Repel;
 - **Level 50:** Old Amber and Comet Shard;
 - **Level 75:** best current treasure table;
+- **Level 80:** all fossil finds available;
 - **Level 100:** maximum current level and fossil chance.
 
 Karate Master Kenji can repeat his Rock Smash explanations after you complete the lesson.

@@ -234,7 +234,7 @@ func _row(title: String, value: String, item_id := "") -> void:
 
 
 func _percent(value: float) -> String:
-	return ("%.4f" % value).rstrip("0").rstrip(".") + "%"
+	return ("%.6f" % value).rstrip("0").rstrip(".") + "%"
 
 
 func _text(key: String, values: Dictionary = {}) -> String:
