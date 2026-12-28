@@ -6,6 +6,8 @@ class_name BattleEnvironmentProfile
 @export_enum("indigo_plateau_lorelei", "indigo_plateau_bruno", "indigo_plateau_agatha", "indigo_plateau_lance", "indigo_plateau_champion", "cinnabar_gym", "viridian_city_gym", "viridian_city_gym_b1f", "victory_road", "pokemon_league_approach", "seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "pewter_city_gym", "cerulean_city_gym", "vermilion_city_gym", "fuchsia_gym", "saffron_fighting_dojo", "saffron_gym", "silph_co", "classic", "forest", "cave", "sea", "stadium", "celadon_battle_stadium", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water", "safari_1", "safari_1_water", "safari_2", "safari_2_water", "safari_3", "safari_3_water", "safari_4", "safari_4_water") var arena_3d_id := "classic"
 @export var background_texture: Texture2D
 @export var background_video: VideoStream
+## Loaded by environment ID so mobile and web packs only depend on the still.
+@export var indoor_video := false
 @export var loop_background_video := true
 ## Apply the shared outdoor clock tint to this 2D background and its fallback.
 @export var background_uses_world_lighting := false

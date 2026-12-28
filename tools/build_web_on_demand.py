@@ -1,7 +1,8 @@
-"""Prepare individual HOME images and browser-native login media locally."""
+"""Prepare HOME images, login media and indoor battle videos for local packaging."""
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 
@@ -51,6 +52,37 @@ def prepare_login_media(root: Path, output: Path, ffmpeg='ffmpeg') -> int:
     return video.stat().st_size + poster.stat().st_size
 
 
+INDOOR_VIDEO_DIR = 'assets/video/battle/indoor/'
+
+
+def indoor_video_ids(root: Path) -> set[str]:
+    return {p.stem for p in (root / 'resources/battle/environments').glob('*.tres')
+            if 'indoor_video = true' in p.read_text().splitlines()}
+
+
+def validate_indoor_pack(root: Path, entries: set[str]) -> None:
+    if any(name.startswith(INDOOR_VIDEO_DIR) for name in entries):
+        raise RuntimeError('On-demand indoor battle videos leaked into export')
+    for key in indoor_video_ids(root):
+        if f'assets/background/battle/environments/{key}_fallback.jpg.import' not in entries:
+            raise RuntimeError(f'Export is missing indoor battle still: {key}')
+
+
+def prepare_battle_media(root: Path, output: Path) -> list[Path]:
+    sources = {p.stem: p for p in (root / INDOOR_VIDEO_DIR).glob('*.ogv')}
+    mismatch = indoor_video_ids(root).symmetric_difference(sources)
+    if mismatch:
+        raise RuntimeError(f'Indoor battle profiles and videos differ: {sorted(mismatch)}')
+    for key, source in sources.items():
+        if not re.fullmatch('[a-z0-9_]+', key) or not 0 < source.stat().st_size <= 8 * 1024 * 1024:
+            raise RuntimeError(f'Invalid name or video outside web playback cache budget: {source}')
+    destination = output / 'battle-media'
+    if destination.exists():
+        shutil.rmtree(destination)
+    destination.mkdir(parents=True)
+    return [shutil.copy2(source, destination / source.name) for source in sources.values()]
+
+
 def prepare_mobile_assets(root: Path, output: Path) -> int:
     """Reuse the browser release's assets; native Godot needs the original Theora."""
     source = root / 'assets/video/login_background.ogv'
@@ -60,10 +92,12 @@ def prepare_mobile_assets(root: Path, output: Path) -> int:
     files = [p for folder in ('home-icons', 'browser-audio', 'login-media')
              for p in (output / folder).rglob('*') if p.is_file()
              and (folder == 'home-icons' or p == target or '/pokemon_cries/' in p.as_posix())]
+    videos = prepare_battle_media(root, output)
+    files.extend(videos)
     catalog = {p.relative_to(output).as_posix(): {
         'sha256': hashlib.sha256(p.read_bytes()).hexdigest(), 'size': p.stat().st_size
     } for p in sorted(files)}
     destination = output / 'mobile-assets/catalog.json'
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(catalog, ensure_ascii=True) + '\n')
-    return target.stat().st_size + destination.stat().st_size
+    return target.stat().st_size + destination.stat().st_size + sum(p.stat().st_size for p in videos)

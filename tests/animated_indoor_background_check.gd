@@ -44,8 +44,7 @@ func _run() -> void:
 	for id: String in VENUES + CAVES.keys():
 		var profile := Catalog.get_profile(StringName(id))
 		assert(profile.environment_id == StringName(id) and profile.is_valid(), id)
-		assert(profile.background_video is VideoStreamTheora and profile.loop_background_video, id)
-		assert(profile.background_video.resource_path == "res://assets/video/battle/%s.ogv" % id)
+		assert(profile.indoor_video and profile.background_video == null and profile.loop_background_video, id)
 		assert(profile.background_texture.resource_path.ends_with("/%s_fallback.jpg" % id))
 		assert(profile.background_texture.get_size() == Vector2(1152, 648))
 		assert(profile.platform_texture.resource_path == "res://resources/battle/transparent_platform.tres")
@@ -53,7 +52,8 @@ func _run() -> void:
 			battle.battle_type = kind
 			battle._apply_battle_environment(profile.environment_id)
 			await process_frame
-			assert(player.stream == profile.background_video and player.is_playing(), id)
+			assert(player.stream is VideoStreamTheora and player.is_playing(), id)
+			assert(player.stream.resource_path == "res://assets/video/battle/indoor/%s.ogv" % id)
 			assert(player.get_video_texture().get_size() == profile.background_texture.get_size(), id)
 			assert(battle.battle_background.texture == profile.background_texture)
 			assert(battle.player_battle_platform.get_platform_texture() == profile.platform_texture)

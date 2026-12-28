@@ -355,6 +355,9 @@ var pending_mega_species_by_ident: Dictionary = {}
 var active_battle_environment_id: StringName = BATTLE_ENVIRONMENT_CATALOG.DEFAULT_ENVIRONMENT_ID
 var active_battle_environment_loops_video := false
 var _environment_video: VideoStream
+var _pending_indoor_video := ""
+var _indoor_video_generation := 0
+var _indoor_video_path := ""
 var active_background_uses_world_lighting := false
 var background_lighting_elapsed := 0.0
 var pvp_room_code := ""
@@ -467,6 +470,7 @@ var stat_stages_by_ident: Dictionary = {}
 
 
 func _exit_tree() -> void:
+	_release_indoor_video()
 	animation_router.release_threaded_resource_requests()
 	if pvp_render_progress_timer != null:
 		pvp_render_progress_timer.stop()
@@ -643,6 +647,9 @@ var party_hover_card: Control
 @onready var vs_panel_container = %VSPanelContainer
 @onready var player_side_effects_panel: Control = %SideFieldEffectsPanel
 @onready var enemy_side_effects_panel: Control = %SideFieldEffectsPanel2
+@onready var _battle_video_service: Node = (
+	get_tree().root.get_node("MobileAssetService") if OS.has_feature("web") or OS.has_feature("android") else null
+)
 @onready var battle_background: TextureRect = %BattleBackground
 @onready var battle_background_video: VideoStreamPlayer = %BattleBackgroundVideo
 @onready var weather_particles: GPUParticles2D = %GPUParticles2D
@@ -1203,7 +1210,13 @@ func _apply_battle_environment(environment_id: StringName) -> void:
 	battle_background_video.paused = false
 	battle_background_video.stream = null
 	battle_background_video.visible = false
+	_release_indoor_video()
 	_environment_video = profile.background_video
+	if profile.indoor_video:
+		if _battle_video_service == null:
+			_environment_video = load("res://assets/video/battle/indoor/%s.ogv" % profile.environment_id)
+		else:
+			_pending_indoor_video = "battle-media/%s.ogv" % profile.environment_id
 	if player_battle_platform.has_method("set_platform_texture"):
 		player_battle_platform.call("set_platform_texture", profile.platform_texture)
 	if enemy_battle_platform.has_method("set_platform_texture"):
@@ -1226,8 +1239,27 @@ func _refresh_battle_background_lighting() -> void:
 	battle_background_video.self_modulate = color
 
 
+func _release_indoor_video() -> void:
+	_indoor_video_generation += 1
+	_pending_indoor_video = ""
+	if _indoor_video_path != "" and is_instance_valid(_battle_video_service):
+		_battle_video_service.cache.pins.erase(_indoor_video_path)
+	_indoor_video_path = ""
+
+
+func _fetch_indoor_video(relative: String, generation: int) -> void:
+	var path: String = await _battle_video_service.fetch(relative)
+	if path == "" or generation != _indoor_video_generation or not is_inside_tree():
+		return
+	_indoor_video_path = path
+	_battle_video_service.cache.pins[path] = true
+	var stream := VideoStreamTheora.new()
+	stream.file = path
+	_environment_video = stream
+
+
 func _sync_battle_background_video() -> void:
-	if _environment_video == null:
+	if _environment_video == null and _pending_indoor_video == "":
 		return
 	# The profile already supplies the matching still, including time-of-day
 	# lighting. Avoid even creating a decoder on a constrained Android device.
@@ -1237,14 +1269,21 @@ func _sync_battle_background_video() -> void:
 			battle_background_video.stream = null
 			battle_background_video.visible = false
 		return
-	if battle_background_video.stream == null:
-		battle_background_video.stream = _environment_video
-		battle_background_video.play()
 	var covered_by_3d: bool = (
 		SettingsManager.battle_presentation_mode == "3d"
 		and is_instance_valid(animation_router.model_presenter)
 		and animation_router.model_presenter.visible
 	)
+	if _pending_indoor_video != "" and not covered_by_3d and is_visible_in_tree():
+		# One attempt per environment, including on failure. The still is already visible.
+		var relative := _pending_indoor_video
+		_pending_indoor_video = ""
+		_fetch_indoor_video(relative, _indoor_video_generation)
+	if _environment_video == null:
+		return
+	if battle_background_video.stream == null:
+		battle_background_video.stream = _environment_video
+		battle_background_video.play()
 	battle_background_video.visible = not covered_by_3d
 	battle_background_video.paused = covered_by_3d or not is_visible_in_tree()
 

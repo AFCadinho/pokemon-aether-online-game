@@ -25,7 +25,7 @@ func _fetch(url: String) -> void:
 func _run() -> void:
 	service = FixtureService.new()
 	var directory := "user://tests/mobile-http-" + str(Time.get_ticks_usec())
-	service.cache = Cache.new(directory, 4096)
+	service.cache = Cache.new(directory, 4 * 1024 * 1024)
 	root.add_child(service)
 	var origin := OS.get_environment("POKEAETHER_MOBILE_FIXTURE_ORIGIN")
 	_check(origin.begins_with("http://127.0.0.1:"), "loopback fixture is configured")
@@ -59,6 +59,7 @@ func _run() -> void:
 	_check(icon.get_width() == 20 and (home._files["home-icons/icon.png"] as Image).get_pixel(0, 0).is_equal_approx(Color.RED), "native manifest and PNG download replace the existing HOME placeholder")
 	_check(await restarted.fetch_url(origin + "/home-icons/icon.png", FileAccess.get_sha256(service.cache.path_for(origin + "/home-icons/icon.png")), 1024) != "", "downloaded HOME image is reusable after restart")
 	home.queue_free()
+	await _check_battle_media(origin)
 	var cry := AudioStreamOggVorbis.load_from_file("res://assets/audio/sfx/pokemon_cries/PIKACHU.ogg")
 	_check(cry != null and cry.get_length() > 0, "native Ogg loader can decode a standalone cry")
 	# Use a filename without an extension, as the persistent cache does.
@@ -86,6 +87,38 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
 	print("mobile_asset_http_check: %s" % ("PASS" if failures == 0 else "FAIL"))
 	quit(failures)
+
+func _check_battle_media(origin: String) -> void:
+	root.get_node("SettingsManager").battle_presentation_mode = "2d"
+	var battle = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(battle)
+	battle._battle_video_service = service
+	var player: VideoStreamPlayer = battle.battle_background_video
+	battle.hide()
+	battle._apply_battle_environment(&"ss_anne")
+	await process_frame
+	_check(service._pending.is_empty() and player.stream == null, "hidden battles defer video downloads")
+	battle.show()
+	battle._sync_battle_background_video()
+	_check(not service._pending.is_empty() and battle.battle_background.visible, "the still is visible during download")
+	battle._apply_battle_environment(&"mt_moon")
+	while not service._pending.is_empty():
+		await process_frame
+	await process_frame
+	_check(player.stream == null and battle.battle_background.texture.resource_path.ends_with("/mt_moon_fallback.jpg"),
+		"missing media keeps its own still and ignores a late video for another battle")
+	var path: String = service.cache.path_for(origin + "/battle-media/ss_anne.ogv")
+	_check(not service.cache.pins.has(path), "stale video is not pinned")
+	battle._apply_battle_environment(&"ss_anne")
+	await process_frame
+	_check(player.is_playing() and player.stream.file == path and service.cache.pins.has(path),
+		"cached battle video plays from a pinned file")
+	battle._apply_battle_environment(&"mt_moon")
+	_check(not service.cache.pins.has(path), "switching environments releases the pinned file")
+	battle._apply_battle_environment(&"ss_anne")
+	battle.queue_free()
+	await process_frame
+	_check(not service.cache.pins.has(path), "leaving battle releases the pinned file")
 
 func _check(ok: bool, message: String) -> void:
 	if not ok:

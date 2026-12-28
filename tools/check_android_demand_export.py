@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import zipfile
 from build_web_preview import pack_entry_names
+from build_web_on_demand import validate_indoor_pack
 
 
 FOLDERS = ('assets/sprites/pokemon/pokemon_home/',
@@ -13,6 +14,7 @@ FOLDERS = ('assets/sprites/pokemon/pokemon_home/',
 
 
 def verify(root: Path, entries: list[str]) -> None:
+    validate_indoor_pack(root, set(entries))
     forbidden_imports = set()
     for folder in FOLDERS:
         for source in (root / folder).glob('*.import'):

@@ -366,13 +366,14 @@ def create_app(upstream, build=None, *, transport=None):
         if (not target.is_relative_to(build) or any(part.startswith(".") for part in Path(path).parts)
                 or not target.is_file() or (target.suffix not in {".html", ".js", ".wasm", ".pck", ".png", ".webp", ".svg", ".ico", ".ogg", ".wav", ".mp3"}
                                           and path not in {"modules/manifest.json", "home-icons/catalog.json", "web-release-config.json"}
-                                          and path not in {"login-media/world.mp4"})):
+                                          and path not in {"login-media/world.mp4", "mobile-assets/catalog.json"}
+                                          and not re.fullmatch(r"battle-media/[a-z0-9_]+\.ogv", path))):
             return Response(status_code=404)
         mime = {
             ".wasm": "application/wasm", ".pck": "application/octet-stream",
             ".json": "application/json",
             ".webp": "image/webp",
-            ".mp4": "video/mp4",
+            ".mp4": "video/mp4", ".ogv": "video/ogg",
             ".ogg": "audio/ogg", ".wav": "audio/wav", ".mp3": "audio/mpeg",
         }.get(target.suffix)
         return FileResponse(target, media_type=mime)

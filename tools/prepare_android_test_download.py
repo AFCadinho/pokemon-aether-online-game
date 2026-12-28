@@ -56,7 +56,8 @@ def main() -> None:
     files = []
     for relative, entry in catalog.items():
         parts = Path(relative).parts
-        if not parts or parts[0] not in ('home-icons', 'browser-audio', 'login-media') or '..' in parts:
+        battle_video = re.fullmatch(r'battle-media/[a-z0-9_]+\.ogv', relative)
+        if not parts or '..' in parts or (not battle_video and parts[0] not in ('home-icons', 'browser-audio', 'login-media')):
             raise SystemExit('Unsafe native asset path')
         path = (assets / relative).resolve()
         if not path.is_relative_to(assets) or not path.is_file() or path.stat().st_size != entry['size']:
@@ -103,6 +104,7 @@ def main() -> None:
     samples = ['home-icons/catalog.json', 'login-media/world.ogv']
     samples += [next(name for name in catalog if name.startswith('home-icons/') and name.endswith('.png'))]
     samples += [next(name for name in catalog if name.endswith('/PIKACHU.ogg'))]
+    samples += sorted(name for name in catalog if name.startswith('battle-media/'))[:1]
     for relative in samples:
         encoded = '/'.join(quote(part, safe='') for part in relative.split('/'))
         body = public_bytes(origin + encoded)

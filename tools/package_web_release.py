@@ -127,7 +127,7 @@ def main() -> None:
         if relative_name in {"index.html", "build-receipt.json"} or source.suffix == ".log" or any(part.startswith(".") for part in relative.parts):
             continue
         on_r2 = (
-            relative_name.startswith(("browser-audio/", "home-icons/", "login-media/", "mobile-assets/"))
+            relative_name.startswith(("browser-audio/", "home-icons/", "login-media/", "mobile-assets/", "battle-media/"))
             or (source.name.startswith("index.") and source.name != "index.js")
             or (relative.parent == Path("modules") and relative.suffix == ".pck")
         )
