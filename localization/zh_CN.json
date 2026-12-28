@@ -1,4 +1,7 @@
 {
+  "npc.fossil.prompt": "想复活哪块化石？每块化石可以换取一个盒子。从背包中打开盒子，就会遇到一只30级的野生宝可梦。",
+  "npc.fossil.revive": "复活",
+  "npc.fossil.received": "复活成功！我把{box}放进了你的背包。打开前记得准备好精灵球！",
   "backend.error.reward_trainers_incomplete": "请先击败金珠桥上的全部五位训练家，再来领取奖励。",
   "ui.rocket_hideout.lift.current_floor": "{floor}（当前楼层）",
   "ui.silph_co.lift.title": "西尔佛公司电梯",

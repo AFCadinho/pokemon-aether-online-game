@@ -1,4 +1,7 @@
 {
+  "npc.fossil.prompt": "Qual fóssil devo reviver? Cada fóssil rende uma caixa. Abra a caixa na Bolsa para encontrar um Pokémon selvagem de nível 30.",
+  "npc.fossil.revive": "Reviver",
+  "npc.fossil.received": "Está vivo! Coloquei a {box} na sua Bolsa. Prepare as Poké Bolas antes de abrir a caixa!",
   "backend.error.reward_trainers_incomplete": "Derrote os cinco Treinadores da Ponte Nugget antes de receber o prêmio.",
   "ui.rocket_hideout.lift.current_floor": "{floor} (andar atual)",
   "ui.silph_co.lift.title": "Elevador da Silph Co.",

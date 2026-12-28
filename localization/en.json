@@ -1,4 +1,7 @@
 {
+  "npc.fossil.prompt": "Choose a fossil to revive. It takes one fossil to make one box. Open the box from your Bag to encounter a wild Lv. 30 Pokémon.",
+  "npc.fossil.revive": "Revive",
+  "npc.fossil.received": "It's alive! I put the {box} in your Bag. Have your Poké Balls ready before you open it!",
   "backend.error.reward_trainers_incomplete": "Defeat all five Nugget Bridge trainers before claiming the prize.",
   "ui.rocket_hideout.lift.current_floor": "{floor} (current floor)",
   "ui.silph_co.lift.title": "Silph Co. elevator",

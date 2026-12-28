@@ -1,4 +1,28 @@
 {
+  "helix-fossil": {
+    "name": "Fóssil de Hélice",
+    "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Omanyte."
+  },
+  "dome-fossil": {
+    "name": "Cúpula Fóssil",
+    "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Kabuto."
+  },
+  "old-amber": {
+    "name": "Âmbar Velho",
+    "shortDesc": "Leve este item ao Dr. Nova na sala de experimentos do Laboratório Pokémon de Cinnabar para receber uma Caixa de Aerodactyl."
+  },
+  "omanyte-box": {
+    "name": "Caixa de Omanyte",
+    "shortDesc": "Abra para encontrar um Omanyte selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "kabuto-box": {
+    "name": "Caixa de Kabuto",
+    "shortDesc": "Abra para encontrar um Kabuto selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
+  "aerodactyl-box": {
+    "name": "Caixa de Aerodactyl",
+    "shortDesc": "Abra para encontrar um Aerodactyl selvagem de nível 30. A caixa é consumida quando a batalha começa."
+  },
   "secret-key": {
     "name": "Chave Secreta",
     "shortDesc": "Abre a porta do Ginásio de Cinnabar.",

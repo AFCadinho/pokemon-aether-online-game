@@ -12,6 +12,10 @@ const CATALOG_PATHS: Dictionary = {
 
 const CODE_TO_KEY: Dictionary = {
 	"safari_pass_expired": "ui.safari.visit_expired",
+	"fossil_researcher_required": "backend.error.coop_npc_out_of_range",
+	"fossil_revival_busy": "backend.error.action_blocked",
+	"fossil_revival_conflict": "backend.error.request_conflict",
+	"invalid_fossil_revival": "backend.error.unavailable",
 	"casino_activity_blocked": "backend.error.action_blocked",
 	"casino_vendor_required": "ui.casino.visit",
 	"casino_request_conflict": "backend.error.request_conflict",
