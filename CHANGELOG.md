@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Read and revisit Blaine’s six journals on desks throughout Pokémon Mansion. The statues now only switch the gates.
+
 - Pokémon Mansion now has wild encounters on all four floors, 16 visible Pokémon, three trainer battles and two visitors with stories about the old lab.
 
 - Challenge Articuno weekly on Seafoam Islands B4F. Win on Hard to permanently unlock wild Articuno on that floor.
