@@ -6855,6 +6855,8 @@
   "weekly_boss.bp": "{amount} Battle Points",
   "weekly_boss.item_rolls": "Item reward rolls: {count}",
   "weekly_boss.challenge": "Challenge",
+  "weekly_boss.articuno_hard_unlock": "Defeat Articuno on Hard once to unlock wild Articuno on Seafoam Islands B4F.",
+  "weekly_boss.articuno_unlocked": "Wild Articuno unlocked on Seafoam Islands B4F! You can catch it without a weekly limit.",
   "weekly_boss.hard_unlock": "Defeat Hard once to unlock wild Zapdos in the Power Plant.",
   "weekly_boss.easy": "Easy",
   "weekly_boss.intermediate": "Intermediate",

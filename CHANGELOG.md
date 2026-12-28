@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Challenge Articuno weekly on Seafoam Islands B4F. Win on Hard to permanently unlock wild Articuno on that floor.
+
 - Wild Pokémon now appear throughout Seafoam Islands. Try fishing in the lower caves, look for Sneasel at night or Surf on B4F for a rare Lapras.
 
 - Seafoam Islands now has 20 overworld Pokémon and three trainers to challenge solo or in co-op.
