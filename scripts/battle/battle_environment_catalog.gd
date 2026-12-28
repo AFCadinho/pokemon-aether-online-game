@@ -26,6 +26,7 @@ const PROFILES: Dictionary = {
 	&"pokemon_league_approach": "res://resources/battle/environments/pokemon_league_approach.tres",
 	&"seafoam_islands": "res://resources/battle/environments/seafoam_islands.tres",
 	&"seafoam_islands_water": "res://resources/battle/environments/seafoam_islands_water.tres",
+	&"power_plant": "res://resources/battle/environments/power_plant.tres",
 	&"pokemon_mansion": "res://resources/battle/environments/pokemon_mansion.tres",
 	&"silph_co": "res://resources/battle/environments/silph_co.tres",
 	&"celadon_gym": "res://resources/battle/environments/celadon_gym.tres",
