@@ -13,6 +13,7 @@ func _run() -> void:
 	for floor_number in [1, 2, 3]:
 		var path := "res://scenes/overworld/kanto/caves/victory_road/%df.tscn" % floor_number
 		var floor_map = load(path).instantiate()
+		_check_population(floor_map, floor_number)
 		root.add_child(floor_map)
 		game_state.current_map = floor_map
 		var deck = floor_map.get_node("Visual/BridgeDeck")
@@ -59,6 +60,35 @@ func _run() -> void:
 		floor_map.free()
 	print("Victory Road bridge checks finished")
 	quit(1 if failed else 0)
+
+
+func _check_population(scene: Node, floor_number: int) -> void:
+	var area := "kanto_victory_road_%df" % floor_number
+	var method: String = scene.get_step_encounter_type()
+	var encounter := MapEncounterProvider.resolve_wild_encounter(scene, Vector2.ZERO, method)
+	_check(method == "cave" and encounter.available and encounter.area_id == area
+		and is_equal_approx(encounter.chance, 0.07), area + " wild encounter binding")
+	var trainers := 0
+	var visitors := 0
+	for npc in scene.get_node("Entities/NPCs").get_children():
+		var key := area + "_" + str(npc.name).to_lower()
+		_check(npc.npc_id == key and npc.npc_sprite_frames != null, key + " NPC identity")
+		if npc.get("trainer_id") != null:
+			trainers += 1
+			_check(npc.trainer_id == key and npc.dialogue_id == key + "_intro"
+				and npc.sight_range_tiles > 0 and not npc.portrait_id.is_empty(), key + " trainer")
+		else:
+			visitors += 1
+			_check(npc.dialogue_id == key + "_default", key + " dialogue")
+		npc.npc_metadata_loaded = true
+	_check(trainers == (3 if floor_number == 3 else 2) and visitors == (2 if floor_number == 3 else 1),
+		area + " trainer and visitor counts")
+	var pokemon := scene.get_node("Entities/Pokemon")
+	_check(pokemon.get_child_count() == (6 if floor_number == 1 else 8), area + " overworld population")
+	for mon in pokemon.get_children():
+		_check(mon.overworld_pokemon_id == area + "_" + mon.species_id, area + " " + mon.species_id)
+		_check(FollowerSpriteService.get_sprite_frames(mon.species_id, false) != null, mon.species_id + " sprite")
+		mon.overworld_pokemon_id = "" # Avoid network metadata in this scene test.
 
 
 func _center(tile: Vector2i) -> Vector2:

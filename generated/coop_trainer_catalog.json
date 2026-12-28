@@ -7084,6 +7084,167 @@
         }
       }
     },
+    "kanto_victory_road_1f_aya": {
+      "entityId": "kanto_victory_road_1f_aya",
+      "mapId": "kanto_victory_road_1f",
+      "position": {
+        "x": 816.0,
+        "y": 784.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/caves/victory_road/1f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_victory_road_1f_aya"
+      ],
+      "trainers": {
+        "kanto_victory_road_1f_aya": {
+          "gymBadge": null,
+          "name": "Black Belt Aya",
+          "teamSize": 3,
+          "trainerClass": "Black Belt"
+        }
+      }
+    },
+    "kanto_victory_road_1f_bas": {
+      "entityId": "kanto_victory_road_1f_bas",
+      "mapId": "kanto_victory_road_1f",
+      "position": {
+        "x": 1008.0,
+        "y": 1488.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/caves/victory_road/1f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_victory_road_1f_bas"
+      ],
+      "trainers": {
+        "kanto_victory_road_1f_bas": {
+          "gymBadge": null,
+          "name": "Hiker Bas",
+          "teamSize": 3,
+          "trainerClass": "Hiker"
+        }
+      }
+    },
+    "kanto_victory_road_2f_dario": {
+      "entityId": "kanto_victory_road_2f_dario",
+      "mapId": "kanto_victory_road_2f",
+      "position": {
+        "x": 1072.0,
+        "y": 1232.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/caves/victory_road/2f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_victory_road_2f_dario"
+      ],
+      "trainers": {
+        "kanto_victory_road_2f_dario": {
+          "gymBadge": null,
+          "name": "Psychic Dario",
+          "teamSize": 3,
+          "trainerClass": "Psychic"
+        }
+      }
+    },
+    "kanto_victory_road_2f_ines": {
+      "entityId": "kanto_victory_road_2f_ines",
+      "mapId": "kanto_victory_road_2f",
+      "position": {
+        "x": 1040.0,
+        "y": 688.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/caves/victory_road/2f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_victory_road_2f_ines"
+      ],
+      "trainers": {
+        "kanto_victory_road_2f_ines": {
+          "gymBadge": null,
+          "name": "Ace Trainer Ines",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "kanto_victory_road_3f_ivar": {
+      "entityId": "kanto_victory_road_3f_ivar",
+      "mapId": "kanto_victory_road_3f",
+      "position": {
+        "x": 1776.0,
+        "y": 1680.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_victory_road_3f_ivar"
+      ],
+      "trainers": {
+        "kanto_victory_road_3f_ivar": {
+          "gymBadge": null,
+          "name": "Veteran Ivar",
+          "teamSize": 4,
+          "trainerClass": "Veteran"
+        }
+      }
+    },
+    "kanto_victory_road_3f_kai": {
+      "entityId": "kanto_victory_road_3f_kai",
+      "mapId": "kanto_victory_road_3f",
+      "position": {
+        "x": 2288.0,
+        "y": 1488.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_victory_road_3f_kai"
+      ],
+      "trainers": {
+        "kanto_victory_road_3f_kai": {
+          "gymBadge": null,
+          "name": "Ace Trainer Kai",
+          "teamSize": 3,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
+    "kanto_victory_road_3f_lina": {
+      "entityId": "kanto_victory_road_3f_lina",
+      "mapId": "kanto_victory_road_3f",
+      "position": {
+        "x": 848.0,
+        "y": 560.0
+      },
+      "radius": 144.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/caves/victory_road/3f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_victory_road_3f_lina"
+      ],
+      "trainers": {
+        "kanto_victory_road_3f_lina": {
+          "gymBadge": null,
+          "name": "Ace Trainer Lina",
+          "teamSize": 4,
+          "trainerClass": "Ace Trainer"
+        }
+      }
+    },
     "kanto_viridian_forest_bug_catcher_anthony": {
       "entityId": "kanto_viridian_forest_bug_catcher_anthony",
       "mapId": "kanto_viridian_forest",
@@ -7543,6 +7704,13 @@
     "kanto_vermilion_city_gym_gentleman_edwin": "kanto_vermilion_city_gym_gentleman_edwin",
     "kanto_vermilion_city_gym_scientist_mira": "kanto_vermilion_city_gym_scientist_mira",
     "kanto_vermilion_city_gym_worker_dax": "kanto_vermilion_city_gym_worker_dax",
+    "kanto_victory_road_1f_aya": "kanto_victory_road_1f_aya",
+    "kanto_victory_road_1f_bas": "kanto_victory_road_1f_bas",
+    "kanto_victory_road_2f_dario": "kanto_victory_road_2f_dario",
+    "kanto_victory_road_2f_ines": "kanto_victory_road_2f_ines",
+    "kanto_victory_road_3f_ivar": "kanto_victory_road_3f_ivar",
+    "kanto_victory_road_3f_kai": "kanto_victory_road_3f_kai",
+    "kanto_victory_road_3f_lina": "kanto_victory_road_3f_lina",
     "kanto_viridian_forest_bug_catcher_anthony": "kanto_viridian_forest_bug_catcher_anthony",
     "kanto_viridian_forest_bug_catcher_doug": "kanto_viridian_forest_bug_catcher_doug",
     "kanto_viridian_forest_bug_catcher_rick": "kanto_viridian_forest_bug_catcher_rick",

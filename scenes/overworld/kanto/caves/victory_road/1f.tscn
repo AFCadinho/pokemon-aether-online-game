@@ -6,6 +6,13 @@
 [ext_resource type="PackedScene" path="res://scenes/world/transition_hints/route_transition_hint.tscn" id="4_hint"]
 [ext_resource type="TileSet" path="res://resources/world/collision_marker_tileset.tres" id="5_collision"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="pokemon"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/worker_frames.tres" id="worker"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/hiker_frames.tres" id="hiker"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/black_belt_frames.tres" id="black_belt"]
+
 [sub_resource type="RectangleShape2D" id="ReceptionGateOpening"]
 size = Vector2(126, 30)
 
@@ -23,7 +30,10 @@ world_access_area_type = "wilderness"
 location_id = "kanto.victory_road.1f"
 location_name = "Victory Road 1F"
 region_id = "kanto"
+encounter_area_id = "kanto_victory_road_1f"
+step_encounter_type = "cave"
 battle_environment_id = "cave"
+cave_encounter_chance = 0.07
 lighting_profile = "indoor"
 weather_profile = "disabled"
 bridges = Array[Rect2i]([Rect2i(12, 13, 3, 18)])
@@ -45,7 +55,102 @@ y_sort_enabled = true
 
 [node name="NPCs" type="Node2D" parent="Entities"]
 
+[node name="Pim" parent="Entities/NPCs" instance=ExtResource("dialogue")]
+position = Vector2(1264, 1744)
+npc_definition_id = "trainer_class_worker"
+npc_id = "kanto_victory_road_1f_pim"
+dialogue_id = "kanto_victory_road_1f_pim_default"
+display_name = "Pim"
+facing_direction = Vector2(1, 0)
+npc_sprite_frames = ExtResource("worker")
+
+[node name="Bas" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(1008, 1488)
+trainer_id = "kanto_victory_road_1f_bas"
+sight_range_tiles = 4
+portrait_id = "showdown_hiker_gen6"
+npc_id = "kanto_victory_road_1f_bas"
+dialogue_id = "kanto_victory_road_1f_bas_intro"
+display_name = "Hiker Bas"
+facing_direction = Vector2(0, -1)
+npc_sprite_frames = ExtResource("hiker")
+
+[node name="Aya" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(816, 784)
+trainer_id = "kanto_victory_road_1f_aya"
+sight_range_tiles = 4
+portrait_id = "showdown_blackbelt_gen6"
+npc_id = "kanto_victory_road_1f_aya"
+dialogue_id = "kanto_victory_road_1f_aya_intro"
+display_name = "Black Belt Aya"
+facing_direction = Vector2(0, 1)
+npc_sprite_frames = ExtResource("black_belt")
+
 [node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Machop" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(1104, 1712)
+overworld_pokemon_id = "kanto_victory_road_1f_machop"
+species_id = "machop"
+level = 32
+display_name = "Machop"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 1.6
+movement_speed_pixels = 48.0
+
+[node name="Sandslash" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(432, 1456)
+overworld_pokemon_id = "kanto_victory_road_1f_sandslash"
+species_id = "sandslash"
+level = 44
+display_name = "Sandslash"
+facing_direction = Vector2(1, 0)
+
+[node name="Onix" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(688, 1072)
+overworld_pokemon_id = "kanto_victory_road_1f_onix"
+species_id = "onix"
+level = 45
+display_name = "Onix"
+facing_direction = Vector2(-1, 0)
+
+[node name="Zubat" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(272, 848)
+overworld_pokemon_id = "kanto_victory_road_1f_zubat"
+species_id = "zubat"
+level = 32
+display_name = "Zubat"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 1.6
+movement_speed_pixels = 68.0
+
+[node name="Geodude" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(1200, 752)
+overworld_pokemon_id = "kanto_victory_road_1f_geodude"
+species_id = "geodude"
+level = 32
+display_name = "Geodude"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 1.6
+movement_speed_pixels = 48.0
+
+[node name="Golbat" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(304, 304)
+overworld_pokemon_id = "kanto_victory_road_1f_golbat"
+species_id = "golbat"
+level = 44
+display_name = "Golbat"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 1.6
+movement_speed_pixels = 68.0
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 
