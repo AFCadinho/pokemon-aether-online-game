@@ -9,6 +9,10 @@
 [ext_resource type="Script" uid="uid://bjkidx6ij7mhy" path="res://scripts/world/interactables/mansion_statue.gd" id="statue"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/pokemon_mansion_3f/pokemon_mansion_3f.visual.tscn" id="visual"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="pokemon"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/scientist_m_frames.tres" id="scientist_m"]
+
 [sub_resource type="RectangleShape2D" id="trigger_1x1"]
 size = Vector2(32, 31.5)
 
@@ -159,6 +163,10 @@ world_access_area_type = "interior"
 location_id = "kanto.pokemon_mansion.3f"
 location_name = "Pokémon Mansion 3F"
 region_id = "kanto"
+encounter_area_id = "kanto_pokemon_mansion_3f"
+step_encounter_type = "cave"
+battle_environment_id = "cave"
+cave_encounter_chance = 0.07
 lighting_profile = "indoor"
 weather_profile = "disabled"
 
@@ -264,6 +272,60 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities" unique_id=1234208448]
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=2060397267]
+
+[node name="Silas" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(464, 304)
+trainer_id = "kanto_pokemon_mansion_3f_silas"
+sight_range_tiles = 3
+battle_environment_id = "cave"
+npc_id = "kanto_pokemon_mansion_3f_silas"
+npc_definition_id = "trainer_class_scientist_m"
+dialogue_id = "kanto_pokemon_mansion_3f_silas_intro"
+display_name = "Scientist Silas"
+facing_direction = Vector2(1, 0)
+npc_sprite_frames = ExtResource("scientist_m")
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Koffing" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(240, 336)
+overworld_pokemon_id = "kanto_pokemon_mansion_3f_koffing"
+species_id = "koffing"
+level = 28
+display_name = "Koffing"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 1.8
+movement_speed_pixels = 36.0
+
+[node name="Raticate" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(1040, 336)
+overworld_pokemon_id = "kanto_pokemon_mansion_3f_raticate"
+species_id = "raticate"
+level = 35
+display_name = "Raticate"
+facing_direction = Vector2(-1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 1.8
+movement_speed_pixels = 74.0
+
+[node name="Muk" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(208, 592)
+overworld_pokemon_id = "kanto_pokemon_mansion_3f_muk"
+species_id = "muk"
+level = 32
+display_name = "Muk"
+facing_direction = Vector2(1, 0)
+
+[node name="Growlithe" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(1040, 720)
+overworld_pokemon_id = "kanto_pokemon_mansion_3f_growlithe"
+species_id = "growlithe"
+level = 32
+display_name = "Growlithe"
+facing_direction = Vector2(-1, 0)
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=1424846552]
 

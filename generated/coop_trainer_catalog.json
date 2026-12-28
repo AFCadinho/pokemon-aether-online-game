@@ -1092,6 +1092,75 @@
         }
       }
     },
+    "kanto_pokemon_mansion_2f_jules": {
+      "entityId": "kanto_pokemon_mansion_2f_jules",
+      "mapId": "kanto_pokemon_mansion_2f",
+      "position": {
+        "x": 976.0,
+        "y": 336.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_pokemon_mansion_2f_jules"
+      ],
+      "trainers": {
+        "kanto_pokemon_mansion_2f_jules": {
+          "gymBadge": null,
+          "name": "Collector Jules",
+          "teamSize": 2,
+          "trainerClass": "Collector"
+        }
+      }
+    },
+    "kanto_pokemon_mansion_3f_silas": {
+      "entityId": "kanto_pokemon_mansion_3f_silas",
+      "mapId": "kanto_pokemon_mansion_3f",
+      "position": {
+        "x": 464.0,
+        "y": 304.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_3f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_pokemon_mansion_3f_silas"
+      ],
+      "trainers": {
+        "kanto_pokemon_mansion_3f_silas": {
+          "gymBadge": null,
+          "name": "Scientist Silas",
+          "teamSize": 2,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
+    "kanto_pokemon_mansion_b1f_vera": {
+      "entityId": "kanto_pokemon_mansion_b1f_vera",
+      "mapId": "kanto_pokemon_mansion_b1f",
+      "position": {
+        "x": 880.0,
+        "y": 656.0
+      },
+      "radius": 112.0,
+      "rivalPrefix": "",
+      "scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_b1f.tscn",
+      "story": null,
+      "trainerIds": [
+        "kanto_pokemon_mansion_b1f_vera"
+      ],
+      "trainers": {
+        "kanto_pokemon_mansion_b1f_vera": {
+          "gymBadge": null,
+          "name": "Scientist Vera",
+          "teamSize": 3,
+          "trainerClass": "Scientist"
+        }
+      }
+    },
     "kanto_pokemon_tower_gary": {
       "entityId": "kanto_pokemon_tower_gary",
       "mapId": "kanto_lavender_town_pokemon_tower",
@@ -7188,6 +7257,9 @@
     "kanto_pewter_city_gym_hiker_flint": "kanto_pewter_city_gym_hiker_flint",
     "kanto_pewter_city_gym_youngster_stone": "kanto_pewter_city_gym_youngster_stone",
     "kanto_pokemon_league_approach_dadinho": "kanto_pokemon_league_approach_dadinho",
+    "kanto_pokemon_mansion_2f_jules": "kanto_pokemon_mansion_2f_jules",
+    "kanto_pokemon_mansion_3f_silas": "kanto_pokemon_mansion_3f_silas",
+    "kanto_pokemon_mansion_b1f_vera": "kanto_pokemon_mansion_b1f_vera",
     "kanto_pokemon_tower_gary": "kanto_pokemon_tower_gary",
     "kanto_pokemon_tower_gary_bulbasaur": "kanto_pokemon_tower_gary",
     "kanto_pokemon_tower_gary_charmander": "kanto_pokemon_tower_gary",

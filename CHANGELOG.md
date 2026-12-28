@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pokémon Mansion now has wild encounters on all four floors, 16 visible Pokémon, three trainer battles and two visitors with stories about the old lab.
+
 - Challenge Articuno weekly on Seafoam Islands B4F. Win on Hard to permanently unlock wild Articuno on that floor.
 
 - Wild Pokémon now appear throughout Seafoam Islands. Try fishing in the lower caves, look for Sneasel at night or Surf on B4F for a rare Lapras.

@@ -22,6 +22,12 @@ func _run() -> void:
 	for id in ["kanto_cinnabar_island", "kanto_pokemon_mansion_1f", "kanto_pokemon_mansion_2f",
 			"kanto_pokemon_mansion_3f", "kanto_pokemon_mansion_b1f"]:
 		var scene = load(loader.scene_for_map(id)).instantiate()
+		if id.begins_with("kanto_pokemon_mansion_"):
+			for mon in scene.get_node("Entities/Pokemon").get_children():
+				_check(mon.overworld_pokemon_id == id + "_" + mon.species_id, id + " overworld identity")
+				mon.overworld_pokemon_id = "" # Avoid network metadata in this scene test.
+			for npc in scene.get_node("Entities/NPCs").get_children():
+				npc.npc_metadata_loaded = true
 		root.add_child(scene)
 		maps[scene.scene_file_path] = scene
 		var player = load("res://scenes/player.tscn").instantiate()
@@ -66,6 +72,18 @@ func _run() -> void:
 	quit(1 if failed else 0)
 
 func _check_floor(scene: Node, player: Node) -> void:
+	var encounter := MapEncounterProvider.resolve_wild_encounter(scene, player.position, scene.get_step_encounter_type())
+	_check(encounter.available and encounter.area_id == scene.map_id and encounter.encounter_type == "cave"
+		and is_equal_approx(encounter.chance, 0.07), scene.map_id + " wild encounters")
+	_check(scene.get_node("Entities/Pokemon").get_child_count() == 4, scene.map_id + " ambient population")
+	var trainers := {"2f": "Jules", "3f": "Silas", "b1f": "Vera"}
+	var floor_id = scene.map_id.trim_prefix("kanto_pokemon_mansion_")
+	if trainers.has(floor_id):
+		var trainer = scene.get_node("Entities/NPCs/" + trainers[floor_id])
+		_check(trainer.trainer_id == scene.map_id + "_" + trainers[floor_id].to_lower()
+			and trainer.npc_id == trainer.trainer_id and trainer.sight_range_tiles > 0, scene.map_id + " trainer")
+	for npc in scene.get_node("Entities/NPCs").get_children():
+		_check(npc.dialogue_id.begins_with(npc.npc_id + "_") and npc.npc_sprite_frames != null, npc.name + " dialogue and sprite")
 	var validator = load("res://addons/tiled_tmx_importer/importer/tmx_atlas_layout_validator.gd").new()
 	var visual_id = scene.map_id.trim_prefix("kanto_")
 	var tileset = "res://generated/tiled_visuals/%s/%s.visual.tileset.tres" % [visual_id, visual_id]

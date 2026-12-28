@@ -9,6 +9,10 @@
 [ext_resource type="Script" uid="uid://bjkidx6ij7mhy" path="res://scripts/world/interactables/mansion_statue.gd" id="statue"]
 [ext_resource type="PackedScene" path="res://generated/tiled_visuals/pokemon_mansion_2f/pokemon_mansion_2f.visual.tscn" id="visual"]
 
+[ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="pokemon"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/trainer_npc.tscn" id="trainer"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/classes/collector_frames.tres" id="collector"]
+
 [sub_resource type="RectangleShape2D" id="trigger_1x1"]
 size = Vector2(32, 30)
 
@@ -153,6 +157,10 @@ world_access_area_type = "interior"
 location_id = "kanto.pokemon_mansion.2f"
 location_name = "Pokémon Mansion 2F"
 region_id = "kanto"
+encounter_area_id = "kanto_pokemon_mansion_2f"
+step_encounter_type = "cave"
+battle_environment_id = "cave"
+cave_encounter_chance = 0.07
 lighting_profile = "indoor"
 weather_profile = "disabled"
 
@@ -248,6 +256,60 @@ y_sort_enabled = true
 [node name="Players" type="Node2D" parent="Entities" unique_id=1009978021]
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=901231515]
+
+[node name="Jules" parent="Entities/NPCs" instance=ExtResource("trainer")]
+position = Vector2(976, 336)
+trainer_id = "kanto_pokemon_mansion_2f_jules"
+sight_range_tiles = 3
+battle_environment_id = "cave"
+npc_id = "kanto_pokemon_mansion_2f_jules"
+npc_definition_id = "trainer_class_collector"
+dialogue_id = "kanto_pokemon_mansion_2f_jules_intro"
+display_name = "Collector Jules"
+facing_direction = Vector2(-1, 0)
+npc_sprite_frames = ExtResource("collector")
+
+[node name="Pokemon" type="Node2D" parent="Entities"]
+
+[node name="Raticate" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(208, 304)
+overworld_pokemon_id = "kanto_pokemon_mansion_2f_raticate"
+species_id = "raticate"
+level = 36
+display_name = "Raticate"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_horizontal"
+movement_tiles = 1
+movement_wait_seconds = 1.8
+movement_speed_pixels = 74.0
+
+[node name="Grimer" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(304, 816)
+overworld_pokemon_id = "kanto_pokemon_mansion_2f_grimer"
+species_id = "grimer"
+level = 30
+display_name = "Grimer"
+facing_direction = Vector2(1, 0)
+
+[node name="Vulpix" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(1040, 784)
+overworld_pokemon_id = "kanto_pokemon_mansion_2f_vulpix"
+species_id = "vulpix"
+level = 32
+display_name = "Vulpix"
+facing_direction = Vector2(-1, 0)
+
+[node name="Rattata" parent="Entities/Pokemon" instance=ExtResource("pokemon")]
+position = Vector2(496, 1008)
+overworld_pokemon_id = "kanto_pokemon_mansion_2f_rattata"
+species_id = "rattata"
+level = 28
+display_name = "Rattata"
+facing_direction = Vector2(1, 0)
+movement_behavior = "pace_vertical"
+movement_tiles = 1
+movement_wait_seconds = 1.8
+movement_speed_pixels = 74.0
 
 [node name="Interactables" type="Node2D" parent="Entities" unique_id=409238022]
 
