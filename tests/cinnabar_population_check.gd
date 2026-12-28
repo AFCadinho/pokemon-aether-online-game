@@ -11,7 +11,11 @@ func _run() -> void:
 	var island := (load('res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn') as PackedScene).instantiate()
 	var collision := island.get_node('Tiles/Collision') as TileMapLayer
 	var water := island.get_node('Tiles/Water') as TileMapLayer
-	var reserved := {}
+	var arrival := island.get_node("Spawns/TransitArrival") as Marker2D
+	var beacon := island.get_node("Entities/Interactables/AetherBeacon") as Node2D
+	var keeper := island.get_node("Entities/NPCs/TransitKeeperNPC")
+	var tile := collision.local_to_map(arrival.position)
+	var reserved := {tile: arrival.name, collision.local_to_map(beacon.position): beacon.name}
 	var speeds := {}
 	var waits := {}
 	var actors: Array[Node] = []
@@ -42,6 +46,24 @@ func _run() -> void:
 	# The entire Center approach stays free of resident patrols.
 	for y in range(47, 53):
 		_check(not reserved.has(Vector2i(33,y)), 'Center approach is clear at row %d' % y)
+	# Resolve the Keeper and check both coastal water layers in the active scene.
+	for npc in island.get_node("Entities/NPCs").get_children():
+		npc.npc_metadata_loaded = true
+	for mon in island.get_node("Entities/Pokemon").get_children():
+		mon.overworld_pokemon_id = ""
+	root.add_child(island)
+	_check(beacon.get("destination_id") == "kanto_cinnabar_island"
+		and beacon.get("interactable_id") == "kanto_cinnabar_island_aether_beacon", "Cinnabar Beacon identity")
+	_check(keeper.get("local_destination_id") == beacon.get("destination_id")
+		and beacon.call("_find_local_keeper") == keeper, "Beacon finds the Cinnabar Keeper")
+	_check(tile == Vector2i(53, 39) and arrival.position == beacon.position + Vector2.DOWN * 32,
+		"Transit arrival is one tile below the Beacon")
+	_check(collision.get_cell_source_id(tile) == -1
+		and not island.is_water_tile_for_actor(arrival.global_position, null)
+		and not MapCharacterBlocking.is_position_blocked_by_character(island, arrival.global_position),
+		"Transit arrival is walkable without Surf")
+	for exit in island.get_node("Exits").get_children():
+		_check(not exit.contains_world_position(arrival.global_position), "Arrival clear of " + str(exit.name))
 	island.free()
 	print('CINNABAR_POPULATION ', 'FAIL' if failed else 'PASS')
 	quit(1 if failed else 0)

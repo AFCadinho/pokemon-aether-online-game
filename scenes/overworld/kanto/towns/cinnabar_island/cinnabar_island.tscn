@@ -148,6 +148,9 @@ region_id = "kanto"
 
 [node name="Spawns" type="Node2D" parent="." unique_id=149577495]
 
+[node name="TransitArrival" type="Marker2D" parent="Spawns"]
+position = Vector2(1712, 1264)
+
 [node name="FromRoute21" type="Marker2D" parent="Spawns" unique_id=354111222]
 position = Vector2(1040, 48)
 
@@ -279,6 +282,8 @@ sign_type = "building"
 [node name="AetherBeacon" parent="Entities/Interactables" unique_id=1597394492 instance=ExtResource("6_xn4fb")]
 z_index = 1232
 position = Vector2(1712, 1232)
+destination_id = "kanto_cinnabar_island"
+interactable_id = "kanto_cinnabar_island_aether_beacon"
 display_name = "Aether Beacon"
 
 [node name="NPCs" type="Node2D" parent="Entities" unique_id=1909420985]
@@ -361,7 +366,8 @@ movement_wait_jitter_seconds = 1.4
 
 [node name="TransitKeeperNPC" parent="Entities/NPCs" unique_id=329361121 instance=ExtResource("14_a8s1m")]
 position = Vector2(1648, 1232)
-local_destination_id = ""
+local_destination_id = "kanto_cinnabar_island"
+npc_id = "kanto_cinnabar_island_transit_keeper"
 
 [node name="Pokemon" type="Node2D" parent="Entities" unique_id=540494992]
 
