@@ -8,6 +8,8 @@
 
 - League officials now check regional badges at Indigo Plateau. Confirm entry with all eight Kanto badges to reach Lorelei. The Johto League remains closed.
 
+- Attune to the Aether Beacon in Saffron City to travel through the Aethernet or set the city as your Anchor.
+
 - Enjoy animated 2D battle backgrounds at the Power Plant, aboard the S.S. Anne, in the Rocket Hideout, at the Celadon Game Corner and in Celadon Gym.
 
 - Challenge Moltres on Victory Road 2F each week. Your first Hard victory permanently unlocks wild Moltres on that floor.
