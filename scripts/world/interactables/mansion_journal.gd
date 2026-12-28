@@ -13,13 +13,6 @@ func _ready() -> void:
 	super._ready()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	z_index = floori(position.y)
-	StoryService.story_changed.connect(_refresh)
-	_refresh()
-
-
-func _refresh(_revision := 0) -> void:
-	visible = StoryService.is_requirement_met("secrets_of_the_mansion", "", "started")
-	set_process(visible)
 
 
 func interact_with_player(_player: Node2D) -> void:

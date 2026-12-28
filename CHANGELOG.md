@@ -2,11 +2,13 @@
 
 ## Unreleased
 
-- Read and revisit Blaine’s six journals on desks throughout Pokémon Mansion. The statues now only switch the gates.
+- Read and revisit Blaine’s six journals from your first visit to Pokémon Mansion, even before starting the quest. The statues now only switch the gates.
 
 - Pokémon Mansion now has wild encounters on all four floors, 16 visible Pokémon, three trainer battles and two visitors with stories about the old lab.
 
 - Challenge Articuno weekly on Seafoam Islands B4F. Win on Hard to permanently unlock wild Articuno on that floor.
+
+- Battle in a glacial cavern on the Seafoam Islands, including a water variant for surfing and fishing, and in the ruined laboratory hall of Pokémon Mansion.
 
 - Dr. Nova at Cinnabar Pokémon Lab revives all 15 fossil Pokémon, including the four Galar combinations. Open your box from the Bag to start a wild Lv. 30 encounter.
 

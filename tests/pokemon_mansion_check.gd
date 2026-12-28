@@ -140,8 +140,10 @@ func _check_visit(maps: Dictionary, loader: Script) -> void:
 	var key = basement.get_node("Entities/Interactables/SecretKey")
 	_check(key.item_id == "secret-key" and key.required_step_id == "find_secret_key" and key.sync_position_before_claim, "Secret Key checks the story and position")
 	var story := root.get_node("StoryService")
-	var first_book = hall.get_node("Entities/Interactables/HallJournal")
-	_check(not first_book.visible and not first_book.is_processing(), "journals wait for the Mansion quest")
+	story.reset_story()
+	await _check_journals(maps, loader, dialogue)
+	_check(not key.visible, "reading the journals does not unlock the Secret Key")
+	state.current_map = hall
 	story.apply_story({"quests": [{"questId": "secrets_of_the_mansion", "status": "active"}]})
 	var statue = hall.get_node("Entities/Interactables/HallStatue")
 	await statue.interact_with_player(hall.get_node("Entities/Players/Probe"))
@@ -162,6 +164,16 @@ func _check_visit(maps: Dictionary, loader: Script) -> void:
 	_check(gate.closed, "moon gate closes on reset")
 	var restored: Vector2 = upstairs.get_safe_restored_player_position(gate.global_position)
 	_check(restored == gate.global_position and not gate.closed, "safe login inside a gate")
+	await _check_journals(maps, loader, dialogue)
+	story.apply_story({"quests": [{"questId": "secrets_of_the_mansion", "status": "completed"}]})
+	await _check_journals(maps, loader, dialogue)
+	state.current_map = null
+	host.queue_free()
+	await process_frame
+
+
+func _check_journals(maps: Dictionary, loader: Script, dialogue: TestDialogue) -> void:
+	var state := root.get_node("GameState")
 	var locale := root.get_node("LocalizationManager")
 	var pages := {"1f": ["Hall"], "2f": ["Landing"], "3f": ["Gallery"], "b1f": ["Lab", "Office", "Tanks"]}
 	var original_gate_state = state.mansion_moon_open
@@ -184,11 +196,6 @@ func _check_visit(maps: Dictionary, loader: Script) -> void:
 				await book.interact_with_player(probe)
 				_check(dialogue.last_lines == expected, page + " shows the full entry on every read")
 				_check(state.mansion_moon_open == original_gate_state, page + " leaves gates alone")
-	story.apply_story({"quests": [{"questId": "secrets_of_the_mansion", "status": "completed"}]})
-	_check(first_book.visible and first_book.is_processing(), "journals stay available after completion")
-	state.current_map = null
-	host.queue_free()
-	await process_frame
 
 
 func _check(ok: bool, label: String) -> void:

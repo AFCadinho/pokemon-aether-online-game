@@ -44,6 +44,11 @@ static func resolve(context: Dictionary) -> StringName:
 	# Authored interiors retain their environment on every floor. Explicit/PvP wins.
 	if battle_kind in ["wild", "trainer"]:
 		match location:
+			"kanto_seafoam_islands_1f", "kanto_seafoam_islands_b1f", "kanto_seafoam_islands_b2f", "kanto_seafoam_islands_b3f", "kanto_seafoam_islands_b4f":
+				var water := WATER_ENCOUNTER_TYPES.has(_normalize_key(context.get("encounter_type", ""))) or bool(context.get("player_on_water", false))
+				return &"seafoam_islands_water" if water else &"seafoam_islands"
+			"kanto_pokemon_mansion_1f", "kanto_pokemon_mansion_2f", "kanto_pokemon_mansion_3f", "kanto_pokemon_mansion_b1f":
+				return &"pokemon_mansion"
 			"kanto_silph_co_1f", "kanto_silph_co_2f", "kanto_silph_co_3f", "kanto_silph_co_4f", \
 			"kanto_silph_co_5f", "kanto_silph_co_6f", "kanto_silph_co_7f", "kanto_silph_co_8f", \
 			"kanto_silph_co_9f", "kanto_silph_co_10f", "kanto_silph_co_11f", "kanto_silph_co_elevator":
