@@ -1646,7 +1646,9 @@
 			"locationGroupId": "kanto_cinnabar_island",
 			"locationGroupLabel": "Cinnabar Island",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://ccy4k6dnci5rs"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
 			"spawnPoints": {
 				"from_cinnabar_island": {
@@ -1656,7 +1658,7 @@
 					"spawnMarker": "FromCinnabarIsland",
 					"tile": {
 						"x": 33,
-						"y": 29
+						"y": 30
 					}
 				}
 			},
@@ -3634,7 +3636,9 @@
 			"locationGroupId": "kanto_pokemon_mansion",
 			"locationGroupLabel": "Pokémon Mansion",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://cdy4tpv1kow58"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_1f.tscn",
 			"spawnPoints": {
 				"from_cellar": {
@@ -3654,7 +3658,7 @@
 					"spawnMarker": "FromCinnabarIsland",
 					"tile": {
 						"x": 10,
-						"y": 33
+						"y": 34
 					}
 				},
 				"from_gallery": {
@@ -3673,8 +3677,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromMain",
 					"tile": {
-						"x": 11,
-						"y": 17
+						"x": 12,
+						"y": 16
 					}
 				}
 			},
@@ -3687,7 +3691,9 @@
 			"locationGroupId": "kanto_pokemon_mansion",
 			"locationGroupLabel": "Pokémon Mansion",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://553s3eaidtbt"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
 			"spawnPoints": {
 				"from_east": {
@@ -3696,8 +3702,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromEast",
 					"tile": {
-						"x": 34,
-						"y": 22
+						"x": 35,
+						"y": 21
 					}
 				},
 				"from_gallery": {
@@ -3726,8 +3732,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromStudy",
 					"tile": {
-						"x": 10,
-						"y": 16
+						"x": 11,
+						"y": 15
 					}
 				},
 				"from_west": {
@@ -3736,8 +3742,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromWest",
 					"tile": {
-						"x": 7,
-						"y": 16
+						"x": 6,
+						"y": 15
 					}
 				}
 			},
@@ -3750,7 +3756,9 @@
 			"locationGroupId": "kanto_pokemon_mansion",
 			"locationGroupLabel": "Pokémon Mansion",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://bp7eqjkv6p88d"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_3f.tscn",
 			"spawnPoints": {
 				"from_east": {
@@ -3793,7 +3801,9 @@
 			"locationGroupId": "kanto_pokemon_mansion",
 			"locationGroupLabel": "Pokémon Mansion",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://cpm3hanrbr6ep"
+			],
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_b1f.tscn",
 			"spawnPoints": {
 				"from_cellar": {
@@ -7080,7 +7090,9 @@
 			"locationGroupId": "kanto_seafoam_islands",
 			"locationGroupLabel": "Seafoam Islands",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://bfl2wj24m55aq"
+			],
 			"scenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/1f.tscn",
 			"spawnPoints": {
 				"from_a": {
@@ -7110,7 +7122,7 @@
 					"spawnMarker": "FromEast",
 					"tile": {
 						"x": 51,
-						"y": 30
+						"y": 31
 					}
 				},
 				"from_west": {
@@ -7120,7 +7132,7 @@
 					"spawnMarker": "FromWest",
 					"tile": {
 						"x": 14,
-						"y": 18
+						"y": 19
 					}
 				}
 			},
@@ -7133,7 +7145,9 @@
 			"locationGroupId": "kanto_seafoam_islands",
 			"locationGroupLabel": "Seafoam Islands",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://ca4orcw7p8jcp"
+			],
 			"scenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b1f.tscn",
 			"spawnPoints": {
 				"from_a": {
@@ -7186,7 +7200,9 @@
 			"locationGroupId": "kanto_seafoam_islands",
 			"locationGroupLabel": "Seafoam Islands",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://csduj0nokjfex"
+			],
 			"scenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b2f.tscn",
 			"spawnPoints": {
 				"from_c": {
@@ -7239,7 +7255,9 @@
 			"locationGroupId": "kanto_seafoam_islands",
 			"locationGroupLabel": "Seafoam Islands",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://csalpyb2i51j7"
+			],
 			"scenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b3f.tscn",
 			"spawnPoints": {
 				"from_e": {
@@ -7292,7 +7310,9 @@
 			"locationGroupId": "kanto_seafoam_islands",
 			"locationGroupLabel": "Seafoam Islands",
 			"regionName": "Kanto",
-			"sceneAliases": [],
+			"sceneAliases": [
+				"uid://bcia6kacryi20"
+			],
 			"scenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b4f.tscn",
 			"spawnPoints": {
 				"from_g": {
@@ -11175,11 +11195,13 @@
 		"kanto_cinnabar_island__to_cinnabar_gym": {
 			"destination": {
 				"mapId": "kanto_cinnabar_gym",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://ccy4k6dnci5rs"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_gym.tscn",
 				"position": {
 					"x": 1072.0,
-					"y": 944.0
+					"y": 976.0
 				},
 				"spawnMarker": "FromCinnabarIsland"
 			},
@@ -11219,11 +11241,13 @@
 		"kanto_cinnabar_island__to_pokemon_mansion_1f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cdy4tpv1kow58"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_1f.tscn",
 				"position": {
 					"x": 336.0,
-					"y": 1072.0
+					"y": 1104.0
 				},
 				"spawnMarker": "FromCinnabarIsland"
 			},
@@ -12715,7 +12739,9 @@
 		"kanto_pokemon_mansion_1f__cellar_to_b1f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_b1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cpm3hanrbr6ep"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_b1f.tscn",
 				"position": {
 					"x": 1104.0,
@@ -12745,7 +12771,9 @@
 		"kanto_pokemon_mansion_1f__main_to_2f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://553s3eaidtbt"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
 				"position": {
 					"x": 368.0,
@@ -12775,7 +12803,9 @@
 		"kanto_pokemon_mansion_2f__east_to_3f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://bp7eqjkv6p88d"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_3f.tscn",
 				"position": {
 					"x": 1104.0,
@@ -12789,11 +12819,13 @@
 		"kanto_pokemon_mansion_2f__main_to_1f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cdy4tpv1kow58"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_1f.tscn",
 				"position": {
-					"x": 368.0,
-					"y": 560.0
+					"x": 400.0,
+					"y": 528.0
 				},
 				"spawnMarker": "FromMain"
 			},
@@ -12803,7 +12835,9 @@
 		"kanto_pokemon_mansion_2f__study_to_3f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://bp7eqjkv6p88d"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_3f.tscn",
 				"position": {
 					"x": 336.0,
@@ -12817,7 +12851,9 @@
 		"kanto_pokemon_mansion_2f__west_to_3f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://bp7eqjkv6p88d"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_3f.tscn",
 				"position": {
 					"x": 272.0,
@@ -12831,7 +12867,9 @@
 		"kanto_pokemon_mansion_3f__drop_to_1f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cdy4tpv1kow58"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_1f.tscn",
 				"position": {
 					"x": 688.0,
@@ -12845,7 +12883,9 @@
 		"kanto_pokemon_mansion_3f__drop_to_2f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://553s3eaidtbt"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
 				"position": {
 					"x": 848.0,
@@ -12859,11 +12899,13 @@
 		"kanto_pokemon_mansion_3f__east_to_2f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://553s3eaidtbt"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
 				"position": {
-					"x": 1104.0,
-					"y": 720.0
+					"x": 1136.0,
+					"y": 688.0
 				},
 				"spawnMarker": "FromEast"
 			},
@@ -12873,11 +12915,13 @@
 		"kanto_pokemon_mansion_3f__study_to_2f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://553s3eaidtbt"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
 				"position": {
-					"x": 336.0,
-					"y": 528.0
+					"x": 368.0,
+					"y": 496.0
 				},
 				"spawnMarker": "FromStudy"
 			},
@@ -12887,11 +12931,13 @@
 		"kanto_pokemon_mansion_3f__west_to_2f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://553s3eaidtbt"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_2f.tscn",
 				"position": {
-					"x": 240.0,
-					"y": 528.0
+					"x": 208.0,
+					"y": 496.0
 				},
 				"spawnMarker": "FromWest"
 			},
@@ -12901,7 +12947,9 @@
 		"kanto_pokemon_mansion_b1f__cellar_to_1f": {
 			"destination": {
 				"mapId": "kanto_pokemon_mansion_1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://cdy4tpv1kow58"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/pokemon_mansion_1f.tscn",
 				"position": {
 					"x": 880.0,
@@ -14228,11 +14276,13 @@
 		"kanto_route_20__to_seafoam_islands_1f_east": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://bfl2wj24m55aq"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/1f.tscn",
 				"position": {
 					"x": 1648.0,
-					"y": 976.0
+					"y": 1008.0
 				},
 				"spawnMarker": "FromEast"
 			},
@@ -14242,11 +14292,13 @@
 		"kanto_route_20__to_seafoam_islands_1f_west": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://bfl2wj24m55aq"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/1f.tscn",
 				"position": {
 					"x": 464.0,
-					"y": 592.0
+					"y": 624.0
 				},
 				"spawnMarker": "FromWest"
 			},
@@ -16296,7 +16348,9 @@
 		"kanto_seafoam_islands_1f__to_seafoam_islands_b1f_a": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://ca4orcw7p8jcp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b1f.tscn",
 				"position": {
 					"x": 560.0,
@@ -16310,7 +16364,9 @@
 		"kanto_seafoam_islands_1f__to_seafoam_islands_b1f_b": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://ca4orcw7p8jcp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b1f.tscn",
 				"position": {
 					"x": 1552.0,
@@ -16324,7 +16380,9 @@
 		"kanto_seafoam_islands_b1f__to_seafoam_islands_1f_a": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://bfl2wj24m55aq"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/1f.tscn",
 				"position": {
 					"x": 560.0,
@@ -16338,7 +16396,9 @@
 		"kanto_seafoam_islands_b1f__to_seafoam_islands_1f_b": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://bfl2wj24m55aq"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/1f.tscn",
 				"position": {
 					"x": 1552.0,
@@ -16352,7 +16412,9 @@
 		"kanto_seafoam_islands_b1f__to_seafoam_islands_b2f_c": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://csduj0nokjfex"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b2f.tscn",
 				"position": {
 					"x": 1072.0,
@@ -16366,7 +16428,9 @@
 		"kanto_seafoam_islands_b1f__to_seafoam_islands_b2f_d": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://csduj0nokjfex"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b2f.tscn",
 				"position": {
 					"x": 1264.0,
@@ -16380,7 +16444,9 @@
 		"kanto_seafoam_islands_b2f__to_seafoam_islands_b1f_c": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://ca4orcw7p8jcp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b1f.tscn",
 				"position": {
 					"x": 1072.0,
@@ -16394,7 +16460,9 @@
 		"kanto_seafoam_islands_b2f__to_seafoam_islands_b1f_d": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b1f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://ca4orcw7p8jcp"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b1f.tscn",
 				"position": {
 					"x": 1264.0,
@@ -16408,7 +16476,9 @@
 		"kanto_seafoam_islands_b2f__to_seafoam_islands_b3f_e": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://csalpyb2i51j7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b3f.tscn",
 				"position": {
 					"x": 368.0,
@@ -16422,7 +16492,9 @@
 		"kanto_seafoam_islands_b2f__to_seafoam_islands_b3f_f": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://csalpyb2i51j7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b3f.tscn",
 				"position": {
 					"x": 1904.0,
@@ -16436,7 +16508,9 @@
 		"kanto_seafoam_islands_b3f__to_seafoam_islands_b2f_e": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://csduj0nokjfex"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b2f.tscn",
 				"position": {
 					"x": 368.0,
@@ -16450,7 +16524,9 @@
 		"kanto_seafoam_islands_b3f__to_seafoam_islands_b2f_f": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b2f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://csduj0nokjfex"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b2f.tscn",
 				"position": {
 					"x": 1904.0,
@@ -16464,7 +16540,9 @@
 		"kanto_seafoam_islands_b3f__to_seafoam_islands_b4f_g": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b4f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://bcia6kacryi20"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b4f.tscn",
 				"position": {
 					"x": 688.0,
@@ -16478,7 +16556,9 @@
 		"kanto_seafoam_islands_b3f__to_seafoam_islands_b4f_h": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b4f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://bcia6kacryi20"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b4f.tscn",
 				"position": {
 					"x": 1616.0,
@@ -16492,7 +16572,9 @@
 		"kanto_seafoam_islands_b4f__to_seafoam_islands_b3f_g": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://csalpyb2i51j7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b3f.tscn",
 				"position": {
 					"x": 688.0,
@@ -16506,7 +16588,9 @@
 		"kanto_seafoam_islands_b4f__to_seafoam_islands_b3f_h": {
 			"destination": {
 				"mapId": "kanto_seafoam_islands_b3f",
-				"mapSceneAliases": [],
+				"mapSceneAliases": [
+					"uid://csalpyb2i51j7"
+				],
 				"mapScenePath": "res://scenes/overworld/kanto/caves/seafoam_islands/b3f.tscn",
 				"position": {
 					"x": 1616.0,

@@ -1620,6 +1620,16 @@
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
 			"trainerId": ""
 		},
+		"kanto_cinnabar_island_transit_keeper": {
+			"mapId": "kanto_cinnabar_island",
+			"position": {
+				"x": 1648.0,
+				"y": 1232.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
+			"trainerId": ""
+		},
 		"kanto_cinnabar_island_traveler_esme": {
 			"mapId": "kanto_cinnabar_island",
 			"position": {
@@ -1628,6 +1638,86 @@
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
+			"trainerId": ""
+		},
+		"kanto_cinnabar_lab_collector_gus": {
+			"mapId": "kanto_cinnabar_lab",
+			"position": {
+				"x": 1200.0,
+				"y": 1264.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab.tscn",
+			"trainerId": ""
+		},
+		"kanto_cinnabar_lab_dr_lin": {
+			"mapId": "kanto_cinnabar_lab",
+			"position": {
+				"x": 976.0,
+				"y": 400.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab.tscn",
+			"trainerId": ""
+		},
+		"kanto_cinnabar_lab_dr_nova": {
+			"mapId": "kanto_cinnabar_lab",
+			"position": {
+				"x": 1872.0,
+				"y": 464.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab.tscn",
+			"trainerId": ""
+		},
+		"kanto_cinnabar_lab_grandpa_otto": {
+			"mapId": "kanto_cinnabar_lab",
+			"position": {
+				"x": 432.0,
+				"y": 464.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab.tscn",
+			"trainerId": ""
+		},
+		"kanto_cinnabar_lab_guide_leo": {
+			"mapId": "kanto_cinnabar_lab",
+			"position": {
+				"x": 720.0,
+				"y": 1072.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab.tscn",
+			"trainerId": ""
+		},
+		"kanto_cinnabar_lab_hiker_rolf": {
+			"mapId": "kanto_cinnabar_lab",
+			"position": {
+				"x": 880.0,
+				"y": 1104.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab.tscn",
+			"trainerId": ""
+		},
+		"kanto_cinnabar_lab_student_liv": {
+			"mapId": "kanto_cinnabar_lab",
+			"position": {
+				"x": 240.0,
+				"y": 432.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab.tscn",
+			"trainerId": ""
+		},
+		"kanto_cinnabar_lab_technician_dex": {
+			"mapId": "kanto_cinnabar_lab",
+			"position": {
+				"x": 1168.0,
+				"y": 400.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_lab.tscn",
 			"trainerId": ""
 		},
 		"kanto_fuchsia_city_center_visitor_noor": {
@@ -1859,6 +1949,16 @@
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/lorelei.tscn",
 			"trainerId": "kanto_indigo_plateau_lorelei"
+		},
+		"kanto_indigo_plateau_transit_keeper": {
+			"mapId": "kanto_indigo_plateau",
+			"position": {
+				"x": 1616.0,
+				"y": 400.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/indigo_plateau/indigo_plateau.tscn",
+			"trainerId": ""
 		},
 		"kanto_lavender_fuji_helper": {
 			"mapId": "kanto_lavender_town_mr_fuji_house",
@@ -5375,6 +5475,16 @@
 			"position": {
 				"x": 2096.0,
 				"y": 1456.0
+			},
+			"radius": 80.0,
+			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
+			"trainerId": ""
+		},
+		"kanto_saffron_city_transit_keeper": {
+			"mapId": "kanto_saffron_city",
+			"position": {
+				"x": 1872.0,
+				"y": 656.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/saffron_city/saffron_city.tscn",
