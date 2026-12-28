@@ -46,7 +46,8 @@ static func load_icon(
 		return _load_texture(ICON_ROOT + "GIMMIGHOULCOIN.png")
 	if canonical_id in ["safari-ticket-hour", "safari-ticket-day", "safari-ticket-week"]:
 		return _load_texture("res://assets/ui/store_service_ticket.svg")
-	if canonical_id in ["abra-box", "clefairy-box", "scyther-box", "pinsir-box", "dratini-box", "porygon-box"]:
+	if canonical_id in ["abra-box", "clefairy-box", "scyther-box", "pinsir-box", "dratini-box", "porygon-box",
+			"omanyte-box", "kabuto-box", "aerodactyl-box"]:
 		var sprite := PokemonAssets.load_home_sprite(canonical_id.trim_suffix("-box"))
 		return sprite if sprite != null else PokemonAssets.load_unknown_icon()
 	if canonical_id == "aether-gift-voucher":

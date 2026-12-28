@@ -248,7 +248,9 @@ func _check_prize_markets(overlay: Node) -> void:
 		"the Dratini Box can be opened from the Bag")
 	_check(not overlay.call("_bag_item_can_assign_to_hotbar", box), "a prize box requires the Bag confirmation")
 
-	for species: String in ["abra", "clefairy", "dratini", "scyther", "pinsir", "porygon"]:
+	for species: String in ["abra", "clefairy", "dratini", "scyther", "pinsir", "porygon", "omanyte", "kabuto", "aerodactyl"]:
+		box.id = species + "-box"
+		_check(overlay.call("_bag_item_can_use_from_bag", box), "Open %s Box from the Bag" % species)
 		var bag_icon: Texture2D = overlay.call("_load_item_icon", species + "-box")
 		var home_sprite := PokemonAssets.load_home_sprite(species)
 		_check(bag_icon != null and home_sprite != null

@@ -1,4 +1,28 @@
 {
+  "helix-fossil": {
+    "name": "Helix Fossil",
+    "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive an Omanyte Box."
+  },
+  "dome-fossil": {
+    "name": "Dome Fossil",
+    "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive a Kabuto Box."
+  },
+  "old-amber": {
+    "name": "Old Amber",
+    "shortDesc": "Visit Dr. Nova in the Experiment Room at Cinnabar Pokémon Lab to receive an Aerodactyl Box."
+  },
+  "omanyte-box": {
+    "name": "Omanyte Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Omanyte. The box is consumed when the battle starts."
+  },
+  "kabuto-box": {
+    "name": "Kabuto Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Kabuto. The box is consumed when the battle starts."
+  },
+  "aerodactyl-box": {
+    "name": "Aerodactyl Box",
+    "shortDesc": "Open to encounter a wild Lv. 30 Aerodactyl. The box is consumed when the battle starts."
+  },
   "secret-key": {
     "name": "Secret Key",
     "shortDesc": "Unlocks Cinnabar Gym.",

@@ -1,5 +1,8 @@
 [gd_scene format=4 uid="uid://d061bdk4gw4gt"]
 
+[ext_resource type="PackedScene" uid="uid://cqj4cmsw38oxt" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
+[ext_resource type="Script" path="res://scripts/world/npcs/fossil_researcher.gd" id="revival"]
+[ext_resource type="SpriteFrames" uid="uid://caas815hh7buy" path="res://assets/npcs/classes/scientist_m_frames.tres" id="scientist_m"]
 [ext_resource type="Script" uid="uid://c2lb88uoffsow" path="res://scripts/world/floor_visibility_mask.gd" id="4_mask"]
 [ext_resource type="Texture2D" uid="uid://dvmryegkvtlri" path="res://assets/tilesets/fiver/tiles_env2_cliffs32.png" id="collision_texture"]
 [ext_resource type="Script" uid="uid://joipkd2b75ga" path="res://scripts/world/map_exit.gd" id="exit"]
@@ -259,6 +262,14 @@ constrain_camera_to_active_floor = true
 [node name="Left" type="Polygon2D" parent="FloorVisibilityMask" unique_id=1286284164]
 
 [node name="Right" type="Polygon2D" parent="FloorVisibilityMask" unique_id=663835101]
+
+[node name="DrNova" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
+position = Vector2(1872, 464)
+script = ExtResource("revival")
+npc_id = "kanto_cinnabar_lab_dr_nova"
+npc_definition_id = "trainer_class_scientist_m"
+display_name = "Dr. Nova"
+npc_sprite_frames = ExtResource("scientist_m")
 
 [node name="Tiles" type="Node2D" parent="." unique_id=1417156852]
 visible = false

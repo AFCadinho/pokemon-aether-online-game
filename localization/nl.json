@@ -1,4 +1,7 @@
 {
+  "npc.fossil.prompt": "Welk fossiel zal ik tot leven wekken? Voor één fossiel krijg je één box. Open die vanuit je tas om een wilde Pokémon van level 30 tegen te komen.",
+  "npc.fossil.revive": "Tot leven wekken",
+  "npc.fossil.received": "Het leeft! De {box} zit in je tas. Zorg dat je Poké Balls bij je hebt als je de box opent!",
   "backend.error.reward_trainers_incomplete": "Versla alle vijf trainers op Nugget Bridge voordat je de prijs ophaalt.",
   "ui.rocket_hideout.lift.current_floor": "{floor} (huidige verdieping)",
   "ui.silph_co.lift.title": "Silph Co.-lift",

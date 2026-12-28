@@ -8,7 +8,7 @@ const STANDARD_MARKET_SALE_ENDPOINT := "/game/markets/standard/sell"
 const MARKET_ENDPOINT_TEMPLATE := "/game/markets/%s"
 const MARKET_PURCHASE_ENDPOINT_TEMPLATE := "/game/markets/%s/purchase"
 const REQUEST_TIMEOUT_SECONDS := 8.0
-const PRIZE_MARKETS := ["celadon_pokemon_prizes", "celadon_item_prizes"]
+const PRIZE_MARKETS := ["celadon_pokemon_prizes", "celadon_item_prizes", "cinnabar_fossil_revival"]
 
 var pending_prize_purchases: Dictionary = {}
 var prize_account_id := ""
@@ -119,6 +119,16 @@ func purchase_item(
 			return _validation_error("The purchase could not be confirmed. Select the same prize to retry.")
 		pending_prize_purchases.erase(prize_key)
 	return parse_purchase_response(response)
+
+
+func pending_prize_item(market_id: String) -> String:
+	if prize_account_id.is_empty() or prize_account_id != _get_prize_account_id():
+		return ""
+	var prefix := market_id + "/"
+	for key: String in pending_prize_purchases:
+		if key.begins_with(prefix):
+			return key.trim_prefix(prefix)
+	return ""
 
 
 func _prize_purchase_is_uncertain(response: Dictionary, request_id: String) -> bool:

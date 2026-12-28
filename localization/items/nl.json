@@ -1,4 +1,28 @@
 {
+  "helix-fossil": {
+    "name": "Helixfossiel",
+    "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Omanyte Box."
+  },
+  "dome-fossil": {
+    "name": "Koepelfossiel",
+    "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Kabuto Box."
+  },
+  "old-amber": {
+    "name": "Oude Amber",
+    "shortDesc": "Breng dit naar Dr. Nova in de Experiment Room van het Cinnabar Pokémon Lab voor een Aerodactyl Box."
+  },
+  "omanyte-box": {
+    "name": "Omanyte Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Omanyte van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "kabuto-box": {
+    "name": "Kabuto Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Kabuto van level 30. De box verdwijnt zodra het gevecht begint."
+  },
+  "aerodactyl-box": {
+    "name": "Aerodactyl Box",
+    "shortDesc": "Open de box voor een gevecht met een wilde Aerodactyl van level 30. De box verdwijnt zodra het gevecht begint."
+  },
   "secret-key": {
     "name": "Secret Key",
     "shortDesc": "Opent de deur van de Cinnabar Gym.",
