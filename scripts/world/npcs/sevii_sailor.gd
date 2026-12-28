@@ -6,10 +6,12 @@ signal boarding_decided(accepted: bool)
 var _depart := false
 
 
+func offer_boarding(player: Node2D) -> void:
+	await _start_manual_interaction(player)
+
+
 func interact_with_player(player: Node2D) -> void:
-	var chapter := StoryService.get_quest("sevii_local_network")
-	if chapter.get("status", "") not in ["active", "completed"]:
-		# The ordinary quest offer calls back here after acceptance.
+	if not StoryService.is_requirement_met("sevii_local_network", "", "started"):
 		await super.interact_with_player(player)
 		return
 
@@ -23,8 +25,15 @@ func interact_with_player(player: Node2D) -> void:
 	dialog.confirmed.connect(func(): boarding_decided.emit(true), CONNECT_ONE_SHOT)
 	dialog.canceled.connect(func(): boarding_decided.emit(false), CONNECT_ONE_SHOT)
 	dialog.popup_centered(Vector2i(530, 260))
-	_depart = await boarding_decided
+	var accepted: bool = await boarding_decided
 	layer.queue_free()
+	if accepted:
+		# Save the actual boarding position before the world takes the travel lock.
+		var result: Dictionary = await GameState.get_world().sync_player_position_for_world_action()
+		if not result.get("success", false):
+			await GameErrorDialogService.show_response(result)
+			return
+		_depart = true
 
 
 func _start_manual_interaction(body: Node2D) -> void:

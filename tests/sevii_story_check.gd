@@ -19,6 +19,19 @@ const VISITS := {
 	"connect_islands": ["one_island_pokemon_network_center", "Machine"],
 }
 
+class FerryPlayer extends Node2D:
+	var route_gate_interaction_in_progress := false
+
+class FerryWorld extends Node2D:
+	var is_in_battle := false
+	var wild_battle_resume_pending := false
+	var saves := 0
+	func is_map_transition_in_progress() -> bool:
+		return false
+	func sync_player_position_for_world_action() -> Dictionary:
+		saves += 1
+		return {"success": true}
+
 class GuardHook extends Node:
 	var called := false
 	func is_configured() -> bool:
@@ -36,7 +49,7 @@ class Box extends Node:
 
 var failures := 0
 var story: Node
-var world: Node2D
+var world: FerryWorld
 var hosts := {}
 
 
@@ -52,16 +65,39 @@ func _check(ok: bool, label: String) -> void:
 
 func _load_hosts(id: String) -> void:
 	var scene := (load(WebMaps.scene_for_map(id)) as PackedScene).instantiate()
+	if id == "kanto_cinnabar_island":
+		var gangway := scene.get_node("Exits/ToOneIsland")
+		var arrival := scene.get_node("Spawns/FromSevii")
+		var bram := scene.get_node("Entities/NPCs/SailorBram")
+		_check(not gangway.can_trigger_automatically(), "A player without the invitation may visit the pier")
+		_check(not gangway.contains_world_position(arrival.position), "Returning does not prompt another departure")
+		_check(bram.position.distance_to(arrival.position) == 32 and bram.movement_behavior == "idle", "Bram waits by the return landing")
+		_check(bram.position.distance_to(gangway.position) == 32, "Bram is beside the gangway")
+		_check(not gangway.contains_world_position(scene.get_node("Entities/NPCs/SeviiGuide").position), "No boarding at the Gym")
+		hosts.Gangway = gangway
+		gangway.owner = null
+		gangway.get_parent().remove_child(gangway)
+		world.add_child(gangway)
+		gangway.owner = world
+		var entities := Node2D.new()
+		entities.name = "Entities"
+		world.add_child(entities)
+		var npcs := Node2D.new()
+		npcs.name = "NPCs"
+		entities.add_child(npcs)
 	for container in ["NPCs", "Interactables"]:
 		for host: Node in scene.get_node("Entities/" + container).get_children():
-			if not host.name.begins_with("Sevii"):
+			if not host.name.begins_with("Sevii") and host.name != "SailorBram":
 				continue
 			if container == "NPCs":
 				host.preload_quest_markers = false
 			hosts[host.name.trim_prefix("Sevii")] = host
 			host.owner = null
 			host.get_parent().remove_child(host)
-			world.add_child(host)
+			if host.name == "SailorBram":
+				world.get_node("Entities/NPCs").add_child(host)
+			else:
+				world.add_child(host)
 	scene.free()
 
 
@@ -76,7 +112,8 @@ func _chapter(id: String, status: String, step := "") -> Dictionary:
 
 func _run() -> void:
 	story = root.get_node("StoryService")
-	world = Node2D.new()
+	world = FerryWorld.new()
+	world.add_to_group("world")
 	root.add_child(world)
 	current_scene = world
 	var dialogue := Node.new()
@@ -108,14 +145,29 @@ func _run() -> void:
 		if hosts.has("Ruby"):
 			_check(hosts.Ruby.visible == (step == "collect_ruby"), step + " Ruby collected")
 	_check(hosts.Guide.visible, "Bill remains available after the first chapter")
-	hosts.Guide.interact_with_player(null)
-	var prompt := hosts.Guide.get_child(-1).get_child(0) as AetherConfirmationDialog
-	prompt._cancel()
-	_check(not hosts.Guide._depart, "Cancel boarding and stay on Cinnabar")
-	hosts.Guide.interact_with_player(null)
-	prompt = hosts.Guide.get_child(-1).get_child(0) as AetherConfirmationDialog
+	_check(not hosts.Guide.has_method("offer_boarding"), "Bill gives directions instead of sailing")
+	_check(hosts.Gangway.can_trigger_automatically(), "The gangway works after chapter one")
+	var sailor: Node = hosts.SailorBram
+	var player := FerryPlayer.new()
+	player.name = "Player"
+	world.add_child(player)
+	player.position = hosts.Gangway.position
+	hosts.Gangway._on_body_entered(player)
+	await process_frame
+	await process_frame
+	var prompt := sailor.get_child(-1).get_child(0) as AetherConfirmationDialog
+	_check(prompt != null and sailor.is_interacting, "Step onto the gangway to speak with Bram")
+	if prompt != null:
+		prompt._cancel()
+	await process_frame
+	_check(not sailor._depart and world.saves == 0 and not sailor.is_interacting, "Cancel boarding and stay on Cinnabar")
+	story.apply_story({"quests": [main, _chapter(LOCAL, "active", "meet_bill")]})
+	_check(hosts.Gangway.can_trigger_automatically(), "The first journey starts at the same boat")
+	sailor.interact_with_player(null)
+	prompt = sailor.get_child(-1).get_child(0) as AetherConfirmationDialog
 	prompt._confirm()
-	_check(hosts.Guide._depart, "Accept boarding after postponing the journey")
+	_check(sailor._depart and world.saves == 1, "Confirm and sync the player position on the pier")
+	story.apply_story({"quests": [main, _chapter(LOCAL, "completed"), _chapter(NETWORK, "active", "recover_sapphire")]})
 	var guard: Node = hosts.Grunt
 	guard.get_node("StoryHook").free()
 	var mock := GuardHook.new()
