@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BattleEnvironmentProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/battle_environment_profile.gd" id="1_profile"]
+[ext_resource type="Texture2D" path="res://assets/background/battle/sevii/tower.png" id="2_back"]
+[ext_resource type="Shader" path="res://shaders/battle/sevii.gdshader" id="3_art"]
+[ext_resource type="Texture2D" path="res://resources/battle/transparent_platform.tres" id="4_platform"]
+[ext_resource type="Texture2D" path="res://assets/background/battle/sevii/tower_rim.png" id="5_rim"]
+
+[sub_resource type="ShaderMaterial" id="Layers"]
+shader = ExtResource("3_art")
+shader_parameter/tower = true
+shader_parameter/rim = ExtResource("5_rim")
+shader_parameter/has_rim = true
+shader_parameter/accent = Color(0.8549, 0.52157, 1.0, 1)
+
+[resource]
+script = ExtResource("1_profile")
+environment_id = &"sevii_trainer_tower_5f"
+arena_3d_id = "sevii_trainer_tower_5f"
+background_texture = ExtResource("2_back")
+background_material = SubResource("Layers")
+background_uses_world_lighting = false
+platform_texture = ExtResource("4_platform")

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/sevii_arena_preview.gd" id="1_preview"]
+
+[node name="SeviiArenaPreview" type="Node"]
+script = ExtResource("1_preview")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Toolbar" type="PanelContainer" parent="UI"]
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+
+[node name="Controls" type="HBoxContainer" parent="UI/Toolbar"]
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Previous" type="Button" parent="UI/Toolbar/Controls"]
+text = "Previous"
+
+[node name="Location" type="OptionButton" parent="UI/Toolbar/Controls"]
+custom_minimum_size = Vector2(260, 42)
+
+[node name="Next" type="Button" parent="UI/Toolbar/Controls"]
+text = "Next"
+
+[node name="Mode" type="CheckButton" parent="UI/Toolbar/Controls"]
+text = "3D"
+
+[node name="Night" type="CheckButton" parent="UI/Toolbar/Controls"]
+text = "Night"
+
+[node name="Orbit" type="CheckButton" parent="UI/Toolbar/Controls"]
+text = "Orbit"

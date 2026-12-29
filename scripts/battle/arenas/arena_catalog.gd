@@ -1,6 +1,34 @@
 extends RefCounted
 ## Arena presentation contract. No battle rules or species-specific offsets.
-const IDS := ["indigo_plateau_lorelei", "indigo_plateau_bruno", "indigo_plateau_agatha", "indigo_plateau_lance", "indigo_plateau_champion", "cinnabar_gym", "viridian_city_gym", "viridian_city_gym_b1f", "victory_road", "pokemon_league_approach", "seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "celadon_battle_stadium", "celadon_game_corner", "celadon_gym", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "pewter_city_gym", "cerulean_city_gym", "vermilion_city_gym", "fuchsia_gym", "saffron_fighting_dojo", "saffron_gym", "silph_co", "classic", "forest", "cave", "sea", "stadium", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water", "safari_1", "safari_1_water", "safari_2", "safari_2_water", "safari_3", "safari_3_water", "safari_4", "safari_4_water"]
+const IDS := [
+	"sevii_town",
+	"sevii_beach",
+	"sevii_ocean",
+	"sevii_meadow",
+	"sevii_kindle",
+	"sevii_berry",
+	"sevii_pattern",
+	"sevii_canyon",
+	"sevii_ruins",
+	"sevii_ember",
+	"sevii_icefall",
+	"sevii_icefall_water",
+	"sevii_lost",
+	"sevii_tanoby",
+	"sevii_warehouse",
+	"sevii_trainer_tower_2f",
+	"sevii_trainer_tower_3f",
+	"sevii_trainer_tower_4f",
+	"sevii_trainer_tower_5f",
+	"sevii_trainer_tower_6f",
+	"sevii_trainer_tower_7f",
+	"sevii_trainer_tower_8f",
+	"sevii_trainer_tower_9f",
+	"sevii_crater",
+	"sevii_summit",
+	"sevii_depths",
+	"sevii_birth",
+	"indigo_plateau_lorelei", "indigo_plateau_bruno", "indigo_plateau_agatha", "indigo_plateau_lance", "indigo_plateau_champion", "cinnabar_gym", "viridian_city_gym", "viridian_city_gym_b1f", "victory_road", "pokemon_league_approach", "seafoam_islands", "seafoam_islands_water", "pokemon_mansion", "celadon_battle_stadium", "celadon_game_corner", "celadon_gym", "pokemon_tower", "rocket_hideout", "ss_anne", "pallet_town", "pallet_town_water", "viridian_city", "viridian_city_water", "pewter_city", "pewter_city_gym", "cerulean_city_gym", "vermilion_city_gym", "fuchsia_gym", "saffron_fighting_dojo", "saffron_gym", "silph_co", "classic", "forest", "cave", "sea", "stadium", "route_1", "route_1_water", "route_22", "route_22_water", "route_3", "route_2", "route_2_water", "route_4", "route_4_water", "cerulean_city", "cerulean_city_water", "route_24", "route_24_water", "route_25", "route_25_water", "safari_1", "safari_1_water", "safari_2", "safari_2_water", "safari_3", "safari_3_water", "safari_4", "safari_4_water"]
 const Framing = preload("res://scripts/battle/arenas/shared/framing.gd")
 const Grassland = preload("res://scripts/battle/arenas/shared/mesh_grassland.gd")
 const OutdoorLighting = preload("res://scripts/battle/arenas/shared/outdoor_lighting.gd")
@@ -46,6 +74,33 @@ static func prepare_forest(manifest_path: String) -> String:
 
 # Stable IDs preserve saved selections. Scope/type make the authoring structure explicit.
 const DEFINITIONS := {
+	"sevii_town": {"scope": "map", "map_id": "sevii_one_island", "terrain": "grass", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_beach": {"scope": "map", "map_id": "sevii_treasure_beach", "terrain": "stone", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_ocean": {"scope": "map", "map_id": "sevii_water_labyrinth", "terrain": "water", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_meadow": {"scope": "map", "map_id": "sevii_five_isle_meadow", "terrain": "grass", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_kindle": {"scope": "map", "map_id": "sevii_kindle_road", "terrain": "stone", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_berry": {"scope": "map", "map_id": "sevii_berry_forest", "terrain": "grass", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_pattern": {"scope": "map", "map_id": "sevii_pattern_bush", "terrain": "grass", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_canyon": {"scope": "map", "map_id": "sevii_sevault_canyon", "terrain": "stone", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_ruins": {"scope": "map", "map_id": "sevii_ruin_valley", "terrain": "grass", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_ember": {"scope": "map", "map_id": "sevii_mt_ember_summit_path_1f", "terrain": "cave", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_icefall": {"scope": "map", "map_id": "sevii_icefall_cave_entrance", "terrain": "cave", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_icefall_water": {"scope": "map", "map_id": "sevii_icefall_cave_entrance", "terrain": "water", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_lost": {"scope": "map", "map_id": "sevii_lost_cave_1f", "terrain": "cave", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_tanoby": {"scope": "map", "map_id": "sevii_dilford_chamber", "terrain": "cave", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_warehouse": {"scope": "map", "map_id": "sevii_rocket_warehouse", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_trainer_tower_2f": {"scope": "map", "map_id": "sevii_trainer_tower_2f", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_trainer_tower_3f": {"scope": "map", "map_id": "sevii_trainer_tower_3f", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_trainer_tower_4f": {"scope": "map", "map_id": "sevii_trainer_tower_4f", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_trainer_tower_5f": {"scope": "map", "map_id": "sevii_trainer_tower_5f", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_trainer_tower_6f": {"scope": "map", "map_id": "sevii_trainer_tower_6f", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_trainer_tower_7f": {"scope": "map", "map_id": "sevii_trainer_tower_7f", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_trainer_tower_8f": {"scope": "map", "map_id": "sevii_trainer_tower_8f", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_trainer_tower_9f": {"scope": "map", "map_id": "sevii_trainer_tower_9f", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_crater": {"scope": "map", "map_id": "sevii_mt_ember_summit", "terrain": "stone", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_summit": {"scope": "map", "map_id": "sevii_navel_rock_summit", "terrain": "stone", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_depths": {"scope": "map", "map_id": "sevii_navel_rock_depths", "terrain": "water", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
+	"sevii_birth": {"scope": "map", "map_id": "sevii_birth_island", "terrain": "stone", "lighting": "outdoor", "retain_for_wild": true, "builder": "maps/sevii/arena.gd"},
 	"indigo_plateau_lorelei": {"scope": "map", "map_id": "kanto_indigo_plateau_lorelei", "terrain": "ice", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/indigo_plateau/lorelei/arena.gd"},
 	"indigo_plateau_bruno": {"scope": "map", "map_id": "kanto_indigo_plateau_bruno", "terrain": "stone", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/indigo_plateau/bruno/arena.gd"},
 	"indigo_plateau_agatha": {"scope": "map", "map_id": "kanto_indigo_plateau_agatha", "terrain": "carpet", "lighting": "enclosed", "retain_for_wild": true, "builder": "maps/indigo_plateau/agatha/arena.gd"},
@@ -190,6 +245,8 @@ static func build(id: String, world: Node3D, camera: Camera3D = null, preset := 
 		return null
 	var builder = script.new(world)
 	builder.android_quality = budget
+	if id.begins_with("sevii_"):
+		builder.location = id.trim_prefix("sevii_")
 	if id == "seafoam_islands_water":
 		builder.water_battle = true
 	return _apply_lighting(id, builder.build())

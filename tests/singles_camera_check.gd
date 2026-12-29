@@ -49,9 +49,17 @@ func _run() -> void:
 			stage.double_mode=true;stage._update_camera(0)
 			var view := home-target
 			view.y = 0.0
+			# Reset applies the configured orbit to the team-row view in doubles.
+			var reset_view := stage.camera.basis.z
+			reset_view.y = 0.0
+			var expected := view.rotated(Vector3.UP, stage.camera_yaw_default())
+			assert(reset_view.normalized().is_equal_approx(expected.normalized()), "Doubles use the configured opening angle")
+			stage.user_camera_yaw = 0.0
+			stage._update_camera(0)
 			var camera_view := stage.camera.basis.z
 			camera_view.y = 0.0
 			assert(camera_view.normalized().is_equal_approx(view.normalized()), "Doubles keep their team-row viewing direction")
+			stage.reset_user_camera()
 			stage.user_camera_zoom = stage.USER_CAMERA_ZOOM_MAX
 			stage._update_camera(0)
 			for point in Stage.OverviewCamera.resting_points(stage):
