@@ -10,6 +10,8 @@
 
 - Meet island residents and roaming Pokémon across Sevii, challenge trainers and find wild Pokémon in tall grass, caves and water.
 
+- Closed gaps in Sevii cave walls, finished the cave entrances and repaired the summit trail on Mt. Ember.
+
 - Fixed gaps in the rock walls on all four Ruby Path maps and repaired the Ruby Chamber plateau.
 
 - Obstacles now block movement across the Sevii Islands. Walk across bridges and piers, and use Surf to cross open water.
