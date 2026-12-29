@@ -8,6 +8,15 @@
 [ext_resource type="PackedScene" path="res://scenes/npcs/dialogue_npc.tscn" id="dialogue_npc"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/classes/lass_frames.tres" id="lass_frames"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/overworld_pokemon.tscn" id="wildlife"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/heal_npc.tscn" id="heal_npc"]
+[ext_resource type="Script" path="res://scripts/world/npcs/heal_machine_effect.gd" id="heal_effect"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/banker_npc.tscn" id="banker_npc"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/market_seller_npc.tscn" id="market_seller_npc"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/market_buyer_npc.tscn" id="market_buyer_npc"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/aether_atelier_npc.tscn" id="aether_atelier_npc"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/move_mentor_npc.tscn" id="move_mentor_npc"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/move_deleter_npc.tscn" id="move_deleter_npc"]
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/pokemon_pc_interactable.tscn" id="pc"]
 
 [sub_resource type="RectangleShape2D" id="Opening3x1"]
 size = Vector2(94, 30)
@@ -43,12 +52,49 @@ y_sort_enabled = true
 [node name="NPCs" type="Node2D" parent="Entities"]
 
 [node name="DialogueSaar" parent="Entities/NPCs" instance=ExtResource("dialogue_npc")]
-position = Vector2(112, 336)
+position = Vector2(144, 272)
 npc_id = "sevii_three_island_pokemon_center_saar"
 dialogue_id = "sevii_three_island_pokemon_center_saar_default"
 display_name = "Saar"
 facing_direction = Vector2(0, 1)
 npc_sprite_frames = ExtResource("lass_frames")
+
+[node name="NurseJoy" parent="Entities/NPCs" instance=ExtResource("heal_npc")]
+position = Vector2(336, 240)
+sprite_offset = Vector2(0, -28)
+manual_interaction_reach_tiles = 2
+respawn_point_id = "sevii_three_island_pokemon_center"
+respawn_marker_path = NodePath("../../../Spawns/HealNPC")
+
+[node name="HealMachineEffect" type="Node2D" parent="Entities/NPCs"]
+position = Vector2(336, 146)
+script = ExtResource("heal_effect")
+indicator_row_spacing = 8.0
+
+[node name="Banker" parent="Entities/NPCs" instance=ExtResource("banker_npc")]
+position = Vector2(496, 304)
+manual_interaction_reach_tiles = 1
+
+[node name="Clerk" parent="Entities/NPCs" instance=ExtResource("market_seller_npc")]
+position = Vector2(464, 400)
+sprite_offset = Vector2(0, -13)
+manual_interaction_reach_tiles = 2
+
+[node name="Clerk2" parent="Entities/NPCs" instance=ExtResource("market_buyer_npc")]
+position = Vector2(464, 432)
+sprite_offset = Vector2(0, -5)
+
+[node name="AetherAtelier" parent="Entities/NPCs" instance=ExtResource("aether_atelier_npc")]
+position = Vector2(272, 464)
+facing_direction = Vector2(1, 0)
+
+[node name="MoveManiac" parent="Entities/NPCs" instance=ExtResource("move_mentor_npc")]
+position = Vector2(80, 400)
+facing_direction = Vector2(0, 1)
+
+[node name="MoveDeleter" parent="Entities/NPCs" instance=ExtResource("move_deleter_npc")]
+position = Vector2(208, 368)
+facing_direction = Vector2(0, 1)
 
 [node name="Pokemon" type="Node2D" parent="Entities"]
 
@@ -62,10 +108,16 @@ facing_direction = Vector2(0, 1)
 
 [node name="Interactables" type="Node2D" parent="Entities"]
 
+[node name="PokemonPC" parent="Entities/Interactables" instance=ExtResource("pc")]
+position = Vector2(240, 272)
+
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="FromThreeIsland" type="Marker2D" parent="Spawns"]
 position = Vector2(336, 464)
+
+[node name="HealNPC" type="Marker2D" parent="Spawns"]
+position = Vector2(336, 304)
 
 [node name="Exits" type="Node2D" parent="."]
 
@@ -85,4 +137,5 @@ z_as_relative = false
 tile_footprint = Vector2i(3, 1)
 flow_direction = "down"
 
+[connection signal="heal_sequence_started" from="Entities/NPCs/NurseJoy" to="Entities/NPCs/HealMachineEffect" method="play_heal_sequence"]
 [connection signal="body_entered" from="Exits/ToThreeIsland" to="Exits/ToThreeIsland" method="_on_body_entered"]

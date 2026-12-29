@@ -10331,6 +10331,16 @@
 						"x": 10,
 						"y": 14
 					}
+				},
+				"heal_npc": {
+					"facingDirection": "down",
+					"label": "Heal NPC",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "HealNPC",
+					"tile": {
+						"x": 10,
+						"y": 9
+					}
 				}
 			},
 			"weatherProfile": "disabled"
@@ -10594,6 +10604,16 @@
 					"tile": {
 						"x": 10,
 						"y": 13
+					}
+				},
+				"heal_npc": {
+					"facingDirection": "down",
+					"label": "Heal NPC",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "HealNPC",
+					"tile": {
+						"x": 10,
+						"y": 8
 					}
 				}
 			},
@@ -11658,6 +11678,16 @@
 						"x": 13,
 						"y": 17
 					}
+				},
+				"heal_npc": {
+					"facingDirection": "down",
+					"label": "Heal NPC",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "HealNPC",
+					"tile": {
+						"x": 5,
+						"y": 10
+					}
 				}
 			},
 			"weatherProfile": "disabled"
@@ -12265,6 +12295,16 @@
 						"x": 10,
 						"y": 13
 					}
+				},
+				"heal_npc": {
+					"facingDirection": "down",
+					"label": "Heal NPC",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "HealNPC",
+					"tile": {
+						"x": 10,
+						"y": 8
+					}
 				}
 			},
 			"weatherProfile": "disabled"
@@ -12406,6 +12446,16 @@
 					"tile": {
 						"x": 10,
 						"y": 13
+					}
+				},
+				"heal_npc": {
+					"facingDirection": "down",
+					"label": "Heal NPC",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "HealNPC",
+					"tile": {
+						"x": 10,
+						"y": 8
 					}
 				}
 			},
@@ -12786,6 +12836,16 @@
 					"tile": {
 						"x": 10,
 						"y": 14
+					}
+				},
+				"heal_npc": {
+					"facingDirection": "down",
+					"label": "Heal NPC",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "HealNPC",
+					"tile": {
+						"x": 10,
+						"y": 9
 					}
 				}
 			},
@@ -13426,6 +13486,16 @@
 					"tile": {
 						"x": 10,
 						"y": 13
+					}
+				},
+				"heal_npc": {
+					"facingDirection": "down",
+					"label": "Heal NPC",
+					"safeForStaffTeleport": true,
+					"spawnMarker": "HealNPC",
+					"tile": {
+						"x": 10,
+						"y": 8
 					}
 				}
 			},

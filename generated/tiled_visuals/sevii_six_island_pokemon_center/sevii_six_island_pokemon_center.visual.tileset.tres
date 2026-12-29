@@ -1,13 +1,12 @@
 [gd_resource type="TileSet" format=3]
 
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_six_island_pokemon_center/assets/sevii_six_island_pokemon_center.visual.tileset.compact_source_1_0.texture.res" id="1_ie6l6"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_six_island_pokemon_center/assets/sevii_six_island_pokemon_center.visual.tileset.compact_source_3073_0.texture.res" id="2_3nuo7"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_six_island_pokemon_center/assets/sevii_six_island_pokemon_center.visual.tileset.compact_source_5121_0.texture.res" id="3_buuhe"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_six_island_pokemon_center/assets/sevii_six_island_pokemon_center.visual.tileset.compact_source_5865_0.texture.res" id="4_ghwn4"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_six_island_pokemon_center/assets/sevii_six_island_pokemon_center.visual.tileset.compact_source_6785_0.texture.res" id="5_jcbhu"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_six_island_pokemon_center/assets/sevii_six_island_pokemon_center.visual.tileset.compact_source_1_0.texture.res" id="1_sfmbr"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_six_island_pokemon_center/assets/sevii_six_island_pokemon_center.visual.tileset.compact_source_5121_0.texture.res" id="2_ie6l6"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_six_island_pokemon_center/assets/sevii_six_island_pokemon_center.visual.tileset.compact_source_5865_0.texture.res" id="3_3nuo7"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_six_island_pokemon_center/assets/sevii_six_island_pokemon_center.visual.tileset.compact_source_6785_0.texture.res" id="4_buuhe"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ewy7d"]
-texture = ExtResource("1_ie6l6")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ghwn4"]
+texture = ExtResource("1_sfmbr")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -21,30 +20,8 @@ texture_region_size = Vector2i(32, 32)
 0:1/0 = 0
 1:1/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lyx2e"]
-texture = ExtResource("2_3nuo7")
-margins = Vector2i(2, 2)
-separation = Vector2i(4, 4)
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-1:0/0 = 0
-2:0/0 = 0
-3:0/0 = 0
-4:0/0 = 0
-5:0/0 = 0
-6:0/0 = 0
-0:1/0 = 0
-1:1/0 = 0
-2:1/0 = 0
-3:1/0 = 0
-4:1/0 = 0
-5:1/0 = 0
-6:1/0 = 0
-0:2/0 = 0
-1:2/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pte4c"]
-texture = ExtResource("3_buuhe")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jcbhu"]
+texture = ExtResource("2_ie6l6")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -151,9 +128,78 @@ texture_region_size = Vector2i(32, 32)
 2:14/0 = 0
 3:14/0 = 0
 4:14/0 = 0
+5:14/0 = 0
+6:14/0 = 0
+0:15/0 = 0
+1:15/0 = 0
+2:15/0 = 0
+3:15/0 = 0
+4:15/0 = 0
+5:15/0 = 0
+6:15/0 = 0
+0:16/0 = 0
+1:16/0 = 0
+2:16/0 = 0
+3:16/0 = 0
+4:16/0 = 0
+5:16/0 = 0
+6:16/0 = 0
+0:17/0 = 0
+1:17/0 = 0
+2:17/0 = 0
+3:17/0 = 0
+4:17/0 = 0
+5:17/0 = 0
+6:17/0 = 0
+0:18/0 = 0
+1:18/0 = 0
+2:18/0 = 0
+3:18/0 = 0
+4:18/0 = 0
+5:18/0 = 0
+6:18/0 = 0
+0:19/0 = 0
+1:19/0 = 0
+2:19/0 = 0
+3:19/0 = 0
+4:19/0 = 0
+5:19/0 = 0
+6:19/0 = 0
+0:20/0 = 0
+1:20/0 = 0
+2:20/0 = 0
+3:20/0 = 0
+4:20/0 = 0
+5:20/0 = 0
+6:20/0 = 0
+0:21/0 = 0
+1:21/0 = 0
+2:21/0 = 0
+3:21/0 = 0
+4:21/0 = 0
+5:21/0 = 0
+6:21/0 = 0
+0:22/0 = 0
+1:22/0 = 0
+2:22/0 = 0
+3:22/0 = 0
+4:22/0 = 0
+5:22/0 = 0
+6:22/0 = 0
+0:23/0 = 0
+1:23/0 = 0
+2:23/0 = 0
+3:23/0 = 0
+4:23/0 = 0
+5:23/0 = 0
+6:23/0 = 0
+0:24/0 = 0
+1:24/0 = 0
+2:24/0 = 0
+3:24/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5pl1k"]
-texture = ExtResource("4_ghwn4")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ewy7d"]
+texture = ExtResource("3_3nuo7")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -164,8 +210,8 @@ texture_region_size = Vector2i(32, 32)
 4:0/0 = 0
 5:0/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7cahl"]
-texture = ExtResource("5_jcbhu")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lyx2e"]
+texture = ExtResource("4_buuhe")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -178,10 +224,9 @@ texture_region_size = Vector2i(32, 32)
 
 [resource]
 tile_size = Vector2i(32, 32)
-sources/0 = SubResource("TileSetAtlasSource_ewy7d")
-sources/1 = SubResource("TileSetAtlasSource_lyx2e")
-sources/2 = SubResource("TileSetAtlasSource_pte4c")
-sources/3 = SubResource("TileSetAtlasSource_5pl1k")
-sources/4 = SubResource("TileSetAtlasSource_7cahl")
+sources/0 = SubResource("TileSetAtlasSource_ghwn4")
+sources/1 = SubResource("TileSetAtlasSource_jcbhu")
+sources/2 = SubResource("TileSetAtlasSource_ewy7d")
+sources/3 = SubResource("TileSetAtlasSource_lyx2e")
 metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/exterior/towns/sevii_islands/interiors/Six Island - Pokémon Center.tmx"
 metadata/tiled_compact_atlas_version = 1

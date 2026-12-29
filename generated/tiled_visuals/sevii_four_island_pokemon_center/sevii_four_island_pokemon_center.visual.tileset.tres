@@ -1,12 +1,11 @@
 [gd_resource type="TileSet" format=3]
 
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_pokemon_center/assets/sevii_four_island_pokemon_center.visual.tileset.compact_source_1_0.texture.res" id="1_pmvwb"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_pokemon_center/assets/sevii_four_island_pokemon_center.visual.tileset.compact_source_3073_0.texture.res" id="2_nrui5"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_pokemon_center/assets/sevii_four_island_pokemon_center.visual.tileset.compact_source_5121_0.texture.res" id="3_bu25e"]
-[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_pokemon_center/assets/sevii_four_island_pokemon_center.visual.tileset.compact_source_5865_0.texture.res" id="4_jbjuq"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_pokemon_center/assets/sevii_four_island_pokemon_center.visual.tileset.compact_source_1_0.texture.res" id="1_t873g"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_pokemon_center/assets/sevii_four_island_pokemon_center.visual.tileset.compact_source_5121_0.texture.res" id="2_pmvwb"]
+[ext_resource type="Texture2D" path="res://generated/tiled_visuals/sevii_four_island_pokemon_center/assets/sevii_four_island_pokemon_center.visual.tileset.compact_source_5865_0.texture.res" id="3_nrui5"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hww1f"]
-texture = ExtResource("1_pmvwb")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bu25e"]
+texture = ExtResource("1_t873g")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -20,30 +19,8 @@ texture_region_size = Vector2i(32, 32)
 0:1/0 = 0
 1:1/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_80beh"]
-texture = ExtResource("2_nrui5")
-margins = Vector2i(2, 2)
-separation = Vector2i(4, 4)
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-1:0/0 = 0
-2:0/0 = 0
-3:0/0 = 0
-4:0/0 = 0
-5:0/0 = 0
-6:0/0 = 0
-0:1/0 = 0
-1:1/0 = 0
-2:1/0 = 0
-3:1/0 = 0
-4:1/0 = 0
-5:1/0 = 0
-6:1/0 = 0
-0:2/0 = 0
-1:2/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6e7eb"]
-texture = ExtResource("3_bu25e")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jbjuq"]
+texture = ExtResource("2_pmvwb")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -157,9 +134,78 @@ texture_region_size = Vector2i(32, 32)
 2:15/0 = 0
 3:15/0 = 0
 4:15/0 = 0
+5:15/0 = 0
+6:15/0 = 0
+0:16/0 = 0
+1:16/0 = 0
+2:16/0 = 0
+3:16/0 = 0
+4:16/0 = 0
+5:16/0 = 0
+6:16/0 = 0
+0:17/0 = 0
+1:17/0 = 0
+2:17/0 = 0
+3:17/0 = 0
+4:17/0 = 0
+5:17/0 = 0
+6:17/0 = 0
+0:18/0 = 0
+1:18/0 = 0
+2:18/0 = 0
+3:18/0 = 0
+4:18/0 = 0
+5:18/0 = 0
+6:18/0 = 0
+0:19/0 = 0
+1:19/0 = 0
+2:19/0 = 0
+3:19/0 = 0
+4:19/0 = 0
+5:19/0 = 0
+6:19/0 = 0
+0:20/0 = 0
+1:20/0 = 0
+2:20/0 = 0
+3:20/0 = 0
+4:20/0 = 0
+5:20/0 = 0
+6:20/0 = 0
+0:21/0 = 0
+1:21/0 = 0
+2:21/0 = 0
+3:21/0 = 0
+4:21/0 = 0
+5:21/0 = 0
+6:21/0 = 0
+0:22/0 = 0
+1:22/0 = 0
+2:22/0 = 0
+3:22/0 = 0
+4:22/0 = 0
+5:22/0 = 0
+6:22/0 = 0
+0:23/0 = 0
+1:23/0 = 0
+2:23/0 = 0
+3:23/0 = 0
+4:23/0 = 0
+5:23/0 = 0
+6:23/0 = 0
+0:24/0 = 0
+1:24/0 = 0
+2:24/0 = 0
+3:24/0 = 0
+4:24/0 = 0
+5:24/0 = 0
+6:24/0 = 0
+0:25/0 = 0
+1:25/0 = 0
+2:25/0 = 0
+3:25/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jvfbq"]
-texture = ExtResource("4_jbjuq")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hww1f"]
+texture = ExtResource("3_nrui5")
 margins = Vector2i(2, 2)
 separation = Vector2i(4, 4)
 texture_region_size = Vector2i(32, 32)
@@ -172,9 +218,8 @@ texture_region_size = Vector2i(32, 32)
 
 [resource]
 tile_size = Vector2i(32, 32)
-sources/0 = SubResource("TileSetAtlasSource_hww1f")
-sources/1 = SubResource("TileSetAtlasSource_80beh")
-sources/2 = SubResource("TileSetAtlasSource_6e7eb")
-sources/3 = SubResource("TileSetAtlasSource_jvfbq")
+sources/0 = SubResource("TileSetAtlasSource_bu25e")
+sources/1 = SubResource("TileSetAtlasSource_jbjuq")
+sources/2 = SubResource("TileSetAtlasSource_hww1f")
 metadata/tiled_source_path = "/home/adinho/Documents/tiled_pokeaether/kanto/artist/exterior/towns/sevii_islands/interiors/Four Island - Pokémon Center.tmx"
 metadata/tiled_compact_atlas_version = 1
