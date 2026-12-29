@@ -8,6 +8,8 @@
 
 - Meet island residents and roaming Pokémon across Sevii, challenge trainers and find wild Pokémon in tall grass, caves and water.
 
+- Fixed gaps in the rock walls on all four Ruby Path maps and repaired the Ruby Chamber plateau.
+
 - Obstacles now block movement across the Sevii Islands. Walk across bridges and piers, and use Surf to cross open water.
 - After beating Blaine, accept Bill’s invitation and board Bram’s boat at Cinnabar’s south pier for an optional trip to the Sevii Islands. Restore the network, rescue Lostelle and return as Kanto Champion for a second chapter. Track both chapters in the Sevii tab.
 - Explore the Sevii Islands as a separate region with local map connections, nine island ferry stops and an editor preview.
