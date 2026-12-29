@@ -1,26 +1,30 @@
 extends RefCounted
 
 const FloorMaskScript := preload("res://scripts/world/floor_visibility_mask.gd")
-const MASK_NAME := "OutdoorMapMask"
+const OUTDOOR_MASK := "OutdoorMapMask"
+const INDOOR_MASK := "IndoorMapMask"
 
 
-static func applies_to(map: Node) -> bool:
+static func _mask_name_for(map: Node) -> String:
 	var path := map.scene_file_path
 	if not path.begins_with("res://scenes/overworld/"):
-		return false
-	if not ("/towns/" in path or "/routes/" in path):
-		return false
-	return str(map.get("world_access_area_type")) in ["exterior", "route"]
+		return ""
+	# Sevii caves use wilderness access, even though their visuals end at a black border.
+	if path.begins_with("res://scenes/overworld/sevii/") and ("/interiors/" in path or "/dungeons/" in path):
+		return "" if map.has_node("FloorVisibilityMask") else INDOOR_MASK
+	if ("/towns/" in path or "/routes/" in path) and str(map.get("world_access_area_type")) in ["exterior", "route"]:
+		return OUTDOOR_MASK
+	return ""
 
 
 static func apply(map: Node, world_bounds: Rect2) -> void:
-	if not applies_to(map) or not map is Node2D or not world_bounds.has_area():
+	if not map is Node2D or not world_bounds.has_area():
 		return
-	var mask := map.get_node_or_null(NodePath(MASK_NAME)) as Node2D
-	if mask != null:
+	var mask_name := _mask_name_for(map)
+	if mask_name.is_empty() or map.has_node(NodePath(mask_name)):
 		return
-	mask = Node2D.new()
-	mask.name = MASK_NAME
+	var mask := Node2D.new()
+	mask.name = mask_name
 	mask.set_script(FloorMaskScript)
 	mask.set("follow_player_floor", false)
 	# Use the same visual bounds as the camera, without changing its zoom/limits.

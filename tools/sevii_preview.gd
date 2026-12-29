@@ -1,6 +1,7 @@
 extends Node2D
 ## F6 atlas. Loads the actual overworld scenes, without moving a saved player.
 
+const MapBorder := preload("res://scripts/world/outdoor_map_mask.gd")
 const Maps := preload("res://scripts/services/web_asset_module_service.gd").SEVII_MAP_SCENES
 
 @onready var selector: OptionButton = $UI/Header/Row/Map
@@ -63,6 +64,7 @@ func _show_map(index: int) -> void:
 	links.text = "Exits  (%d)" % popup.item_count
 	var info: Dictionary = room.get_node("Visual").get_meta("tiled_visual_map")
 	map_size = Vector2(info.width * info.tile_width, info.height * info.tile_height)
+	MapBorder.apply(room, Rect2(room.global_position, map_size))
 	_fit_map()
 
 

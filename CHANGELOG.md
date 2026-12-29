@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed gray borders around Sevii interiors and caves when zoomed out.
+
 - Fixed paving and flowers hiding players, benches, lamps and the rooftop door across the Sevii Islands.
 
 - Sevii battles now have animated 2D and 3D scenery, with distinct shores, cave waters and lighting on each Trainer Tower floor.
