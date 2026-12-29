@@ -219,8 +219,6 @@ texture_region_size = Vector2i(32, 32)
 4:2/0 = 0
 5:2/0 = 0
 6:2/0 = 0
-0:3/0 = 0
-1:3/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1a858"]
 texture = ExtResource("7_ako8k")
