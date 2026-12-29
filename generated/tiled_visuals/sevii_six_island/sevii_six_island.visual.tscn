@@ -63,11 +63,11 @@ metadata/tiled_name = "RockTop"
 metadata/tiled_layer_id = 6
 metadata/tiled_visual_layer = true
 
-[node name="Grass" type="TileMapLayer" parent="." unique_id=2079586093]
+[node name="Flowers" type="TileMapLayer" parent="." unique_id=2079586093]
 z_index = 6
 tile_map_data = PackedByteArray("AAAWAA0AGQAAAAAAAAAXAA0AFQAAAAAAAAAZAA0AFgAAAAAAAAAXAA4AFwAAAAAAAAAZAA4AGAAAAAAAAAAVAA8AGQAAAAAAAAAdABMAGQAAAAAAAAAfABQAGQAAAAAAAAAWABcAFgAAAAAAAAAWABgAGAAAAAAAAAAWABkAFgAAAAAAAAAWABoAGAAAAAAAAAAhABoAGQAAAAAAAAAgABsAGQAAAAAAAAAhABsAFgAAAAAAAAAnABsAFgAAAAAAAAAgABwAGQAAAAAAAAAhABwAGAAAAAAAAAAmABwAGQAAAAAAAAAnABwAGAAAAAAAAAAPAB8AGQAAAAAAAAAZACEAGQAAAAAAAAAaACEAFQAAAAAAAAAcACEAGQAAAAAAAAAaACIAFwAAAAAAAAA=")
 tile_set = ExtResource("1_xvsiy")
-metadata/tiled_name = "Grass"
+metadata/tiled_name = "Flowers"
 metadata/tiled_layer_id = 7
 metadata/tiled_visual_layer = true
 
