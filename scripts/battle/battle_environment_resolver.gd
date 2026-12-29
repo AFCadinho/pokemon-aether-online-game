@@ -2,6 +2,7 @@ extends RefCounted
 
 class_name BattleEnvironmentResolver
 
+const Sevii := preload("res://scripts/battle/sevii_environments.gd")
 const Catalog := preload("res://scripts/battle/battle_environment_catalog.gd")
 
 const WATER_ENCOUNTER_TYPES := {
@@ -25,16 +26,24 @@ static func resolve(context: Dictionary) -> StringName:
 			return &"ss_anne"
 
 	var explicit_id := _known_environment_id(context.get("explicit_environment_id", ""))
+	var location := str(context.get("map_id", "")).strip_edges()
+	var battle_kind := str(context.get("battle_kind", "")).strip_edges().to_lower()
+	if location.begins_with("sevii_") and battle_kind in ["wild", "trainer"]:
+		# Water-bound trainers carry the generic water override even when seen from land.
+		var swimmer := battle_kind == "trainer" and explicit_id == &"water"
+		if explicit_id == &"" or swimmer:
+			var wet := swimmer or WATER_ENCOUNTER_TYPES.has(_normalize_key(context.get("encounter_type", ""))) or bool(context.get("player_on_water", false))
+			var island := Sevii.resolve(location, wet)
+			if island != &"":
+				return island
 	if explicit_id != &"":
 		return explicit_id
 
-	var battle_kind := str(context.get("battle_kind", "")).strip_edges().to_lower()
 	if battle_kind == "pvp":
 		return Catalog.PVP_STADIUM_ENVIRONMENT_ID
 	if battle_kind == "wild" and str(context.get("map_id", "")).strip_edges() == "aether_clash_lobby":
 		return Catalog.PVP_STADIUM_ENVIRONMENT_ID
 
-	var location := str(context.get("map_id", "")).strip_edges()
 	if battle_kind in ["wild", "trainer"] and location in [
 		"kanto_safari_1", "kanto_safari_2", "kanto_safari_3", "kanto_safari_4"
 	]:

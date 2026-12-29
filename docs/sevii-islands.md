@@ -13,6 +13,14 @@ For gameplay inspection on a local development server with staff access, select 
 - The exit sets the arrival direction. The twelve wrong passages in Dotted Hole return to the first floor. Each pier has a single selector for the other eight ports. One Island also offers a return trip to Cinnabar.
 - Regenerate the world access catalog after changing transitions, and keep the account service copy in sync. The browser downloads the `sevii-maps` module separately. The focused Godot check is [sevii_region_check.gd](../tests/sevii_region_check.gd).
 
+## Battle scenery
+
+Open [the arena viewer](../tools/sevii_arena_preview.tscn) in Godot and press **F6**. Select a location or use the arrow keys. Switch between 2D and 3D, set **Night** outdoors and use **Orbit** for the 3D camera. The four event locations can be previewed without starting a battle. The preview does not change saves or progression.
+
+[Location groups](../scripts/battle/sevii_environments.gd) select the same [environment profile](../resources/battle/environments/sevii/) for both renderers. Fishing, Surf and water-bound trainers use the ocean or the Icefall Cave pool. Each Trainer Tower floor from 2F to 9F has its own palette. The [pixel art](../assets/background/battle/sevii/) uses a 480 × 300 background and transparent foreground per design. The [3D builder](../scripts/battle/arenas/maps/sevii/arena.gd) batches scenery by mesh and animation.
+
+The [focused arena check](../tests/sevii_arenas_check.gd) exercises actual map and trainer metadata. Run it with a graphics driver to include the orbit clearance test. Godot’s headless renderer does not retain per-instance transforms.
+
 ## Population and encounters
 
 Each map has residents and visible Pokémon. Their dialogue, including Pokémon cries, lives in the four localized `sevii/islanders.json` files in game-content. Residents and trainers use `npcs/sevii/islanders.json`. The two story chapters keep their separate quest actors. Visible Pokémon respond when approached and are independent of random battles.

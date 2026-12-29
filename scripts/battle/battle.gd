@@ -1198,7 +1198,9 @@ func _apply_battle_environment(environment_id: StringName) -> void:
 	active_battle_environment_loops_video = profile.loop_background_video
 	active_background_uses_world_lighting = profile.background_uses_world_lighting
 	var background_material: ShaderMaterial
-	if profile.background_shader != null:
+	if profile.background_material != null:
+		background_material = profile.background_material.duplicate()
+	elif profile.background_shader != null:
 		background_material = ShaderMaterial.new()
 		background_material.shader = profile.background_shader
 	battle_background.material = background_material

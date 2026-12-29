@@ -38,6 +38,8 @@ func _run() -> void:
 		[battle.BattleType.WILD, &"celadon_gym", "wild", "celadon_gym"],
 		[battle.BattleType.WILD, &"seafoam_islands", "wild", "seafoam_islands"],
 		[battle.BattleType.WILD, &"seafoam_islands_water", "wild", "seafoam_islands_water"],
+		[battle.BattleType.WILD, &"sevii_icefall_water", "wild", "sevii_icefall_water"],
+		[battle.BattleType.TRAINER, &"sevii_trainer_tower_9f", "trainer", "sevii_trainer_tower_9f"],
 		[battle.BattleType.TRAINER, &"pokemon_mansion", "trainer", "pokemon_mansion"],
 		[battle.BattleType.WILD, &"pokemon_mansion", "wild", "pokemon_mansion"],
 		[battle.BattleType.WILD, &"pokemon_tower", "wild", "pokemon_tower"],
@@ -65,6 +67,11 @@ func _run() -> void:
 			assert(presenter.viewport == null, "prewarmed arena is replaced")
 		assert(presenter.battle_kind == example[2])
 		assert(battle.active_battle_environment_id == example[1])
+		if str(example[1]).begins_with("sevii_"):
+			var profile := preload("res://scripts/battle/battle_environment_catalog.gd").get_profile(example[1])
+			assert(battle.battle_background.texture == profile.background_texture)
+			assert(battle.battle_background.material is ShaderMaterial)
+			assert(battle.battle_background.material != profile.background_material)
 		assert(presenter._requested_arena() == example[3])
 	battle.pvp_room_code = "test-room"
 	battle._prepare_battle_setup(battle.BattleType.TRAINER, player, enemy, &"pvp_stadium")

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sevii battles now have animated 2D and 3D scenery, with distinct shores, cave waters and lighting on each Trainer Tower floor.
+
 - Meet island residents and roaming Pokémon across Sevii, challenge trainers and find wild Pokémon in tall grass, caves and water.
 
 - Obstacles now block movement across the Sevii Islands. Walk across bridges and piers, and use Surf to cross open water.
