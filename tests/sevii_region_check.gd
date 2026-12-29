@@ -115,9 +115,15 @@ func _check_population(room: Node, activities: Dictionary, ids: Dictionary) -> v
 	_check(residents > 0, id + " has no residents")
 	var grass := room.get_node_or_null("TallGrass") as TileMapLayer
 	_check((grass != null and not grass.get_used_cells().is_empty()) == (room.grass_encounter_chance > 0), id + " grass")
+	# Every tile on Grass is drawn in front of actors on that row.
+	var visual := room.get_node_or_null("Visual/Grass") as TileMapLayer
+	var grass_cells: Array[Vector2i] = []
 	if grass != null:
-		var visual := room.get_node("Visual/Grass") as TileMapLayer
-		for cell in grass.get_used_cells():
+		grass_cells = grass.get_used_cells()
+	var visual_count := visual.get_used_cells().size() if visual != null else 0
+	_check(visual_count == grass_cells.size(), id + " foreground grass must match TallGrass")
+	if visual != null:
+		for cell in grass_cells:
 			_check(visual.get_cell_source_id(cell) != -1, id + " invisible grass " + str(cell))
 	if room.surf_encounter_chance > 0:
 		_check(water != null and not water.get_used_cells().is_empty(), id + " water")
