@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Heal your team, use the PC and visit the shop, bank, Aether Atelier and move specialists at all seven Sevii Pokémon Centers.
+
 - Fixed gray borders around Sevii interiors and caves when zoomed out.
 
 - Fixed paving and flowers hiding players, benches, lamps and the rooftop door across the Sevii Islands.

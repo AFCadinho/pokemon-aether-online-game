@@ -23,6 +23,7 @@ func _run() -> void:
 	var actors := {}
 	var encounters := 0
 	var harbors := 0
+	var centers := 0
 	_check(WebMaps.SEVII_MAP_SCENES.size() == 115, "Missing Sevii scene")
 	for id: String in WebMaps.SEVII_MAP_SCENES:
 		var path := WebMaps.scene_for_map(id)
@@ -36,6 +37,9 @@ func _run() -> void:
 		if not room.get_wild_encounter_area_id().is_empty():
 			encounters += 1
 		var area: Dictionary = catalog.areas[id]
+		if id.ends_with("_pokemon_center") or id == "sevii_one_island_pokemon_network_center":
+			_check_center(room, area)
+			centers += 1
 		_check(room.map_id == id and area.scenePath == path, path)
 		var visual := room.get_node("Visual")
 		_check(visual.get_meta("pao_generated_visual", false), id + " visual")
@@ -78,10 +82,39 @@ func _run() -> void:
 			_check(boats == (9 if id == "sevii_one_island" else 8) and active_boats == 1, id + " ferry routes")
 		room.free()
 	_check(encounters == 51, "Incomplete Sevii encounter coverage")
+	_check(centers == 7, "Expected one Pokémon Center on each of the seven islands")
 	_check(harbors == 9 and seen.size() == 305, "Incomplete Sevii route set")
 	if failures.is_empty():
-		print("PASS Sevii Islands: 115 populated scenes, 51 wild areas, 305 exits and nine ferry selectors")
+		print("PASS Sevii Islands: 115 populated scenes, 51 wild areas, 305 exits, seven centers and nine ferry selectors")
 	quit(int(not failures.is_empty()))
+
+
+func _check_center(room: Node, area: Dictionary) -> void:
+	var id: String = room.map_id
+	var staff := room.get_node("Entities/NPCs")
+	var services := {
+		"NurseJoy": "pokemon_center_nurse",
+		"Banker": "pokemon_center_banker",
+		"Clerk": "pokemart_seller",
+		"Clerk2": "pokemart_buyer",
+		"MoveManiac": "pokemon_center_move_mentor",
+		"MoveDeleter": "pokemon_center_move_deleter",
+		"AetherAtelier": "aether_atelier_tailor",
+	}
+	for role: String in services:
+		var npc := staff.get_node_or_null(role)
+		_check(npc != null and npc.npc_definition_id == services[role], id + " " + role)
+	var pc := room.get_node_or_null("Entities/Interactables/PokemonPC")
+	_check(pc != null and pc.interactable_kind == "pokemon_pc", id + " PC")
+	var nurse := staff.get_node_or_null("NurseJoy")
+	if nurse == null:
+		return
+	var machine := staff.get_node_or_null("HealMachineEffect")
+	_check(machine != null and nurse.is_connected("heal_sequence_started", Callable(machine, "play_heal_sequence")), id + " healing machine")
+	var spawn := room.get_node_or_null("Spawns/HealNPC") as Marker2D
+	_check(spawn != null and nurse.get_node_or_null(nurse.respawn_marker_path) == spawn, id + " respawn")
+	_check(nurse.respawn_point_id == id and nurse.respawn_spawn_marker == "HealNPC", id + " nurse destination")
+	_check(area.spawnPoints.get("heal_npc", {}).get("spawnMarker") == "HealNPC", id + " catalog destination")
 
 
 func _check_population(room: Node, activities: Dictionary, ids: Dictionary) -> void:
