@@ -22,39 +22,32 @@ func _run() -> void:
 		quit(1)
 		return
 
-	_check_water(route_21, Vector2i(50, 90), 3690)
-	_check_water(cinnabar, Vector2i(64, 72), 1980)
-	_check_water(vermilion, Vector2i(80, 64), 654)
+	_check_water(route_21, Vector2i(50, 90), 3617)
+	_expect(cinnabar.get_node("Visual/Ground").get_used_rect().size == Vector2i(76, 50), "Cinnabar island bounds")
+	_check_water(vermilion, Vector2i(75, 70), 1926)
 	_check_water(docks, Vector2i(75, 30), 1939)
-	_expect(_water(cinnabar, 32, 1) and _water(route_21, 26, 88),
+	_expect(cinnabar.is_water_tile_for_actor(_position(cinnabar, "FromRoute21"), null) and _water(route_21, 26, 88),
 		"Route 21 and Cinnabar arrivals are Surf water")
-	_expect(not _water(cinnabar, 33, 10), "Cinnabar north landing is land")
+	_expect(not cinnabar.is_water_tile_for_actor(_position(cinnabar, "NorthLanding"), null), "Cinnabar north landing is land")
 
 	_check_exit(route_21, "ToCinnabarIsland", CINNABAR, "FromRoute21", Vector2(832, 2864))
-	_check_exit(cinnabar, "ToRoute21", ROUTE_21, "FromCinnabarIsland", Vector2(1024, 16))
-	_check_exit(vermilion, "ToDocks", DOCKS, "FromVermilionCity", Vector2(1328, 2032))
+	_check_exit(cinnabar, "ToRoute21", ROUTE_21, "FromCinnabarIsland", Vector2(1376, 16))
+	_check_exit(vermilion, "ToDocks", DOCKS, "FromVermilionCity", Vector2(1040, 2240))
 	_check_exit(docks, "ToVermilionCity", VERMILION, "FromDocks", Vector2(1040, 16))
-	_expect(_position(cinnabar, "FromRoute21") == Vector2(1040, 48), "Cinnabar north arrival")
+	_expect(_position(cinnabar, "FromRoute21") == Vector2(1392, 48), "Cinnabar north arrival")
 	_expect(_position(route_21, "FromCinnabarIsland") == Vector2(848, 2832), "Route 21 south arrival")
-	_expect(_position(vermilion, "FromDocks") == Vector2(1328, 2000), "Vermilion docks arrival")
+	_expect(_position(vermilion, "FromDocks") == Vector2(1040, 2192), "Vermilion docks arrival")
 	_expect(_position(docks, "FromVermilionCity") == Vector2(1040, 48), "Docks city arrival")
 	_expect(cinnabar.get_node_or_null("Visual/ObjectsTop") != null, "Cinnabar imported visual in scene")
-	_expect(cinnabar.get_node_or_null("Visual/PavementCorners") != null, "Cinnabar includes the completed road corners")
-	var terrain := cinnabar.get_node("Visual/GroundDetail") as TileMapLayer
-	# The Mansion flight now sits east of the laboratory roof. Its native
-	# stair tiles must match the unchanged Gym flight, including both end caps.
-	var staircase_complete := true
-	for y in range(2):
-		for x in range(4):
-			var mansion_cell := Vector2i(21+x, 47+y)
-			var gym_cell := Vector2i(44+x, 34+y)
-			staircase_complete = staircase_complete and terrain.get_cell_source_id(mansion_cell) == terrain.get_cell_source_id(gym_cell)
-			staircase_complete = staircase_complete and terrain.get_cell_atlas_coords(mansion_cell) == terrain.get_cell_atlas_coords(gym_cell)
-	_expect(staircase_complete, "Mansion uses a complete relocated native staircase")
+	var doors := cinnabar.get_node("Visual/Doors") as TileMapLayer
+	for exit_name in ["ToPokemonMansion", "ToGym", "ToPokemonLab", "ToPokecenter"]:
+		var entrance := cinnabar.get_node("Exits/" + exit_name) as Area2D
+		var cell := doors.local_to_map(doors.to_local(entrance.global_position))
+		_expect(doors.get_cell_source_id(cell) != -1, exit_name + " aligns with a visible door")
 	var validator = load("res://addons/tiled_tmx_importer/importer/tmx_atlas_layout_validator.gd").new()
 	_expect(validator.validate(cinnabar.get_node("Visual"), "res://generated/tiled_visuals/cinnabar_island/cinnabar_island.visual.tileset.tres").is_empty(), "Cinnabar atlas passes validation")
 	_expect(docks.get_node_or_null("Visual/ObjectsTop") != null, "Docks imported visual in scene")
-	_expect(vermilion.get_node_or_null("Visual/PavementEdges") != null,
+	_expect(vermilion.get_node_or_null("Visual/GroundDetail") != null,
 		"Vermilion scene uses the restored city visual")
 
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CATALOG_PATH))

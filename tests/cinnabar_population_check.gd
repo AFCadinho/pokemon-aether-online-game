@@ -44,8 +44,10 @@ func _run() -> void:
 			_check(actor.npc_sprite_frames != null, '%s NPC art exists' % actor.name)
 	_check(speeds.size() >= 6 and waits.size() >= 6, 'varied authored speeds and pauses')
 	# The entire Center approach stays free of resident patrols.
-	for y in range(47, 53):
-		_check(not reserved.has(Vector2i(33,y)), 'Center approach is clear at row %d' % y)
+	var entrance := collision.local_to_map(doorway.position)
+	var landing := collision.local_to_map(island.get_node("Spawns/FromPokecenter").position)
+	for y in range(entrance.y, landing.y + 1):
+		_check(not reserved.has(Vector2i(entrance.x, y)), 'Center approach is clear at row %d' % y)
 	# Resolve the Keeper and check both coastal water layers in the active scene.
 	for npc in island.get_node("Entities/NPCs").get_children():
 		npc.npc_metadata_loaded = true
@@ -56,7 +58,7 @@ func _run() -> void:
 		and beacon.get("interactable_id") == "kanto_cinnabar_island_aether_beacon", "Cinnabar Beacon identity")
 	_check(keeper.get("local_destination_id") == beacon.get("destination_id")
 		and beacon.call("_find_local_keeper") == keeper, "Beacon finds the Cinnabar Keeper")
-	_check(tile == Vector2i(53, 39) and arrival.position == beacon.position + Vector2.DOWN * 32,
+	_check(arrival.position == beacon.position + Vector2.DOWN * 32,
 		"Transit arrival is one tile below the Beacon")
 	_check(collision.get_cell_source_id(tile) == -1
 		and not island.is_water_tile_for_actor(arrival.global_position, null)

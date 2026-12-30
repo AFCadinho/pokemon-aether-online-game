@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explore the new Cinnabar Island, with hot springs, volcanic terraces and a ferry at the north pier.
+
 - Add missing Mega ability descriptions and update Calcdex for the latest Mega Evolutions.
 
 - Heal your team, use the PC and visit the shop, bank, Aether Atelier and move specialists at all seven Sevii Pokémon Centers.
@@ -19,7 +21,7 @@
 - Fixed gaps in the rock walls on all four Ruby Path maps and repaired the Ruby Chamber plateau.
 
 - Obstacles now block movement across the Sevii Islands. Walk across bridges and piers, and use Surf to cross open water.
-- After beating Blaine, accept Bill’s invitation and board Bram’s boat at Cinnabar’s south pier for an optional trip to the Sevii Islands. Restore the network, rescue Lostelle and return as Kanto Champion for a second chapter. Track both chapters in the Sevii tab.
+- After beating Blaine, accept Bill’s invitation and board Bram’s boat at Cinnabar’s north pier for an optional trip to the Sevii Islands. Restore the network, rescue Lostelle and return as Kanto Champion for a second chapter. Track both chapters in the Sevii tab.
 - Explore the Sevii Islands as a separate region with local map connections, nine island ferry stops and an editor preview.
 
 - Browser and Android players now download indoor 2D battle animations as needed. Each location has a matching still while loading or offline.

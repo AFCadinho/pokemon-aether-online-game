@@ -60,8 +60,11 @@ func _run() -> void:
 			doors.prepare_player_arrival("FromPokemonMansion")
 			var door = doors.doors["Door69"]
 			_check(door.arrival_open and not door.pieces.is_empty(), "Mansion door opens on return")
-			for y in range(44, 47):
-				_check(player.can_move_to(Vector2(336, y * 32 + 16)), "clear Mansion approach")
+			var entryway := scene.get_node("Exits/ToPokemonMansion") as Node2D
+			_check(door.activation_rect.has_point(door.to_local(entryway.global_position)), "Door activation covers its entrance")
+			var landing := scene.get_node("Spawns/FromPokemonMansion") as Marker2D
+			for y in range(int(entryway.position.y), int(landing.position.y) + 1, 32):
+				_check(player.can_move_to(Vector2(entryway.position.x, y)), "clear PokemonMansion approach")
 		else:
 			_check_floor(scene, player)
 	_check(count == 15, "island entrance, two exits, five stair pairs and two drops")
