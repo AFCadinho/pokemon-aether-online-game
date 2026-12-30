@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Explore the new Cinnabar Island, with hot springs, volcanic terraces and a ferry at the north pier.
+- Explore the new Cinnabar Island, with bubbling hot springs, flowing lava and a ferry at the north pier.
 
 - Add missing Mega ability descriptions and update Calcdex for the latest Mega Evolutions.
 
