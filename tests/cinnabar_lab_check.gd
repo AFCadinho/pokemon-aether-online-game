@@ -49,9 +49,13 @@ func _run() -> void:
 		if scene.map_id == "kanto_cinnabar_island":
 			var doors = scene.get_node("MapDoors")
 			doors.prepare_player_arrival("FromPokemonLab")
-			_check(doors.doors["Door71"].arrival_open and not doors.doors["Door71"].pieces.is_empty(), "Lab door opens on return")
-			for y in range(58, 61):
-				_check(player.can_move_to(Vector2(464, y * 32 + 16)), "clear Lab approach")
+			var door = doors.doors["Door71"]
+			_check(door.arrival_open and not door.pieces.is_empty(), "Lab door opens on return")
+			var entryway := scene.get_node("Exits/ToPokemonLab") as Node2D
+			_check(door.activation_rect.has_point(door.to_local(entryway.global_position)), "Door activation covers its entrance")
+			var landing := scene.get_node("Spawns/FromPokemonLab") as Marker2D
+			for y in range(int(entryway.position.y), int(landing.position.y) + 1, 32):
+				_check(player.can_move_to(Vector2(entryway.position.x, y)), "clear PokemonLab approach")
 	_check(count == 2, "Only the island door uses server transitions")
 	for scene in maps.values():
 		if scene != lab:

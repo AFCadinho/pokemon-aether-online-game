@@ -43,8 +43,11 @@ func _run() -> void:
 			doors.prepare_player_arrival("FromGym")
 			var door = doors.doors["Door68"]
 			_check(door.arrival_open and not door.pieces.is_empty(), "Gym door opens on return")
-			for y in range(25, 28):
-				_check(player.can_move_to(Vector2(1488, y * 32 + 16)), "clear Gym approach")
+			var entryway := scene.get_node("Exits/ToGym") as Node2D
+			_check(door.activation_rect.has_point(door.to_local(entryway.global_position)), "Door activation covers its entrance")
+			var landing := scene.get_node("Spawns/FromGym") as Marker2D
+			for y in range(int(entryway.position.y), int(landing.position.y) + 1, 32):
+				_check(player.can_move_to(Vector2(entryway.position.x, y)), "clear Gym approach")
 		else:
 			_check_gym(scene, player)
 	_check(count == 2, "reciprocal Gym doors")

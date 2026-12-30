@@ -14,7 +14,7 @@ func _run() -> void:
 		root.add_child(scene)
 		maps[id] = scene
 	var route = maps.kanto_route_20
-	for side in [[maps.kanto_route_19, "Route19", 143, 26, 0, 57, 9], [maps.kanto_cinnabar_island, "CinnabarIsland", 0, 14, 63, 40, 12]]:
+	for side in [[maps.kanto_route_19, "Route19", 143, 26, 0, 57, 9], [maps.kanto_cinnabar_island, "CinnabarIsland", 0, 14, 75, 27, 12]]:
 		for leg in [[route, side[0], side[1], "Route20", side[2], side[3]], [side[0], route, "Route20", side[1], side[4], side[5]]]:
 			var trigger = leg[0].get_node("Exits/To" + leg[2])
 			var spawn = leg[1].get_node("Spawns/From" + leg[3])

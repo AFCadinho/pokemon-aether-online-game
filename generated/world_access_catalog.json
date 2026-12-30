@@ -1682,8 +1682,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromGym",
 					"tile": {
-						"x": 46,
-						"y": 27
+						"x": 52,
+						"y": 17
 					}
 				},
 				"from_pokecenter": {
@@ -1692,8 +1692,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromPokecenter",
 					"tile": {
-						"x": 33,
-						"y": 49
+						"x": 38,
+						"y": 36
 					}
 				},
 				"from_pokemon_lab": {
@@ -1702,8 +1702,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromPokemonLab",
 					"tile": {
-						"x": 13,
-						"y": 60
+						"x": 57,
+						"y": 33
 					}
 				},
 				"from_pokemon_mansion": {
@@ -1712,8 +1712,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromPokemonMansion",
 					"tile": {
-						"x": 10,
-						"y": 46
+						"x": 33,
+						"y": 17
 					}
 				},
 				"from_route_20": {
@@ -1722,8 +1722,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromRoute20",
 					"tile": {
-						"x": 62,
-						"y": 46
+						"x": 74,
+						"y": 33
 					}
 				},
 				"from_route_21": {
@@ -1732,7 +1732,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromRoute21",
 					"tile": {
-						"x": 32,
+						"x": 43,
 						"y": 1
 					}
 				},
@@ -1742,8 +1742,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "FromSevii",
 					"tile": {
-						"x": 36,
-						"y": 63
+						"x": 42,
+						"y": 9
 					}
 				},
 				"north_landing": {
@@ -1752,7 +1752,7 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "NorthLanding",
 					"tile": {
-						"x": 33,
+						"x": 43,
 						"y": 10
 					}
 				},
@@ -1762,8 +1762,8 @@
 					"safeForStaffTeleport": true,
 					"spawnMarker": "TransitArrival",
 					"tile": {
-						"x": 53,
-						"y": 39
+						"x": 33,
+						"y": 36
 					}
 				}
 			},
@@ -15069,8 +15069,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
 				"position": {
-					"x": 1488.0,
-					"y": 880.0
+					"x": 1680.0,
+					"y": 560.0
 				},
 				"spawnMarker": "FromGym"
 			},
@@ -15191,8 +15191,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
 				"position": {
-					"x": 1072.0,
-					"y": 1584.0
+					"x": 1232.0,
+					"y": 1168.0
 				},
 				"spawnMarker": "FromPokecenter"
 			},
@@ -15207,8 +15207,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
 				"position": {
-					"x": 432.0,
-					"y": 1936.0
+					"x": 1840.0,
+					"y": 1072.0
 				},
 				"spawnMarker": "FromPokemonLab"
 			},
@@ -16659,8 +16659,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
 				"position": {
-					"x": 336.0,
-					"y": 1488.0
+					"x": 1072.0,
+					"y": 560.0
 				},
 				"spawnMarker": "FromPokemonMansion"
 			},
@@ -16691,8 +16691,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
 				"position": {
-					"x": 336.0,
-					"y": 1488.0
+					"x": 1072.0,
+					"y": 560.0
 				},
 				"spawnMarker": "FromPokemonMansion"
 			},
@@ -18148,8 +18148,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
 				"position": {
-					"x": 2000.0,
-					"y": 1488.0
+					"x": 2384.0,
+					"y": 1072.0
 				},
 				"spawnMarker": "FromRoute20"
 			},
@@ -18212,7 +18212,7 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
 				"position": {
-					"x": 1040.0,
+					"x": 1392.0,
 					"y": 48.0
 				},
 				"spawnMarker": "FromRoute21"
@@ -25562,8 +25562,8 @@
 				],
 				"mapScenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
 				"position": {
-					"x": 1168.0,
-					"y": 2032.0
+					"x": 1360.0,
+					"y": 304.0
 				},
 				"spawnMarker": "FromSevii"
 			},
