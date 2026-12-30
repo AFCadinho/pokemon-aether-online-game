@@ -8056,6 +8056,10 @@
       "name": "气场破坏",
       "shortDesc": "让气场的效果发生逆转，降低威力。"
     },
+    "aura-guard": {
+      "name": "Aura Guard",
+      "shortDesc": "受到接触类招式的伤害减半。"
+    },
     "bad-dreams": {
       "name": "梦魇",
       "shortDesc": "给予睡眠状态的对手伤害。"
@@ -8333,6 +8337,10 @@
     "filter": {
       "name": "过滤",
       "shortDesc": "受到效果绝佳的攻击时，可以减弱其威力。"
+    },
+    "fire-mane": {
+      "name": "Fire Mane",
+      "shortDesc": "火属性招式的威力提高50%。"
     },
     "flame-body": {
       "name": "火焰之躯",
@@ -9126,6 +9134,10 @@
       "name": "隔音",
       "shortDesc": "通过屏蔽声音，不受到声音招式的攻击。"
     },
+    "special-order": {
+      "name": "Special Order",
+      "shortDesc": "出场或超级进化时，特攻提高1级。"
+    },
     "speed-boost": {
       "name": "加速",
       "shortDesc": "每一回合速度会变快。"
@@ -9153,7 +9165,7 @@
     },
     "stalwart": {
       "name": "坚毅",
-      "shortDesc": "能无视具有吸引对手招式效果的特性或招式的影响。"
+      "shortDesc": "无视改变招式目标的效果。在 Mega Champions 对战中，招式还会无视替身。"
     },
     "stamina": {
       "name": "持久力",

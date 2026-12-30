@@ -262,7 +262,7 @@ func _revision() -> Dictionary:
 func _mechanics_manifest() -> Dictionary:
 	return {
 		"contractRevision": "calc0.1-2026-08-21",
-		"damageCalcVersion": "0.11.0+upstream.636e5b9.pao2",
+		"damageCalcVersion": "0.11.0+upstream.636e5b9.pao3",
 		"showdownVersion": "0.11.11",
 		"formatDataFingerprint": CalcdexSnapshot.FORMAT_DATA_FINGERPRINT,
 	}

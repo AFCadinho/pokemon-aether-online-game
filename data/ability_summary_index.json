@@ -104,6 +104,13 @@
     "name": "Aura Break",
     "shortDesc": "Makes Dark Aura and Fairy Aura weaken moves of their respective types."
   },
+  "aura-guard": {
+    "desc": "Reduces the amount of damage received by moves that make physical contact by 50%.",
+    "flavorText": "Reduces damage from moves that make physical contact.",
+    "id": "aura-guard",
+    "name": "Aura Guard",
+    "shortDesc": "Reduces damage from moves that make physical contact by 50%."
+  },
   "bad-dreams": {
     "desc": "Opposing Pok\u00e9mon take 1/8 of their maximum HP in damage after each turn while they are asleep.",
     "flavorText": "Reduces a sleeping foe\u2019s HP.",
@@ -614,6 +621,13 @@
     "id": "filter",
     "name": "Filter",
     "shortDesc": "Decreases damage taken from super-effective moves by 1/4."
+  },
+  "fire-mane": {
+    "desc": "Boosts the power of Fire-type moves by 50%.",
+    "flavorText": "Boosts the power of Fire-type moves by 50%.",
+    "id": "fire-mane",
+    "name": "Fire Mane",
+    "shortDesc": "Boosts the power of Fire-type moves by 50%."
   },
   "flame-body": {
     "desc": "Whenever a move makes contact with this Pok\u00e9mon, the move's user has a 30% chance of being burned. Overworld: If any Pok\u00e9mon in the party has this ability, each egg in the party has its hatch counter decreased by 2 (rather than 1) each step cycle, making eggs hatch roughly twice as quickly. This effect does not stack if multiple Pok\u00e9mon have this ability or Magma Armor.",
@@ -2064,6 +2078,13 @@
     "name": "Soundproof",
     "shortDesc": "Protects against sound-based moves."
   },
+  "special-order": {
+    "desc": "Raises Special Attack by one stage when entering battle or Mega Evolving.",
+    "flavorText": "Raises Special Attack by one stage when entering battle or Mega Evolving.",
+    "id": "special-order",
+    "name": "Special Order",
+    "shortDesc": "Raises Special Attack by one stage when entering battle or Mega Evolving."
+  },
   "speed-boost": {
     "desc": "This Pok\u00e9mon's Speed rises one stage after each turn.",
     "flavorText": "Gradually boosts SPEED.",
@@ -2114,11 +2135,11 @@
     "shortDesc": "Makes the Pok\u00e9mon move last within its move's priority bracket."
   },
   "stalwart": {
-    "desc": "Ignores the effects of opposing Pok\u00e9mon\u2019s Abilities and moves that draw in moves.",
-    "flavorText": "Ignores the effects of opposing Pok\u00e9mon\u2019s Abilities and moves that draw in moves.",
+    "desc": "Ignores move redirection. In Mega Champions battles, moves also bypass Substitute.",
+    "flavorText": "Ignores move redirection. In Mega Champions battles, moves also bypass Substitute.",
     "id": "stalwart",
     "name": "Stalwart",
-    "shortDesc": "Ignores moves and abilities that draw in moves."
+    "shortDesc": "Ignores move redirection. In Mega Champions battles, moves also bypass Substitute."
   },
   "stamina": {
     "desc": "Raises this Pok\u00e9mon's Defense by one stage when it takes damage from a move.",
