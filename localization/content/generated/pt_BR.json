@@ -8056,6 +8056,10 @@
       "name": "Quebra de Aura",
       "shortDesc": "Faz com que Dark Aura e Fairy Aura enfraqueçam movimentos de seus respectivos tipos."
     },
+    "aura-guard": {
+      "name": "Aura Guard",
+      "shortDesc": "Reduz pela metade o dano de golpes que fazem contato."
+    },
     "bad-dreams": {
       "name": "Sonhos ruins",
       "shortDesc": "Causa 1/8 de seu HP máximo aos oponentes adormecidos após cada turno."
@@ -8333,6 +8337,10 @@
     "filter": {
       "name": "Filtro",
       "shortDesc": "Diminui o dano recebido de movimentos supereficazes em 1/4."
+    },
+    "fire-mane": {
+      "name": "Fire Mane",
+      "shortDesc": "Aumenta em 50% o poder dos golpes do tipo Fogo."
     },
     "flame-body": {
       "name": "Corpo Flamejante",
@@ -9126,6 +9134,10 @@
       "name": "À Prova de Som",
       "shortDesc": "Protege contra golpes baseados em som."
     },
+    "special-order": {
+      "name": "Special Order",
+      "shortDesc": "Aumenta o Ataque Especial em um estágio ao entrar em batalha ou megaevoluir."
+    },
     "speed-boost": {
       "name": "Aumento de velocidade",
       "shortDesc": "Aumenta a velocidade um estágio após cada turno."
@@ -9153,7 +9165,7 @@
     },
     "stalwart": {
       "name": "Robusto",
-      "shortDesc": "Ignora movimentos e habilidades que atraem movimentos."
+      "shortDesc": "Ignora o redirecionamento de golpes. Em batalhas Mega Champions, os golpes também ignoram o Substituto."
     },
     "stamina": {
       "name": "Vigor",

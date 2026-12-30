@@ -30,6 +30,7 @@ func _run() -> void:
 		return
 
 	_check_manifest(catalog, readiness)
+	_check_ability_descriptions()
 	external_sprite_assets_available = _check_sprite_import_manifest()
 	_check_localizations_and_item_icons(catalog)
 	_check_sprite_mappings(catalog, readiness)
@@ -38,6 +39,18 @@ func _run() -> void:
 	if not failed:
 		print("PASS mega_champions_phase3_data_check")
 	quit(1 if failed else 0)
+
+
+func _check_ability_descriptions() -> void:
+	var index := _read_dictionary("res://data/ability_summary_index.json")
+	for locale: String in ITEM_LOCALE_PATHS:
+		var content := _read_dictionary("res://localization/content/generated/%s.json" % locale)
+		var abilities: Dictionary = content.get("abilities", {})
+		for key: String in ["aura-guard", "fire-mane", "special-order", "stalwart"]:
+			var description := str(abilities.get(key, {}).get("shortDesc", ""))
+			_check(not description.is_empty(), "%s describes %s" % [locale, key])
+			if locale == "en":
+				_check(description == index.get(key, {}).get("shortDesc", ""), "ability summary matches %s" % key)
 
 
 func _check_manifest(catalog: Dictionary, readiness: Dictionary) -> void:

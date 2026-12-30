@@ -6,7 +6,7 @@
     "itemIcons": "pre-existing tracked PokeAether item icon corpus",
     "pokemonSprites": "Generation 9 Pack 3.3.6 plus pre-existing PokeAether launcher asset packs",
     "pokemonSpriteSourceWebsite": "https://www.eeveeexpo.com/threads/5817/",
-    "pokemonSpriteImportManifestRevision": "sha256:ddcf57b5081f9ffa6c87041ab5e526fe56ccc0b3529d732c5fe6b8cdd3524599",
+    "pokemonSpriteImportManifestRevision": "sha256:bcfeef769bfe6fdfb6ad5823a4245f323352446bb4d9bb16c0182e1439f26f16",
     "pokemonSpriteLicenseStatus": "not_declared_in_source_bundle",
     "licensingReview": "credits_recorded_license_not_declared"
   },
@@ -458,5 +458,5 @@
       "publicAssetReady": false
     }
   ],
-  "assetManifestRevision": "sha256:98350442bcfb5c8f911b6e1cef1ebae27cbe369d9cea5ef733d57f63e48e3eea"
+  "assetManifestRevision": "sha256:c84c3f7b002910051d5b32ab11529ad11bfc972764ec27c6d9407b92fbe43837"
 }

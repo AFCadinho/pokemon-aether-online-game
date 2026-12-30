@@ -180,7 +180,8 @@ func _run() -> void:
 	panel.active_inspector_tab = panel.INSPECTOR_FIELD
 	panel._render_current_state()
 	await process_frame
-	var profile_status_selector := panel.find_child("DefenderStatusSelector", true, false) as OptionButton
+	var current_opponent := panel.find_child("OpponentProfileCard", true, false)
+	var profile_status_selector := current_opponent.find_child("OpponentBattleStatus", true, false) as OptionButton if current_opponent != null else null
 	if profile_status_selector == null or profile_status_selector.get_item_text(0) != panel._t("battle.calc.condition.status.healthy"):
 		_fail("Editable opponent status must show Healthy directly in the opponent profile card")
 		return
@@ -257,6 +258,7 @@ func _run() -> void:
 		_fail("Opponent status selector must expose burn as an explicit scenario")
 		return
 	panel._on_pokemon_status_selected(burn_index, status_selector, "opponent")
+	status_selector.queue_free()
 	if panel.field_scenario.get("opponentStatus") != "brn" or panel.get_field_scenario().get("defenderStatus") != "brn":
 		_fail("A hypothetical opponent burn must become an explicit defender-status input")
 		return
@@ -267,6 +269,7 @@ func _run() -> void:
 		_fail("Confirmed public burn must take priority and remove a stale hypothetical status")
 		return
 	var confirmed_status_selector := panel._make_pokemon_status_selector("opponent")
+	confirmed_status_selector.queue_free()
 	if not confirmed_status_selector.disabled:
 		_fail("Confirmed public status must be visible but not manually erasable")
 		return
@@ -276,8 +279,8 @@ func _run() -> void:
 	await process_frame
 	var viewer_profile_card := panel.find_child("ViewerProfileCard", true, false) as PanelContainer
 	var opponent_profile_card := panel.find_child("OpponentProfileCard", true, false) as PanelContainer
-	var own_defender_status := viewer_profile_card.find_child("DefenderStatusSelector", true, false) as OptionButton if viewer_profile_card != null else null
-	var misplaced_opponent_status := opponent_profile_card.find_child("DefenderStatusSelector", true, false) if opponent_profile_card != null else null
+	var own_defender_status := viewer_profile_card.find_child("ViewerBattleStatus", true, false) as OptionButton if viewer_profile_card != null else null
+	var misplaced_opponent_status := opponent_profile_card.find_child("ViewerBattleStatus", true, false) if opponent_profile_card != null else null
 	if own_defender_status == null or own_defender_status.disabled or misplaced_opponent_status != null:
 		_fail("Damage taken must place the editable target status on the viewer defender card")
 		return
@@ -289,11 +292,11 @@ func _run() -> void:
 	if own_burn_index < 0:
 		_fail("Viewer defender status selector must expose burn")
 		return
-	panel._on_pokemon_status_selected(own_burn_index, own_defender_status, "own")
-	if panel.field_scenario.get("ownStatus") != "brn" or panel.get_field_scenario().get("defenderStatus") != "brn":
+	own_defender_status.item_selected.emit(own_burn_index)
+	if panel.get_battle_state_scenario()["viewer"].get("status") != "brn" or panel.get_battle_state_scenario()["opponent"].has("status"):
 		_fail("Damage taken must map the viewer status scenario to the selected defender")
 		return
-	panel._on_pokemon_status_selected(0, own_defender_status, "own")
+	own_defender_status.item_selected.emit(0)
 	panel.active_subtab = panel.SUBTAB_YOUR_DAMAGE
 	panel.active_inspector_tab = panel.INSPECTOR_SET
 	panel._render_current_state()
@@ -332,8 +335,8 @@ func _run() -> void:
 	panel._reset_to_current()
 	panel._on_assumption_summary_pressed("evs")
 	await process_frame
-	if panel.live_ev_inputs.size() != 6 or panel.live_ev_bars.size() != 6 or panel.live_ev_total_bar == null:
-		_fail("EV editor must render six clearly tracked stat rows and a total allocation bar")
+	if panel.live_ev_inputs.size() != 6 or panel.live_ev_bars.size() != 6 or panel.live_ev_total_bar != null:
+		_fail("EV editor must render six clearly tracked stat rows without a total allocation bar")
 		return
 	for stat_label: String in ["HP", "Defense", "Sp. Defense", "Attack", "Sp. Attack", "Speed"]:
 		if not _has_label_text(panel.catalog_suggestions_box, stat_label):
@@ -350,8 +353,9 @@ func _run() -> void:
 	panel._on_live_ev_quick_value_pressed("hp", 252)
 	panel._on_live_ev_quick_value_pressed("def", 252)
 	panel._apply_live_ev_value("spd", 4, true)
-	if panel.live_ev_total_bar.value != 508.0 or not panel.live_ev_total_label.get_theme_color("font_color").is_equal_approx(panel.STAGE_POSITIVE):
-		_fail("A complete 508 EV spread must have a clear completed allocation state")
+	if panel.defender_assumptions.get("evs") != {"hp": 252, "def": 252, "spd": 4} \
+			or panel.live_ev_bars["hp"].value != 252 or panel.live_ev_bars["def"].value != 252 or panel.live_ev_bars["spd"].value != 4:
+		_fail("The 508 EV spread must reach the calculator and update the individual bars")
 		return
 	panel._reset_to_current()
 	panel.active_selector = "move"
@@ -453,7 +457,7 @@ func _response(revision: Dictionary) -> Dictionary:
 	return {
 		"success": true, "schemaVersion": 1, "routeRevision": "calc4.7-2026-08-09",
 		"safeInputFingerprint": "b".repeat(64), "projectionRevision": revision.duplicate(true),
-		"mechanicsManifest": {"contractRevision": "calc0.1-2026-08-21", "damageCalcVersion": "0.11.0+upstream.636e5b9.pao2", "showdownVersion": "0.11.11", "formatDataFingerprint": "777a20be11687df584af311beb402a19dbab9136f96bc7bc84518c3d43c09054"},
+		"mechanicsManifest": {"contractRevision": "calc0.1-2026-08-21", "damageCalcVersion": "0.11.0+upstream.636e5b9.pao3", "showdownVersion": "0.11.11", "formatDataFingerprint": "777a20be11687df584af311beb402a19dbab9136f96bc7bc84518c3d43c09054"},
 		"presetRevision": "test-v1", "presetFingerprint": "c".repeat(64),
 		"direction": "own-to-opponent", "rangeMode": "likely",
 		"attacker": {"pokemonRef": "viewer:public-slot-1", "relation": "viewer", "species": "Pikachu", "level": 50, "active": true, "source": "owned_exact"},

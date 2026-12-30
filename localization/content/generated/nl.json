@@ -8056,6 +8056,10 @@
       "name": "Aura-pauze",
       "shortDesc": "Zorgt ervoor dat Dark Aura en Fairy Aura bewegingen van hun respectievelijke typen verzwakken."
     },
+    "aura-guard": {
+      "name": "Aura Guard",
+      "shortDesc": "Halveert de schade van aanvallen die contact maken."
+    },
     "bad-dreams": {
       "name": "Nare dromen",
       "shortDesc": "Beschadigt slapende tegenstanders voor 1/8 van hun maximale HP na elke beurt."
@@ -8333,6 +8337,10 @@
     "filter": {
       "name": "Filteren",
       "shortDesc": "Vermindert de schade die wordt opgelopen door supereffectieve bewegingen met 1/4."
+    },
+    "fire-mane": {
+      "name": "Fire Mane",
+      "shortDesc": "Versterkt Fire-aanvallen met 50%."
     },
     "flame-body": {
       "name": "Vlamlichaam",
@@ -9126,6 +9134,10 @@
       "name": "Geluidsdicht",
       "shortDesc": "Beschermt tegen geluidsaanvallen."
     },
+    "special-order": {
+      "name": "Special Order",
+      "shortDesc": "Verhoogt Special Attack met één niveau bij het betreden van het gevecht of na Mega Evolution."
+    },
     "speed-boost": {
       "name": "Snelheidsboost",
       "shortDesc": "Verhoogt de snelheid één niveau na elke beurt."
@@ -9153,7 +9165,7 @@
     },
     "stalwart": {
       "name": "Stoer",
-      "shortDesc": "Negeert bewegingen en vaardigheden die zetten opleveren."
+      "shortDesc": "Negeert het omleiden van aanvallen. In Mega Champions-gevechten omzeilen aanvallen ook Substitute."
     },
     "stamina": {
       "name": "Uithoudingsvermogen",

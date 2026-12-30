@@ -156,7 +156,7 @@ static func is_valid_mechanics_manifest(value: Variant) -> bool:
 	return (
 		_has_exact_fields(manifest, ["contractRevision", "damageCalcVersion", "showdownVersion", "formatDataFingerprint"])
 		and str(manifest.get("contractRevision", "")) == "calc0.1-2026-08-21"
-		and str(manifest.get("damageCalcVersion", "")) == "0.11.0+upstream.636e5b9.pao2"
+		and str(manifest.get("damageCalcVersion", "")) == "0.11.0+upstream.636e5b9.pao3"
 		and str(manifest.get("showdownVersion", "")) == "0.11.11"
 		and str(manifest.get("formatDataFingerprint", "")) == FORMAT_DATA_FINGERPRINT
 	)

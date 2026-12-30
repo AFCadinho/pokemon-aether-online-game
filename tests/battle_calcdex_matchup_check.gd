@@ -169,7 +169,7 @@ func _response(revision: Dictionary) -> Dictionary:
 		"projectionRevision": revision.duplicate(true),
 		"mechanicsManifest": {
 			"contractRevision": "calc0.1-2026-08-21",
-			"damageCalcVersion": "0.11.0+upstream.636e5b9.pao2",
+			"damageCalcVersion": "0.11.0+upstream.636e5b9.pao3",
 			"showdownVersion": "0.11.11",
 			"formatDataFingerprint": "777a20be11687df584af311beb402a19dbab9136f96bc7bc84518c3d43c09054",
 		},

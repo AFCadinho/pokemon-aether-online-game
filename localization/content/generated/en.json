@@ -8056,6 +8056,10 @@
       "name": "Aura Break",
       "shortDesc": "Makes Dark Aura and Fairy Aura weaken moves of their respective types."
     },
+    "aura-guard": {
+      "name": "Aura Guard",
+      "shortDesc": "Reduces damage from moves that make physical contact by 50%."
+    },
     "bad-dreams": {
       "name": "Bad Dreams",
       "shortDesc": "Damages sleeping opponents for 1/8 their max HP after each turn."
@@ -8333,6 +8337,10 @@
     "filter": {
       "name": "Filter",
       "shortDesc": "Decreases damage taken from super-effective moves by 1/4."
+    },
+    "fire-mane": {
+      "name": "Fire Mane",
+      "shortDesc": "Boosts the power of Fire-type moves by 50%."
     },
     "flame-body": {
       "name": "Flame Body",
@@ -9126,6 +9134,10 @@
       "name": "Soundproof",
       "shortDesc": "Protects against sound-based moves."
     },
+    "special-order": {
+      "name": "Special Order",
+      "shortDesc": "Raises Special Attack by one stage when entering battle or Mega Evolving."
+    },
     "speed-boost": {
       "name": "Speed Boost",
       "shortDesc": "Raises Speed one stage after each turn."
@@ -9153,7 +9165,7 @@
     },
     "stalwart": {
       "name": "Stalwart",
-      "shortDesc": "Ignores moves and abilities that draw in moves."
+      "shortDesc": "Ignores move redirection. In Mega Champions battles, moves also bypass Substitute."
     },
     "stamina": {
       "name": "Stamina",
