@@ -1553,8 +1553,8 @@
 		"kanto_cinnabar_island_beachgoer_lina": {
 			"mapId": "kanto_cinnabar_island",
 			"position": {
-				"x": 1808.0,
-				"y": 976.0
+				"x": 688.0,
+				"y": 1104.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
@@ -1563,8 +1563,8 @@
 		"kanto_cinnabar_island_hiker_roan": {
 			"mapId": "kanto_cinnabar_island",
 			"position": {
-				"x": 1136.0,
-				"y": 752.0
+				"x": 1424.0,
+				"y": 720.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
@@ -1593,8 +1593,8 @@
 		"kanto_cinnabar_island_researcher_ivo": {
 			"mapId": "kanto_cinnabar_island",
 			"position": {
-				"x": 752.0,
-				"y": 1392.0
+				"x": 1104.0,
+				"y": 688.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
@@ -1603,8 +1603,8 @@
 		"kanto_cinnabar_island_researcher_mira": {
 			"mapId": "kanto_cinnabar_island",
 			"position": {
-				"x": 720.0,
-				"y": 1968.0
+				"x": 1776.0,
+				"y": 1072.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
@@ -1613,8 +1613,8 @@
 		"kanto_cinnabar_island_sailor_bram": {
 			"mapId": "kanto_cinnabar_island",
 			"position": {
-				"x": 1168.0,
-				"y": 2064.0
+				"x": 1360.0,
+				"y": 272.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
@@ -1623,8 +1623,8 @@
 		"kanto_cinnabar_island_transit_keeper": {
 			"mapId": "kanto_cinnabar_island",
 			"position": {
-				"x": 1648.0,
-				"y": 1232.0
+				"x": 1008.0,
+				"y": 1136.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
@@ -1633,8 +1633,8 @@
 		"kanto_cinnabar_island_traveler_esme": {
 			"mapId": "kanto_cinnabar_island",
 			"position": {
-				"x": 976.0,
-				"y": 1104.0
+				"x": 1168.0,
+				"y": 1232.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
@@ -7433,8 +7433,8 @@
 		"sevii_five_island_pokemon_center_lola": {
 			"mapId": "sevii_five_island_pokemon_center",
 			"position": {
-				"x": 112.0,
-				"y": 304.0
+				"x": 144.0,
+				"y": 272.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/sevii/interiors/five_island_pokemon_center.tscn",
@@ -7563,8 +7563,8 @@
 		"sevii_four_island_pokemon_center_joas": {
 			"mapId": "sevii_four_island_pokemon_center",
 			"position": {
-				"x": 112.0,
-				"y": 272.0
+				"x": 144.0,
+				"y": 240.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/sevii/interiors/four_island_pokemon_center.tscn",
@@ -7633,8 +7633,8 @@
 		"sevii_guide": {
 			"mapId": "kanto_cinnabar_island",
 			"position": {
-				"x": 1424.0,
-				"y": 912.0
+				"x": 1584.0,
+				"y": 528.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/kanto/towns/cinnabar_island/cinnabar_island.tscn",
@@ -8833,8 +8833,8 @@
 		"sevii_three_island_pokemon_center_saar": {
 			"mapId": "sevii_three_island_pokemon_center",
 			"position": {
-				"x": 112.0,
-				"y": 336.0
+				"x": 144.0,
+				"y": 272.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/sevii/interiors/three_island_pokemon_center.tscn",
@@ -9143,8 +9143,8 @@
 		"sevii_two_island_pokemon_center_timo": {
 			"mapId": "sevii_two_island_pokemon_center",
 			"position": {
-				"x": 80.0,
-				"y": 336.0
+				"x": 144.0,
+				"y": 240.0
 			},
 			"radius": 80.0,
 			"scenePath": "res://scenes/overworld/sevii/interiors/two_island_pokemon_center.tscn",
