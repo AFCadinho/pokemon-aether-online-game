@@ -1,92 +1,54 @@
 extends SceneTree
 
-const MAP_CONTRACTS := {
-	"res://scenes/overworld/kanto/towns/pallet_town/pallet_town.tscn": [
-		'position = Vector2(784, 240)',
-		'local_destination_id = "kanto_pallet_town"',
-		'position = Vector2(784, 208)',
-		'interactable_id = "kanto_pallet_town_aether_beacon"',
-		'destination_id = "kanto_pallet_town"',
-	],
-	"res://scenes/overworld/kanto/towns/viridian_city/viridian_city.tscn": [
-		'position = Vector2(1072, 1136)',
-		'local_destination_id = "kanto_viridian_city"',
-		'position = Vector2(1072, 1104)',
-		'interactable_id = "kanto_viridian_city_aether_beacon"',
-		'destination_id = "kanto_viridian_city"',
-	],
-	"res://scenes/overworld/kanto/towns/pewter_city/pewter_city.tscn": [
-		'position = Vector2(1520, 976)',
-		'local_destination_id = "kanto_pewter_city"',
-		'position = Vector2(1488, 976)',
-		'position = Vector2(1520, 944)',
-		'interactable_id = "kanto_pewter_city_aether_beacon"',
-		'destination_id = "kanto_pewter_city"',
-	],
-	"res://scenes/overworld/kanto/towns/cerulean_city/cerulean_city.tscn": [
-		'position = Vector2(1360, 1488)',
-		'local_destination_id = "kanto_cerulean_city"',
-		'position = Vector2(1392, 1456)',
-		'interactable_id = "kanto_cerulean_city_aether_beacon"',
-		'destination_id = "kanto_cerulean_city"',
-	],
-}
-
-const TILE_CENTER_CONTRACTS := {
-	"res://scenes/overworld/kanto/towns/pallet_town/pallet_town.tscn": {
-		"TransitArrival": Vector2i(784, 240),
-		"TransitKeeper": Vector2i(720, 240),
-		"AetherBeacon": Vector2i(784, 208),
-	},
-	"res://scenes/overworld/kanto/towns/viridian_city/viridian_city.tscn": {
-		"TransitArrival": Vector2i(1072, 1136),
-		"AetherBeacon": Vector2i(1072, 1104),
-	},
-	"res://scenes/overworld/kanto/towns/pewter_city/pewter_city.tscn": {
-		"TransitArrival": Vector2i(1520, 976),
-		"TransitKeeper": Vector2i(1488, 976),
-		"AetherBeacon": Vector2i(1520, 944),
-	},
-	"res://scenes/overworld/kanto/towns/cerulean_city/cerulean_city.tscn": {
-		"TransitArrival": Vector2i(1360, 1488),
-		"TransitKeeper": Vector2i(1328, 1488),
-		"AetherBeacon": Vector2i(1392, 1456),
-	},
-}
-
 var failures := 0
 
 
+func _check_stations() -> void:
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://generated/world_access_catalog.json"))
+	var checked := 0
+	for map_id: String in catalog.areas:
+		var area: Dictionary = catalog.areas[map_id]
+		var lobby := map_id == "aether_clash_lobby"
+		var key := "guild_arrival" if lobby else "transit_arrival"
+		if not area.spawnPoints.has(key):
+			continue
+		var point: Dictionary = area.spawnPoints[key]
+		var scene := load(area.scenePath) as PackedScene
+		_check(scene != null, map_id + " station scene")
+		if scene == null:
+			continue
+		var room := scene.instantiate()
+		var marker := room.get_node_or_null("Spawns/" + point.spawnMarker) as Marker2D
+		var expected := Vector2(point.tile.x, point.tile.y) * 32 + Vector2(16, 16)
+		_check(marker != null and marker.global_position == expected, map_id + " arrival matches the server catalog")
+		var keeper := room.get_node_or_null("Entities/NPCs/TransitKeeper")
+		if keeper == null:
+			keeper = room.get_node_or_null("Entities/NPCs/TransitKeeperNPC")
+		_check(keeper != null and (lobby or keeper.local_destination_id == map_id), map_id + " Keeper")
+		if keeper != null:
+			_check_centered(keeper, map_id)
+		if not lobby:
+			var beacon := room.get_node_or_null("Entities/Interactables/AetherBeacon")
+			_check(beacon != null and beacon.destination_id == map_id
+				and beacon.interactable_id == map_id + "_aether_beacon", map_id + " Beacon")
+			if beacon != null:
+				_check_centered(beacon, map_id)
+		room.free()
+		checked += 1
+	_check(checked >= 12, "All Aethernet stations are registered")
+
+
+func _check_centered(node: Node2D, map_id: String) -> void:
+	var pos := node.global_position
+	_check(pos.posmod(32.0) == Vector2(16, 16), "%s %s is centered on the grid" % [map_id, node.name])
+
+
 func _init() -> void:
-	for scene_path: String in MAP_CONTRACTS:
-		var source := FileAccess.get_file_as_string(scene_path)
-		_check(source.contains('[node name="TransitArrival"'), "%s has TransitArrival" % scene_path)
-		_check(source.contains('[node name="TransitKeeper"'), "%s has TransitKeeper" % scene_path)
-		_check(source.contains('[node name="AetherBeacon"'), "%s has an Aether Beacon" % scene_path)
-		for expected: String in MAP_CONTRACTS[scene_path]:
-			_check(source.contains(expected), "%s contains %s" % [scene_path, expected])
+	_run.call_deferred()
 
-	for scene_path: String in TILE_CENTER_CONTRACTS:
-		var source := FileAccess.get_file_as_string(scene_path)
-		for node_name: String in TILE_CENTER_CONTRACTS[scene_path]:
-			var expected_position: Vector2i = TILE_CENTER_CONTRACTS[scene_path][node_name]
-			var node_source := _node_block(source, node_name)
-			_check(
-				node_source.contains(
-					"position = Vector2(%d, %d)" % [expected_position.x, expected_position.y]
-				),
-				"%s %s is at %s" % [scene_path, node_name, expected_position]
-			)
-			_check(
-				posmod(expected_position.x, 32) == 16 and posmod(expected_position.y, 32) == 16,
-				"%s %s is centered on the 32px tile grid" % [scene_path, node_name]
-			)
 
-	var lobby_source := FileAccess.get_file_as_string(
-		"res://scenes/overworld/aether_clash/aether_clash_lobby.tscn"
-	)
-	_check(lobby_source.contains('[node name="TransitKeeper"'), "Aether Clash Lobby has a Transit Keeper")
-
+func _run() -> void:
+	_check_stations()
 	var texture := load(
 		"res://assets/npcs/gen5-g4-ow-sprites/OW PACK/trPsychic_M.png"
 	) as Texture2D
@@ -197,13 +159,3 @@ func _check(condition: bool, label: String) -> void:
 		return
 	failures += 1
 	push_error("FAIL: %s" % label)
-
-
-func _node_block(source: String, node_name: String) -> String:
-	var start := source.find('[node name="%s"' % node_name)
-	if start < 0:
-		return ""
-	var end := source.find("\n[node ", start + 1)
-	if end < 0:
-		return source.substr(start)
-	return source.substr(start, end - start)
