@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Enter the Cinnabar Gym, Lab, Pokémon Center and Mansion at the doorstep without triggering a transition early.
+
 - Explore the new Cinnabar Island, with bubbling hot springs, flowing lava and a ferry at the north pier.
 
 - Add missing Mega ability descriptions and update Calcdex for the latest Mega Evolutions.
