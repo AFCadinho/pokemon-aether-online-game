@@ -149,8 +149,23 @@ func _init() -> void:
 			"guild_base_player_room:from_floor",
 			"guild_base_right_room:from_main_hall",
 			"kanto_pewter_city_museum:from_admission",
+			"sevii_five_island:from_water_labyrinth",
+			"sevii_five_isle_meadow:from_memorial_pillar",
+			"sevii_green_path:from_outcast_island",
+			"sevii_kindle_road:from_mt_ember",
+			"sevii_memorial_pillar:from_five_isle_meadow",
+			"sevii_mt_ember:from_kindle_road",
+			"sevii_one_island:from_treasure_beach",
+			"sevii_one_island_lichtbaken:preview",
+			"sevii_outcast_island:from_green_path",
+			"sevii_resort_gorgeous:from_water_labyrinth",
+			"sevii_seven_island:from_trainer_tower",
+			"sevii_trainer_tower:from_seven_island",
+			"sevii_treasure_beach:from_one_island",
+			"sevii_water_labyrinth:from_five_island",
+			"sevii_water_labyrinth:from_resort_gorgeous",
 		],
-		"Previews, ownerless Guild Base templates and the paid museum hall are excluded from safe player teleports"
+		"Previews, ownerless Guild Base templates, the paid museum hall and restricted Sevii arrivals are excluded from safe player teleports"
 	)
 	_expect(areas.has("kanto_route_2_gate"), "Inherited transition building is registered")
 	_expect(
